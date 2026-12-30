@@ -239,21 +239,21 @@ function manifestRecord(value: unknown, label: string): Record<string, unknown> 
 	return value as Record<string, unknown>;
 }
 
-function boundedManifestText(value: unknown, label: string, maximum: number): string {
+function boundedManifestText(value: unknown, label: string, maximum: number) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > maximum || value.includes('\0')) {
 		throw new TypeError(`The native addon ${label} must be bounded non-empty text.`);
 	}
 	return value;
 }
 
-function positiveManifestInteger(value: unknown, label: string): number {
+function positiveManifestInteger(value: unknown, label: string) {
 	if (!isSafeIntegerInRange(value, 1)) {
 		throw new TypeError(`The native addon ${label} must be a positive safe integer.`);
 	}
 	return Number(value);
 }
 
-function payloadFileName(value: unknown): string {
+function payloadFileName(value: unknown) {
 	const name = boundedManifestText(value, 'payload name', 255);
 	if (name === '.' || name === '..' || /[\\/]/u.test(name)) {
 		throw new TypeError('The native addon payload name must be one file name.');
@@ -261,7 +261,7 @@ function payloadFileName(value: unknown): string {
 	return name;
 }
 
-function relativeManifestPath(value: unknown): string {
+function relativeManifestPath(value: unknown) {
 	const path = boundedManifestText(value, 'payload path', 4_096);
 	const components = path.split(/[\\/]/u);
 	if (path.startsWith('/') || path.startsWith('\\') || /^[A-Za-z]:[\\/]/u.test(path)

@@ -134,7 +134,7 @@ function selectedChoices(
 	return Object.freeze(selected);
 }
 
-function sameClaim(value: unknown, expected: AssistanceWorkflowOutputClaimV1): boolean {
+function sameClaim(value: unknown, expected: AssistanceWorkflowOutputClaimV1) {
 	if (!isNonArrayObject(value)) return false;
 	const claim = value as Readonly<Record<string, unknown>>;
 	return Reflect.ownKeys(claim).length === 6 && claim.claimVersion === expected.claimVersion

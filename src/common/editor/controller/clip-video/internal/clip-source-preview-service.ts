@@ -71,7 +71,7 @@ export function createClipSourcePreviewService(dependencies: ClipSourcePreviewDe
 	dependencies.lifetime.signal.addEventListener('abort', onAbort, { once: true });
 	return Object.freeze({ focus, blur, playPause, stop, seek, setLoop, setLoopRange, setSelection, snapshot: () => snapshot, subscribe, trim, dispose });
 
-	function update(changes: Partial<ClipSourcePreviewSnapshot>): void {
+	function update(changes: Partial<ClipSourcePreviewSnapshot>) {
 		snapshot = Object.freeze({ ...snapshot, ...changes });
 		for (const listener of listeners) listener();
 	}
@@ -81,7 +81,7 @@ export function createClipSourcePreviewService(dependencies: ClipSourcePreviewDe
 		return () => { listeners.delete(listener); };
 	}
 
-	function assertActive(): void {
+	function assertActive() {
 		dependencies.lifetime.assertActive();
 		if (disposed) throw new Error('The clip source preview is disposed.');
 	}
@@ -112,14 +112,14 @@ export function createClipSourcePreviewService(dependencies: ClipSourcePreviewDe
 		return snapshot;
 	}
 
-	function pause(): void {
+	function pause() {
 		preparation?.abort();
 		preparation = null;
 		engine?.pause();
 		if (snapshot.state !== 'stopped') update({ state: 'paused' });
 	}
 
-	function blur(): void {
+	function blur() {
 		if (disposed) return;
 		pause();
 		releaseFocusTask();
@@ -184,17 +184,17 @@ export function createClipSourcePreviewService(dependencies: ClipSourcePreviewDe
 		} finally {
 			if (preparation === abort) preparation = null;
 		}
-		function isCurrent(): boolean { return !disposed && !abort.signal.aborted && preparation === abort && snapshot.clipId === clipId && snapshot.focused; }
+		function isCurrent() { return !disposed && !abort.signal.aborted && preparation === abort && snapshot.clipId === clipId && snapshot.focused; }
 	}
 
-	function stop(): void {
+	function stop() {
 		preparation?.abort();
 		preparation = null;
 		engine?.stop();
 		update({ state: 'stopped', positionFrame: 0 });
 	}
 
-	function seek(frame: number): number {
+	function seek(frame: number) {
 		assertActive();
 		const positionFrame = Math.max(0, Math.min(snapshot.durationFrames, Math.round(frame)));
 		if (!Number.isFinite(positionFrame)) throw new RangeError('Source preview position must be finite.');
@@ -203,30 +203,30 @@ export function createClipSourcePreviewService(dependencies: ClipSourcePreviewDe
 		return positionFrame;
 	}
 
-	function setLoop(enabled: boolean): void {
+	function setLoop(enabled: boolean) {
 		assertActive();
 		update({ loop: Boolean(enabled) });
 		configureRange();
 	}
 
-	function validateRange(range: ClipSourcePreviewRange | null): void {
+	function validateRange(range: ClipSourcePreviewRange | null) {
 		assertActive();
 		if (range && (!Number.isSafeInteger(range.startFrame) || !Number.isSafeInteger(range.endFrame) || range.startFrame < 0 || range.endFrame <= range.startFrame || range.endFrame > snapshot.durationFrames)) throw new RangeError('Source preview selection must remain within the source timeline.');
 	}
 
-	function setSelection(range: ClipSourcePreviewRange | null): void {
+	function setSelection(range: ClipSourcePreviewRange | null) {
 		validateRange(range);
 		update({ selection: range && Object.freeze({ ...range }) });
 		configureRange();
 	}
 
-	function setLoopRange(range: ClipSourcePreviewRange | null): void {
+	function setLoopRange(range: ClipSourcePreviewRange | null) {
 		validateRange(range);
 		update({ loopRange: range && Object.freeze({ ...range }) });
 		configureRange();
 	}
 
-	function configureRange(): void {
+	function configureRange() {
 		const range = snapshot.loopRange ?? snapshot.selection;
 		engine?.setLoop(snapshot.loop, originFrame + (range?.startFrame ?? 0), originFrame + (range?.endFrame ?? snapshot.durationFrames));
 		const selection = snapshot.selection ?? { startFrame: 0, endFrame: snapshot.durationFrames };
@@ -244,7 +244,7 @@ export function createClipSourcePreviewService(dependencies: ClipSourcePreviewDe
 		return dependencies.commit({ type: 'clip/trim', clipId, sourceRange: true, ...changes });
 	}
 
-	function releaseFocusTask(): void {
+	function releaseFocusTask() {
 		focusTask?.signal.removeEventListener('abort', blur);
 		focusTask?.finish();
 		focusTask = null;

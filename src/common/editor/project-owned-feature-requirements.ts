@@ -268,7 +268,7 @@ function reconcileOwnedFeatureRequirement(
 function ownedRequirementMatches(
 	actual: ProjectFeatureRequirement | undefined,
 	expected: ProjectFeatureRequirement,
-): boolean {
+) {
 	return Boolean(
 		actual
 		&& actual.featureId === expected.featureId
@@ -333,11 +333,11 @@ function projectHasClipField(
 	clips: ProjectClipInventory,
 	kind: ClipKind,
 	field: 'warpMap' | 'retimeMap',
-): boolean {
+) {
 	return clips.ofKind(kind).some(clip => dataProperty(clip, field) != null);
 }
 
-function projectHasNonDefaultSequenceTiming(project: Readonly<Record<string, unknown>>): boolean {
+function projectHasNonDefaultSequenceTiming(project: Readonly<Record<string, unknown>>) {
 	return dataArray(project, 'sequences').some((value) => {
 		if (!isRecord(value)) return false;
 		const rate = dataProperty(value, 'rate');
@@ -355,7 +355,7 @@ function projectHasNonDefaultSequenceTiming(project: Readonly<Record<string, unk
  * sequence quietly. Holding one is the trigger — an empty collection is the same
  * project as one that never had the field.
  */
-function projectHoldsMasteringSequence(project: Readonly<Record<string, unknown>>): boolean {
+function projectHoldsMasteringSequence(project: Readonly<Record<string, unknown>>) {
 	const sequences = dataProperty(project, 'masteringSequences');
 	return isNonEmptyArray(sequences);
 }
@@ -383,7 +383,7 @@ function projectHoldsImmersiveAdm(project: Readonly<Record<string, unknown>>): b
 	return typeof layout === 'string' && !SHIPPED_ADM_BED_LAYOUTS.has(layout);
 }
 
-function projectHasVideoTimingAsset(project: Readonly<Record<string, unknown>>): boolean {
+function projectHasVideoTimingAsset(project: Readonly<Record<string, unknown>>) {
 	return dataArray(project, 'sources').some((source) => isRecord(source)
 		&& dataProperty(source, 'kind') === 'video'
 		&& dataProperty(source, 'timingAsset') != null);
@@ -429,7 +429,7 @@ function projectClipInventory(project: RecordValue): ProjectClipInventory {
 	};
 }
 
-function projectHasCompactMidi(project: RecordValue, clips: ProjectClipInventory): boolean {
+function projectHasCompactMidi(project: RecordValue, clips: ProjectClipInventory) {
 	if (documentHasCompactMidi(project, clips.all)) return true;
 	const metadata = dataProperty(project, 'metadata');
 	return isRecord(metadata) && dataArray(metadata, 'sessionSnapshots').some(snapshot => {
@@ -438,7 +438,7 @@ function projectHasCompactMidi(project: RecordValue, clips: ProjectClipInventory
 	});
 }
 
-function documentHasCompactMidi(project: RecordValue, clips = projectClips(project)): boolean {
+function documentHasCompactMidi(project: RecordValue, clips = projectClips(project)) {
 	if (clips.some(hasCompactMidi)) return true;
 	const metadata = dataProperty(project, 'metadata');
 	return isRecord(metadata) && dataArray(metadata, 'trackPlaylists').some(collection => isRecord(collection)
@@ -448,22 +448,22 @@ function documentHasCompactMidi(project: RecordValue, clips = projectClips(proje
 		}));
 }
 
-function hasCompactMidi(value: unknown): boolean {
+function hasCompactMidi(value: unknown) {
 	const extensions = isRecord(value) && dataProperty(value, 'opaqueExtensions');
 	return isRecord(extensions) && Object.hasOwn(extensions, MIDI_COMPACT_SCORE_KEY);
 }
 
-function isDefaultTempo(value: unknown): boolean {
+function isDefaultTempo(value: unknown) {
 	return isRecord(value) && isRational(dataProperty(value, 'beat'), 0, 1)
 		&& isRational(dataProperty(value, 'bpm'), 120, 1);
 }
 
-function isDefaultSignature(value: unknown): boolean {
+function isDefaultSignature(value: unknown) {
 	return isRecord(value) && dataProperty(value, 'bar') === 0
 		&& dataProperty(value, 'numerator') === 4 && dataProperty(value, 'denominator') === 4;
 }
 
-function isRational(value: unknown, num: number, den: number): boolean {
+function isRational(value: unknown, num: number, den: number) {
 	return isRecord(value) && dataProperty(value, 'num') === num && dataProperty(value, 'den') === den;
 }
 

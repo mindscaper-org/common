@@ -184,7 +184,7 @@ function safeIntegerRange(
 	minimum: number,
 	maximum: number,
 	field: string,
-): number {
+) {
 	if (typeof value !== 'number'
 		|| !Number.isSafeInteger(value)
 		|| value < minimum
@@ -194,19 +194,19 @@ function safeIntegerRange(
 	return value;
 }
 
-function safeFrameNumber(value: bigint, field: string): number {
+function safeFrameNumber(value: bigint, field: string) {
 	if (value < 0n || value > MAXIMUM_SAFE_INTEGER) {
 		throw new RangeError(`${field} exceeds the supported safe integer range.`);
 	}
 	return Number(value);
 }
 
-function optionalBoolean(value: unknown, fallback: boolean, field: string): boolean {
+function optionalBoolean(value: unknown, fallback: boolean, field: string) {
 	if (value === undefined) return fallback;
 	if (typeof value !== 'boolean') throw new TypeError(`${field} must be boolean.`);
 	return value;
 }
 
-function minimumBigInt(left: bigint, right: bigint): bigint {
+function minimumBigInt(left: bigint, right: bigint) {
 	return left < right ? left : right;
 }

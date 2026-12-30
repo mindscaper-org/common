@@ -142,13 +142,13 @@ function centroid(vectors: readonly Float32Array[]): Float32Array | null {
 	return result;
 }
 
-function unitDot(left: Float32Array, right: Float32Array): number {
+function unitDot(left: Float32Array, right: Float32Array) {
 	let result = 0;
 	for (let index = 0; index < left.length; index += 1) result += left[index] * right[index];
 	return clampNumber(result, 0, 1);
 }
 
-function quantize(value: number): number {
+function quantize(value: number) {
 	return Math.round(value * 1_000_000_000_000) / 1_000_000_000_000;
 }
 

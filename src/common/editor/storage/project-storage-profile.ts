@@ -76,14 +76,14 @@ function snapshotProfileNames(value: unknown): Readonly<EditorProjectStorageProf
 	});
 }
 
-function storageName(value: unknown, field: string): string {
+function storageName(value: unknown, field: string) {
 	if (typeof value !== 'string' || !STORAGE_NAME.test(value)) {
 		throw new TypeError(`Editor project storage profile ${field} is invalid.`);
 	}
 	return value;
 }
 
-function projectLockPrefix(value: unknown): string {
+function projectLockPrefix(value: unknown) {
 	if (typeof value !== 'string' || !PROJECT_LOCK_PREFIX.test(value)) {
 		throw new TypeError('Editor project storage profile projectLockPrefix is invalid.');
 	}

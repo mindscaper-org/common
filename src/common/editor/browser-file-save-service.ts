@@ -172,16 +172,16 @@ export function createBrowserFileSaveService(options: BrowserFileSaveServiceOpti
 export function sanitizeSuggestedSaveName(value: unknown): string {
 	return sanitizeSuggestedFileName(value);
 }
-function assertSavePurpose(value: unknown): void {
+function assertSavePurpose(value: unknown) {
 	const purpose = String(value || '').trim().toLowerCase();
 	if (!['project', 'project-copy', 'aup3', 'aup4', 'audacity-recovery', 'audio-pcm-mix', 'audio', 'video', 'media', 'labels', 'preset', 'macro', 'report', 'attribution-csv', 'interchange', 'translation'].includes(purpose)) {
 		throw new RangeError(`Unsupported file purpose: ${purpose || 'empty'}.`);
 	}
 }
 function isWritableTarget(target: BrowserSaveTarget): target is BrowserSaveTarget & FileSystemSaveTarget { return typeof target.createWritable === 'function'; }
-function isPickerDismissal(error: unknown): boolean { return isObjectValue(error) && 'name' in error && error.name === 'AbortError'; }
-function toBlob(input: BlobPart, mimeType?: string): Blob { return input instanceof Blob ? input : new Blob([input], { type: mimeType || 'application/octet-stream' }); }
-function throwIfAborted(signal?: AbortSignal): void {
+function isPickerDismissal(error: unknown) { return isObjectValue(error) && 'name' in error && error.name === 'AbortError'; }
+function toBlob(input: BlobPart, mimeType?: string) { return input instanceof Blob ? input : new Blob([input], { type: mimeType || 'application/octet-stream' }); }
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (typeof signal.throwIfAborted === 'function') signal.throwIfAborted();
 	if (signal.reason instanceof Error) throw signal.reason;

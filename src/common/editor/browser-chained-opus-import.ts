@@ -24,7 +24,7 @@ export async function prepareChainedOpusAudioImport(file: Blob, desktop: boolean
 		sampleRate: SAMPLE_RATE, channelCount, frameCount, mimeType: file.type || 'audio/ogg',
 	});
 	const lifetime = new AbortController();
-	const dispose = (): void => lifetime.abort();
+	const dispose = () => lifetime.abort();
 	let started = false;
 	return Object.freeze({ descriptor, dispose, async stream(settings: StreamedAudioImportStreamOptions) {
 		if (started || lifetime.signal.aborted) throw new Error('The compressed audio import decoder is closed.');
@@ -109,7 +109,7 @@ function createOutputChunks(settings: StreamedAudioImportStreamOptions, signal: 
 	const chunkFrames = normalizePcmChunkFrames(settings.chunkFrames);
 	let chunk: Float32Array[] | null = null;
 	let used = 0;
-	async function emit(channels: Float32Array[]): Promise<void> {
+	async function emit(channels: Float32Array[]) {
 		signal.throwIfAborted();
 		settings.assertCurrent?.();
 		await raceAbortableRead(() => settings.onChunk(channels), signal);

@@ -95,7 +95,7 @@ export function createAssistanceRuntimeFamilyUtilityWorker(
 		void terminateActive(active);
 	}
 
-	async function initialize(expected: AssistanceRuntimeFamilyDescriptor): Promise<void> {
+	async function initialize(expected: AssistanceRuntimeFamilyDescriptor) {
 		try {
 			const verified = validateAssistanceRuntimeFamilyDescriptorV1(await verifyDescriptor(expected));
 			if (!sameJsonRepresentation(verified, expected)) {
@@ -139,7 +139,7 @@ export function createAssistanceRuntimeFamilyUtilityWorker(
 		);
 	}
 
-	function publishProgress(request: AssistanceRuntimeFamilyJobRequestV1, value: number): void {
+	function publishProgress(request: AssistanceRuntimeFamilyJobRequestV1, value: number) {
 		const job = active;
 		if (!job || job.request !== request || job.cancelling || job.settled) return;
 		try {
@@ -152,7 +152,7 @@ export function createAssistanceRuntimeFamilyUtilityWorker(
 		} catch { failClosed(); }
 	}
 
-	function settleCompletion(job: ActiveWorker, error: unknown, result?: unknown): void {
+	function settleCompletion(job: ActiveWorker, error: unknown, result?: unknown) {
 		if (job.settled || active !== job) return;
 		job.settled = true;
 		active = null;
@@ -185,7 +185,7 @@ export function createAssistanceRuntimeFamilyUtilityWorker(
 		}, job.request);
 	}
 
-	function sendError(request: AssistanceRuntimeFamilyJobRequestV1, error: unknown): void {
+	function sendError(request: AssistanceRuntimeFamilyJobRequestV1, error: unknown) {
 		try {
 			send({
 				protocolVersion: 1, type: 'error', jobId: request.jobId,
@@ -195,12 +195,12 @@ export function createAssistanceRuntimeFamilyUtilityWorker(
 		} catch { failClosed(); }
 	}
 
-	function send(value: unknown, request?: AssistanceRuntimeFamilyJobRequestV1): void {
+	function send(value: unknown, request?: AssistanceRuntimeFamilyJobRequestV1) {
 		if (phase === 'disposed') return;
 		options.post(validateAssistanceRuntimeFamilyProcessMessageV1(value, request));
 	}
 
-	async function shutdown(): Promise<void> {
+	async function shutdown() {
 		const job = active;
 		if (job && !job.settled) {
 			job.cancelling = true;
@@ -209,10 +209,10 @@ export function createAssistanceRuntimeFamilyUtilityWorker(
 		dispose(0);
 	}
 
-	function failClosed(): void { dispose(1); }
-	function isDisposed(): boolean { return phase === 'disposed'; }
+	function failClosed() { dispose(1); }
+	function isDisposed() { return phase === 'disposed'; }
 
-	function dispose(code = 0): void {
+	function dispose(code = 0) {
 		if (phase === 'disposed') return;
 		phase = 'disposed';
 		const job = active;

@@ -239,7 +239,7 @@ function stillReference(
 function proxyReference(
 	attachment: Readonly<VideoProxyAttachmentV18>,
 	label: FramescaperDurableScapeAssetPlanLabel,
-): FramescaperDurableScapeAssetReference {
+) {
 	return reference({
 		role: 'proxy', archiveId: `framescaper:proxy:${attachment.sha256}`,
 		kind: 'framescaper-video-proxy', encoding: 'video-proxy-v1',
@@ -254,7 +254,7 @@ function proxyReference(
 function proxyTimingReference(
 	timing: Readonly<VideoTimingAssetReference>,
 	label: FramescaperDurableScapeAssetPlanLabel,
-): FramescaperDurableScapeAssetReference {
+) {
 	return reference({
 		role: 'proxy-timing', archiveId: `framescaper:proxy-timing:${timing.sha256}`,
 		kind: 'framescaper-proxy-timing', encoding: timing.encoding,
@@ -269,7 +269,7 @@ function proxyTimingReference(
 function lutReference(
 	lut: Readonly<VideoCubeLutReferenceV1>,
 	label: FramescaperDurableScapeAssetPlanLabel,
-): FramescaperDurableScapeAssetReference {
+) {
 	return reference({
 		role: 'lut', archiveId: `framescaper:lut:${lut.sha256}`,
 		kind: 'framescaper-cube-lut', encoding: 'cube-lut-v1',
@@ -285,7 +285,7 @@ function motionReference(
 	motion: Readonly<VideoMotionAnalysisReferenceV1>,
 	stack: Readonly<VideoProcessorStackV1>,
 	label: FramescaperDurableScapeAssetPlanLabel,
-): FramescaperDurableScapeAssetReference {
+) {
 	return reference({
 		role: 'motion', archiveId: `framescaper:motion:${motion.sha256}`,
 		kind: 'framescaper-motion-analysis', encoding: 'motion-analysis-json-v1',
@@ -304,7 +304,7 @@ function addReference(
 	byEntry: Map<string, FramescaperDurableScapeAssetReference>,
 	byStorageKey: Map<string, FramescaperDurableScapeAssetReference>,
 	label: FramescaperDurableScapeAssetPlanLabel,
-): void {
+) {
 	const matches = [byArchiveId.get(value.archiveId), byEntry.get(value.entry), byStorageKey.get(value.storageKey)]
 		.filter((candidate): candidate is FramescaperDurableScapeAssetReference => candidate !== undefined);
 	if (matches.length > 0) {
@@ -350,7 +350,7 @@ function validateLut(
 	referenceValue: FramescaperDurableScapeAssetReference,
 	bytesValue: Uint8Array,
 	label: FramescaperDurableScapeAssetPlanLabel,
-): void {
+) {
 	const parsed = parseCubeLutV1(new TextDecoder('utf-8', { fatal: true }).decode(bytesValue));
 	const expected = referenceValue.lutReference!;
 	if (parsed.sha256 !== expected.sha256 || parsed.byteLength !== expected.byteLength
@@ -363,26 +363,26 @@ function validateLut(
 function validateMotion(
 	referenceValue: FramescaperDurableScapeAssetReference,
 	bytesValue: Uint8Array,
-): void {
+) {
 	requireVideoMotionAnalysisBodyV1(referenceValue.motionReference, bytesValue, {
 		inputSha256: referenceValue.motionReference!.inputSha256,
 		processorStack: referenceValue.processorStack,
 	});
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable ID.`);
 	}
 	return value;
 }
 
-function sha(value: unknown, name: string): string {
+function sha(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }

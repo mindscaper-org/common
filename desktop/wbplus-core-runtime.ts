@@ -81,7 +81,7 @@ export async function loadWbPlusCoreRuntime(options: Readonly<{
 	return Object.freeze({ ...runtime, provider: Object.freeze(runtime.provider) });
 }
 
-async function runDecoder(executable: string, args: readonly string[], directory: string, signal?: AbortSignal): Promise<void> {
+async function runDecoder(executable: string, args: readonly string[], directory: string, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	const execution = launch(executable, ['decode-core-pcm', ...args], {
 		cwd: directory, windowsHide: true, signal, timeout: 30_000, killSignal: 'SIGKILL',

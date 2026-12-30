@@ -38,11 +38,11 @@ function record(value: unknown): Record<string, unknown> {
 function array(value: unknown, maximum: number): readonly unknown[] {
 	if (Object.prototype.toString.call(value) !== '[object Array]' || (value as unknown[]).length > maximum) throw new Error('AE import array budget exceeded.'); return value as unknown[];
 }
-function number(value: unknown, minimum: number, maximum: number): number {
+function number(value: unknown, minimum: number, maximum: number) {
 	if (typeof value !== 'number' || !isFinite(value) || value < minimum || value > maximum) throw new Error('AE import numeric range is invalid.'); return value;
 }
-function text(value: unknown, maximum = 1024): string { if (typeof value !== 'string' || value.length > maximum) throw new Error('AE import text budget exceeded.'); return value; }
-function id(value: unknown): string { const result = text(value, 128); if (!/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(result)) throw new Error('AE import identity is invalid.'); return result; }
+function text(value: unknown, maximum = 1024) { if (typeof value !== 'string' || value.length > maximum) throw new Error('AE import text budget exceeded.'); return value; }
+function id(value: unknown) { const result = text(value, 128); if (!/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(result)) throw new Error('AE import identity is invalid.'); return result; }
 function boolean(value: unknown): boolean { if (typeof value !== 'boolean') throw new Error('AE import expected a boolean.'); return value; }
 function vector(value: unknown, dimensions?: number): readonly number[] {
 	const input = array(value, dimensions ?? 4), result: number[] = [];
@@ -111,7 +111,7 @@ function properties(input: unknown, warnings: string[], budget: { properties: nu
 function verifyGraph(plan: MotionAeImportPlan): void {
 	const all: Record<string, boolean> = {}, comps: Record<string, MotionAeImportComposition> = {}, footage: Record<string, boolean> = {};
 	const own = (map: object, key: string) => Object.prototype.hasOwnProperty.call(map, key);
-	function register(value: string): void { if (own(all, value)) throw new Error('AE import duplicate identity.'); all[value] = true; }
+	function register(value: string) { if (own(all, value)) throw new Error('AE import duplicate identity.'); all[value] = true; }
 	for (let index = 0; index < plan.footage.length; index++) { const item = plan.footage[index]; register(item.id); footage[item.id] = true; }
 	for (let index = 0; index < plan.compositions.length; index++) { const comp = plan.compositions[index]; register(comp.id); comps[comp.id] = comp; }
 	for (let index = 0; index < plan.compositions.length; index++) {

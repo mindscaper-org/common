@@ -43,11 +43,11 @@ export function createFramescaperCaptureMetrics(
 	const byId = new Map(streams.map((stream) => [stream.streamId, stream]));
 	let latestSnapshot: readonly Readonly<CaptureStreamMetrics>[] | null = null;
 
-	function snapshot(): readonly Readonly<CaptureStreamMetrics>[] {
+	function snapshot() {
 		return latestSnapshot ??= Object.freeze(streams.map(streamSnapshot));
 	}
 
-	function streamSnapshot(stream: MutableCaptureStreamMetrics): Readonly<CaptureStreamMetrics> {
+	function streamSnapshot(stream: MutableCaptureStreamMetrics) {
 		return stream.snapshot ??= metricSnapshot(stream);
 	}
 
@@ -221,7 +221,7 @@ function measuredConfidence(
 	return value;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()
 		|| value.length > 256 || /[\u0000-\u001f\u007f]/u.test(value)) {
 		throw new TypeError(`${name} is invalid.`);
@@ -229,12 +229,12 @@ function stableId(value: unknown, name: string): string {
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
@@ -246,7 +246,7 @@ function nonNegativeFinite(value: unknown, name: string): number {
 	return value;
 }
 
-function exactSum(left: number, right: number, name: string): number {
+function exactSum(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe range.`);
 	return result;

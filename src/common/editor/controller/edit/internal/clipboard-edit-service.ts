@@ -176,12 +176,12 @@ export function createClipboardEditService(
 		disjoinLabeledRegions,
 	});
 
-	function setSessionClipboard(descriptor: AudioEditorClipboard): AudioEditorClipboard {
+	function setSessionClipboard(descriptor: AudioEditorClipboard) {
 		return prepareClipboardPublication(descriptor, false)();
 	}
 
 	/** Capture sources before deletion, publishing the clipboard after successful admission. */
-	function prepareSessionClipboard(descriptor: AudioEditorClipboard): () => AudioEditorClipboard {
+	function prepareSessionClipboard(descriptor: AudioEditorClipboard) {
 		return prepareClipboardPublication(descriptor, true);
 	}
 
@@ -407,11 +407,11 @@ export function createClipboardEditService(
 			.flatMap((track) => track.clipIds);
 	}
 
-	function prepareLinkedSplit(project: ClipboardEditProject, clipId: string, atFrame: number): SplitCommand {
+	function prepareLinkedSplit(project: ClipboardEditProject, clipId: string, atFrame: number) {
 		return prepareLegacyLinkedSplitCommand(project, clipId, atFrame, dependencies.createId) as SplitCommand;
 	}
 
-	function prepareSplit(clipId: string, atFrame: number): SplitCommand {
+	function prepareSplit(clipId: string, atFrame: number) {
 		return prepareLegacySplitCommand(clipId, atFrame, dependencies.createId) as SplitCommand;
 	}
 
@@ -433,12 +433,12 @@ export function createClipboardEditService(
 	}
 }
 
-function sameClipboardDescriptor(left: AudioEditorClipboard, right: AudioEditorClipboard): boolean {
+function sameClipboardDescriptor(left: AudioEditorClipboard, right: AudioEditorClipboard) {
 	if (left === right) return true;
 	try { return sameJsonRepresentation(left, right); }
 	catch { return false; }
 }
 
-function findClip(project: ClipboardEditProject, clipId: string | null | undefined): ClipboardEditClip | null {
+function findClip(project: ClipboardEditProject, clipId: string | null | undefined) {
 	return project.clips.find((clip) => clip.id === clipId) ?? null;
 }

@@ -82,6 +82,6 @@ export function audacityExportBlockRanges(variant: ExportVariant, channel: numbe
 	return ranges;
 }
 
-function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
+function equalBytes(left: Uint8Array, right: Uint8Array) {
 	return left.length === right.length && left.every((byte, index) => byte === right[index]);
 }

@@ -295,7 +295,7 @@ function rawEncodedPcm(payload: ArrayBuffer, pcmCrc32: number): EncodedPcm {
 	};
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	const reason = signal.reason;
 	if (reason !== undefined) throw reason;
@@ -304,13 +304,13 @@ function throwIfAborted(signal?: AbortSignal): void {
 	throw error;
 }
 
-function throwIfCodecCancelled(error: unknown, signal?: AbortSignal): void {
+function throwIfCodecCancelled(error: unknown, signal?: AbortSignal) {
 	const reason = signal?.aborted ? signal.reason : undefined;
 	if (reason !== undefined && Object.is(error, reason)) throw error;
 	if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') throw error;
 }
 
-function isRetryableCodecFailure(error: unknown): boolean {
+function isRetryableCodecFailure(error: unknown) {
 	return error instanceof WorkerRequestTimeoutError || error instanceof SourceReadConnectionError
 		|| wavPackBackendRetryability(error) === true;
 }
@@ -320,6 +320,6 @@ function errorCode(error: unknown): string | null {
 	return typeof error.code === 'string' ? error.code : null;
 }
 
-function exactBuffer(input: unknown): ArrayBuffer {
+function exactBuffer(input: unknown) {
 	return exactArrayBuffer(input) as ArrayBuffer;
 }

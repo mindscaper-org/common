@@ -169,14 +169,14 @@ function field(record: Readonly<Record<string, unknown>>, key: string, name: str
 	return readClosedDomainField(record, key, name);
 }
 
-function identifier(value: unknown, name: string): string {
+function identifier(value: unknown, name: string) {
 	if (typeof value !== 'string' || !IDENTIFIER.test(value)) {
 		throw new TypeError(`TTS script ${name} is invalid.`);
 	}
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !DIGEST.test(value)) {
 		throw new TypeError(`TTS script ${name} requires a lowercase SHA-256 digest.`);
 	}

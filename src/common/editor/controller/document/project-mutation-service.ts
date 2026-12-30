@@ -323,7 +323,7 @@ export function createProjectMutationService<
 		dependencies.publisher.publishProjectState();
 		return nextHistory.present;
 	}
-	function isSelectionOnly(command: AudioEditorCommand): boolean {
+	function isSelectionOnly(command: AudioEditorCommand) {
 		return command.type === 'selection/set' || command.type === 'batch' && command.commands.every(isSelectionOnly);
 	}
 
@@ -364,7 +364,7 @@ export function createProjectMutationService<
 		publishProjectChange(project.id, settling);
 	}
 
-	async function synchronizeVideoSources(options: ProjectChangedOptions): Promise<void> {
+	async function synchronizeVideoSources(options: ProjectChangedOptions) {
 		try {
 			await dependencies.synchronizeVideoSources?.(options);
 		} catch (error) {
@@ -397,7 +397,7 @@ export function createProjectMutationService<
 		if (publicationFailure) throw publicationFailure.error;
 	}
 
-	function scheduleAutosave(): boolean {
+	function scheduleAutosave() {
 		dependencies.lifetime.assertActive();
 		return dependencies.saves.scheduleAutosave();
 	}
@@ -429,7 +429,7 @@ export function createProjectMutationService<
 			pendingPlaybackProjects -= 1;
 		});
 
-		async function applyWhenCurrent(): Promise<void> {
+		async function applyWhenCurrent() {
 			try {
 				if (prepare) await dependencies.beginPlaybackCachePreparation(project, { waitForFresh: true });
 				await applyCurrent();
@@ -452,7 +452,7 @@ export function createProjectMutationService<
 		}
 	}
 
-	function playbackProjectPending(): boolean {
+	function playbackProjectPending() {
 		return pendingPlaybackProjects > 0 || dependencies.hasPendingPlaybackCachePreparation?.() === true;
 	}
 
@@ -464,7 +464,7 @@ export function createProjectMutationService<
 	 * shortened the timeline past the playhead is exactly that case. Where the
 	 * seek lands short, it is asked again once the restored document is loaded.
 	 */
-	function restorePlayhead(frame: number | undefined): void {
+	function restorePlayhead(frame: number | undefined) {
 		pendingPlayheadRestore = null;
 		if (frame === undefined || !dependencies.seekPlayhead) return;
 		const landed = dependencies.seekPlayhead(frame);
@@ -473,7 +473,7 @@ export function createProjectMutationService<
 	}
 
 	/** Ask again after the load, unless something else has moved the playhead since. */
-	function settlePlayheadRestore(): void {
+	function settlePlayheadRestore() {
 		const pending = pendingPlayheadRestore;
 		pendingPlayheadRestore = null;
 		if (!pending || !dependencies.seekPlayhead) return;
@@ -496,7 +496,7 @@ export function createProjectMutationService<
 		return { ...moment, playheadFrame: Math.round(frame) };
 	}
 
-	function assertWritable(): void {
+	function assertWritable() {
 		assertProjectActivationEditAllowed(dependencies.state);
 		dependencies.assertEditingAllowed();
 		if (dependencies.state.readOnly) throw createLocalizedError(Error, { projectReadOnly: dependencies.projectReadOnlyMessage }, 'projectReadOnly');

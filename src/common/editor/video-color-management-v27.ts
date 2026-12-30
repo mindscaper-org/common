@@ -281,7 +281,7 @@ export function applyPreparedManagedSdrGradeStackLinearChannelsV1(
 	const channel = (value: number, index: number): number => bounded(
 		value, 0, 1, `managed SDR RGBA channel ${index}`,
 	);
-	const decode = (value: number): number => (prepared.decoding === 'linear' ? value : decodeTransfer(
+	const decode = (value: number) => (prepared.decoding === 'linear' ? value : decodeTransfer(
 		prepared.limitedRange ? limitedToFull(value) : value, prepared.transfer,
 	));
 	let linear = [
@@ -417,7 +417,7 @@ function defaultGrade(): VideoColorGradeV1 {
 	});
 }
 
-function assertDefaultDisclosure(value: VideoSourceColorInterpretationV1): void {
+function assertDefaultDisclosure(value: VideoSourceColorInterpretationV1) {
 	if (value.provenance === 'default-still-srgb-full' && (
 		value.sourceKind !== 'still' || value.primaries !== 'srgb' || value.transfer !== 'srgb'
 		|| value.matrix !== 'rgb' || value.range !== 'full'
@@ -461,14 +461,14 @@ function rgbaTuple(value: unknown): LinearRgbaV1 {
 	)) as [number, number, number, number]);
 }
 
-function decodeTransfer(value: number, transfer: 'srgb' | 'bt709'): number {
+function decodeTransfer(value: number, transfer: 'srgb' | 'bt709') {
 	const channel = clamp(value);
 	if (transfer === 'srgb') return channel <= 0.04045
 		? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
 	return channel < 0.081 ? channel / 4.5 : ((channel + 0.099) / 1.099) ** (1 / 0.45);
 }
 
-function encodeOutput(value: number, output: VideoColorOutputSpaceV1): number {
+function encodeOutput(value: number, output: VideoColorOutputSpaceV1) {
 	if (output === 'linear-rec709-d65') return value;
 	if (output === 'srgb') return value <= 0.0031308
 		? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055;
@@ -477,7 +477,7 @@ function encodeOutput(value: number, output: VideoColorOutputSpaceV1): number {
 	throw new RangeError('The managed SDR output space is unsupported.');
 }
 
-function limitedToFull(value: number): number {
+function limitedToFull(value: number) {
 	return clamp((value - 16 / 255) / (219 / 255));
 }
 
@@ -498,7 +498,7 @@ function oneOf<const Values extends readonly string[]>(value: unknown, values: V
 	return value;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} must be a stable ID.`);
 	return value;
 }
@@ -516,10 +516,10 @@ function bounded(value: unknown, minimum: number, maximum: number, name: string)
 	return result;
 }
 
-function clamp(value: number): number {
+function clamp(value: number) {
 	return clampUnit(value);
 }
 
-function clampUnit(value: number): number {
+function clampUnit(value: number) {
 	return clampNumber(value, 0, 1);
 }

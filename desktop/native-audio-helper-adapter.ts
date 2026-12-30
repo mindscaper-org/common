@@ -145,7 +145,7 @@ class HelperBackendAdapter implements NativeAudioBackendAdapter {
 		const streamId = (this.#options.mintStreamId ?? (() => randomBytes(20).toString('hex')))()
 		if (!/^[a-f\d]{40}$/u.test(streamId)) throw new Error('The audio stream ID factory returned an invalid ID.')
 		const abort = new AbortController()
-		const forwardAbort = (): void => abort.abort()
+		const forwardAbort = () => abort.abort()
 		signal?.addEventListener('abort', forwardAbort, { once: true })
 		if (signal?.aborted === true) abort.abort()
 		const completion = this.#options.supervisor.runJob({
@@ -327,12 +327,12 @@ function normalizeConfiguredAnswer(record: Record<string, unknown>): ConfiguredA
 	})
 }
 
-function addListener(port: NativeMainMessagePort, listener: (event: unknown) => void): void {
+function addListener(port: NativeMainMessagePort, listener: (event: unknown) => void) {
 	if (port.on) port.on('message', listener)
 	else port.onmessage = (event) => listener(event)
 }
 
-function removeListener(port: NativeMainMessagePort, listener: (event: unknown) => void): void {
+function removeListener(port: NativeMainMessagePort, listener: (event: unknown) => void) {
 	if (port.off) port.off('message', listener)
 	else port.onmessage = null
 }
@@ -345,10 +345,10 @@ function refused(code: RefusalCode, detail: string): NativeAudioAdapterOpenOutco
 	return Object.freeze({ status: 'refused', code, detail })
 }
 
-function close(port: NativeMainMessagePort): void {
+function close(port: NativeMainMessagePort) {
 	try { port.close() } catch { /* already transferred or closed */ }
 }
 
-function describe(value: unknown): string {
+function describe(value: unknown) {
 	return (value instanceof Error ? value.message : String(value ?? 'The native audio helper failed.')).slice(0, 2_048)
 }

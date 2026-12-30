@@ -35,7 +35,7 @@ export function convertAudacityEnvelopeInterpolation(
 	if (output.length > 1 && output.at(-1)!.value === output.at(-2)!.value) output.pop();
 	return output;
 
-	function valueAt(frame: number): number {
+	function valueAt(frame: number) {
 		let low = 0, high = points.length;
 		while (low < high) {
 			const middle = Math.floor((low + high) / 2);
@@ -61,7 +61,7 @@ export function convertAudacityEnvelopeInterpolation(
 	}
 }
 
-function interpolate(left: number, right: number, fraction: number, logarithmic: boolean): number {
+function interpolate(left: number, right: number, fraction: number, logarithmic: boolean) {
 	if (fraction <= 0) return left;
 	if (fraction >= 1) return right;
 	return logarithmic

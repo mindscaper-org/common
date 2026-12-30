@@ -116,7 +116,7 @@ function record(value: unknown, name: string): DataRecord {
 	return value as DataRecord;
 }
 
-function nonEmptyString(value: unknown, name: string): string {
+function nonEmptyString(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
@@ -129,7 +129,7 @@ function rationalRate(value: unknown, name: string): RationalRate {
 	};
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const value = left + right;
 	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return value;

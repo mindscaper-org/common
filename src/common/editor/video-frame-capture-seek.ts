@@ -19,7 +19,7 @@ const PRESENTATION_RETRY_DELAY_MS = 75;
 /** A seek and its submitted frame may be delivered in either event order. */
 export function seekVideoFrameForCapture(video: CaptureVideo, timestamp: number, options: CaptureSeekOptions): Promise<void> {
 	const { signal } = options;
-	const aborted = (): DOMException => new DOMException('The operation was aborted.', 'AbortError');
+	const aborted = () => new DOMException('The operation was aborted.', 'AbortError');
 	if (signal?.aborted) return Promise.reject(aborted());
 	return new Promise((resolve, reject) => {
 		let settled = false;
@@ -41,7 +41,7 @@ export function seekVideoFrameForCapture(video: CaptureVideo, timestamp: number,
 			if (callbackId !== undefined) video.cancelVideoFrameCallback?.(callbackId);
 			if (error) reject(error); else resolve();
 		};
-		const onSeeked = (): void => {
+		const onSeeked = () => {
 			seeked = true;
 			finish();
 			// A drained paused seek may never submit another callback after a rejected early one.
@@ -49,8 +49,8 @@ export function seekVideoFrameForCapture(video: CaptureVideo, timestamp: number,
 				retryTimer = globalThis.setTimeout(retry, PRESENTATION_RETRY_DELAY_MS);
 			}
 		};
-		const onError = (): void => { finish(new Error('The browser could not seek this video.')); };
-		const onAbort = (): void => { finish(aborted()); };
+		const onError = () => { finish(new Error('The browser could not seek this video.')); };
+		const onAbort = () => { finish(aborted()); };
 		const onFrame: VideoFrameRequestCallback = (_now, metadata) => {
 			callbackId = undefined;
 			// A submission must be fresh in its own window. A queued picture
@@ -64,7 +64,7 @@ export function seekVideoFrameForCapture(video: CaptureVideo, timestamp: number,
 			}
 			presented = true; finish();
 		};
-		const issueSeek = (target: number): void => {
+		const issueSeek = (target: number) => {
 			try {
 				callbackId = video.requestVideoFrameCallback?.(onFrame);
 				seekRequestedAt = clock.now();

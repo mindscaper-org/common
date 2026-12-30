@@ -155,7 +155,7 @@ export function createTakeCompService(
 		));
 	}
 
-	function prepareFlatten(groupId: string, operationId: string, outputId: string): PreparedTakeCompFlatten {
+	function prepareFlatten(groupId: string, operationId: string, outputId: string) {
 		return flattenPreparation(readableGroup(groupId), operationId, outputId);
 	}
 
@@ -238,18 +238,18 @@ function requireGroup(groups: readonly TakeCompDocumentGroup[], groupIdValue: st
 	return groups[index];
 }
 
-function groupIndex(groups: readonly TakeCompDocumentGroup[], groupId: string): number {
+function groupIndex(groups: readonly TakeCompDocumentGroup[], groupId: string) {
 	const index = groups.findIndex((candidate) => candidate.id === groupId);
 	if (index < 0) throw new ReferenceError(`Unknown take group: ${groupId}.`);
 	return index;
 }
 
-function assertTrackWritable(project: TakeCompProject, trackId: string): void {
+function assertTrackWritable(project: TakeCompProject, trackId: string) {
 	const track = project.tracks.find((candidate) => candidate.id === trackId);
 	if (!track) throw new ReferenceError(`Unknown take group track: ${trackId}.`);
 	if (track.locked === true) throw new RangeError(`Track ${trackId} is locked.`);
 }
 
-function commandObject(value: object): CommandObject {
+function commandObject(value: object) {
 	return value as CommandObject;
 }

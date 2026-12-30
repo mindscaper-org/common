@@ -223,7 +223,7 @@ export function createDerivedSourceService(
 
 	async function rollbackDerivedSources(
 		records: readonly Pick<DerivedSourceRecord, 'source'>[],
-	): Promise<void> {
+	) {
 		const cleanupErrors: unknown[] = [];
 		for (const { source } of records) {
 			try {
@@ -240,7 +240,7 @@ export function createDerivedSourceService(
 		}
 	}
 
-	async function discardSource(sourceId: string): Promise<void> {
+	async function discardSource(sourceId: string) {
 		await dependencies.retireSourceChunkProvider(sourceId);
 		dependencies.sourceBuffers.delete(sourceId);
 		dependencies.sourcePeaks.delete(sourceId);
@@ -249,12 +249,12 @@ export function createDerivedSourceService(
 		await dependencies.store.deleteSource(sourceId);
 	}
 
-	function assertOwned(token: EditorProjectToken): void {
+	function assertOwned(token: EditorProjectToken) {
 		dependencies.lifetime.assertActive();
 		dependencies.assertProject(token);
 	}
 
-	function assertChannels(channels: readonly Float32Array[]): void {
+	function assertChannels(channels: readonly Float32Array[]) {
 		if (!channels.length || !channels[0]?.length
 			|| channels.some((channel) => channel.length !== channels[0].length)) {
 			throw createLocalizedError(Error, dependencies.copy, 'effectInvalidAudio');

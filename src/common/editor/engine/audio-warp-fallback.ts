@@ -353,7 +353,7 @@ function exactTailFrames(
 	trackId: unknown,
 	includeMaster: unknown,
 	respectMuteSolo: unknown,
-): number {
+) {
 	if (!engine.project || !includeTail) return 0;
 	if (isFiniteNumber(includeTail)) {
 		return Math.round(clamp(includeTail, 0, MAX_EFFECT_TAIL_SECONDS) * engine.sampleRate);
@@ -370,7 +370,7 @@ function exactGraphLatencyFrames(
 	engine: EngineRuntimeHost,
 	trackId: unknown,
 	includeMaster: boolean,
-): number {
+) {
 	return projectGraphLatencyFrames(engine.project, {
 		trackId,
 		includeMaster,
@@ -389,7 +389,7 @@ function matchesWindow(
 	project: EngineProject,
 	authorityFingerprint: string,
 	range: Readonly<ExactWindowGeometry>,
-): boolean {
+) {
 	return value?.project === project
 		&& value.authorityFingerprint === authorityFingerprint
 		&& value.startFrame === range.startFrame
@@ -400,7 +400,7 @@ function assertProjectAuthority(
 	engine: EngineRuntimeHost,
 	project: EngineProject,
 	authorityFingerprint: string,
-): void {
+) {
 	if (engine.project !== project
 		|| audioWarpPlaybackAuthorityFingerprint(engine.project) !== authorityFingerprint) {
 		throw new Error('The audio warp project changed during exact PCM rendering.');
@@ -411,7 +411,7 @@ function assertPlanarGeometry(
 	channels: readonly Float32Array[],
 	channelCount: number,
 	frameCount: number,
-): void {
+) {
 	if (channels.length !== channelCount || frameCount < 1
 		|| channels.some((channel) => !(channel instanceof Float32Array)
 			|| channel.length !== frameCount)) {
@@ -440,29 +440,29 @@ function canonicalJson(value: unknown): string {
 	return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`).join(',')}}`;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function safeInteger(value: unknown, name: string): number {
+function safeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function numberOption(value: unknown): number | undefined {
+function numberOption(value: unknown) {
 	return typeof value === 'number' ? value : undefined;
 }
 
-function nullableNumberOption(value: unknown): number | null | undefined {
+function nullableNumberOption(value: unknown) {
 	return value === null || typeof value === 'number' ? value : undefined;
 }
 
-function booleanOption(value: unknown): boolean | undefined {
+function booleanOption(value: unknown) {
 	return booleanOr(value, undefined);
 }
 
-function boundedChunkFrames(value: unknown): number {
+function boundedChunkFrames(value: unknown) {
 	const frames = positiveSafeInteger(value, 'Exact audio warp chunk size');
 	if (frames < AUDIO_WARP_EXACT_MIN_CHUNK_FRAMES || frames > AUDIO_WARP_EXACT_MAX_CHUNK_FRAMES) {
 		throw new RangeError(`Exact audio warp chunk size must be between ${AUDIO_WARP_EXACT_MIN_CHUNK_FRAMES} and ${AUDIO_WARP_EXACT_MAX_CHUNK_FRAMES} frames.`);
@@ -470,7 +470,7 @@ function boundedChunkFrames(value: unknown): number {
 	return frames;
 }
 
-function abortSignalOption(value: unknown): AbortSignal | null {
+function abortSignalOption(value: unknown) {
 	return value && typeof value === 'object' && 'aborted' in value
 		&& typeof (value as AbortSignal).addEventListener === 'function'
 		? value as AbortSignal

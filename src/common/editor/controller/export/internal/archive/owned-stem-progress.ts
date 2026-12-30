@@ -24,7 +24,7 @@ export function createMonotonicStemPresentation(ports: StemPresentationPorts): S
 export function createOwnedStemProgress(ports: StemPresentationPorts, signal: AbortSignal) {
 	const owner = new AbortController(); let active = true; let start = 0; let end = 1; let last = 0;
 	let label = ''; let localization: LocalizedPresentationMessage | undefined; let cancel: (() => void) | null = null;
-	const abort = (): void => { owner.abort(signal.reason); cancel?.(); };
+	const abort = () => { owner.abort(signal.reason); cancel?.(); };
 	signal.addEventListener('abort', abort, { once: true }); if (signal.aborted) abort();
 	const isCurrent = (): boolean => { if (!active || owner.signal.aborted) return false; try { ports.assertCurrent(); return true; } catch { return false; } };
 	const absolute = (value: number): boolean => {

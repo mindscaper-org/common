@@ -113,7 +113,7 @@ export function createTakeCycleRoutedCaptureService(
 		}
 	}
 
-	function stop(options: TakeCycleRecordingOptions = {}): Promise<TakeCycleRoutedCaptureResult> {
+	function stop(options: TakeCycleRecordingOptions = {}) {
 		return stopCapture(options, null);
 	}
 	function stopCapture(
@@ -336,7 +336,7 @@ export function createTakeCycleRoutedCaptureService(
 		return source.tail;
 	}
 
-	function enqueueSourceFailure(capture: ActiveCapture, source: LiveSource, error: unknown): void {
+	function enqueueSourceFailure(capture: ActiveCapture, source: LiveSource, error: unknown) {
 		if (!source.accepting) return;
 		const stale = captureCurrentError(capture);
 		if (stale) {
@@ -359,7 +359,7 @@ export function createTakeCycleRoutedCaptureService(
 		capture: ActiveCapture,
 		source: LiveSource,
 		chunkValue: RecordingCaptureChunk,
-	): Promise<void> {
+	) {
 		assertCaptureCurrent(capture);
 		const chunk = normalizeTakeCycleRoutedChunk(chunkValue, source.channelCount, source.expectedFrameStart);
 		source.expectedFrameStart = chunk.frameStart + chunk.frames;
@@ -437,7 +437,7 @@ export function createTakeCycleRoutedCaptureService(
 		return result;
 	}
 
-	async function rollbackCapture(capture: ActiveCapture, reason: unknown): Promise<void> {
+	async function rollbackCapture(capture: ActiveCapture, reason: unknown) {
 		pauseTransport();
 		capture.cleanupLifetime();
 		await stopTakeCycleCaptureSources(capture.sources, reportError);
@@ -446,7 +446,7 @@ export function createTakeCycleRoutedCaptureService(
 		for (const lane of capture.lanes) await failLane(lane, reason);
 	}
 
-	function rollbackCaptureOnce(capture: ActiveCapture, reason: unknown): Promise<void> {
+	function rollbackCaptureOnce(capture: ActiveCapture, reason: unknown) {
 		capture.abortReason ??= reason;
 		capture.abortPromise ??= rollbackCapture(capture, capture.abortReason);
 		return capture.abortPromise;
@@ -465,7 +465,7 @@ export function createTakeCycleRoutedCaptureService(
 		return stopPromise;
 	}
 
-	function scheduleStaleAbort(capture: ActiveCapture, reason: unknown): void {
+	function scheduleStaleAbort(capture: ActiveCapture, reason: unknown) {
 		capture.abortReason ??= reason;
 		queueMicrotask(() => {
 			if (capture.abortPromise) return;
@@ -478,7 +478,7 @@ export function createTakeCycleRoutedCaptureService(
 		});
 	}
 
-	function assertCaptureCurrent(capture: ActiveCapture): void {
+	function assertCaptureCurrent(capture: ActiveCapture) {
 		if (capture.abortReason) throw capture.abortReason;
 		assertScopeCurrent(capture.scope, capture.projectId);
 	}
@@ -515,18 +515,18 @@ export function createTakeCycleRoutedCaptureService(
 		}
 	}
 
-	function assertScopeCurrent(scope: RecordingStartScope, projectId: string): void {
+	function assertScopeCurrent(scope: RecordingStartScope, projectId: string) {
 		scope.assertCurrent();
 		if (scope.projectId !== projectId || runtime.getProject().id !== projectId) {
 			throw takeCycleRoutedStaleProjectError();
 		}
 	}
 
-	function pauseTransport(): void {
+	function pauseTransport() {
 		pauseTakeCycleCaptureTransport(() => runtime.engine.pause(), reportError);
 	}
 
-	function releaseInputs(): void {
+	function releaseInputs() {
 		if (!inputsOwned) return;
 		inputsOwned = false;
 		try {
@@ -536,10 +536,10 @@ export function createTakeCycleRoutedCaptureService(
 		}
 	}
 
-	function reportError(error: unknown): void {
+	function reportError(error: unknown) {
 		reportTakeCycleCaptureError(error, runtime.handleError);
 	}
 }
-function isCapturingLane(lane: LiveLane): boolean {
+function isCapturingLane(lane: LiveLane) {
 	return lane.status === 'capturing' && lane.capture !== null && lane.pcm !== null;
 }

@@ -333,7 +333,7 @@ export class SourceReadRepository {
 	}
 }
 
-function missingSourceError(expected?: StorageRecord): Error {
+function missingSourceError(expected?: StorageRecord) {
 	return expected ? sourceGenerationChangedError() : new Error('The requested audio source could not be found.');
 }
 
@@ -354,7 +354,7 @@ async function failOpenedSession(
 	throw error;
 }
 
-function nonNegativeInteger(value: unknown, fallback: number): number {
+function nonNegativeInteger(value: unknown, fallback: number) {
 	const number = Number(value);
 	return Number.isFinite(number) && number >= 0 ? Math.floor(number) : fallback;
 }

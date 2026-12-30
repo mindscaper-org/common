@@ -62,6 +62,6 @@ export function isolatedRendererSecurityHeaders(html = ''): Readonly<Record<stri
 	});
 }
 
-function rejected(status: number): Response {
+function rejected(status: number) {
 	return new Response('Request rejected', { status, headers: isolatedRendererSecurityHeaders() });
 }

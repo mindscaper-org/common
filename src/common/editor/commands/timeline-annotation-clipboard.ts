@@ -267,7 +267,7 @@ function assertFreshMap(
 	sourceIds: readonly string[],
 	existingIds: ReadonlySet<string>,
 	name: string,
-): void {
+) {
 	const values = new Set<string>();
 	for (const sourceId of sourceIds) {
 		const targetId = map[sourceId];
@@ -340,14 +340,14 @@ function pastedAnnotation(
 	};
 }
 
-function scaledOffsetPosition(base: number, offset: number, inputRate: number, outputRate: number, allowNegative = false): number {
+function scaledOffsetPosition(base: number, offset: number, inputRate: number, outputRate: number, allowNegative = false) {
 	const scaled = scaleSampleFrame(offset, inputRate, outputRate, 'point');
 	const result = base + scaled;
 	if (!Number.isSafeInteger(result) || !allowNegative && result < 0) throw new RangeError('A pasted annotation resolves outside the sample timeline.');
 	return result;
 }
 
-function positiveSampleRegionEnd(startFrame: number, scaledEndFrame: number): number {
+function positiveSampleRegionEnd(startFrame: number, scaledEndFrame: number) {
 	if (scaledEndFrame > startFrame) return scaledEndFrame;
 	if (startFrame === Number.MAX_SAFE_INTEGER) {
 		throw new RangeError('The minimum pasted annotation region resolves outside the sample timeline.');
@@ -436,7 +436,7 @@ function collectionContext(project: MutableClipboardAnnotationProject) {
 	};
 }
 
-function projectRecord(value: unknown): ClipboardAnnotationProject {
+function projectRecord(value: unknown) {
 	return dataRecord(value, 'project') as ClipboardAnnotationProject;
 }
 
@@ -456,7 +456,7 @@ function canonicalIdArray(value: readonly unknown[], name: string): string[] {
 	});
 }
 
-function canonicalId(value: unknown, name: string): string {
+function canonicalId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()) throw new TypeError(`${name} must be a canonical non-empty string.`);
 	return value;
 }

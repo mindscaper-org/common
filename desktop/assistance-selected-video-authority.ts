@@ -116,12 +116,12 @@ function exactRecord<const Key extends string>(
 	return row as Record<Key, unknown>;
 }
 
-function identifier(value: unknown, label: string): string {
+function identifier(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}

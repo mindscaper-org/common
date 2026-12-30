@@ -57,6 +57,6 @@ function captureBinding(original: unknown, photoIdValue: unknown, revision: unkn
 		},
 	};
 }
-function stableId(value: unknown): string {
+function stableId(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Repair authoring requires a stable Photo/spot ID.'); return value;
 }

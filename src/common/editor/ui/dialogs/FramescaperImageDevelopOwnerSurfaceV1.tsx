@@ -212,7 +212,7 @@ function retire(scope: Scope): Promise<void> {
 	})().then(resolve, reject);
 	return scope.closing;
 }
-function diagnostic(value: unknown, fallback: string): string {
+function diagnostic(value: unknown, fallback: string) {
 	try { const descriptor = value && typeof value === 'object' ? Object.getOwnPropertyDescriptor(value, 'message') : undefined;
 		return descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string' ? descriptor.value.slice(0, 2048) : fallback;
 	} catch { return fallback; }

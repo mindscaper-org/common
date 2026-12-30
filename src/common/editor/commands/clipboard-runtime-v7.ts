@@ -30,6 +30,6 @@ export function pasteClipboardV7(project: Parameters<typeof CURRENT.pasteClipboa
 	assertCurrent(project);
 	CURRENT.pasteClipboard(project, command);
 }
-function assertCurrent(project: unknown): void {
+function assertCurrent(project: unknown) {
 	if (!isFrameResourceCommandProjectV2(project)) throw new TypeError('A fully admitted current Frame clipboard projection is required.');
 }

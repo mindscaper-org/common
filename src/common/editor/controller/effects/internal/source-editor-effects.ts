@@ -45,7 +45,7 @@ export function createSourceEditorEffects<Buffer extends AudioBufferLike>(depend
 		return { ...previous, sourceId: rewrite.sourceId, sourceFrameCount: rewrite.frameCount,
 			startFrame, endFrame: Math.max(startFrame + 1, Math.min(rewrite.frameCount, mapped(previous.endFrame))) };
 	}
-	function setSourceSelection(request: SourceEditorSelection | null): void {
+	function setSourceSelection(request: SourceEditorSelection | null) {
 		if (request === null) selection = null;
 		else {
 			const project = dependencies.getProject();
@@ -206,7 +206,7 @@ export function createSourceEditorEffects<Buffer extends AudioBufferLike>(depend
 		const current = target();
 		return current?.sourceSampleRate ? current.durationFrames / current.sourceSampleRate : null;
 	}
-	function readSourceSelectionSampleRate(): number | null { return target()?.sourceSampleRate ?? null; }
+	function readSourceSelectionSampleRate() { return target()?.sourceSampleRate ?? null; }
 	return Object.freeze({ setSourceSelection, stageSourceSelectionClockRewrite, readSourceSelection, target, readSourceSelectionDuration, readSourceSelectionSampleRate, loadSourceAudio, loadSourceAudioWindow, renderRange, expandResult });
 }
 

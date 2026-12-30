@@ -101,7 +101,7 @@ function assertResultIdentity(
 	}>,
 	plan: ResultPlanIdentity,
 	errors: VideoExportResultErrorText,
-): void {
+) {
 	if (!Number.isSafeInteger(encoded.byteLength) || encoded.byteLength < 0
 		|| encoded.format !== plan.format || encoded.extension !== `.${plan.extension}`
 		|| encoded.mimeType !== plan.mimeType) {

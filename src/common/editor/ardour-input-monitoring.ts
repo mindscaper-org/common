@@ -19,6 +19,6 @@ export function isArdourEmptyInputMonitor(route: XmlElement, playlistsById: Read
 		|| (node.attributes['automation-id'] === 'monitor' && hasActiveAutomation(node)));
 }
 
-function hasActiveAutomation(node: XmlElement): boolean {
+function hasActiveAutomation(node: XmlElement) {
 	return node.name === 'AutomationList' && !['Off', '0'].includes(node.attributes.state ?? '') && Boolean(childElement(node, 'events')?.text.trim());
 }

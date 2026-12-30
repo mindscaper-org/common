@@ -129,7 +129,7 @@ function overlapsWindow(
 	windowEnd: number,
 	transcriptRate: number,
 	video: LocalAssistanceGuidedHighlightVideoSignalsV1,
-): boolean {
+) {
 	const start = timelineStartFrame(segment.startFrame, transcriptRate, video);
 	const end = timelineEndFrame(segment.endFrame, transcriptRate, video);
 	return Math.max(start, windowStart) < Math.min(end, windowEnd);
@@ -142,7 +142,7 @@ function timelineStartFrame(
 	frame: number,
 	transcriptRate: number,
 	video: LocalAssistanceGuidedHighlightVideoSignalsV1,
-): number {
+) {
 	return timelineFrame(scaleSampleFrame(frame, transcriptRate, video.sampleRate, 'enclosingStart'), video);
 }
 
@@ -150,14 +150,14 @@ function timelineEndFrame(
 	frame: number,
 	transcriptRate: number,
 	video: LocalAssistanceGuidedHighlightVideoSignalsV1,
-): number {
+) {
 	return timelineFrame(scaleSampleFrame(frame, transcriptRate, video.sampleRate, 'enclosingEnd'), video);
 }
 
 function timelineFrame(
 	relative: bigint | number,
 	video: LocalAssistanceGuidedHighlightVideoSignalsV1,
-): number {
+) {
 	const result = video.selectionStartFrame + Number(relative);
 	if (!Number.isSafeInteger(result)) throw new RangeError('Highlight transcript timing overflowed.');
 	return result;
@@ -176,20 +176,20 @@ function videoSignals(
 	return value;
 }
 
-function stableId(value: unknown, label: string): string {
+function stableId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) {
 		throw new TypeError(`The highlight ${label} ID is invalid.`);
 	}
 	return value;
 }
 
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The highlight ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function quantize(value: number): number {
+function quantize(value: number) {
 	return Math.round(value * 1_000_000) / 1_000_000;
 }

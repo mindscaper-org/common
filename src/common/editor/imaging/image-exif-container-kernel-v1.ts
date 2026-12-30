@@ -233,7 +233,7 @@ async function copy(source: Uint8Array, output: Uint8Array, at: number, current:
 	}
 }
 function yieldTask(): Promise<void> { return new Promise(resolve => { setTimeout(resolve, 0); }); }
-function positive(value: unknown, maximum: number): number {
+function positive(value: unknown, maximum: number) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > maximum) throw new RangeError('Image container option exceeds its integer byte/geometry limits.'); return value;
 }
 function refuse(): never { throw new RangeError('Fresh image container markers, profile, geometry or checksum are invalid.'); }

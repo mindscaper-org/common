@@ -314,7 +314,7 @@ function normalizeRecipe(value: unknown): Readonly<AssistanceTranscriptRecipeMet
 	});
 }
 
-function offsetTranscript(transcript: AssistanceTranscript, offset: number): AssistanceTranscript {
+function offsetTranscript(transcript: AssistanceTranscript, offset: number) {
 	return createAssistanceTranscript({
 		sourceId: transcript.sourceId,
 		sampleRate: transcript.sampleRate,
@@ -349,18 +349,18 @@ function boundedText(value: unknown, maximum: number, name: string): string {
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError(`${name} must be a lowercase SHA-256 digest.`);
 	}
 	return value;
 }
 
-function optionalDigest(value: unknown, name: string): string | null {
+function optionalDigest(value: unknown, name: string) {
 	return value === null ? null : digest(value, name);
 }
 
-function addFrame(frame: number, offset: number): number {
+function addFrame(frame: number, offset: number) {
 	const value = frame + offset;
 	if (!Number.isSafeInteger(value)) {
 		throw new RangeError('An assistance transcript frame exceeds the canonical source coordinate.');

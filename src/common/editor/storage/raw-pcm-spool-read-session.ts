@@ -54,10 +54,10 @@ export async function createRawPcmSpoolReadSession(values: GenerationValues, chu
 	} });
 }
 
-function assertReadable(record: RawPcmSpoolRecord): void {
+function assertReadable(record: RawPcmSpoolRecord) {
 	if (record.state === 'discarded' || record.state === 'deleting') throw new Error('Discarded raw PCM is not readable capture evidence.');
 }
-function checkedIndex(record: RawPcmSpoolRecord, value: number): number {
+function checkedIndex(record: RawPcmSpoolRecord, value: number) {
 	const index = normalizeRawPcmSpoolChunkIndex(value);
 	if (index >= record.chunkCount) throw new RangeError(`Raw PCM spool chunk ${index} is outside its prefix.`);
 	return index;

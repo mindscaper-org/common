@@ -49,7 +49,7 @@ export default function TakeCycleRecoveryDialog({
 		return () => { owner.active = false; };
 	}, [pending.projectId, pending.publicationGeneration, pending.recoveryToken, setError]);
 	if (productId !== 'soundscaper') return null;
-	const perform = (decision: 'recover' | 'discard'): void => {
+	const perform = (decision: 'recover' | 'discard') => {
 		const owner = lifetime.current;
 		setPendingAction(decision);
 		setError('');

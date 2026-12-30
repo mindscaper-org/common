@@ -24,7 +24,7 @@ export function readMotionAePngHeader(bytes: string, byteLength: number, index: 
 	const signature = [137, 80, 78, 71, 13, 10, 26, 10];
 	if (bytes.length !== 33) throw new Error('AE fallback requires a complete PNG header.');
 	for (let offset = 0; offset < signature.length; offset++) if (bytes.charCodeAt(offset) !== signature[offset]) throw new Error('Selected AE output template did not produce PNG files.');
-	function uint32(offset: number): number { let result = 0; for (let part = 0; part < 4; part++) { const value = bytes.charCodeAt(offset + part); if (value > 255) throw new Error('PNG binary read changed.'); result = result * 256 + value; } return result; }
+	function uint32(offset: number) { let result = 0; for (let part = 0; part < 4; part++) { const value = bytes.charCodeAt(offset + part); if (value > 255) throw new Error('PNG binary read changed.'); result = result * 256 + value; } return result; }
 	if (uint32(8) !== 13 || bytes.slice(12, 16) !== 'IHDR' || bytes.charCodeAt(26) !== 0 || bytes.charCodeAt(27) !== 0 || bytes.charCodeAt(28) > 1) throw new Error('AE fallback PNG header is unsupported.');
 	return { index, byteLength, width: uint32(16), height: uint32(20), bitDepth: bytes.charCodeAt(24), alphaChannels: bytes.charCodeAt(25) === 4 || bytes.charCodeAt(25) === 6 };
 }
@@ -39,7 +39,7 @@ export function renderMotionAeInstalledComposition(composition: MotionAeRenderCo
 			const directory = new Folder(`${mediaDirectory}/render-stage`);
 			if (directory.exists || !directory.create()) throw new Error('Could not create a fresh AE render staging folder.'); register(directory);
 			const item = queue.items.add(nativeComposition), files: RenderFile[] = [];
-			function collect(): void {
+			function collect() {
 				const entries = directory.getFiles(); if (entries.length > 256) throw new Error('AE output file count exceeded its frame budget.');
 				for (let index = 0; index < entries.length; index++) {
 					const entry = entries[index];

@@ -63,12 +63,12 @@ export function throwIfNativeImageSequenceAborted(signal: AbortSignal): void {
 	if (signal.aborted) throw signal.reason ?? new DOMException('Operation was cancelled.', 'AbortError');
 }
 
-function safeAdd(left: number, right: number): number {
+function safeAdd(left: number, right: number) {
 	if (!Number.isSafeInteger(left) || !Number.isSafeInteger(right) || left < 0 || right < 0
 		|| left > Number.MAX_SAFE_INTEGER - right) throw new RangeError('Native image-sequence byte accounting overflowed.');
 	return left + right;
 }
-function safeProduct(...values: number[]): number {
+function safeProduct(...values: number[]) {
 	return values.reduce((total, value) => {
 		if (!isSafeIntegerInRange(value, 0) || (value && total > Number.MAX_SAFE_INTEGER / value)) {
 			throw new RangeError('Native image-sequence byte accounting overflowed.');
@@ -76,11 +76,11 @@ function safeProduct(...values: number[]): number {
 		return total * value;
 	}, 1);
 }
-function safeBigInt(value: bigint, label: string): number {
+function safeBigInt(value: bigint, label: string) {
 	if (value > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError(`Native image-sequence ${label} is too large.`);
 	return Number(value);
 }
-function safeSignedBigInt(value: bigint, label: string): number {
+function safeSignedBigInt(value: bigint, label: string) {
 	if (value < BigInt(Number.MIN_SAFE_INTEGER) || value > BigInt(Number.MAX_SAFE_INTEGER)) {
 		throw new RangeError(`Native image-sequence ${label} is too large.`);
 	}

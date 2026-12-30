@@ -33,7 +33,7 @@ export function openHelperOwnedVendorWindow(options: Readonly<{
 	});
 }
 
-function vendorWindowCapability(value: unknown): string {
+function vendorWindowCapability(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value)) {
 		throw new HelperContractViolationError('unsafe-grant',
 			'The plug-in helper returned no bounded vendor-window capability.');

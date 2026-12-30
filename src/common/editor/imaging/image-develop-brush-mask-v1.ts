@@ -74,7 +74,7 @@ export function prepareVideoMaskMatteBrushInputsV1(value: unknown, width: number
 	return Object.freeze({ graph, references, retainedStorageKeys: Object.freeze(retainedStorageKeys), peakWorkingBytes });
 }
 
-function admitGraph(graph: Readonly<VideoMaskMatteGraphV1>): void {
+function admitGraph(graph: Readonly<VideoMaskMatteGraphV1>) {
 	for (const input of graph.inputs) normalizeBrushMaskResourceReferenceV1(input.sourceRef);
 	for (const node of graph.nodes) if (node.kind === 'raster' && node.channel !== 'alpha') {
 		throw new RangeError('Brush mask resources admit only alpha-channel coverage.');
@@ -95,7 +95,7 @@ function collectReferences(graphs: readonly Readonly<VideoMaskMatteGraphV1>[]): 
 }
 function reachableStorageKeys(graph: Readonly<VideoMaskMatteGraphV1>): Set<string> {
 	const nodes = new Map(graph.nodes.map(node => [node.id, node])), seen = new Set<string>(), keys = new Set<string>();
-	const visit = (id: string): void => {
+	const visit = (id: string) => {
 		if (seen.has(id)) return; seen.add(id); const node = nodes.get(id)!;
 		if (node.kind === 'raster' || node.kind === 'alpha') keys.add(graph.inputs.find(input => input.name === node.inputName)!.sourceRef);
 		else if (node.kind === 'feather' || node.kind === 'invert') visit(node.inputNodeId);
@@ -113,7 +113,7 @@ function resourceWorkingBytes(references: readonly Readonly<BrushMaskResourceRef
 	// extracted alpha too. Two live SHA outputs are charged independently.
 	return alpha + largestBody * 4n + (references.length ? 64n : 0n);
 }
-function admitPeak(bytes: bigint): number {
+function admitPeak(bytes: bigint) {
 	if (bytes > BigInt(IMAGE_DEVELOP_MASK_WORKING_LIMIT_V1)) throw new RangeError('Brush mask coverage exceeds its 64 MiB working budget.');
 	return Number(bytes);
 }

@@ -146,7 +146,7 @@ function chunkGeometry(
 	return { chunkBytes, endFrame, frameBytes };
 }
 
-function byteRangesOverlap(first: Uint8Array, second: Uint8Array): boolean {
+function byteRangesOverlap(first: Uint8Array, second: Uint8Array) {
 	return first.buffer === second.buffer
 		&& first.byteOffset < second.byteOffset + second.byteLength
 		&& second.byteOffset < first.byteOffset + first.byteLength;

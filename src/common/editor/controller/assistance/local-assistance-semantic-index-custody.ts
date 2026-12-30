@@ -131,7 +131,7 @@ function usesProjectTimelineClock(bundle: ReviewedAssistanceSemanticDerivativeBu
 	return source?.sampleRate === undefined || source.sampleRate === sampleRate;
 }
 
-function newestFirst(left: Candidate, right: Candidate): number {
+function newestFirst(left: Candidate, right: Candidate) {
 	return Date.parse(right.record.committedAt) - Date.parse(left.record.committedAt)
 		|| compareCodeUnits(right.record.identitySha256, left.record.identitySha256);
 }

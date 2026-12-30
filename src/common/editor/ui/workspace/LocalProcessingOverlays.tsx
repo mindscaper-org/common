@@ -34,7 +34,7 @@ export default function LocalProcessingOverlays({ activeSurface, fileService, ca
 }) {
 	if (!fileService.isDesktop) return null;
 	const request = assistanceDialogRequest(activeSurface);
-	const close = (): void => setActiveSurface(null);
+	const close = () => setActiveSurface(null);
 	const title = request?.mode === 'task' ? assistanceTaskLabel(request.workflowId, copy)
 		: activeSurface === 'text-to-speech' ? copy['ui.textToSpeech.title'] || 'Text to Speech'
 			: request ? copy.advancedLocalProcessing || 'Advanced Local Processing'

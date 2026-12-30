@@ -9,8 +9,8 @@ export type SpectrumView = Readonly<Record<Axis, Range>>;
 export type ReadSpectrumDb = (index: number) => number;
 export const DEFAULT_SPECTRUM_VIEW: SpectrumView = { frequency: [0, 1], level: [0, 1] };
 
-const clamp = (value: number, min: number, max: number): number => clampNumber(value, min, max);
-const width = ([start, end]: Range): number => end - start;
+const clamp = (value: number, min: number, max: number) => clampNumber(value, min, max);
+const width = ([start, end]: Range) => end - start;
 
 function fit(start: number, span: number): Range {
 	const left = clamp(start, 0, 1 - span);

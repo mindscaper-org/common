@@ -65,7 +65,7 @@ export async function writeLinearChromaticAberrationV1(plan: PreparedLinearChrom
 	check();
 }
 
-function sample(source: Float32Array<ArrayBuffer>, channel: 0 | 2, width: number, height: number, taps: ImageChromaticAberrationTapsV1): number {
+function sample(source: Float32Array<ArrayBuffer>, channel: 0 | 2, width: number, height: number, taps: ImageChromaticAberrationTapsV1) {
 	let value = 0, alpha = 0;
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
 		const sx = taps.x + dx * taps.stepX, sy = taps.y + dy * taps.stepY;
@@ -77,7 +77,7 @@ function sample(source: Float32Array<ArrayBuffer>, channel: 0 | 2, width: number
 }
 
 function samplePair(source: Float32Array<ArrayBuffer>, width: number, height: number, taps: ImageChromaticAberrationTapsV1,
-	result: { red: number; blue: number }): void {
+	result: { red: number; blue: number }) {
 	let red = 0, blue = 0, alpha = 0;
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
 		const sx = taps.x + dx * taps.stepX, sy = taps.y + dy * taps.stepY;

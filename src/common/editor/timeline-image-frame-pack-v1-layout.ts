@@ -276,7 +276,7 @@ function timingModeFromCode(value: number): FramescaperImageTimingModeV1 {
 	throw new FramescaperImageFramePackV1Error('The image frame-pack timing mode is unsupported.');
 }
 
-function safeUnsigned(value: bigint, name: string): number {
+function safeUnsigned(value: bigint, name: string) {
 	if (value > BigInt(Number.MAX_SAFE_INTEGER)) {
 		throw new FramescaperImageFramePackV1Error(`The image ${name} exceeds exact integer arithmetic.`);
 	}

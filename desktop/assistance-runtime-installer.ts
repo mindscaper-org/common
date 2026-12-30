@@ -46,7 +46,7 @@ interface ActiveRuntimeInstall {
 	readonly progress: Map<symbol, (progress: AssistanceRuntimeInstallProgress) => void>;
 }
 
-function absoluteRoot(value: string): string {
+function absoluteRoot(value: string) {
 	if (typeof value !== 'string' || !isAbsolute(value) || value.includes('\0')
 		|| resolve(value) !== value) {
 		throw new TypeError('The assistance runtime install root must be an absolute canonical path.');
@@ -54,7 +54,7 @@ function absoluteRoot(value: string): string {
 	return value;
 }
 
-function noEntry(error: unknown): boolean {
+function noEntry(error: unknown) {
 	return isObjectValue(error) && 'code' in error
 		&& error.code === 'ENOENT';
 }
@@ -76,7 +76,7 @@ async function exactClosure(
 		const discovered: string[] = [];
 		const maximumDirectoryDepth = bundle.files.reduce((maximum, file) =>
 			Math.max(maximum, file.path.split('/').length - 1), 0);
-		async function walk(directory: string, depth: number): Promise<void> {
+		async function walk(directory: string, depth: number) {
 			if (depth > maximumDirectoryDepth) throw new Error('The runtime directory is too deep.');
 			for (const item of await readdir(resolve(root, directory), { withFileTypes: true })) {
 				signal?.throwIfAborted();
@@ -176,7 +176,7 @@ export function createAssistanceRuntimeInstaller(options: AssistanceRuntimeInsta
 		return work;
 	}
 
-	async function isInstalled(familyId: AssistanceRuntimeDistributionFamily): Promise<boolean> {
+	async function isInstalled(familyId: AssistanceRuntimeDistributionFamily) {
 		return hasRuntime(await bundleFor(familyId));
 	}
 
@@ -267,12 +267,12 @@ export function createAssistanceRuntimeInstaller(options: AssistanceRuntimeInsta
 		if (onProgress) installation.progress.set(consumer, onProgress);
 		return new Promise<void>((accept, reject) => {
 			let settled = false;
-			const remove = (): void => {
+			const remove = () => {
 				installation.consumers.delete(consumer);
 				installation.progress.delete(consumer);
 				signal?.removeEventListener('abort', abort);
 			};
-			const abort = (): void => {
+			const abort = () => {
 				if (settled) return;
 				settled = true;
 				remove();
@@ -298,7 +298,7 @@ export function createAssistanceRuntimeInstaller(options: AssistanceRuntimeInsta
 		});
 	}
 
-	async function bundle(familyId: AssistanceRuntimeDistributionFamily): Promise<AssistanceRuntimeDistributionBundle> {
+	async function bundle(familyId: AssistanceRuntimeDistributionFamily) {
 		return bundleFor(familyId);
 	}
 

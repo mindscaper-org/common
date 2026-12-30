@@ -123,7 +123,7 @@ export function createScapeReplaceWriteAuthority(options: ScapeReplaceLockOption
 	};
 }
 
-async function releaseScapeReplaceLock(lock: ProjectLifecycleLock): Promise<void> {
+async function releaseScapeReplaceLock(lock: ProjectLifecycleLock) {
 	try { lock.release(); }
 	finally { await Promise.resolve(lock.finished).catch(() => undefined); }
 }
@@ -150,7 +150,7 @@ export function createProjectLockService(runtime: ProjectLockServiceRuntime) {
 
 	async function releaseProjectLock(
 		lock: ProjectLifecycleLock | null = runtime.state.projectLock,
-	): Promise<void> {
+	) {
 		clearTimer(runtime.state.projectLockRetryTimer);
 		runtime.state.projectLockRetryTimer = 0;
 		if (!lock) return;
@@ -190,7 +190,7 @@ export function createProjectLockService(runtime: ProjectLockServiceRuntime) {
 		}, delay);
 	}
 
-	function watchProjectLockLoss(projectId: string, lock: ProjectLifecycleLock): void {
+	function watchProjectLockLoss(projectId: string, lock: ProjectLifecycleLock) {
 		if (!lock.lost) return;
 		void lock.lost.then(async () => {
 			if (!ownsLock(projectId, lock)) return;
@@ -329,7 +329,7 @@ export function createProjectLockService(runtime: ProjectLockServiceRuntime) {
 		projectId: string,
 		lock: ProjectLifecycleLock,
 		error: unknown,
-	): void {
+	) {
 		if (!ownsLock(projectId, lock)) return;
 		scheduleProjectLockRecovery(projectId, lock);
 		runtime.handleError(error);
@@ -365,7 +365,7 @@ export function createProjectLockService(runtime: ProjectLockServiceRuntime) {
 		return false;
 	}
 
-	function enterReadOnly(reason: unknown): void {
+	function enterReadOnly(reason: unknown) {
 		if (!runtime.state.readOnly) {
 			try {
 				runtime.revokeWriteAuthority?.(reason);
@@ -376,13 +376,13 @@ export function createProjectLockService(runtime: ProjectLockServiceRuntime) {
 		runtime.state.readOnly = true;
 	}
 
-	function ownsLock(projectId: string, lock: ProjectLifecycleLock): boolean {
+	function ownsLock(projectId: string, lock: ProjectLifecycleLock) {
 		return !runtime.state.disposed
 			&& runtime.state.projectLock === lock
 			&& runtime.getProjectId() === projectId;
 	}
 
-	async function discardLock(lock: ProjectLifecycleLock): Promise<void> {
+	async function discardLock(lock: ProjectLifecycleLock) {
 		lock.release();
 		await Promise.resolve(lock.finished).catch(() => undefined);
 	}

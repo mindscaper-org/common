@@ -150,7 +150,7 @@ function admittedMediaType<Role extends string>(
 	value: unknown,
 	role: Role,
 	admitted: Readonly<Record<Role, readonly string[]>>,
-): string {
+) {
 	if (typeof value !== 'string' || !MEDIA_TYPE.test(value) || !admitted[role].includes(value)) {
 		throw new TypeError(`The assistance ${role} role does not admit that media type.`);
 	}

@@ -289,7 +289,7 @@ function drawableFrameForPosition(
 	mode: VideoRetimeCurveSegment['mode'],
 	sourceInFrame: number,
 	sourceOutFrame: number,
-): number {
+) {
 	const owned = mode === 'constant-reverse' || mode === 'ramp-reverse'
 		? ceiling(position) - 1n
 		: floor(position);
@@ -379,7 +379,7 @@ function snapshotDenseArray<Value>(
 	return Object.freeze(result);
 }
 
-function snapshotDenseArrayLength(value: unknown, name: string, maximumLength: number): number {
+function snapshotDenseArrayLength(value: unknown, name: string, maximumLength: number) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${name} must be a standard dense array.`);
 	}
@@ -476,19 +476,19 @@ function nonEmptyString(value: unknown, name: string): string {
 	return value;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must be non-negative.`);
 	return result;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = BigInt(left) + BigInt(right);
 	if (result > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return Number(result);

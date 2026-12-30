@@ -99,7 +99,7 @@ function reviewedOperationFromRequest(
 	return null;
 }
 
-function reviewedOperation(operation: DesktopCodecOperation, target: DesktopCodecTarget): boolean {
+function reviewedOperation(operation: DesktopCodecOperation, target: DesktopCodecTarget) {
 	return (operation.container === 'm4a' && operation.codec === 'aac'
 		&& operation.profile === 'lc' && operation.sampleFormat === 'f32p'
 		&& (operation.direction === 'encode' || operation.direction === 'decode'))
@@ -155,7 +155,7 @@ function implementationForTarget(
 function capabilityId(
 	implementation: DesktopAudioOperatingSystemImplementation,
 	operation: DesktopCodecOperation,
-): string {
+) {
 	return [
 		implementation, operation.direction, operation.container, operation.codec,
 		operation.profile ?? 'default', operation.sampleFormat,
@@ -189,16 +189,16 @@ function closedRecord(
 	return value as Record<string, unknown>;
 }
 
-function token(value: unknown, label: string): string {
+function token(value: unknown, label: string) {
 	if (typeof value !== 'string' || !TOKEN.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
 
-function nullableToken(value: unknown, label: string): string | null {
+function nullableToken(value: unknown, label: string) {
 	return value === null ? null : token(value, label);
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}

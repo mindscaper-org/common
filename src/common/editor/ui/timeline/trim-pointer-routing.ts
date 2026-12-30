@@ -113,14 +113,14 @@ export function commitTimelineTrimPointer(input: TimelineTrimPointerCommitInput)
 		: null;
 }
 
-function videoBearing(session: TimelineTrimPointerSession): boolean {
+function videoBearing(session: TimelineTrimPointerSession) {
 	return session.clipIds.some((clipId) => session.originals?.[clipId]?.kind === 'video');
 }
 
 function usesCanonicalVideoTrim(
 	session: TimelineTrimPointerSession,
 	canonicalVideoTrim: boolean | undefined,
-): boolean {
+) {
 	return canonicalVideoTrim !== false && videoBearing(session);
 }
 
@@ -132,6 +132,6 @@ function trimRequest(
 	return Object.freeze({ activeClipId, edge, requestedBoundarySample });
 }
 
-function safeInteger(value: unknown): number | null {
+function safeInteger(value: unknown) {
 	return Number.isSafeInteger(value) ? Number(value) : null;
 }

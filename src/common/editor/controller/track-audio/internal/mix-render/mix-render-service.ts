@@ -337,20 +337,20 @@ export function createMixRenderService(
 		return output;
 	}
 
-	function assertOwned(ownership: MixOwnership): void {
+	function assertOwned(ownership: MixOwnership) {
 		ownership.task.assertCurrent();
 		dependencies.assertProject(ownership.project);
 	}
 
-	function isOwned(ownership: MixOwnership): boolean {
+	function isOwned(ownership: MixOwnership) {
 		return taskIsCurrent(ownership.task) && projectIsCurrent(ownership.project);
 	}
 
-	function taskIsCurrent(task: EditorTaskScope): boolean {
+	function taskIsCurrent(task: EditorTaskScope) {
 		return isCurrentAssertion(() => task.assertCurrent());
 	}
 
-	function projectIsCurrent(token: EditorProjectToken): boolean {
+	function projectIsCurrent(token: EditorProjectToken) {
 		return isCurrentAssertion(() => dependencies.assertProject(token));
 	}
 
@@ -383,7 +383,7 @@ export function createMixRenderService(
 	}
 }
 
-function assertMixRenderEffectChannelSafety(project: ControllerProject): void {
+function assertMixRenderEffectChannelSafety(project: ControllerProject) {
 	if (!isSoundscaperProductionProject(project)) return;
 	const issues = findStereoLimitedMultichannelRenderEffects(
 		project,

@@ -133,7 +133,7 @@ function assertSameFrameAuthority(
 		frames: readonly Readonly<{ sourceFrame: number; presentationTick: string }>[] }>,
 	actual: Readonly<{ width: number; height: number; timescale: number;
 		frames: readonly Readonly<{ sourceFrame: number; presentationTick: string }>[] }>,
-): void {
+) {
 	if (expected.width !== actual.width || expected.height !== actual.height
 		|| expected.timescale !== actual.timescale
 		|| expected.frames.length !== actual.frames.length
@@ -148,7 +148,7 @@ function assertFramesInRange(
 	start: number,
 	end: number,
 	label: string,
-): void {
+) {
 	if (frames.some(({ sourceFrame }) => sourceFrame < start || sourceFrame >= end)) {
 		throw new RangeError(`The ${label} exceeds its aggregate source fence.`);
 	}

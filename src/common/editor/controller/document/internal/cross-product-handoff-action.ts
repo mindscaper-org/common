@@ -142,12 +142,12 @@ export async function saveCrossProductEditableCopy(
 	}
 }
 
-function cancelledSave(value: unknown): boolean {
+function cancelledSave(value: unknown) {
 	return Boolean(value && typeof value === 'object'
 		&& Object.getOwnPropertyDescriptor(value, 'cancelled')?.value === true);
 }
 
-function savedFileName(value: unknown, fallback: string): string {
+function savedFileName(value: unknown, fallback: string) {
 	if (!value || typeof value !== 'object') return fallback;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'fileName');
 	return isDataPropertyDescriptor(descriptor) && typeof descriptor.value === 'string'

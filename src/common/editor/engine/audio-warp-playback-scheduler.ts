@@ -176,7 +176,7 @@ async function scheduleWindow(
 	let ended = false;
 	let prefetchStarted = false;
 	let following: ScheduledExactWarpWindow | null = null;
-	const release = (): void => {
+	const release = () => {
 		ended = true;
 		graph.sources.delete(source);
 		releaseTransientNodes(transientNodes, [source]);

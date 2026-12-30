@@ -42,4 +42,4 @@ export function assertNativeOggFlacGeometry(decoded: Readonly<{ sampleRate: numb
 	}
 }
 
-function ascii(bytes: Uint8Array, start: number, length: number): string { return String.fromCharCode(...bytes.subarray(start, start + length)); }
+function ascii(bytes: Uint8Array, start: number, length: number) { return String.fromCharCode(...bytes.subarray(start, start + length)); }

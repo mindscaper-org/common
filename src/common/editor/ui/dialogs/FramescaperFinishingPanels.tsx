@@ -241,7 +241,7 @@ function motionAnalysisStatus(
 	props: Parameters<typeof MotionAnalysisControls>[0],
 	reference: FramescaperMotionAnalysisTarget['reference'],
 	availability: 'available' | 'missing' | 'invalid' | undefined,
-): string {
+) {
 	const { copy, startFrame, endFrame, target } = props;
 	if (!reference) return freshnessLabel(copy, target?.freshness ?? 'missing');
 	if (availability !== 'available') {
@@ -262,7 +262,7 @@ export function targetToken(target: Readonly<{ readonly kind: string; readonly i
 function freshnessLabel(
 	copy: Readonly<Record<string, string>>,
 	value: FramescaperMotionAnalysisTarget['freshness'],
-): string {
+) {
 	if (value === 'current') return text(copy, 'motionAnalysisCurrent', FRAMESCAPER_FINISHING_ADDITIONAL_COPY.motionAnalysisCurrent);
 	if (value === 'stale') return text(copy, 'motionAnalysisStale', FRAMESCAPER_FINISHING_ADDITIONAL_COPY.motionAnalysisStale);
 	return text(copy, 'motionAnalysisMissing', FRAMESCAPER_FINISHING_ADDITIONAL_COPY.motionAnalysisMissing);

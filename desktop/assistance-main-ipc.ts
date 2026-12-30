@@ -21,9 +21,7 @@ import type {
 	AssistanceService,
 	AssistanceStatusView,
 } from './assistance-service.ts';
-import type { LocalModelGarbageCollectionReport } from './local-model-garbage-collection.ts';
 import type { InstalledLocalModelNotice } from './local-model-notices.ts';
-import type { PreseededLocalModelReconciliation } from './local-model-preseed.ts';
 import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const MODEL_ID_PATTERN = /^[a-z\d][a-z\d.-]{0,62}[a-z\d]$/u;
@@ -68,7 +66,7 @@ export interface AssistanceRelocationView {
 
 export type AssistanceInstalledModelNoticeView = Omit<InstalledLocalModelNotice, 'noticeDocument'>;
 
-function assertModelId(value: unknown): string {
+function assertModelId(value: unknown) {
 	if (typeof value !== 'string' || !MODEL_ID_PATTERN.test(value)) {
 		throw new TypeError('Unsupported assistance model id');
 	}
@@ -154,7 +152,7 @@ export function registerAssistanceIpc(options: AssistanceIpcOptions): void {
 		return service;
 	};
 
-	handle(channels.listAssistanceModels, (): Promise<AssistanceStatusView> =>
+	handle(channels.listAssistanceModels, () =>
 		pathlessOperation(async () => statusView(await resolve().status()),
 			'Local-model status could not be read.'));
 
@@ -179,11 +177,11 @@ export function registerAssistanceIpc(options: AssistanceIpcOptions): void {
 		}, 'The selected offline model files could not be authenticated or installed.');
 	});
 
-	handle(channels.reconcileAssistanceModels, (): Promise<PreseededLocalModelReconciliation> =>
+	handle(channels.reconcileAssistanceModels, () =>
 		pathlessOperation(() => resolve().reconcilePreseeded(),
 			'Pre-seeded local-model files could not be reconciled.'));
 
-	handle(channels.collectAssistanceModelGarbage, (): Promise<LocalModelGarbageCollectionReport> =>
+	handle(channels.collectAssistanceModelGarbage, () =>
 		pathlessOperation(() => resolve().garbageCollect(),
 			'Unused local-model files could not be collected.'));
 

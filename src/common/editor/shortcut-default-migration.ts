@@ -29,7 +29,7 @@ function defineShortcut(
 	shortcuts: MutableShortcutMap,
 	actionId: string,
 	bindings: readonly string[],
-): void {
+) {
 	Object.defineProperty(shortcuts, actionId, {
 		value: [...bindings],
 		enumerable: true,
@@ -42,7 +42,7 @@ function equivalentBindings(
 	left: readonly string[],
 	right: readonly string[],
 	normalizedKey: (binding: string) => string,
-): boolean {
+) {
 	if (left.length !== right.length) return false;
 	return left.every((binding, index) => (
 		normalizedKey(binding) === normalizedKey(right[index])
@@ -145,7 +145,7 @@ export function migrateAudioEditorShortcutDefaults({
 
 /** Upgrade the paired former defaults only when C is free or belongs to default cut preview. */
 function migrateClipHandleDefaults(shortcuts: MutableShortcutMap, normalizedKey: (binding: string) => string,
-	conflictKey: (binding: string) => string): void {
+	conflictKey: (binding: string) => string) {
 	if (!equivalentBindings(shortcuts['split-tool'] ?? [], ['S'], normalizedKey)) return;
 	const cutIsDefault = equivalentBindings(shortcuts['play-cut-preview'] ?? [], ['C'], normalizedKey);
 	const occupied = Object.entries(shortcuts).some(([id, bindings]) => id !== 'split-tool'
@@ -159,7 +159,7 @@ function migrateProjectBoundaryDefaults(
 	shortcuts: MutableShortcutMap,
 	currentDefaults: ShortcutMap,
 	normalizedKey: (binding: string) => string,
-): void {
+) {
 	const formerTrackBindings = [
 		['select-track-start-to-cursor', ['Shift+J', 'Shift+Home']],
 		['select-cursor-to-track-end', ['Shift+K', 'Shift+End']],

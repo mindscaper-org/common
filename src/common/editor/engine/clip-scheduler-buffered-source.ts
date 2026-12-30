@@ -64,7 +64,7 @@ export function prepareBufferedClip({
 				source.start(startTime, plan.offsetFrame / buffer.sampleRate, plan.segmentDuration * plan.playbackRate);
 				started = true;
 				activeSources.add(source);
-				source.onended = (): void => {
+				source.onended = () => {
 					activeSources.delete(source);
 					if (mode === 'live') releaseTransientNodes(transientNodes, scheduledNodes);
 				};

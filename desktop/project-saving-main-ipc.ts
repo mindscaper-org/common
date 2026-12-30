@@ -72,7 +72,7 @@ function text(value: unknown, maximum: number): string {
 	if (!isNonEmptyString(value) || value.length > maximum || value.includes('\0')) throw new TypeError('Invalid project saving request');
 	return value;
 }
-function opaque(value: unknown, length: number): string {
+function opaque(value: unknown, length: number) {
 	if (typeof value !== 'string' || value.length !== length || !/^[a-f0-9]+$/u.test(value)) throw new TypeError('Invalid Scape file capability');
 	return value;
 }

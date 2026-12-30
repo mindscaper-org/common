@@ -26,7 +26,7 @@ export async function openThreadedMidiRenderer(data: MidiClipData, instrument: M
 	const broker = new WorkerRequestBroker({ timeoutMs: 30_000 });
 	let sequence = 0;
 	let transportFailure: Error | undefined;
-	const stop = (error?: Error): void => {
+	const stop = (error?: Error) => {
 		if (broker.disposed) return;
 		transportFailure = error;
 		broker.dispose(error);
@@ -73,7 +73,7 @@ function hasMidiEventBuffers(value: unknown): value is Readonly<Record<string, u
 		&& value.frames.length === value.messages.length;
 }
 
-function isMidiTimeline(value: unknown): boolean {
+function isMidiTimeline(value: unknown) {
 	return hasMidiEventBuffers(value) && (value.ports === undefined
 		|| Array.isArray(value.ports) && value.ports.length > 0
 			&& [...value.ports].every(port => hasMidiEventBuffers(port) && port.ports === undefined));
@@ -84,7 +84,7 @@ async function openSeekableNativeRenderer(data: MidiClipData, instrument: MidiIn
 	let renderer: MidiAudioRenderer | null = await open();
 	const channelCount = renderer.channelCount;
 	let position = initialFrame;
-	const close = async (): Promise<void> => {
+	const close = async () => {
 		const previous = renderer;
 		renderer = null;
 		await previous?.close();

@@ -143,7 +143,7 @@ function safeRelativePath(value: string | null | undefined): string | null {
 	return parts.join('/');
 }
 
-function addValue<Key, Value>(map: Map<Key, Set<Value>>, key: Key, value: Value): void {
+function addValue<Key, Value>(map: Map<Key, Set<Value>>, key: Key, value: Value) {
 	const values = map.get(key);
 	if (values) values.add(value);
 	else map.set(key, new Set([value]));

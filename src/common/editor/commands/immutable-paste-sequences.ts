@@ -33,16 +33,16 @@ export function immutablePasteSequences(project: DataRecord) {
 		}
 	}
 	return {
-		matches: (): boolean => matchesOwn(project, 'tracks', tracks) && matchesOwn(project, 'sequences', sequences)
+		matches: () => matchesOwn(project, 'tracks', tracks) && matchesOwn(project, 'sequences', sequences)
 			&& matchesOwn(project, 'primarySequenceId', primary.value) && matchesOwn(project, 'sampleRate', sampleRate.value),
-		hasTrack: (id: string): boolean => trackById.has(id),
+		hasTrack: (id: string) => trackById.has(id),
 		sequenceId: (trackId: string, planned?: string | null): unknown => {
 			if (!trackById.has(trackId)) return planned ?? primary.value as unknown;
 			const sequence = ownerByTrack.get(trackId) ?? sequenceById.get(primary.value as string);
 			if (!sequence) throw new ReferenceError(`Track ${trackId} does not belong to a sequence.`);
 			return sequence.id;
 		},
-		hasSequence: (id: string): boolean => sequenceById.has(id),
+		hasSequence: (id: string) => sequenceById.has(id),
 	};
 }
 
@@ -51,7 +51,7 @@ function own(value: object, field: string): unknown {
 	return descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value as unknown : undefined;
 }
 
-function matchesOwn(value: object, field: string, expected: unknown): boolean {
+function matchesOwn(value: object, field: string, expected: unknown) {
 	const descriptor = Object.getOwnPropertyDescriptor(value, field);
 	return Boolean(descriptor && Object.hasOwn(descriptor, 'value') && descriptor.value === expected);
 }

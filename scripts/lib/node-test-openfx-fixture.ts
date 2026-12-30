@@ -134,4 +134,4 @@ function readManifest(source: string): FixtureManifest {
 	return value as FixtureManifest;
 }
 
-function digest(bytes: Buffer): string { return createHash('sha256').update(bytes).digest('hex'); }
+function digest(bytes: Buffer) { return createHash('sha256').update(bytes).digest('hex'); }

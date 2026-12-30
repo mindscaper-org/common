@@ -234,11 +234,11 @@ export class OwnedSourcePcmReadSessionRepository {
 	}
 }
 
-function noOpRelease(): Promise<void> {
+function noOpRelease() {
 	return Promise.resolve();
 }
 
-function maximumDependencyCount(value: unknown): number {
+function maximumDependencyCount(value: unknown) {
 	if (value === undefined) return OWNED_SOURCE_PCM_MAXIMUM_DEPENDENCY_COUNT;
 	if (!isSafeIntegerInRange(value, 1)
 		|| Number(value) > OWNED_SOURCE_PCM_MAXIMUM_DEPENDENCY_COUNT) {
@@ -266,7 +266,7 @@ function nonEmptySourceToken(value: unknown): string {
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, fallback: number): number {
+function nonNegativeInteger(value: unknown, fallback: number) {
 	const number = Number(value);
 	return Number.isFinite(number) && number >= 0 ? Math.floor(number) : fallback;
 }

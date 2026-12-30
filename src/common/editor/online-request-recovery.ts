@@ -132,11 +132,11 @@ async function fetchAttempt(
 	signal: AbortSignal | undefined, options: OnlineRequestRecoveryOptions, method: string,
 ): Promise<Response> {
 	const controller = new AbortController();
-	const abort = (): void => controller.abort(signal?.reason);
+	const abort = () => controller.abort(signal?.reason);
 	if (signal?.aborted) abort(); else signal?.addEventListener('abort', abort, { once: true });
 	let timer = setTimeout(() => controller.abort(timeout('The online request did not respond in time.')),
 		options.requestTimeoutMs ?? (['GET', 'HEAD'].includes(method) ? 15_000 : 600_000));
-	const cleanup = (): void => { clearTimeout(timer); signal?.removeEventListener('abort', abort); };
+	const cleanup = () => { clearTimeout(timer); signal?.removeEventListener('abort', abort); };
 	try {
 		const response = await raceAbortableRead(() => {
 			const pending = fetchRequest(input, { ...init, signal: controller.signal });
@@ -159,13 +159,13 @@ async function fetchAttempt(
 		const expectedBytes = !response.headers.has('Content-Encoding') && length !== null && /^\d+$/u.test(length)
 			&& Number.isSafeInteger(Number(length)) ? Number(length) : null;
 		let output: ReadableStreamDefaultController<Uint8Array>;
-		const finish = (): void => { finished = true; cleanup(); controller.signal.removeEventListener('abort', onAbort); };
-		const retire = (reason: unknown): void => { void reader.cancel(reason).catch(() => undefined); };
-		const onAbort = (): void => {
+		const finish = () => { finished = true; cleanup(); controller.signal.removeEventListener('abort', onAbort); };
+		const retire = (reason: unknown) => { void reader.cancel(reason).catch(() => undefined); };
+		const onAbort = () => {
 			if (finished) return;
 			finish(); output.error(controller.signal.reason); retire(controller.signal.reason);
 		};
-		const refresh = (): void => {
+		const refresh = () => {
 			clearTimeout(timer);
 			timer = setTimeout(() => controller.abort(timeout('The online transfer stopped responding. Retry when the connection returns.')), options.idleTimeoutMs ?? 15_000);
 		};
@@ -211,7 +211,7 @@ async function bufferControlResponse(response: Response, maximum: number): Promi
 	return new Response(new Blob(chunks), { status: response.status, statusText: response.statusText, headers: response.headers });
 }
 
-function retryable(error: unknown): boolean {
+function retryable(error: unknown) {
 	return !(error instanceof OfflineWaitExpired) && (error instanceof OnlineReadFailure || error instanceof Error && error.name === 'TimeoutError');
 }
 /** Undefined uses normal backoff. Null returns the provider’s response immediately. */
@@ -225,12 +225,12 @@ function responseRetryDelay(response: Response): number | undefined | null {
 	return milliseconds > 30_000 ? null : Math.max(0, milliseconds);
 }
 function timeout(message: string): Error { const error = new Error(message); error.name = 'TimeoutError'; return error; }
-function log(options: OnlineRequestRecoveryOptions, message: string): void {
+function log(options: OnlineRequestRecoveryOptions, message: string) {
 	try { (options.log ?? (value => globalThis.console?.info(value)))(message); } catch { /* Logging cannot interrupt recovery. */ }
 }
 function wait(milliseconds: number, signal?: AbortSignal): Promise<void> {
 	return new Promise((resolve, reject) => {
-		const abort = (): void => { clearTimeout(timer); signal?.removeEventListener('abort', abort); reject(signal?.reason); };
+		const abort = () => { clearTimeout(timer); signal?.removeEventListener('abort', abort); reject(signal?.reason); };
 		const timer = setTimeout(() => { signal?.removeEventListener('abort', abort); resolve(); }, milliseconds);
 		signal?.addEventListener('abort', abort, { once: true }); if (signal?.aborted) abort();
 	});

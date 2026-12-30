@@ -222,7 +222,7 @@ function requestFrequencyWorker(
 ): Promise<FrequencyWaveformWorkerResponse> {
 	return new Promise((resolve, reject) => {
 		let settled = false;
-		const cleanup = (): void => {
+		const cleanup = () => {
 			globalThis.clearTimeout(timeout);
 			signal?.removeEventListener('abort', abort);
 			worker.onmessage = null;
@@ -235,17 +235,17 @@ function requestFrequencyWorker(
 			cleanup();
 			resolve(response);
 		};
-		const rejectOnce = (error: unknown): void => {
+		const rejectOnce = (error: unknown) => {
 			if (settled) return;
 			settled = true;
 			cleanup();
 			reject(error);
 		};
-		const abort = (): void => rejectOnce(abortError(signal));
+		const abort = () => rejectOnce(abortError(signal));
 		const timeout = globalThis.setTimeout(() => rejectOnce(
 			new FrequencyWorkerUnavailableError('Frequency waveform worker timed out.'),
 		), 120_000);
-		const unreadable = (): void => rejectOnce(new FrequencyWorkerUnavailableError('Frequency waveform worker response could not be read.'));
+		const unreadable = () => rejectOnce(new FrequencyWorkerUnavailableError('Frequency waveform worker response could not be read.'));
 		worker.onmessage = ({ data }) => {
 			if (!data || typeof data.type !== 'string') unreadable();
 			else if (data.type === 'error') rejectOnce(new Error(data.message));
@@ -263,7 +263,7 @@ function requestFrequencyWorker(
 	});
 }
 
-function validateChunk(chunk: FrequencyWaveformPcmChunk, channelCount: number): void {
+function validateChunk(chunk: FrequencyWaveformPcmChunk, channelCount: number) {
 	if (!Number.isSafeInteger(chunk.frames) || chunk.frames < 0
 		|| chunk.channels.length !== channelCount
 		|| chunk.channels.some((channel) => !(channel instanceof Float32Array) || channel.length !== chunk.frames)) {
@@ -271,7 +271,7 @@ function validateChunk(chunk: FrequencyWaveformPcmChunk, channelCount: number): 
 	}
 }
 
-function validateBufferedChannels(channels: readonly Float32Array[]): number {
+function validateBufferedChannels(channels: readonly Float32Array[]) {
 	if (!channels.length) throw new RangeError('Frequency waveform audio must contain a channel.');
 	const frameCount = channels[0]?.length || 0;
 	if (channels.some((channel) => !(channel instanceof Float32Array) || channel.length !== frameCount)) {
@@ -280,21 +280,21 @@ function validateBufferedChannels(channels: readonly Float32Array[]): number {
 	return frameCount;
 }
 
-function validateProcessedFrames(actual: number, expected: number): void {
+function validateProcessedFrames(actual: number, expected: number) {
 	if (actual !== expected) throw new Error('Stored audio frame count does not match its frequency waveform metadata.');
 }
 
-function normalizeChunkFrames(value: unknown): number {
+function normalizeChunkFrames(value: unknown) {
 	const frames = Number(value ?? 65_536);
 	if (!Number.isSafeInteger(frames) || frames < 1) throw new RangeError('Invalid frequency waveform chunk size.');
 	return frames;
 }
 
-function progress(options: FrequencyWaveformGenerationOptions, frames: number, total: number): void {
+function progress(options: FrequencyWaveformGenerationOptions, frames: number, total: number) {
 	options.onProgress?.(frames / Math.max(1, total));
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw abortError(signal);
 }
 

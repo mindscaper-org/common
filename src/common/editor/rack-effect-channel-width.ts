@@ -20,7 +20,7 @@ export interface RackChannelProject extends TerminalWidthProject {
 	readonly masterChannels?: number;
 	readonly automationLanes?: readonly unknown[];
 }
-const supportedWidth = (value: number | undefined): number => Math.min(32,
+const supportedWidth = (value: number | undefined) => Math.min(32,
 	Number.isFinite(value) && Number(value) > 0 ? Math.floor(Number(value)) : 2);
 
 /** Mirror the graph's actual processor width before a manual rack mutation. */

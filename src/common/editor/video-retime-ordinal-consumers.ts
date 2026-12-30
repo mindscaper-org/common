@@ -64,8 +64,8 @@ export function createVideoRetimeExactPreviewConsumer(
 	};
 	return Object.freeze({
 		requestFrame,
-		cancel: (): void => { executor.cancel(); },
-		dispose: (): void => {
+		cancel: () => { executor.cancel(); },
+		dispose: () => {
 			if (disposed) return;
 			disposed = true;
 			executor.dispose();

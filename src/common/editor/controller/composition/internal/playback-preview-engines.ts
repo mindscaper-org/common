@@ -100,10 +100,10 @@ export function createPlaybackPreviewEngines<Args extends readonly unknown[], En
 		};
 		return engine;
 	};
-	const setGain = (gain: number): void => {
+	const setGain = (gain: number) => {
 		for (const engine of active) engine.setPlaybackGain(gain);
 	};
-	const setOutput = async (deviceId: string): Promise<void> => {
+	const setOutput = async (deviceId: string) => {
 		await Promise.all([...active].map(engine => routeOutput(engine, deviceId)));
 	};
 	return Object.freeze({ create, setGain, setOutput });

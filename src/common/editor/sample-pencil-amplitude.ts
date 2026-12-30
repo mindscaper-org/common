@@ -20,7 +20,7 @@ export interface RenderedPencilClip {
 
 function createSourceAmplitude(clip: RenderedPencilClip) {
 	const envelopeAt = createEnvelopeValueEvaluator(clip.envelope, clip.durationFrames);
-	return (timelineFrame: number, displayedAmplitude: number): number => {
+	return (timelineFrame: number, displayedAmplitude: number) => {
 		const localFrame = timelineFrame - clip.timelineStartFrame;
 		const gain = (clip.inverted ? -1 : 1) * (clip.gain ?? 1)
 			* evaluateClipFadeAt(localFrame, clip.durationFrames, clip.fadeInFrames ?? 0, 'in', clip.fadeInShape)

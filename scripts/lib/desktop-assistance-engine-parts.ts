@@ -36,7 +36,7 @@ function assertIdentity(identity: Identity): asserts identity is Identity & {
 	}
 }
 
-function absoluteDirectory(path: string): void {
+function absoluteDirectory(path: string) {
 	if (!isAbsolute(path)) throw new TypeError('Engine part directories must be absolute.');
 }
 
@@ -89,7 +89,7 @@ export async function buildDesktopAssistanceEnginePart(
 }
 
 async function writeEnginePartReceipt(partRoot: string, { familyId, targetId, sourceRevision }: Identity, result: EngineResult,
-	binding?: CacheBinding, replace = false): Promise<void> {
+	binding?: CacheBinding, replace = false) {
 	const receiptPath = join(partRoot, 'result.json');
 	const outputPath = replace ? join(partRoot, 'result.next.json') : receiptPath;
 	const receipt = { schemaVersion: 1, sourceRevision, targetId, familyId, ...binding, result };

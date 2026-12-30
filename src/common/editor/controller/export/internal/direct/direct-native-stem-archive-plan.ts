@@ -188,7 +188,7 @@ function captureZip32Layout(value: unknown): Zip32Layout | null {
 	});
 }
 
-function sameZip32Layout(left: Zip32Layout, right: Zip32Layout): boolean {
+function sameZip32Layout(left: Zip32Layout, right: Zip32Layout) {
 	return left.eligible === right.eligible
 		&& left.entryCount === right.entryCount
 		&& left.localByteLength === right.localByteLength
@@ -213,7 +213,7 @@ function nonnegativeSafeInteger(value: unknown): value is number {
 	return Number.isSafeInteger(value) && Number(value) >= 0;
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> | null {
+function record(value: unknown) {
 	return (isNonArrayObject(value))
 		? value as Readonly<Record<string, unknown>>
 		: null;

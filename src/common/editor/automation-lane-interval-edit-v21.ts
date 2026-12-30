@@ -419,7 +419,7 @@ function editableCurve(lane: AutomationLaneV21): EditableCurve {
 function authoredPosition(
 	point: Readonly<AutomationLanePointV21>,
 	timebase: AutomationLaneV21['timebase'],
-): Rational {
+) {
 	return timebase === 'absolute-samples'
 		? { num: point.position as number, den: 1 }
 		: point.position as Rational;
@@ -468,7 +468,7 @@ function valueAtBoundary(
 	return cubicNumber(start.value, controls.control1.value, controls.control2.value, end.value, parameter);
 }
 
-function segmentIndexAt(curve: EditableCurve, position: ExactInterpolationFraction): number {
+function segmentIndexAt(curve: EditableCurve, position: ExactInterpolationFraction) {
 	const index = curve.points.findIndex((point) => compareFractions(point.position, position) > 0);
 	if (index <= 0) throw new RangeError('Automation split position is outside its authored curve.');
 	return index - 1;
@@ -478,13 +478,13 @@ function normalizedAmount(
 	start: ExactInterpolationFraction,
 	end: ExactInterpolationFraction,
 	position: ExactInterpolationFraction,
-): number {
+) {
 	return fractionNumber(divideFractions(
 		subtractFractions(position, start), subtractFractions(end, start),
 	));
 }
 
-function cubicNumber(start: number, first: number, second: number, end: number, amount: number): number {
+function cubicNumber(start: number, first: number, second: number, end: number, amount: number) {
 	const a = stableInterpolate(start, first, amount);
 	const b = stableInterpolate(first, second, amount);
 	const c = stableInterpolate(second, end, amount);
@@ -522,7 +522,7 @@ function normalizedEdit(value: AutomationLaneTimelineReplacementV21): Automation
 	return { startFrame, endFrame, insertedDurationFrames };
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!isSafeIntegerInRange(result, 0)) throw new RangeError(`${name} is outside the safe timeline domain.`);
 	return result;

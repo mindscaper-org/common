@@ -258,7 +258,7 @@ function uploadLayer(
 	width: number,
 	height: number,
 	samples: readonly number[],
-): void {
+) {
 	if (samples.length !== width * height) throw new RangeError('WebGL2 denoise frame geometry changed.');
 	gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, layer,
 		width, height, 1, gl.RED, gl.FLOAT, Float32Array.from(samples));
@@ -367,7 +367,7 @@ function finiteUnit(value: unknown, name: string): number {
 	return value;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason instanceof Error) throw signal.reason;
 	throw new DOMException('The WebGL2 motion operation was aborted.', 'AbortError');

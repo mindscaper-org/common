@@ -123,7 +123,7 @@ export function encodeMacroCommandStepParameters(
 	return Object.freeze(entries);
 }
 
-function encodeParameter(descriptor: MacroCommandParameterDescriptor, value: unknown): string {
+function encodeParameter(descriptor: MacroCommandParameterDescriptor, value: unknown) {
 	return descriptor.encode ? descriptor.encode(value) : stableNumberString(value);
 }
 

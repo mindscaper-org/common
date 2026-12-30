@@ -450,7 +450,7 @@ function cleanupVadProposals(
 	});
 }
 
-function chunkLabel(transcript: AssistanceTranscript, start: number, end: number): string {
+function chunkLabel(transcript: AssistanceTranscript, start: number, end: number) {
 	const value = transcript.segments.slice(start, end).map(({ text }) => text.trim())
 		.join(' ').replace(/\s+/gu, ' ').trim();
 	const bounded = value.slice(0, MAXIMUM_LABEL_UNITS);
@@ -464,7 +464,7 @@ function binaryBytes(value: ArrayBuffer | ArrayBufferView): Uint8Array {
 		: byteViewOf(value);
 }
 
-function compareProposals(left: DisfluencyProposal, right: DisfluencyProposal): number {
+function compareProposals(left: DisfluencyProposal, right: DisfluencyProposal) {
 	return left.startFrame - right.startFrame || left.endFrame - right.endFrame
 		|| compareCodeUnits(left.kind, right.kind) || compareCodeUnits(left.id, right.id);
 }
@@ -472,10 +472,10 @@ function compareProposals(left: DisfluencyProposal, right: DisfluencyProposal): 
 function compareSpeakerTurns(
 	left: Readonly<{ start: number; end: number; speakerId: number }>,
 	right: Readonly<{ start: number; end: number; speakerId: number }>,
-): number {
+) {
 	return left.start - right.start || left.speakerId - right.speakerId || left.end - right.end;
 }
 
-function exactV1(value: unknown, label: string): void {
+function exactV1(value: unknown, label: string) {
 	if (value !== 1) throw new TypeError(`The ${label} schema version is unsupported.`);
 }

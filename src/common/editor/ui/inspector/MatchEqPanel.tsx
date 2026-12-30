@@ -18,7 +18,7 @@ export default function MatchEqPanel({ copy, disabled, reference, reports, sourc
 	onAnalyze: () => void;
 	onEdit: () => void;
 }>) {
-	const text = (key: string): string => canonicalCopyValue(key, copy);
+	const text = (key: string) => canonicalCopyValue(key, copy);
 	return <section aria-label={text('effectMatchEqPanel')}>
 		<p className="audio-editor-panel-hint">{text('effectMatchEqHint')}</p>
 		<p role="status">{text(reference ? 'effectMatchEqReferenceReady' : 'effectMatchEqReferenceMissing')}</p>

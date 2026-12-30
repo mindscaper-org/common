@@ -59,7 +59,7 @@ export function admitAudioExportBlobWithWarning(
 	return prepareAudioExportBlobWithWarning({ blob }, label, maximumBytes, options);
 }
 
-function normalizeMaximum(value: unknown): number {
+function normalizeMaximum(value: unknown) {
 	const maximum = value ?? LARGE_AUDIO_FILE_BYTES;
 	if (typeof maximum !== 'number' || !isSafeIntegerInRange(maximum, 1)) {
 		throw new RangeError('Audio export maximum must be a positive safe integer.');

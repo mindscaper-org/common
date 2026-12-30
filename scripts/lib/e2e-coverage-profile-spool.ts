@@ -118,13 +118,13 @@ function createSpool(directory: string): CoverageProfileSpool {
 	});
 }
 
-function assertSegment(value: string): void {
+function assertSegment(value: string) {
 	if (!/^[A-Za-z\d._-]+$/u.test(value) || value === '.' || value === '..') {
 		throw new Error(`Unsafe E2E profile path segment ${value}.`);
 	}
 }
 
-function writeJson(path: string, value: unknown): void {
+function writeJson(path: string, value: unknown) {
 	mkdirSync(dirname(path), { recursive: true });
 	writeFileSync(path, `${JSON.stringify(value, null, '\t')}\n`);
 }

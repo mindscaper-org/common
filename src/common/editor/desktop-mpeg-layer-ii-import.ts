@@ -24,7 +24,7 @@ export function openDesktopMpegLayerIIImportSession(
 		throw new Error('Desktop MPEG LayerII import requires the utility codec and is limited to 32 MiB input and 128 MiB decoded PCM.');
 	}
 	let disposed = false;
-	const assertCurrent = (): void => {
+	const assertCurrent = () => {
 		signal?.throwIfAborted();
 		if (disposed) throw new Error('The desktop MPEG LayerII import session is closed.');
 	};

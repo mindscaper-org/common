@@ -63,6 +63,6 @@ export function createTakeCycleLivePassReader(repository: Repository,
 		read(draft, stableId(mediaId, 'take cycle mediaId'), signal);
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason instanceof Error ? signal.reason : new DOMException('Take cycle capture aborted.', 'AbortError');
 }

@@ -10,7 +10,7 @@ export function isMidiProgramStateEvent(event: MidiFileEvent): boolean {
 /** A whole independent source starts with the synth defaults, including pending bank selectors. */
 export function createMidiProjectProgramDefaults() {
 	const channels = new Map<number, ProgramState>();
-	function observe(event: MidiFileEvent, track: number): void {
+	function observe(event: MidiFileEvent, track: number) {
 		if (!isMidiProgramStateEvent(event)) return;
 		const channel = event.status & 15;
 		const state = channels.get(channel) ?? { track, msb: 0, lsb: 0, activeMsb: 0, activeLsb: 0, program: 0 };

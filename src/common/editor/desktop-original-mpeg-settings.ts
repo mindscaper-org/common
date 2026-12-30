@@ -95,11 +95,11 @@ function xingLameSettings(bytes: Uint8Array, offset: number): Readonly<{ quality
 	return { quality: Math.min(9, Math.floor((100 - scale) / 10)), averageBitRate };
 }
 
-function approximateVbrQuality(bitRate: number): number {
+function approximateVbrQuality(bitRate: number) {
 	const quality = [230, 200, 180, 170, 140, 120].findIndex((threshold) => bitRate >= threshold);
 	return quality < 0 ? 6 : quality;
 }
 
-function ascii(bytes: Uint8Array, offset: number, count: number): string {
+function ascii(bytes: Uint8Array, offset: number, count: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + count));
 }

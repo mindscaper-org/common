@@ -94,7 +94,7 @@ export function withProjectFileExtension(fileName: unknown, extension: unknown):
 		: `${base.slice(0, base.length - recognized.length)}${suffix}`;
 }
 
-function terminalSegment(value: unknown): string {
+function terminalSegment(value: unknown) {
 	const text = stringOr(value, '');
 	const boundary = Math.max(text.lastIndexOf('/'), text.lastIndexOf('\\'));
 	return text.slice(boundary + 1);

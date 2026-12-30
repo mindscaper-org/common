@@ -80,7 +80,7 @@ function responseBasis(kernelLength: number, sampleRate: number, frequencies: re
 	return retainedBasis;
 }
 
-function gainFromBasis(kernel: ArrayLike<number>, values: Float64Array): number {
+function gainFromBasis(kernel: ArrayLike<number>, values: Float64Array) {
 	let gain = kernel[values.length];
 	for (let tap = 0; tap < values.length; tap += 1) gain += 2 * kernel[tap] * values[tap];
 	return 20 * Math.log10(Math.max(1e-12, Math.abs(gain)));

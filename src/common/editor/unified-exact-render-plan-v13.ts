@@ -244,7 +244,7 @@ function assertAutomationOwners(
 function assertExactSourceInterpretations(
 	values: readonly VideoSourceColorInterpretationV1[],
 	sources: ReadonlyMap<string, UnifiedExactRenderPlanSource>,
-): void {
+) {
 	const actual = new Set(values.map(({ sourceId }) => sourceId));
 	if (actual.size !== values.length || actual.size !== sources.size
 		|| [...sources.keys()].some((sourceId) => !actual.has(sourceId))) {
@@ -282,7 +282,7 @@ function normalizedCollection<Item>(
 	name: string,
 	normalize: (item: unknown) => Item,
 	maximum: number,
-): Item[] {
+) {
 	return readClosedDomainArray(value, name, 0, maximum).map(normalize);
 }
 
@@ -313,12 +313,12 @@ function exact<const Value extends string>(value: unknown, expected: Value, name
 	return expected;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} must be a canonical stable ID.`);
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string, maximum: number): number {
+function positiveInteger(value: unknown, name: string, maximum: number) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
 		throw new RangeError(`${name} is outside its bounded positive domain.`);
 	}

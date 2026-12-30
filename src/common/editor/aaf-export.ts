@@ -42,7 +42,7 @@ export function createAafExport(request: AafExportRequest): AafExportResult {
 	const silentEnds = silentInterchangeTrackEnds(tracks, clips, visibility);
 	const sourceMobs = new Map<string, AafWriteObject>();
 	let embeddedBytes = 0, extent = 0;
-	function report(code: string, message: string, disposition: 'preserved' | 'converted' | 'missing' | 'omitted', scope: Data = {}, data: Data = {}): void {
+	function report(code: string, message: string, disposition: 'preserved' | 'converted' | 'missing' | 'omitted', scope: Data = {}, data: Data = {}) {
 		addDeliveryReportItem(draft, { code: `aaf.${code}`, message, disposition, severity: disposition === 'preserved' ? 'info' : 'warning', scope, data });
 	}
 	function sourceMob(sourceId: string): AafWriteObject | null {
@@ -143,7 +143,7 @@ export function createAafExport(request: AafExportRequest): AafExportResult {
 	return { bytes: writer.finish(), fileName: `${portableFileStem(title, 'timeline')}.aaf`, mimeType: 'application/octet-stream', report: sealDeliveryReport(draft) };
 }
 
-function writeSourceClipFades(segment: AafWriteObject, clip: Data, duration: number, isolated: boolean): boolean {
+function writeSourceClipFades(segment: AafWriteObject, clip: Data, duration: number, isolated: boolean) {
 	const incoming = Number(clip.fadeInFrames ?? 0), outgoing = Number(clip.fadeOutFrames ?? 0);
 	if (!isolated || incoming + outgoing > duration) return Boolean(incoming || outgoing);
 	let omitted = false;
@@ -163,7 +163,7 @@ function writeSourceClipFades(segment: AafWriteObject, clip: Data, duration: num
 }
 
 function records(value: unknown): Data[] { return Array.isArray(value) ? value.filter((item): item is Data => isNonArrayObject(item)) : []; }
-function integer(value: unknown, name: string, minimum = 0): number {
+function integer(value: unknown, name: string, minimum = 0) {
 	const n = Number(value);
 	if (!Number.isSafeInteger(n) || n < minimum) throw new RangeError(`AAF ${name} must be a non-negative exact integer.`);
 	return n;

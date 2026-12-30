@@ -185,7 +185,7 @@ function labelValue(label: unknown) {
 		opaqueExtensions: isRecord(label.opaqueExtensions) ? label.opaqueExtensions : {} };
 }
 
-function nonNegativeFrame(value: unknown): number {
+function nonNegativeFrame(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) throw new RangeError('A label clipboard frame must be a nonnegative safe integer.');
 	return value;
 }

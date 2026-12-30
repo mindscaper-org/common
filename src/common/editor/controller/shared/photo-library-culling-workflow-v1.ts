@@ -23,7 +23,7 @@ interface Owners<Slot extends ScalarSlot> {
 	readonly isCurrent: (current: Slot) => boolean;
 }
 const CHECK = AbortSignal.prototype.throwIfAborted, SIGNAL = AbortSignal.prototype, ABORTED = Object.getOwnPropertyDescriptor(SIGNAL, 'aborted')!.get!;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 function data(value: unknown, key: string): unknown {
 	if (!value || typeof value !== 'object') throw new TypeError('Photo culling capability is unavailable.');
 	let current: object | null = value;

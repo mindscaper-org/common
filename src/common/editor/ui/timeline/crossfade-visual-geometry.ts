@@ -47,11 +47,11 @@ interface CrossfadeKeyboardPosition {
 	readonly height: number;
 }
 
-const clampShape = (value: number): number => clampNumber(value, 0.15, 6);
+const clampShape = (value: number) => clampNumber(value, 0.15, 6);
 const CROSSFADE_DRAG_THRESHOLD_PIXELS = 1;
 const CROSSFADE_SHAPE_EPSILON = 1e-9;
 
-function crossfadeGain(position: number, edge: ClipFadeEdge, shape: ClipFadeShape): number {
+function crossfadeGain(position: number, edge: ClipFadeEdge, shape: ClipFadeShape) {
 	const progress = clampNumber(position, 0, 1);
 	if (typeof shape !== 'number') return clipFadeShapeGain(edge === 'in' ? progress : 1 - progress, shape);
 	const base = edge === 'in'

@@ -26,7 +26,7 @@ export function createMacroSelfEdit(library: Library, source: string, scriptId?:
 		return null;
 	}
 
-	function commit(): void {
+	function commit() {
 		if (!requested || !original) return;
 		assertWritable();
 		if (library.readOnly()) throw new Error('The macro script library is read-only.');
@@ -35,13 +35,13 @@ export function createMacroSelfEdit(library: Library, source: string, scriptId?:
 		published = library.save({ ...original, source: staged });
 	}
 
-	function rollback(): void {
+	function rollback() {
 		if (!published || !original) return;
 		assertWritable();
 		if (same(library.list().find(script => script.id === original.id), published)) library.save(original);
 	}
 }
 
-function same(left: MacroScriptRecord | undefined, right: MacroScriptRecord): boolean {
+function same(left: MacroScriptRecord | undefined, right: MacroScriptRecord) {
 	return sameJsonRepresentation(left, right);
 }

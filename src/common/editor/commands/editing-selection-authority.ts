@@ -301,11 +301,11 @@ function validUniqueIds<RecordValue>(
 	)));
 }
 
-function uniqueStrings(values: readonly string[]): string[] {
+function uniqueStrings(values: readonly string[]) {
 	return [...new Set(values)];
 }
 
-function freezeIds(values: readonly string[]): readonly string[] {
+function freezeIds(values: readonly string[]) {
 	return Object.freeze([...values]);
 }
 

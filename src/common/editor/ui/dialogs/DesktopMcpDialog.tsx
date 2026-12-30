@@ -53,7 +53,7 @@ export default function DesktopMcpDialog({ copy, fileService, onClose }: {
 		return () => { mounted = false; };
 	}, [fileService]);
 
-	const toggle = async (): Promise<void> => {
+	const toggle = async () => {
 		if (busy.current) return;
 		busy.current = true;
 		setPhase('working');
@@ -69,7 +69,7 @@ export default function DesktopMcpDialog({ copy, fileService, onClose }: {
 		}
 	};
 
-	const copyValue = async (value: string): Promise<void> => {
+	const copyValue = async (value: string) => {
 		try {
 			await globalThis.navigator.clipboard.writeText(value);
 			setCopyFeedback(mcpCopy.copied);

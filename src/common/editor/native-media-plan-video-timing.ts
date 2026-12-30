@@ -77,7 +77,7 @@ function record(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string) {
 	const present = Object.keys(value);
 	if (present.length !== keys.length || present.some((key) => !keys.includes(key))) {
 		throw new TypeError(`A ${label} must carry exactly its schema keys.`);

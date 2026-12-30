@@ -13,16 +13,16 @@ export async function runOneNextStemPipeline<Entry, Output extends OwnedOutput>(
 }>): Promise<void> {
 	const owner = new AbortController(); let failed = false; let primary: unknown;
 	const cleanupErrors: unknown[] = [];
-	const fail = (error: unknown): void => { if (!failed) { failed = true; primary = error; owner.abort(error); } };
-	const retain = (error: unknown): void => { if (!failed) fail(error); else if (error !== primary && !cleanupErrors.includes(error)) cleanupErrors.push(error); };
-	const abort = (): void => fail(ports.signal.reason);
+	const fail = (error: unknown) => { if (!failed) { failed = true; primary = error; owner.abort(error); } };
+	const retain = (error: unknown) => { if (!failed) fail(error); else if (error !== primary && !cleanupErrors.includes(error)) cleanupErrors.push(error); };
+	const abort = () => fail(ports.signal.reason);
 	ports.signal.addEventListener('abort', abort, { once: true }); if (ports.signal.aborted) abort();
-	const assertCurrent = (): void => { owner.signal.throwIfAborted(); ports.assertCurrent(); };
+	const assertCurrent = () => { owner.signal.throwIfAborted(); ports.assertCurrent(); };
 	async function start(index: number): Promise<Cell<Output>> {
 		try { assertCurrent(); return { output: await ports.render(ports.entries[index]!, index, owner.signal), ok: true, cleaned: false }; }
 		catch (error) { retain(error); return { error, ok: false, cleaned: false }; }
 	}
-	async function cleanup(cell: Cell<Output> | null): Promise<void> {
+	async function cleanup(cell: Cell<Output> | null) {
 		if (!cell?.ok || cell.cleaned) return; cell.cleaned = true;
 		try { await cell.output!.cleanup?.(); } catch (error) { retain(error); }
 	}

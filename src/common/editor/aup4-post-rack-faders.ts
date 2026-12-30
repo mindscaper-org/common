@@ -90,16 +90,16 @@ export function planAudacityPostRackFaders(project: Project): FaderProjection | 
 	return { gains, mixer: direct, stages };
 }
 
-function isNeutralGroup(group: NonNullable<Project['mixer']>['groups'][number]): boolean {
+function isNeutralGroup(group: NonNullable<Project['mixer']>['groups'][number]) {
 	return group.color === '#4f87c8' && group.pan === 0 && !group.mute && !group.solo
 		&& group.effectsActive && group.effects.length === 0 && (!('channelCount' in group) || group.channelCount === 2);
 }
 
-function followingFaderGroupName(name: string): string {
+function followingFaderGroupName(name: string) {
 	return `${name.slice(0, 1010)} (fader gain)`;
 }
 
-function hasStaticOutputLevel(envelope: readonly Readonly<{ frame: number; value: number }>[], level: number): boolean {
+function hasStaticOutputLevel(envelope: readonly Readonly<{ frame: number; value: number }>[], level: number) {
 	if (level === 1) return envelope.length === 0;
 	return envelope.length === 1 && envelope[0]?.frame === 0 && envelope[0].value === level;
 }

@@ -88,6 +88,6 @@ function pascalString(value: string): Uint8Array {
 	return output;
 }
 
-function writeAscii(bytes: Uint8Array, offset: number, value: string): void {
+function writeAscii(bytes: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) bytes[offset + index] = value.charCodeAt(index);
 }

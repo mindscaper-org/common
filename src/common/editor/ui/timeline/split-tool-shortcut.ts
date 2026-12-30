@@ -156,7 +156,7 @@ export function createSplitToolShortcutLifecycle(
 	let press: SplitToolPress | null = null;
 	let holdHandle: unknown = null;
 
-	const clearHold = (): void => {
+	const clearHold = () => {
 		if (holdHandle === null) return;
 		cancelScheduled(holdHandle);
 		holdHandle = null;
@@ -168,7 +168,7 @@ export function createSplitToolShortcutLifecycle(
 		if (finished) options.onMomentaryChange(false);
 		return finished;
 	};
-	const togglePersistent = (): void => {
+	const togglePersistent = () => {
 		persistentEnabled = !persistentEnabled;
 		options.onTogglePersistent();
 	};
@@ -177,8 +177,8 @@ export function createSplitToolShortcutLifecycle(
 		event.stopPropagation();
 		return true;
 	};
-	const cancelPress = (): boolean => finishPress() !== null;
-	const deactivate = (): boolean => {
+	const cancelPress = () => finishPress() !== null;
+	const deactivate = () => {
 		const hadPress = cancelPress();
 		const wasPersistent = persistentEnabled;
 		if (wasPersistent) togglePersistent();
@@ -232,12 +232,12 @@ export function installSplitToolShortcutListeners(
 	options: SplitToolShortcutListenerOptions,
 ): SplitToolShortcutListenerRuntime {
 	const lifecycle = createSplitToolShortcutLifecycle(options);
-	const syncPersistent = (): void => lifecycle.setPersistentEnabled(options.getPersistentEnabled());
-	const handleBlur = (): boolean => {
+	const syncPersistent = () => lifecycle.setPersistentEnabled(options.getPersistentEnabled());
+	const handleBlur = () => {
 		syncPersistent();
 		return lifecycle.handleBlur();
 	};
-	const keyDown = (event: KeyboardEvent): void => {
+	const keyDown = (event: KeyboardEvent) => {
 		syncPersistent();
 		if (!options.getProjectOpen()) {
 			handleBlur();
@@ -250,7 +250,7 @@ export function installSplitToolShortcutListeners(
 		}
 		lifecycle.handleKeyDown(event);
 	};
-	const keyUp = (event: KeyboardEvent): void => {
+	const keyUp = (event: KeyboardEvent) => {
 		syncPersistent();
 		if (!options.getProjectOpen()) {
 			handleBlur();
@@ -258,13 +258,13 @@ export function installSplitToolShortcutListeners(
 		}
 		lifecycle.handleKeyUp(event);
 	};
-	const focusIn = (event: FocusEvent): void => {
+	const focusIn = (event: FocusEvent) => {
 		if (
 			!isSplitToolShortcutTargetWithinRoot(event.target, options.getRoot())
 			|| isSplitToolShortcutModalContext(event.target)
 		) handleBlur();
 	};
-	const focusOut = (event: FocusEvent): void => {
+	const focusOut = (event: FocusEvent) => {
 		if (!isSplitToolShortcutTargetWithinRoot(event.relatedTarget, options.getRoot())) handleBlur();
 	};
 	globalThis.addEventListener('keydown', keyDown, true);
@@ -319,7 +319,7 @@ function matchBinding(
 	return normalizedKey(configuredKey) === normalizedKey(keyboardShortcutEventKey(event));
 }
 
-function keyIdentity(event: Pick<SplitToolKeyEvent, 'code' | 'key'>): string {
+function keyIdentity(event: Pick<SplitToolKeyEvent, 'code' | 'key'>) {
 	return event.code ? `code:${event.code.toLowerCase()}` : `key:${normalizedKey(event.key)}`;
 }
 

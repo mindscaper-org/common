@@ -13,9 +13,9 @@ export interface LinearColorChannelsV1 { red: number; green: number; blue: numbe
 const COLORS = ['red', 'orange', 'yellow', 'green', 'aqua', 'blue', 'purple', 'magenta'] as const;
 const CENTERS = [0, 0.5, 1, 2, 3, 4, 4.5, 5, 6] as const;
 
-function luma(red: number, green: number, blue: number): number { return (54 * red + 183 * green + 19 * blue) / 256; }
-function clamp(value: number): number { return clampNumber(value, 0, 1); }
-function hue(red: number, green: number, blue: number, maximum: number, chroma: number): number {
+function luma(red: number, green: number, blue: number) { return (54 * red + 183 * green + 19 * blue) / 256; }
+function clamp(value: number) { return clampNumber(value, 0, 1); }
+function hue(red: number, green: number, blue: number, maximum: number, chroma: number) {
 	const position = maximum === red ? (green - blue) / chroma : maximum === green ? (blue - red) / chroma + 2 : (red - green) / chroma + 4;
 	return position < 0 ? position + 6 : position;
 }

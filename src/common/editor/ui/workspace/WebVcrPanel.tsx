@@ -69,18 +69,18 @@ export default function WebVcrPanel({ controller, snapshot, copy, blocked, run }
 	const controlsLocked = webVcrPhaseLocksControls(webVcr.phase);
 	const recordingBlocked = Boolean(blocked || snapshot.readOnly || !snapshot.project);
 	const recoveryBlocked = Boolean(blocked);
-	const invoke = (operation: (() => unknown) | undefined): void => {
+	const invoke = (operation: (() => unknown) | undefined) => {
 		if (operation) void run(operation);
 	};
-	const navigate = (event: FormEvent<HTMLFormElement>): void => {
+	const navigate = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		const next = address.trim();
 		if (!next || controlsLocked) return;
 		addressEdited.current = false;
 		invoke(() => actions?.navigate?.(next));
 	};
-	const record = (): void => invoke(actions?.record);
-	const stop = (): void => invoke(actions?.stopAndImport);
+	const record = () => invoke(actions?.record);
+	const stop = () => invoke(actions?.stopAndImport);
 	const canRecord = webVcr.phase === 'ready' && !webVcr.navigation.loading && Boolean(actions?.record) && !recordingBlocked;
 	const canStop = ['preparing', 'recording'].includes(webVcr.phase) && Boolean(actions?.stopAndImport);
 	const canClearBrowserData = webVcr.phase === 'ready' && Boolean(actions?.clearBrowserData);

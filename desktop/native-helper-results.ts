@@ -216,7 +216,7 @@ function exactKeys(
 	keys: readonly string[],
 	label: string,
 	optional: readonly string[] = [],
-): void {
+) {
 	const present = Object.keys(record);
 	if (keys.some((key) => !present.includes(key))
 		|| present.some((key) => !keys.includes(key) && !optional.includes(key))) {
@@ -232,11 +232,11 @@ function boundedText(value: unknown, maximumBytes: number, label: string): strin
 }
 
 /** What one string costs on the wire, JSON escaping and UTF-8 included. */
-function wireTextBytes(value: string): number {
+function wireTextBytes(value: string) {
 	return new TextEncoder().encode(JSON.stringify(value)).byteLength;
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, label: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
 		throw new HelperContractViolationError('malformed', `A helper ${label} is outside its admitted bounds.`);
 	}

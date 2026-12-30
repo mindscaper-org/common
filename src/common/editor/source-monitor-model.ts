@@ -147,7 +147,7 @@ export function sourceFrameToMediaSeconds(frame: number, rate: RationalRate, sou
 
 function mediaSecondsAtSourceFrame(
 	frame: number, { num, den }: RationalRate, sourceFrameCount: number, timing: VideoSourceTimingView | null,
-): number {
+) {
 	if (timing) {
 		const position = clampSourceFrame(frame, sourceFrameCount);
 		return browserVideoFrameSeekSeconds(boundarySeconds(timing, position), boundarySeconds(timing, position + 1));
@@ -170,7 +170,7 @@ export function mediaSecondsToSourceFrame(
 
 function sourceFrameAtMediaSeconds(
 	seconds: number, { num, den }: RationalRate, sourceFrameCount: number, timing: VideoSourceTimingView | null,
-): number {
+) {
 	if (timing) {
 		let lower = 0;
 		let upper = positiveSafeInteger(sourceFrameCount, 'sourceFrameCount');
@@ -205,7 +205,7 @@ function monitorTimingView(sourceValue: unknown): VideoSourceTimingView | null {
 	return videoSourceTimingView(resolveVideoSourceTimingViews({ sources: [source] }), source);
 }
 
-function boundarySeconds(timing: VideoSourceTimingView, frame: number): number {
+function boundarySeconds(timing: VideoSourceTimingView, frame: number) {
 	const time = videoBoundaryTime(timing, frame);
 	return Number(time.numerator) / Number(time.denominator);
 }
@@ -292,7 +292,7 @@ export function normalizeSourceMonitorMarks(
 	marks: SourceMonitorMarks,
 	sourceFrameCount: number,
 ): SourceMonitorMarks {
-	const inside = (value: number | null, bound: number): number | null => (
+	const inside = (value: number | null, bound: number) => (
 		value != null && isSafeIntegerInRange(value, 0) && value <= bound ? value : null
 	);
 	const markIn = inside(marks?.markIn ?? null, sourceFrameCount - 1);
@@ -322,12 +322,12 @@ function frameRate(value: unknown): RationalRate {
 	});
 }
 
-function safeInteger(value: unknown, name: string): number {
+function safeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} must be a safe integer.`);
 	return Number(value);
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }

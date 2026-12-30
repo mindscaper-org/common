@@ -411,7 +411,7 @@ function assertOperationRoles(
 	operation: AssistanceOperation,
 	inputs: readonly LocalAssistanceInputClaim[],
 	outputs: readonly LocalAssistanceOutputReservation[],
-): void {
+) {
 	const operationRoles = resolveLocalAssistanceOperationMediaContract(operation, 'bridge');
 	if (inputs.some(({ role }) => !operationRoles.inputs.includes(role))
 		|| outputs.some(({ role }) => !operationRoles.outputs.includes(role))) {
@@ -428,7 +428,7 @@ function roleMediaType<Role extends string>(
 	value: unknown,
 	role: Role,
 	admitted: Readonly<Record<Role, readonly string[]>>,
-): string {
+) {
 	const candidate = mediaType(value);
 	if (!admitted[role].includes(candidate)) {
 		throw new TypeError(`The assistance ${role} role does not admit that media type.`);
@@ -471,7 +471,7 @@ function claimRecord(value: unknown, fields: readonly string[]) {
 	return record;
 }
 
-function correlate(record: Record<string, unknown>, request: LocalAssistanceRunRequest): void {
+function correlate(record: Record<string, unknown>, request: LocalAssistanceRunRequest) {
 	contract(record);
 	if (jobId(record.jobId) !== request.jobId
 		|| normalizeAssistanceOperation(record.operation) !== request.operation) {
@@ -479,7 +479,7 @@ function correlate(record: Record<string, unknown>, request: LocalAssistanceRunR
 	}
 }
 
-function contract(record: Record<string, unknown>): void {
+function contract(record: Record<string, unknown>) {
 	if (record.contractVersion !== 1) throw new TypeError('The assistance contract version is unsupported.');
 }
 
@@ -501,27 +501,27 @@ function boundedArray(value: unknown, maximum: number, label: string): unknown[]
 	return value;
 }
 
-function jobId(value: unknown): string {
+function jobId(value: unknown) {
 	if (typeof value !== 'string' || !JOB_ID.test(value)) throw new TypeError('An assistance opaque id is invalid.');
 	return value;
 }
 
-function boundedModelId(value: unknown): string {
+function boundedModelId(value: unknown) {
 	if (typeof value !== 'string' || !MODEL_ID.test(value)) throw new TypeError('An assistance model id is invalid.');
 	return value;
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError('An assistance digest is invalid.');
 	return value;
 }
 
-function mediaType(value: unknown): string {
+function mediaType(value: unknown) {
 	if (typeof value !== 'string' || !MEDIA_TYPE.test(value)) throw new TypeError('An assistance media type is invalid.');
 	return value;
 }
 
-function bytes(value: unknown): number {
+function bytes(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > MAXIMUM_BYTES) {
 		throw new TypeError('An assistance byte length is invalid.');
 	}
@@ -534,7 +534,7 @@ function nullableUnit(value: unknown, label: string): number | null {
 	return Number(value);
 }
 
-function text(value: unknown, maximum: number, label: string): string {
+function text(value: unknown, maximum: number, label: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > maximum || value.trim() !== value) {
 		throw new TypeError(`The assistance ${label} is invalid.`);
 	}

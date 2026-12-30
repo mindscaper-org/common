@@ -25,7 +25,7 @@ export async function writeDesktopPcmStream(produce: DesktopPcmStreamProducer, p
 		writeInterleavedFloat32Pcm(bytes, scratch, { frameCount: buffered, nonFinite: 'zero' });
 		await write(bytes); assertFfmpegOutputReady(settings); buffered = 0;
 	};
-	const accept = async (channels: readonly Float32Array[]): Promise<void> => {
+	const accept = async (channels: readonly Float32Array[]) => {
 		assertFfmpegOutputReady(settings);
 		if (!Array.isArray(channels) || channels.length !== scratch.length
 			|| channels.some((channel) => !(channel instanceof Float32Array) || channel.length !== channels[0]?.length)) {

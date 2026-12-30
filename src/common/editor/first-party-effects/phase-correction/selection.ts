@@ -22,7 +22,7 @@ export interface PhaseCorrectionContext {
 	readonly phaseCorrectionAnalyzeOnly?: boolean;
 }
 
-function assertCurrent(context: PhaseCorrectionContext): void {
+function assertCurrent(context: PhaseCorrectionContext) {
 	if (context.isCancelled?.()) throw new DOMException('Phase correction was cancelled.', 'AbortError');
 }
 
@@ -150,14 +150,14 @@ export async function applyPhaseCorrection(channels: unknown, sampleRate: number
 	context.onProgress?.(1);
 	return assertAudacityEffectOutput(output);
 
-	function writeFade(frame: number): void {
+	function writeFade(frame: number) {
 		const blend = Math.min(1, (frame - first) / fade, (end - 1 - frame) / fade);
 		const wet = weights ? readFractionalSample(target, frame + tapOffset, weights) / weightSum : 0 + target[frame + tapOffset];
 		destination[frame] = blend === 1 ? wet : target[frame] * (1 - blend) + wet * blend;
 	}
 }
 
-function readFractionalSample(input: Float32Array, start: number, weights: Float64Array): number {
+function readFractionalSample(input: Float32Array, start: number, weights: Float64Array) {
 	let wet = 0;
 	for (let tap = 0; tap < weights.length; tap++) wet += input[start + tap] * weights[tap];
 	return wet;

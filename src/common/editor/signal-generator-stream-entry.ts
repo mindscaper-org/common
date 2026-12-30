@@ -7,7 +7,7 @@ const scope = globalThis as {
 	onmessage: ((event: Readonly<{ data: unknown }>) => void) | null;
 	postMessage(message: unknown, transfer: readonly Transferable[]): void;
 };
-scope.onmessage = (event): void => {
+scope.onmessage = (event) => {
 	const response = handle(event.data);
 	const buffers: Transferable[] = [];
 	if (response.type === 'result' && response.result) {

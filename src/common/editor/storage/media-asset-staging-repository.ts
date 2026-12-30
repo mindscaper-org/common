@@ -268,7 +268,7 @@ export function sourceStageRevocation(sourceId: string) {
 	return { key: sourceStageRevocationKey(sourceId), kind: 'source-stage-revocation', sourceId };
 }
 
-function isStageRevocation(value: unknown): boolean {
+function isStageRevocation(value: unknown) {
 	const row = value as { kind?: unknown; key?: unknown; sourceId?: unknown } | null;
 	return row?.kind === 'source-stage-revocation' && typeof row.sourceId === 'string'
 		&& row.key === sourceStageRevocationKey(row.sourceId);
@@ -336,7 +336,7 @@ export async function assertPathCapacityInStore(store: IDBObjectStore): Promise<
 	if (await request(store.index(MEDIA_ASSET_STAGING_PATH_INDEX_NAME).count()) >= 64) throw pathCapacityError();
 }
 
-function pathCapacityError(): RangeError {
+function pathCapacityError() {
 	return new RangeError('OPFS path staging exceeds its complete 64-entry inventory.');
 }
 
@@ -465,7 +465,7 @@ export function stagingLease(value: unknown): MediaAssetStagingLeaseRecord | nul
 		: null;
 }
 
-function sameLease(value: unknown, expected: MediaAssetStagingLeaseRecord): boolean {
+function sameLease(value: unknown, expected: MediaAssetStagingLeaseRecord) {
 	const current = stagingLease(value);
 	return Boolean(current
 		&& current.key === expected.key
@@ -477,25 +477,25 @@ function sameLease(value: unknown, expected: MediaAssetStagingLeaseRecord): bool
 		&& current.path === expected.path);
 }
 
-function assertIdentity(identity: MediaAssetStagingIdentity): void {
+function assertIdentity(identity: MediaAssetStagingIdentity) {
 	if (!hasExactIdentity(identity)) {
 		throw new TypeError('A media staging lease requires exactly one chunk token or OPFS path.');
 	}
 }
 
-function hasExactIdentity(value: Partial<MediaAssetStagingIdentity>): boolean {
+function hasExactIdentity(value: Partial<MediaAssetStagingIdentity>) {
 	const hasToken = typeof value.mediaChunkToken === 'string' && value.mediaChunkToken.length > 0;
 	const hasPath = typeof value.path === 'string' && value.path.length > 0;
 	return hasToken !== hasPath;
 }
 
-function leaseExpiry(now: number): number {
+function leaseExpiry(now: number) {
 	const expiresAt = now + MEDIA_ASSET_STAGING_LEASE_MS;
 	if (!Number.isSafeInteger(expiresAt)) throw new RangeError('The media staging lease expiry is outside the safe range.');
 	return expiresAt;
 }
 
-function createId(prefix: string): string {
+function createId(prefix: string) {
 	const random = globalThis.crypto?.randomUUID?.()
 		?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 	return `${prefix}-${random}`;

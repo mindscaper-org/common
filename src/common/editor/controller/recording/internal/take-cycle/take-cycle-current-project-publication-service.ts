@@ -140,14 +140,14 @@ function assertCommandTarget(
 	target: TakeCycleProjectDocument,
 	command: AudioEditorCommand,
 	applyProjectCommand: NonNullable<TakeCycleCurrentProjectPublicationDependencies['applyProjectCommand']>,
-): void {
+) {
 	const applied = applyProjectCommand(base, command, { now: target.updatedAt });
 	if (!sameProject(applied, target)) {
 		throw new Error('Prepared take cycle command does not produce its exact durable target.');
 	}
 }
 
-function sameProject(left: unknown, right: unknown): boolean {
+function sameProject(left: unknown, right: unknown) {
 	if (!left || !right || typeof left !== 'object' || typeof right !== 'object') return false;
 	try {
 		return serializeScapeProjectDocument(left)
@@ -160,6 +160,6 @@ function sameProject(left: unknown, right: unknown): boolean {
 function sameHistory(
 	left: TakeCyclePublicationHistory,
 	right: TakeCyclePublicationHistory,
-): boolean {
+) {
 	return left === right || sameJsonRepresentation(left, right);
 }

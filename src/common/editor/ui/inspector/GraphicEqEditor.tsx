@@ -42,9 +42,9 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 	const previous = useRef(values);
 	const latest = useRef(values);
 	latest.current = values;
-	const elementId = (index: number): string => `frequency:${descriptor.frequencies[index]}`;
-	const canRoute = (callbacks: BandGestures): boolean => Boolean(callbacks.onGestureBegin && callbacks.onGesturePreview && callbacks.onGestureCommit);
-	const cancel = (): void => {
+	const elementId = (index: number) => `frequency:${descriptor.frequencies[index]}`;
+	const canRoute = (callbacks: BandGestures) => Boolean(callbacks.onGestureBegin && callbacks.onGesturePreview && callbacks.onGestureCommit);
+	const cancel = () => {
 		draftFrame.cancel();
 		gesture.current.cancel(); pointer.current = null;
 		for (const callbacks of routed.current.values()) callbacks.onGestureCancel?.();
@@ -60,7 +60,7 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 		};
 	}, []);
 	const atEvent = (event: PointerEvent<HTMLDivElement>): GraphicEqPointer => ({ x: event.clientX, y: event.clientY });
-	const preview = (next: readonly number[] | null, deferred = false): void => {
+	const preview = (next: readonly number[] | null, deferred = false) => {
 		if (!next) return;
 		for (const [index, gain] of next.entries()) {
 			if (gain === previous.current[index]) continue;
@@ -119,7 +119,7 @@ export default function GraphicEqEditor({ name, label, descriptor, value, disabl
 		onCommit(next, { controlValue: gain, elementId: elementId(index), parameterId: name });
 	};
 	const ticks = useGraphicEqGrid(descriptor.minimum, descriptor.maximum);
-	const frequencyText = (frequency: number): string => frequency >= 1_000 ? `${frequency / 1_000}k` : String(frequency);
+	const frequencyText = (frequency: number) => frequency >= 1_000 ? `${frequency / 1_000}k` : String(frequency);
 
 	return <div className="audio-editor-graphic-eq" role="group" aria-label={label} data-effect-param={name}>
 		<div className="audio-editor-graphic-eq__viewport">

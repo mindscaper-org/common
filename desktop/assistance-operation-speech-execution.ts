@@ -184,6 +184,6 @@ export async function resolveInstalledModels(
 	return Object.freeze(resolved);
 }
 
-function modelEvidenceUnavailable(error: unknown): boolean {
+function modelEvidenceUnavailable(error: unknown) {
 	return error instanceof Error && /is not installed/u.test(error.message);
 }

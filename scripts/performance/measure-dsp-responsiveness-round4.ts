@@ -42,10 +42,10 @@ const EXPORTS = {
 	'signal-generator-renderer.ts': ['createAudioEditorSignalRenderer'],
 };
 
-function sha256(bytes: string | Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
-function digest(value: unknown): string {
+function sha256(bytes: string | Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }
+function digest(value: unknown) {
 	const hash = createHash('sha256');
-	function visit(item: unknown): void {
+	function visit(item: unknown) {
 		if (ArrayBuffer.isView(item)) {
 			hash.update(item.constructor.name); hash.update(new Uint8Array(item.buffer, item.byteOffset, item.byteLength));
 		} else if (Array.isArray(item)) {
@@ -122,7 +122,7 @@ function jobs(): readonly Job[] {
 	];
 }
 
-function median(values: readonly number[]): number { return [...values].sort((first, second) => first - second)[Math.floor(values.length / 2)]; }
+function median(values: readonly number[]) { return [...values].sort((first, second) => first - second)[Math.floor(values.length / 2)]; }
 
 async function main(): Promise<void> {
 	const [baselineArgument, currentArgument, outputArgument, ...extra] = process.argv.slice(2);

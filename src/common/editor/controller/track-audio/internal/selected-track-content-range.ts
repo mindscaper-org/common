@@ -25,7 +25,7 @@ export function selectedTrackContentRange(
 	const takeRanges = takeCompTrackContentRanges(project, requestedTrackIds);
 	let startFrame = Infinity;
 	let endFrame = -Infinity;
-	function include(start: number, end: number): void {
+	function include(start: number, end: number) {
 		startFrame = Math.min(startFrame, start);
 		endFrame = Math.max(endFrame, end);
 	}

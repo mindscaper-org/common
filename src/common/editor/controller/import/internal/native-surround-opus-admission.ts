@@ -86,7 +86,7 @@ function firstSample(operation: Promise<Sample | null>, signal?: AbortSignal): P
 	if (!signal) return operation;
 	return new Promise((resolve, reject) => {
 		let retired = false;
-		const abort = (): void => { retired = true; signal.removeEventListener('abort', abort); reject(signal.reason); };
+		const abort = () => { retired = true; signal.removeEventListener('abort', abort); reject(signal.reason); };
 		signal.addEventListener('abort', abort, { once: true });
 		if (signal.aborted) abort();
 		void operation.then(sample => {

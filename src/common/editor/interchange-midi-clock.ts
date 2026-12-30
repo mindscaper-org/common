@@ -21,17 +21,17 @@ export function createInterchangeMidiClock(tempos: readonly InterchangeMidiTempo
 		const point = points[find(point => point.beat <= beat)];
 		return addRationals(point.seconds, multiplyRationals(rationalFromDouble(beat - point.beat), point.secondsPerBeat));
 	}
-	function beatAt(time: Rational): number {
+	function beatAt(time: Rational) {
 		const point = points[find(point => compareRationals(point.seconds, time) <= 0)];
 		const delta = divideRationals(subtractRationals(time, point.seconds), point.secondsPerBeat);
 		return point.beat + delta.num / delta.den;
 	}
-	function find(before: (point: typeof points[number]) => boolean): number {
+	function find(before: (point: typeof points[number]) => boolean) {
 		let low = 0, high = points.length;
 		while (low + 1 < high) { const middle = Math.floor((low + high) / 2); if (before(points[middle])) low = middle; else high = middle; }
 		return low;
 	}
-	function frameAt(beat: number, sampleRate: number, origin: Rational = { num: 0, den: 1 }): number {
+	function frameAt(beat: number, sampleRate: number, origin: Rational = { num: 0, den: 1 }) {
 		const value = multiplyRationals(subtractRationals(atBeat(beat), origin), sampleRate);
 		return roundRational(value.num, value.den, 'point');
 	}

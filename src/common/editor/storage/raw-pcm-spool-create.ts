@@ -49,7 +49,7 @@ export function normalizeRawPcmSpoolCreateRequest(
 	return Object.freeze(request);
 }
 
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveInteger(value: unknown, maximum: number, name: string) {
 	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`${name} must be a supported positive integer.`);
 	}

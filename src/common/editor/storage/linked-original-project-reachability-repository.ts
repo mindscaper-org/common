@@ -383,7 +383,7 @@ function closedRevisionRecord(value: unknown): Record<string, unknown> {
 	return record;
 }
 
-function collectOriginalRoots(project: AudioEditorProjectCurrent, accumulator: RootAccumulator): void {
+function collectOriginalRoots(project: AudioEditorProjectCurrent, accumulator: RootAccumulator) {
 	const sourceIds = collectProjectSourceIds(project) as Set<string>;
 	// A repeated source ID resolves to its last inventory row, as in the document index.
 	for (let index = project.sources.length - 1; index >= 0; index--) {
@@ -468,7 +468,7 @@ function frozenResult(
 	});
 }
 
-function isPotentialTargetMemoryRevision(primaryKey: string, value: unknown, projectId: string): boolean {
+function isPotentialTargetMemoryRevision(primaryKey: string, value: unknown, projectId: string) {
 	const prefix = `${projectId}:`;
 	if (primaryKey.startsWith(prefix) && /^\d{12,}$/u.test(primaryKey.slice(prefix.length))) return true;
 	if (!isNonArrayObject(value)) return false;
@@ -476,7 +476,7 @@ function isPotentialTargetMemoryRevision(primaryKey: string, value: unknown, pro
 	return Boolean(isDataPropertyDescriptor(descriptor) && descriptor.value === projectId);
 }
 
-function projectRevisionKey(projectId: string, revisionValue: unknown): string {
+function projectRevisionKey(projectId: string, revisionValue: unknown) {
 	const revision = Number(revisionValue);
 	if (!Number.isSafeInteger(revision) || revision < 0) {
 		throw new TypeError('Stored project revision number must be a non-negative safe integer.');
@@ -484,7 +484,7 @@ function projectRevisionKey(projectId: string, revisionValue: unknown): string {
 	return `${projectId}:${String(revision).padStart(12, '0')}`;
 }
 
-function boundedLimit(value: unknown, maximum: number, label: string): number {
+function boundedLimit(value: unknown, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
 		throw new RangeError(`${label} limit must be a positive safe integer no greater than ${maximum}.`);
 	}

@@ -359,7 +359,7 @@ export function mediaAssetChunkData(value: unknown): MediaAssetChunkData | null 
 	return record;
 }
 
-function hasPersistedChunkEncoding(value: object): boolean {
+function hasPersistedChunkEncoding(value: object) {
 	return Object.hasOwn(value, 'payloadEncoding') || Object.hasOwn(value, 'payloadBytes');
 }
 
@@ -368,7 +368,7 @@ function cloneValue(value: unknown): unknown {
 	return value;
 }
 
-function admitChunkCount(count: number, inventory?: ChunkInventory): void {
+function admitChunkCount(count: number, inventory?: ChunkInventory) {
 	if (!inventory) return;
 	if ('onCount' in inventory) inventory.onCount(count);
 	else if (count !== inventory.count) throw new Error(inventory.errorMessage);

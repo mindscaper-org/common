@@ -391,7 +391,7 @@ function mergeRanges(ranges: readonly TrimMediaRange[]): readonly TrimMediaRange
  * the one error this module must not make.
  */
 /** How many pictures a video clip reads, stated in the source's own domain. */
-function videoReferencedDuration(clip: Readonly<Record<string, unknown>>): number {
+function videoReferencedDuration(clip: Readonly<Record<string, unknown>>) {
 	const explicit = Number(clip.sourceFrameCount);
 	if (isSafeIntegerInRange(explicit, 1)) return explicit;
 	return referencedDuration(clip);
@@ -412,7 +412,7 @@ function asRecords(value: unknown): readonly Readonly<Record<string, unknown>>[]
 		.filter((entry): entry is Readonly<Record<string, unknown>> => Boolean(entry) && typeof entry === 'object');
 }
 
-function nonNegativeInteger(value: unknown, label: string): number {
+function nonNegativeInteger(value: unknown, label: string) {
 	const number = Number(value);
 	if (!isSafeIntegerInRange(number, 0)) {
 		throw new RangeError(`${label} must be a non-negative safe integer.`);

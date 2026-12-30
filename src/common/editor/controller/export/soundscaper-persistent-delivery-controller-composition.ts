@@ -107,10 +107,10 @@ export function createSoundscaperPersistentDeliveryControllerComposition(
 	let projectToken = openProjectToken(runtime);
 	let cancellations = 0;
 	let authorityTransition = Promise.resolve();
-	const background = (operation: PromiseLike<unknown>): void => {
+	const background = (operation: PromiseLike<unknown>) => {
 		void Promise.resolve(operation).catch((error: unknown) => runtime.onBackgroundError?.(error));
 	};
-	const wakeWorker = (): void => {
+	const wakeWorker = () => {
 		if (!disposed && cancellations === 0) background(worker.wake());
 	};
 	const transitionProjectAuthority = async (): Promise<void> => {
@@ -139,7 +139,7 @@ export function createSoundscaperPersistentDeliveryControllerComposition(
 	const ready = startupAuthority.then(() => ui.refresh()).then(wakeWorker);
 	background(ready);
 
-	async function currentProjectIdentity(): Promise<SoundscaperDeliveryProjectIdentityV1 | null> {
+	async function currentProjectIdentity() {
 		return synchronizeOpenProject();
 	}
 
@@ -212,7 +212,7 @@ export function createSoundscaperPersistentDeliveryControllerComposition(
 	});
 }
 
-function openProjectToken(runtime: Pick<SoundscaperPersistentDeliveryControllerRuntime, 'getProject' | 'getSaveState'>): string {
+function openProjectToken(runtime: Pick<SoundscaperPersistentDeliveryControllerRuntime, 'getProject' | 'getSaveState'>) {
 	const project = runtime.getProject();
 	return project && typeof project.id === 'string'
 		? `${String(runtime.getSaveState())}:${project.id}:${String(project.revision)}` : 'none';

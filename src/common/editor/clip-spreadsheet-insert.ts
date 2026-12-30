@@ -158,7 +158,7 @@ function parseRow(row: ClipSpreadsheetNewRow): ParsedRow {
 	}
 	const source = row.source ?? '';
 	if (!source.trim()) throw new RangeError('A source file is required for each new clip.');
-	const text = (key: ClipSpreadsheetColumnId, fallback: string): string => row[key]?.trim() || fallback;
+	const text = (key: ClipSpreadsheetColumnId, fallback: string) => row[key]?.trim() || fallback;
 	const position = text('position', '0');
 	const offset = text('offset', '0');
 	const duration = text('duration', '') || null;
@@ -178,13 +178,13 @@ function parseRow(row: ClipSpreadsheetNewRow): ParsedRow {
 	};
 }
 
-function validateSource(source: ClipSpreadsheetInsertSource): void {
+function validateSource(source: ClipSpreadsheetInsertSource) {
 	if (source.kind !== undefined && source.kind !== 'audio') throw new RangeError('New spreadsheet rows require audio source files.');
 	for (const value of [source.sampleRate, source.frameCount, source.channelCount]) {
 		if (!isSafeIntegerInRange(value, 1)) throw new RangeError('The source file has invalid audio metadata.');
 	}
 }
-function validateTrack(track: InsertTrack | undefined): void {
+function validateTrack(track: InsertTrack | undefined) {
 	if (!track) return;
 	if (track.type !== undefined && track.type !== 'audio') throw new RangeError('New audio clips require an audio track.');
 	if (track.locked) throw new RangeError('The destination track is locked.');
@@ -199,7 +199,7 @@ function namedIndex<Value extends { readonly id: string; readonly name: string }
 	for (const value of values) indexNamed(index, value);
 	return index;
 }
-function indexNamed<Value extends { readonly id: string; readonly name: string }>(index: NamedIndex<Value>, value: Value): void {
+function indexNamed<Value extends { readonly id: string; readonly name: string }>(index: NamedIndex<Value>, value: Value) {
 	index.ids.set(value.id, value);
 	const matches = index.names.get(value.name) ?? [];
 	matches.push(value);

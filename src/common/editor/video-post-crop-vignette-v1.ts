@@ -70,8 +70,8 @@ export function preparePostCropVignetteEffectV1(value: unknown): Readonly<Prepar
 		midpointQ16:Math.round(p.midpoint*65536/100),roundnessQ8:Math.round(p.roundness*256/100),featherQ16:Math.round(p.feather*65536/100),highlightsQ8:Math.round(p.highlights*256/100)});
 	PREPARED.add(prepared); return prepared;
 }
-function owned(value: PreparedPostCropVignetteEffectV1): void { if (!PREPARED.has(value)) throw new TypeError('An owning post-crop vignette preparation is required.'); }
-function integer(value: number,min: number,max: number): void { if (!Number.isSafeInteger(value)||value<min||value>max) throw new RangeError('Invalid post-crop vignette scalar.'); }
+function owned(value: PreparedPostCropVignetteEffectV1) { if (!PREPARED.has(value)) throw new TypeError('An owning post-crop vignette preparation is required.'); }
+function integer(value: number,min: number,max: number) { if (!Number.isSafeInteger(value)||value<min||value>max) throw new RangeError('Invalid post-crop vignette scalar.'); }
 
 /** Q8 coordinates use nearest integer with ties toward +infinity, including
  * negative centers. The circular basis clips at squared radius2 BEFORE

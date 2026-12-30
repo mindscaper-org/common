@@ -289,7 +289,7 @@ function detectTransientPcm(
 	const candidates: PcmTransient[] = [];
 	let baselineSum = 0, previousLevel = 0, previousPeak = 0;
 	let leftNovelty = 0, pendingNovelty = 0, pendingThreshold = 0;
-	function admitPeak(nextNovelty: number): void {
+	function admitPeak(nextNovelty: number) {
 		if (pendingNovelty >= pendingThreshold && pendingNovelty > 0
 			&& pendingNovelty >= leftNovelty && pendingNovelty > nextNovelty) {
 			const sourceFrame = safeAdd(sourceStartFrame, previousPeak, 'Transient source frame');
@@ -362,7 +362,7 @@ function aggregateAmplitude(
 	channels: readonly Float32Array[],
 	frame: number,
 	policy: TransientAnalysisChannelPolicy,
-): number {
+) {
 	if (policy === 'linked-peak') {
 		let peak = 0;
 		for (const channel of channels) peak = Math.max(peak, Math.abs(channel[frame]));
@@ -377,7 +377,7 @@ function admitSpacedCandidate(
 	candidates: PcmTransient[],
 	candidate: PcmTransient,
 	minimumSpacingFrames: number,
-): void {
+) {
 	const previous = candidates.at(-1);
 	if (!previous || (candidate.sourceFrame > previous.sourceFrame
 		&& candidate.sourceFrame - previous.sourceFrame >= minimumSpacingFrames)) {
@@ -403,26 +403,26 @@ function result(
 	});
 }
 
-function quantizedStrength(value: number): number {
+function quantizedStrength(value: number) {
 	const quantized = Math.round(clamp(value, 0, 1) * 1_000_000) / 1_000_000;
 	return Math.max(0.000001, quantized);
 }
 
-function boundedPositiveSafeInteger(value: unknown, field: string, maximum: number): number {
+function boundedPositiveSafeInteger(value: unknown, field: string, maximum: number) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
 		throw new RangeError(`${field} must be a positive safe integer no greater than ${maximum}.`);
 	}
 	return Number(value);
 }
 
-function boundedNonNegativeSafeInteger(value: unknown, field: string, maximum: number): number {
+function boundedNonNegativeSafeInteger(value: unknown, field: string, maximum: number) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0 || Number(value) > maximum) {
 		throw new RangeError(`${field} must be a non-negative safe integer no greater than ${maximum}.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeSafeInteger(value: unknown, field: string): number {
+function nonNegativeSafeInteger(value: unknown, field: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`${field} must be a non-negative safe integer.`);
 	}
@@ -436,7 +436,7 @@ function finiteInRange(value: unknown, minimum: number, maximum: number, field: 
 	return value;
 }
 
-function safeAdd(left: number, right: number, field: string): number {
+function safeAdd(left: number, right: number, field: string) {
 	if (!Number.isSafeInteger(left) || !Number.isSafeInteger(right)
 		|| right > Number.MAX_SAFE_INTEGER - left) {
 		throw new RangeError(`${field} exceeds the supported safe integer range.`);
@@ -444,7 +444,7 @@ function safeAdd(left: number, right: number, field: string): number {
 	return left + right;
 }
 
-function checkedProduct(left: number, right: number): number {
+function checkedProduct(left: number, right: number) {
 	if (!Number.isSafeInteger(left) || !Number.isSafeInteger(right)
 		|| left < 0 || right < 0 || (left !== 0 && right > Number.MAX_SAFE_INTEGER / left)) {
 		throw new RangeError('Transient analysis working-set multiplication exceeds the safe integer range.');
@@ -452,13 +452,13 @@ function checkedProduct(left: number, right: number): number {
 	return left * right;
 }
 
-function checkedAdd(left: number, right: number): number {
+function checkedAdd(left: number, right: number) {
 	if (right > Number.MAX_SAFE_INTEGER - left) {
 		throw new RangeError('Transient analysis working-set addition exceeds the safe integer range.');
 	}
 	return left + right;
 }
 
-function canonicalZero(value: number): number {
+function canonicalZero(value: number) {
 	return value === 0 ? 0 : value;
 }

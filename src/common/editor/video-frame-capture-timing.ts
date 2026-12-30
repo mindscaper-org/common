@@ -66,7 +66,7 @@ export async function createVideoFrameCaptureTiming(
 		const retry = target - Math.min(0.001, (target - start) / 2);
 		return retry < target ? retry : null;
 	};
-	const clampTime = (timestamp: number, duration: number): number => {
+	const clampTime = (timestamp: number, duration: number) => {
 		const last = starts.at(-1);
 		if (last === undefined) return clampUnindexedTime(timestamp, duration);
 		// Native duration can round to the last picture's start. Preserve the indexed interval.
@@ -84,11 +84,11 @@ export function linuxWebKitCompositorOffset(compositionShiftSeconds: number): nu
 		? compositionShiftSeconds : 0;
 }
 
-function clampUnindexedTime(timestamp: number, duration: number): number {
+function clampUnindexedTime(timestamp: number, duration: number) {
 	return clampUpperFirst(duration - 0.001, 0, timestamp);
 }
 
-function exactTimestamp(timestamp: number, mediaTime: number): boolean {
+function exactTimestamp(timestamp: number, mediaTime: number) {
 	return Number.isFinite(timestamp) && Number.isFinite(mediaTime)
 		&& Math.abs(timestamp - mediaTime) <= ROUNDING_SECONDS;
 }

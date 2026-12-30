@@ -26,7 +26,7 @@ interface Props {
 	readonly onClose: () => void;
 }
 
-function stopPortalEvent(event: SyntheticEvent): void { event.stopPropagation(); }
+function stopPortalEvent(event: SyntheticEvent) { event.stopPropagation(); }
 
 /** The upstream Fades dialog previews locally and publishes one undoable edit on Apply. */
 export default function ClipFadesDialog({ clip, sampleRate, copy, blocked, onPreview, onApply, onClose, portalHost }: Props) {
@@ -90,7 +90,7 @@ export default function ClipFadesDialog({ clip, sampleRate, copy, blocked, onPre
 		onClick={stopPortalEvent} onDoubleClick={stopPortalEvent} onContextMenu={stopPortalEvent} onWheel={stopPortalEvent}>{dialog}</div>, host);
 }
 
-function parseLengthSeconds(text: string, maximum: number): number {
+function parseLengthSeconds(text: string, maximum: number) {
 	const numeric = text.replace(/\s*s\s*$/iu, '').replace(',', '.').trim();
 	const value = numeric ? Number(numeric) : Number.NaN;
 	return value >= 0 && value <= maximum ? value : Number.NaN;

@@ -157,6 +157,6 @@ function sameClaimedRow(
 	}
 }
 
-function storageRecord(value: unknown): StorageRecord | null {
+function storageRecord(value: unknown) {
 	return value && typeof value === 'object' ? value as StorageRecord : null;
 }

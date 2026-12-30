@@ -43,8 +43,8 @@ export async function withDesktopAudioStreamOwnership<Result>(request: DesktopAu
 	operation: (request: DesktopAudioStreamEncoderRequest) => Promise<Result>,
 ): Promise<Result> {
 	const controller = new AbortController(); const signal = request.settings.signal;
-	const cancel = (reason: unknown): void => { controller.abort(reason); };
-	const abort = (): void => { cancel(signal?.reason); };
+	const cancel = (reason: unknown) => { controller.abort(reason); };
+	const abort = () => { cancel(signal?.reason); };
 	active.set(requestId, { cancel }); signal?.addEventListener('abort', abort, { once: true });
 	if (signal?.aborted) abort();
 	try { return await operation({ ...request, settings: { ...request.settings, signal: controller.signal } }); }
@@ -60,7 +60,7 @@ export async function encodeDesktopAudioStreamFile(requestValue: DesktopAudioStr
 	assertFfmpegOutputReady(request.settings);
 	const beginning = Promise.resolve(bridge(normalizeDesktopAudioStreamCommand({ type: 'begin', plan: request.plan })))
 		.then(value => audioStreamOperationId(audioStreamRecord(value, ['operationId']).operationId));
-	const deleteScratch = async (id: string): Promise<void> => { await bridge({ type: 'delete', operationId: id }); };
+	const deleteScratch = async (id: string) => { await bridge({ type: 'delete', operationId: id }); };
 	let operationId: string;
 	try { operationId = await raceAbortablePromise(beginning, request.settings.signal); }
 	catch (error) {
@@ -69,18 +69,18 @@ export async function encodeDesktopAudioStreamFile(requestValue: DesktopAudioStr
 	}
 	let released = false;
 	let cleaning: Promise<void> | null = null;
-	const cleanup = (): Promise<void> => {
+	const cleanup = () => {
 		if (cleaning) return cleaning; released = true;
 		cleaning = Promise.resolve().then(() => deleteScratch(operationId))
 			.catch((error: unknown) => { cleaning = null; throw error; });
 		return cleaning;
 	};
-	const abort = (): void => { void cleanup().catch(() => undefined); };
+	const abort = () => { void cleanup().catch(() => undefined); };
 	request.settings.signal?.addEventListener('abort', abort, { once: true });
 	try {
 		assertFfmpegOutputReady(request.settings);
 		let offset = 0;
-		const write = async (bytes: Uint8Array): Promise<void> => {
+		const write = async (bytes: Uint8Array) => {
 			assertFfmpegOutputReady(request.settings);
 			const acknowledgement = audioStreamRecord(await bridge(normalizeDesktopAudioStreamCommand({ type: 'write', operationId, offset, bytes })), ['offset']);
 			if (acknowledgement.offset !== offset + bytes.byteLength) throw new Error('Desktop audio stream acknowledgement drifted.');

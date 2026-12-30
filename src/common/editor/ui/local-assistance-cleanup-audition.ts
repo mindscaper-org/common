@@ -86,6 +86,6 @@ function frameRanges(
 	return Object.freeze(merged.map((range) => Object.freeze({ ...range })));
 }
 
-function text(bytes: Uint8Array, offset: number, length: number): string {
+function text(bytes: Uint8Array, offset: number, length: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + length));
 }

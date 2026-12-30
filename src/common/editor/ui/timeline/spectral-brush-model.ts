@@ -88,36 +88,36 @@ export function planSpectralBrushGesture(
 	});
 }
 
-function finite(value: unknown, name: string): number {
+function finite(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new TypeError(`${name} must be finite.`);
 	return number;
 }
 
-function finitePositive(value: unknown, name: string): number {
+function finitePositive(value: unknown, name: string) {
 	const number = finite(value, name);
 	if (!(number > 0)) throw new RangeError(`${name} must be positive.`);
 	return number;
 }
 
-function finiteNonNegative(value: unknown, name: string): number {
+function finiteNonNegative(value: unknown, name: string) {
 	const number = finite(value, name);
 	if (number < 0) throw new RangeError(`${name} must be non-negative.`);
 	return number;
 }
 
-function safePositiveInteger(value: unknown, name: string): number {
+function safePositiveInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return number;
 }
 
-function safeNonNegativeInteger(value: unknown, name: string): number {
+function safeNonNegativeInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!isSafeIntegerInRange(number, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return number;
 }
 
-function clamp(value: number, minimum: number, maximum: number): number {
+function clamp(value: number, minimum: number, maximum: number) {
 	return clampNumber(value, minimum, maximum);
 }

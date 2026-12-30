@@ -261,7 +261,7 @@ function record(value: unknown): JsonRecord {
 	return value as JsonRecord;
 }
 
-function exact(row: JsonRecord, keys: readonly string[]): void {
+function exact(row: JsonRecord, keys: readonly string[]) {
 	if (Object.keys(row).length !== keys.length || Object.keys(row).some((key) => !keys.includes(key))) {
 		throw new TypeError('The assistance workflow settings have invalid schema fields.');
 	}
@@ -291,7 +291,7 @@ function finite(value: unknown, minimum: number, maximum: number, label: string)
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is outside its supported range.`);
 	}

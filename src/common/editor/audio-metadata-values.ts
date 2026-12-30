@@ -19,7 +19,7 @@ const COMMENT_NAMES: Readonly<Record<string, string>> = Object.freeze({
 export function audioMetadataComments(metadata: Readonly<Record<string, string>>): readonly string[] {
 	const values = new Map<string, string>();
 	const priorities = new Map<string, number>();
-	const setValue = (name: string, value: string, priority: number): void => {
+	const setValue = (name: string, value: string, priority: number) => {
 		if (priority < (priorities.get(name) ?? -1)) return;
 		values.set(name, value); priorities.set(name, priority);
 	};

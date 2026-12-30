@@ -482,7 +482,7 @@ function greatestCommonDivisor(left: bigint, right: bigint): bigint {
 	return left;
 }
 
-function sameSemantics(left: unknown, right: unknown): boolean {
+function sameSemantics(left: unknown, right: unknown) {
 	if (left === right) return true;
 	if (typeof left !== 'object' || typeof right !== 'object' || !left || !right) return false;
 	const declared = semanticForm(left);

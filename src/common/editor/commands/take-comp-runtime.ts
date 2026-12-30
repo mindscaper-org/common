@@ -58,19 +58,19 @@ function takeProject(project: EditorCommandProject): MutableTakeCompProject {
 	return candidate;
 }
 
-function groups(project: MutableTakeCompProject): readonly TakeCompDocumentGroup[] {
+function groups(project: MutableTakeCompProject) {
 	return createTakeCompDocumentGroupsV17(project.takeGroups, project);
 }
 
-function replaceGroups(project: MutableTakeCompProject, values: readonly unknown[]): void {
+function replaceGroups(project: MutableTakeCompProject, values: readonly unknown[]) {
 	project.takeGroups = createTakeCompDocumentGroupsV17(values, project);
 }
 
-function addGroup(project: MutableTakeCompProject, group: CommandObject): void {
+function addGroup(project: MutableTakeCompProject, group: CommandObject) {
 	replaceGroups(project, [...groups(project), group]);
 }
 
-function updateGroup(project: MutableTakeCompProject, groupIdValue: string, group: CommandObject): void {
+function updateGroup(project: MutableTakeCompProject, groupIdValue: string, group: CommandObject) {
 	const groupId = normalizeTakeCompGroupId(groupIdValue);
 	const current = groups(project);
 	const index = current.findIndex((candidate) => candidate.id === groupId);
@@ -83,7 +83,7 @@ function updateGroup(project: MutableTakeCompProject, groupIdValue: string, grou
 	)));
 }
 
-function removeGroup(project: MutableTakeCompProject, groupIdValue: string): void {
+function removeGroup(project: MutableTakeCompProject, groupIdValue: string) {
 	const groupId = normalizeTakeCompGroupId(groupIdValue);
 	const current = groups(project);
 	if (!current.some((candidate) => candidate.id === groupId)) {

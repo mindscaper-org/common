@@ -25,7 +25,7 @@ export function useVideoEffectRemovalFocus(rack: RefObject<HTMLElement | null>, 
 		const next = rows?.[Math.min(request.index, effects.length - 1)]?.querySelector<HTMLElement>('[data-video-effect-remove]');
 		(next ?? rack.current?.querySelector('[data-video-effect-add]')?.querySelector<HTMLElement>('button'))?.focus();
 	}, [clipId, disabled, effects, rack]);
-	return (control: HTMLElement, effectId: string, index: number): void => {
+	return (control: HTMLElement, effectId: string, index: number) => {
 		removal.current = control.ownerDocument.activeElement === control ? { control, effectId, index, clipId } : null;
 	};
 }

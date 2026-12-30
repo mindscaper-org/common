@@ -2,7 +2,7 @@
 
 import type { MixerGraphV21 } from './mixer-graph-v21.ts';
 
-function append(index: Map<string, string[]>, from: string, to: string): void {
+function append(index: Map<string, string[]>, from: string, to: string) {
 	const next = index.get(from);
 	if (next) next.push(to);
 	else index.set(from, [to]);

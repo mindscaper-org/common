@@ -35,6 +35,6 @@ export function decodeRiffMetadataText(payload: Uint8Array, codePage = 0): strin
 	return new TextDecoder(encoding, { fatal: true }).decode(bytes);
 }
 
-function singleByteText(bytes: Uint8Array): string {
+function singleByteText(bytes: Uint8Array) {
 	return Array.from(bytes, byte => String.fromCharCode(byte)).join('');
 }

@@ -410,7 +410,7 @@ export class MediaRepository {
 	}
 }
 
-function asStorageRecord(value: unknown): StorageRecord | null {
+function asStorageRecord(value: unknown) {
 	return value && typeof value === 'object' ? value as StorageRecord : null;
 }
 
@@ -447,7 +447,7 @@ async function publishImmutableMediaAsset(
 	if (!created) throw immutableMediaAssetError(sourceId);
 }
 
-function sameWrittenMediaAsset(current: StorageRecord | null, expected: StorageRecord): boolean {
+function sameWrittenMediaAsset(current: StorageRecord | null, expected: StorageRecord) {
 	return current !== null
 		&& current.sourceId === expected.sourceId
 		&& current.storage === expected.storage
@@ -481,11 +481,11 @@ function addMediaAssetIfAbsent(store: IDBObjectStore, record: StorageRecord): Pr
 	});
 }
 
-function immutableMediaAssetError(sourceId: string): Error {
+function immutableMediaAssetError(sourceId: string) {
 	return new Error(`Immutable media asset ${sourceId} cannot be overwritten.`);
 }
 
-function assertNotDurablyReferenced(sourceId: string, projects: unknown[], revisions: unknown[]): void {
+function assertNotDurablyReferenced(sourceId: string, projects: unknown[], revisions: unknown[]) {
 	const retained = new Set<string>();
 	for (const project of projects) collectProjectStorageKeys(project, retained);
 	for (const revision of revisions) collectProjectStorageKeys(asStorageRecord(revision)?.project, retained);
@@ -499,12 +499,12 @@ function fileField(input: unknown, field: 'name' | 'lastModified'): unknown {
 	return (input as Record<string, unknown>)[field];
 }
 
-function nonNegativeInteger(value: unknown, fallback: number): number {
+function nonNegativeInteger(value: unknown, fallback: number) {
 	const number = Number(value);
 	return Number.isFinite(number) && number >= 0 ? Math.floor(number) : fallback;
 }
 
-function nonEmptyString(value: unknown, message: string): string {
+function nonEmptyString(value: unknown, message: string) {
 	const text = trimmedStringOr(value, '');
 	if (!text) throw new TypeError(message);
 	return text;

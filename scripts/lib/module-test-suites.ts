@@ -21,7 +21,7 @@ interface SuiteOptions {
 	readonly browserTests: readonly string[];
 }
 
-const sorted = (values: Iterable<string>): string[] => [...new Set(values)].sort();
+const sorted = (values: Iterable<string>) => [...new Set(values)].sort();
 // These common drivers are fixtures of every workflow, not feature ownership.
 // Dependency planning still follows them; edits to them retain every consumer.
 const BROWSER_INFRASTRUCTURE = new Set([

@@ -155,7 +155,7 @@ function assertOptions(
 	}
 }
 
-function parseContentLength(headers: Pick<Headers, 'get'>): number {
+function parseContentLength(headers: Pick<Headers, 'get'>) {
 	const value = headers?.get?.('Content-Length');
 	if (value === null || value === undefined || !/^\d+$/u.test(value)) {
 		throw new Error('Desktop file read requires an exact Content-Length.');
@@ -170,7 +170,7 @@ function parseContentLength(headers: Pick<Headers, 'get'>): number {
 function retainBoundedCopies(
 	parts: Uint8Array<ArrayBuffer>[],
 	chunk: Uint8Array,
-): void {
+) {
 	for (let offset = 0; offset < chunk.byteLength; offset += PLATFORM_TRANSFER_HARD_LIMITS.mediaChunkBytes) {
 		const length = Math.min(
 			PLATFORM_TRANSFER_HARD_LIMITS.mediaChunkBytes,
@@ -182,11 +182,11 @@ function retainBoundedCopies(
 	}
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw signal.reason;
 }
 
-function cancelReader(reader: ReadableStreamDefaultReader<Uint8Array>, reason: unknown): void {
+function cancelReader(reader: ReadableStreamDefaultReader<Uint8Array>, reason: unknown) {
 	try {
 		void Promise.resolve(reader.cancel(reason)).catch(() => undefined);
 	} catch {
@@ -194,7 +194,7 @@ function cancelReader(reader: ReadableStreamDefaultReader<Uint8Array>, reason: u
 	}
 }
 
-function cancelBody(body: ReadableStream<Uint8Array>, reason: unknown): void {
+function cancelBody(body: ReadableStream<Uint8Array>, reason: unknown) {
 	try {
 		void Promise.resolve(body.cancel(reason)).catch(() => undefined);
 	} catch {

@@ -426,7 +426,7 @@ export function createProjectBinLinkedVideoRelinkService(
 		return failure;
 	}
 
-	function operationOwnsSource(projectToken: EditorProjectToken, operationId: number, source: VideoSource): boolean {
+	function operationOwnsSource(projectToken: EditorProjectToken, operationId: number, source: VideoSource) {
 		if (disposed || operationId !== operationSequence) return false;
 		if (!isCurrentAssertion(() => {
 			dependencies.lifetime.assertActive();
@@ -454,11 +454,11 @@ export function createProjectBinLinkedVideoRelinkService(
 	}
 }
 
-function assertNotDisposed(disposed: boolean): void {
+function assertNotDisposed(disposed: boolean) {
 	if (disposed) throw new DOMException('The linked-video relink service is disposed.', 'AbortError');
 }
 
-function assertSilentVideoItem(hasAudioMember: boolean): void {
+function assertSilentVideoItem(hasAudioMember: boolean) {
 	if (hasAudioMember) {
 		throw new Error('The Project Bin item pairs the video with an audio member; changed-content relink requires a silent video item.');
 	}
@@ -466,7 +466,7 @@ function assertSilentVideoItem(hasAudioMember: boolean): void {
 
 function assertChangedContentInvalidation(
 	value: ProjectBinLinkedVideoRelinkOptions['changedContentProxyInvalidation'],
-): void {
+) {
 	if (value !== undefined
 		&& (!isObjectValue(value)
 			|| typeof value.commit !== 'function'
@@ -485,7 +485,7 @@ function assertCurrent(
 	task: EditorTaskScope,
 	projectToken: EditorProjectToken,
 	source?: VideoSource,
-): void {
+) {
 	task.assertCurrent();
 	dependencies.assertProject(projectToken);
 	if (source) {
@@ -498,7 +498,7 @@ function assertCurrent(
 
 function assertWritable(
 	dependencies: Pick<ProjectBinLinkedVideoRelinkDependencies, 'editingBlocked'>,
-): void {
+) {
 	if (dependencies.editingBlocked()) throw new Error('Project editing is blocked.');
 }
 
@@ -506,7 +506,7 @@ function assertAvailabilityStable(
 	dependencies: Pick<ProjectBinLinkedVideoRelinkDependencies, 'missingSourceIds'>,
 	sourceId: string,
 	wasMissing: boolean,
-): void {
+) {
 	if (wasMissing && !dependencies.missingSourceIds.has(sourceId)) {
 		throw new Error('The linked Project Bin video became available before relink publication.');
 	}
@@ -527,7 +527,7 @@ function locatorSnapshot(locator: ProjectBinLinkedVideoRelinkLocator): ProjectBi
 function sameLocator(
 	left: ProjectBinLinkedVideoRelinkLocator | null,
 	right: ProjectBinLinkedVideoRelinkLocator,
-): boolean {
+) {
 	return left?.locatorId === right.locatorId
 		&& left.locatorRevision === right.locatorRevision;
 }

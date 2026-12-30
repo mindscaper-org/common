@@ -166,7 +166,7 @@ export function createSoundActivationPolicyService(
 		return settings;
 	}
 
-	function getAddTimestamps(sourceValue: RecordingSoundActivationSource): boolean {
+	function getAddTimestamps(sourceValue: RecordingSoundActivationSource) {
 		const source = normalizeSource(sourceValue);
 		const session = sessions.get(source.sourceKey);
 		if (!session) return false;
@@ -272,7 +272,7 @@ export function createSoundActivationPolicyService(
 		return readPublishedPreferences();
 	}
 
-	function readPublishedPreferences(): SoundActivationPreferences {
+	function readPublishedPreferences() {
 		return normalizeSoundActivationPreferences(dependencies.getPreferences());
 	}
 
@@ -350,7 +350,7 @@ function normalizeSourceKey(value: unknown): string {
 function assertSameSource(
 	expected: RecordingSoundActivationSource,
 	actual: RecordingSoundActivationSource,
-): void {
+) {
 	if (expected.kind !== actual.kind
 		|| expected.sampleRate !== actual.sampleRate
 		|| expected.channelCount !== actual.channelCount) {
@@ -371,7 +371,7 @@ function frozenPreferencePatch(
 function preferencesEqual(
 	left: SoundActivationPreferences,
 	right: SoundActivationPreferences,
-): boolean {
+) {
 	return left.enabled === right.enabled
 		&& left.addTimestamps === right.addTimestamps
 		&& left.thresholdDb === right.thresholdDb

@@ -85,7 +85,7 @@ export function createControllerDisposal(d: ControllerDisposalDependencies): Con
 	let sourceRetirementBlocked = false;
 	let storeCloseBlocked = false;
 	let productRetirement: Promise<void> | undefined;
-	const beginDisposal = (): void => {
+	const beginDisposal = () => {
 		resetDesktopOriginal(d.state);
 		d.lifetime.beginDisposal();
 		d.state.disposed = true;
@@ -106,14 +106,14 @@ export function createControllerDisposal(d: ControllerDisposalDependencies): Con
 		// Publish only after caching the promise: subscribers may reenter dispose.
 		pending = promise;
 		let failed = false, failure: unknown;
-		const record = (error: unknown, fencesSources = false): void => {
+		const record = (error: unknown, fencesSources = false) => {
 			if (!failed) { failed = true; failure = error; }
 			if (fencesSources) sourceRetirementBlocked = true;
 		};
-		const cleanup = async (operation: Cleanup, fencesSources = false): Promise<void> => {
+		const cleanup = async (operation: Cleanup, fencesSources = false) => {
 			try { await operation(); } catch (error) { record(error, fencesSources); }
 		};
-		const immediate = (operation: Cleanup): void => {
+		const immediate = (operation: Cleanup) => {
 			try { operation(); } catch (error) { record(error); }
 		};
 		immediate(beginDisposal);

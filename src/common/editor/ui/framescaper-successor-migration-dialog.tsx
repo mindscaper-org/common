@@ -31,13 +31,13 @@ function MigrationDialog({ close, openProject }: { readonly close: () => void; r
 	const [failed, setFailed] = useState(false);
 	const [busy, setBusy] = useState(true);
 	const [ready, setReady] = useState(false);
-	const refresh = useCallback(async (store: FramescaperSuccessorRepository): Promise<void> => {
+	const refresh = useCallback(async (store: FramescaperSuccessorRepository) => {
 		const projects = await store.list();
 		controller.current.signal.throwIfAborted();
 		setRecords(projects);
 		setStatus(copy.retained.replace('{count}', String(projects.length)));
 	}, [copy.retained]);
-	function run(operation: () => Promise<void>): void {
+	function run(operation: () => Promise<void>) {
 		setBusy(true); setFailed(false);
 		void operation().catch((error: unknown) => {
 			if (controller.current.signal.aborted) return;
@@ -91,7 +91,7 @@ function MigrationDialog({ close, openProject }: { readonly close: () => void; r
 		<button type="button" onClick={() => dialog.current?.close()}>{copy.close}</button>
 	</dialog>;
 }
-function download(blob: Blob, filename: string): void {
+function download(blob: Blob, filename: string) {
 	const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
 	anchor.href = url; anchor.download = filename; anchor.click();
 	setTimeout(() => URL.revokeObjectURL(url), 1000);

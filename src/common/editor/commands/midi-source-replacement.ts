@@ -41,7 +41,7 @@ export function prepareMidiSourceReplacement(
 	};
 }
 
-function sourceIdentity(source: DataRecord | undefined): string {
+function sourceIdentity(source: DataRecord | undefined) {
 	return JSON.stringify(['storageKey', 'contentSha256', 'byteLength', 'frameCount', 'sampleRate', 'channelCount']
 		.map(field => source?.[field]));
 }
@@ -55,6 +55,6 @@ function allClips(project: DataRecord): DataRecord[] {
 	return [...records(project.clips), ...records(bin?.clips)];
 }
 
-function records(value: unknown): DataRecord[] {
+function records(value: unknown) {
 	return Array.isArray(value) ? value as DataRecord[] : [];
 }

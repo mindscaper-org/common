@@ -169,7 +169,7 @@ function editorValueInUnit(
 	from: AudioEditorTimeUnit,
 	to: AudioEditorTimeUnit,
 	rate: number,
-): number {
+) {
 	if (from === to) return value;
 	return timeCodeSecondsToEditorValue(timeCodeSecondsFromEditorValue(value, from, rate), to, rate);
 }
@@ -233,12 +233,12 @@ export function audioEditorTrackFrameRate(value: unknown, trackId: unknown): num
 	return audioEditorProjectFrameRate(isRecord(selected) ? { ...value, primarySequenceId: selected.id } : value);
 }
 
-function editorTimeRate(unit: AudioEditorTimeUnit, rate: number): number {
+function editorTimeRate(unit: AudioEditorTimeUnit, rate: number) {
 	if (unit === 'seconds' || unit === 'milliseconds') return 1;
 	if (!Number.isFinite(rate) || rate <= 0) throw new RangeError('A timecode input requires a positive finite rate.');
 	return rate;
 }
 
-function finiteTimeValue(value: number): void {
+function finiteTimeValue(value: number) {
 	if (!Number.isFinite(value)) throw new RangeError('A timecode input value must be finite.');
 }

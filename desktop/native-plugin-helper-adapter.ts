@@ -213,12 +213,12 @@ function waitForConfiguration(
 	})
 }
 
-function add(port: NativeMainMessagePort, listener: (event: unknown) => void): void {
+function add(port: NativeMainMessagePort, listener: (event: unknown) => void) {
 	if (port.on) port.on('message', listener)
 	else port.onmessage = (event) => listener(event)
 }
 
-function remove(port: NativeMainMessagePort, listener: (event: unknown) => void): void {
+function remove(port: NativeMainMessagePort, listener: (event: unknown) => void) {
 	if (port.off) port.off('message', listener)
 	else port.onmessage = null
 }
@@ -232,7 +232,7 @@ function plainRecord(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The native plug-in ${label} is outside its bounds.`)
 	}
@@ -244,22 +244,22 @@ function boolean(value: unknown, label: string): boolean {
 	return value
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f\d]{64}$/u.test(value)) throw new TypeError('A plug-in digest is invalid.')
 	return value
 }
 
-function boundedText(value: unknown): string {
+function boundedText(value: unknown) {
 	return String(value ?? '').slice(0, 2_048)
 }
 
-function opaqueWindowId(value: unknown): string {
+function opaqueWindowId(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$/u.test(value)) {
 		throw new TypeError('A bounded main-owned vendor-window ID is required.')
 	}
 	return value
 }
 
-function close(port: NativeMainMessagePort): void {
+function close(port: NativeMainMessagePort) {
 	try { port.close() } catch { /* already transferred or closed */ }
 }

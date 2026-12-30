@@ -111,11 +111,11 @@ export function setFramescaperDesktopProjectLibraryExactGenerationMetadataRevisi
 	}
 }
 
-function pragma(database: DatabaseSync, name: 'application_id' | 'user_version'): number {
+function pragma(database: DatabaseSync, name: 'application_id' | 'user_version') {
 	return nonNegative((database.prepare(`PRAGMA ${name}`).get() as Record<string, unknown> | undefined)?.[name], `PRAGMA ${name}`);
 }
 
-function exactPositive(value: number, label: string): number {
+function exactPositive(value: number, label: string) {
 	if (!Number.isSafeInteger(value) || value < 1) throw new TypeError(`Exact-generation ${label} is invalid`);
 	return value;
 }

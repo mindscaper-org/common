@@ -31,7 +31,7 @@ export async function prepareLiveChunkPlans(
 	const prepared = new Array<PreparedLiveChunkPlan>(plans.length);
 	let next = 0;
 	let failed = false;
-	const cancel = (item: PreparedLiveChunkPlan): void => {
+	const cancel = (item: PreparedLiveChunkPlan) => {
 		try { item.cancel(); } catch { /* Preserve the preparation failure. */ }
 	};
 	const worker = async (): Promise<void> => {
@@ -84,12 +84,12 @@ export function startLiveChunkWindow({
 	let resolveDone!: () => void;
 	let rejectDone!: (error: unknown) => void;
 	const done = new Promise<void>((resolve, reject) => { resolveDone = resolve; rejectDone = reject; });
-	const cleanup = (): void => {
+	const cleanup = () => {
 		if (timer !== null) clearTimeout(timer);
 		timer = null;
 		signal?.removeEventListener('abort', onAbort);
 	};
-	const fail = (error: unknown): void => {
+	const fail = (error: unknown) => {
 		if (settled) return;
 		settled = true;
 		cleanup();
@@ -99,7 +99,7 @@ export function startLiveChunkWindow({
 		active.clear();
 		rejectDone(error);
 	};
-	const onAbort = (): void => fail(signal?.reason ?? new DOMException('Audio scheduling was aborted.', 'AbortError'));
+	const onAbort = () => fail(signal?.reason ?? new DOMException('Audio scheduling was aborted.', 'AbortError'));
 	const finishOne = (failed: boolean, error?: unknown): void => {
 		if (settled) return;
 		if (failed) { fail(error); return; }
@@ -266,7 +266,7 @@ export async function prepareLiveChunkPlan({
 		void handle.ready.catch(() => undefined);
 		void handle.primed.catch(() => undefined);
 		const activeNode = node;
-		const release = (reusable: boolean): void => {
+		const release = (reusable: boolean) => {
 			if (sourceControl) activeSources.delete(sourceControl);
 			releaseTransientNodes(transientNodes, [activeNode]);
 			if (reuseWorklet) releaseClipStreamWorklet(context, chunkAudioNodeFactory, provider.channelCount, activeNode, reusable);
@@ -282,7 +282,7 @@ export async function prepareLiveChunkPlan({
 		};
 		activeSources.add(sourceControl);
 		let preparedStartTime: number | null = null;
-		const prepareStart = (contextStartTime: number, fromFrame: number, sampleRate: number, activeTransportRate: number): void => {
+		const prepareStart = (contextStartTime: number, fromFrame: number, sampleRate: number, activeTransportRate: number) => {
 			const timelineRate = sampleRate * activeTransportRate;
 			preparedStartTime = contextStartTime + (plan.segmentStart - fromFrame) / timelineRate;
 			scheduleClipGain(activeChain.fadeInGain.gain, activeChain.fadeOutGain.gain, activeChain.clipGain.gain,

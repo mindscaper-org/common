@@ -85,7 +85,7 @@ interface State {
 const PREPARED = new WeakMap<object, State>();
 const GENERIC = Object.freeze({ kind: 'generic' }), UNCHANGED = Object.freeze({ kind: 'unchanged-components' });
 
-function descriptorEqual(a: LinearKernelDescriptorV1, b: LinearKernelDescriptorV1): boolean {
+function descriptorEqual(a: LinearKernelDescriptorV1, b: LinearKernelDescriptorV1) {
 	return a.schemaVersion === b.schemaVersion && a.width === b.width && a.height === b.height
 		&& a.sampleFormat === b.sampleFormat && a.primaries === b.primaries && a.transfer === b.transfer;
 }

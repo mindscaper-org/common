@@ -61,7 +61,7 @@ function validateReportedCodecs(
 	source: DataRecord,
 	characteristics: VideoSourceCharacteristics,
 	prefix: string,
-): void {
+) {
 	if (characteristics.videoCodec !== null && source.videoCodec !== characteristics.videoCodec) {
 		throw new RangeError(`${prefix}.videoCodec disagrees with its reported source codec.`);
 	}

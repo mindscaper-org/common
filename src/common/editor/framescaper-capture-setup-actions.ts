@@ -8,7 +8,7 @@ export function createFramescaperCaptureSetupActions<Actions extends Readonly<{ 
 	setPanelVisibility: (panelId: string, visible: boolean) => Promise<unknown>,
 	reportError: (error: unknown) => unknown,
 ): Omit<Actions, 'openSetup'> & Readonly<{ openSetup(options?: FramescaperCaptureSetupOptions): void }> {
-	return Object.freeze({ ...actions, openSetup: (options?: FramescaperCaptureSetupOptions): void => {
+	return Object.freeze({ ...actions, openSetup: (options?: FramescaperCaptureSetupOptions) => {
 		actions.openSetup();
 		if (options?.showPanel !== false) void setPanelVisibility('recording-setup', true).catch(reportError);
 	} });

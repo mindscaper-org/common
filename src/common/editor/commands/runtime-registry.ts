@@ -37,7 +37,7 @@ export function createEditorCommandRuntime(
 export function createEditorCommandRuntimeV2(dispatchChild: ChildCommandDispatcher): Readonly<EditorCommandHandlerRegistry> {
 	return createRuntime(dispatchChild, true);
 }
-function createRuntime(dispatchChild: ChildCommandDispatcher, resourceV2: boolean): Readonly<EditorCommandHandlerRegistry> {
+function createRuntime(dispatchChild: ChildCommandDispatcher, resourceV2: boolean) {
 	return defineEditorCommandHandlerRegistry({
 		midi: createMidiRuntimeHandlers(),
 		projectSourceBin: createProjectSourceBinRuntimeHandlers(dispatchChild),

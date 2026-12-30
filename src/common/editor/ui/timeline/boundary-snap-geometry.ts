@@ -61,7 +61,7 @@ function intervalIndex<Value>(values: readonly Interval<Value>[]): SnapIntervalI
 	};
 }
 
-function add<Clip>(map: Map<number, Clip[]>, frame: number, clip: Clip): void {
+function add<Clip>(map: Map<number, Clip[]>, frame: number, clip: Clip) {
 	const entries = map.get(frame);
 	if (entries) entries.push(clip);
 	else map.set(frame, [clip]);

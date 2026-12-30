@@ -97,7 +97,7 @@ export function nonemptyAudioTargets(
 	)));
 }
 
-function productionMasterChannelCount(project: ControllerProject): number {
+function productionMasterChannelCount(project: ControllerProject) {
 	const channelCount = Number(project.masterChannels);
 	if (!isSafeIntegerInRange(channelCount, 1, 32)) {
 		throw new RangeError('A Soundscaper mix render requires between 1 and 32 master channels.');
@@ -105,7 +105,7 @@ function productionMasterChannelCount(project: ControllerProject): number {
 	return channelCount;
 }
 
-function trackSourcesAreMono(project: ControllerProject, track: ControllerTrack): boolean {
+function trackSourcesAreMono(project: ControllerProject, track: ControllerTrack) {
 	return (track.clipIds ?? []).every((clipId) => {
 		const clip = findControllerClip(project, clipId);
 		return !clip || findControllerSource(project, clip.sourceId)?.channelCount === 1;
@@ -130,13 +130,13 @@ function routedMixerStrips(
 function activeEffects(
 	tracks: readonly ControllerTrack[],
 	buses: readonly ControllerMixerStrip[],
-): ControllerEffect[] {
+) {
 	return tracks.flatMap((track) => track.effectsActive === false ? [] : track.effects ?? [])
 		.concat(buses.flatMap((bus) => bus.effectsActive === false ? [] : bus.effects ?? []))
 		.filter((effect) => effect.enabled !== false && effect.bypassed !== true);
 }
 
-function effectExpandsStereo(effect: ControllerEffect): boolean {
+function effectExpandsStereo(effect: ControllerEffect) {
 	const type = (effect.type ?? '').toLowerCase();
 	return BUILTIN_STEREO_EXPANDING_EFFECTS.has(type) || isAudacityRackEffectType(type);
 }

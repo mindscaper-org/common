@@ -18,10 +18,10 @@ export function waitForCurrentFrameData(
 			signal.removeEventListener('abort', onSignalAbort);
 			if (error) reject(error); else resolve();
 		};
-		const onLoaded = (): void => { finish(); };
-		const onError = (): void => { finish(mediaError(video, 'The offline video frame data failed to load.')); };
-		const onMediaAbort = (): void => { finish(new Error('The offline video frame data load was aborted.')); };
-		const onSignalAbort = (): void => { finish(abortError()); };
+		const onLoaded = () => { finish(); };
+		const onError = () => { finish(mediaError(video, 'The offline video frame data failed to load.')); };
+		const onMediaAbort = () => { finish(new Error('The offline video frame data load was aborted.')); };
+		const onSignalAbort = () => { finish(abortError()); };
 		const timer = setTimeout(() => {
 			finish(new Error(`The offline video frame data load timed out after ${timeoutMs} ms.`));
 		}, timeoutMs);
@@ -33,7 +33,7 @@ export function waitForCurrentFrameData(
 	});
 }
 
-function mediaError(video: Readonly<{ error: MediaError | null }>, fallback: string): Error {
+function mediaError(video: Readonly<{ error: MediaError | null }>, fallback: string) {
 	return video.error === null ? new Error(fallback) : new Error(`${fallback} MediaError code ${video.error.code}.`);
 }
 

@@ -32,7 +32,6 @@ import type {
 import type {
 	DesktopCodecOperation,
 	DesktopCodecPreflightResult,
-	DesktopCodecProvider,
 } from '../src/common/editor/desktop-codec-coordinator.ts';
 import type { DesktopCodecTarget } from '../src/common/editor/desktop-codec-provider-catalog.ts';
 
@@ -291,7 +290,7 @@ function wasmCodec(exports: LameExports): LameCodec {
 	});
 }
 
-function allocate(exports: LameExports, byteLength: number): number {
+function allocate(exports: LameExports, byteLength: number) {
 	if (!Number.isSafeInteger(byteLength) || byteLength < 1 || byteLength > MAXIMUM_OUTPUT_BYTES) {
 		throw new LameRuntimeError('The LAME allocation bound is invalid.');
 	}
@@ -321,7 +320,7 @@ function verifyCanary(codec: LameCodec): void {
 	}
 }
 
-function bundledProvider(target: DesktopCodecTarget): DesktopCodecProvider {
+function bundledProvider(target: DesktopCodecTarget) {
 	return createBundledAudioCodecProvider('lame', target, {
 		matches: matchingOperation,
 		unsupportedReason: 'The bundled LAME payload supports bounded MP3 encoding only.',
@@ -329,7 +328,7 @@ function bundledProvider(target: DesktopCodecTarget): DesktopCodecProvider {
 	});
 }
 
-function matchingOperation(operation: DesktopCodecOperation): boolean {
+function matchingOperation(operation: DesktopCodecOperation) {
 	return !!operation && operation.direction === 'encode' && operation.mediaKind === 'audio'
 		&& operation.container === 'mp3' && operation.codec === 'mp3' && operation.profile === null
 		&& operation.sampleFormat === 'f32p' && operation.pixelFormat === null
@@ -341,7 +340,7 @@ function matchingOperation(operation: DesktopCodecOperation): boolean {
 
 function encodeProfileSupported(
 	request: Extract<DesktopAudioCodecRequest, { readonly operation: 'audio-encode'; readonly format: 'mp3' }>,
-): boolean {
+) {
 	const bitrate = Object.hasOwn(request.settings, 'bitrateKbps')
 		? (request.settings as { readonly bitrateKbps: number }).bitrateKbps
 		: Object.hasOwn(request.settings, 'averageBitrateKbps')
@@ -375,7 +374,7 @@ function mp3RateArguments(settings: DesktopAudioMp3EncodeSettings): readonly [nu
 function admittedMp3Bitrate(
 	bitrateKbps: number | null,
 	settings: DesktopAudioMp3EncodeSettings,
-): boolean {
+) {
 	const record = settings as Readonly<Record<string, number>>;
 	if (Object.hasOwn(record, 'bitrateKbps')) return bitrateKbps === record.bitrateKbps;
 	if (record.preset === 0) return bitrateKbps === 320;

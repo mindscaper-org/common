@@ -123,7 +123,7 @@ export function stageBundledOrbitAmp(plan: ReturnType<typeof createBundledOrbitA
 	stageOrbitAmpFactory(plan.factory, plan.factoryDestination);
 }
 
-function bundleOrbitAmpFactoryLocation(source: string): string {
+function bundleOrbitAmpFactoryLocation(source: string) {
 	const functionStart = '    static juce::File location()\n    {\n';
 	const nextMethod = '\n    /** Whether the folder this build reads is there at all. */';
 	const start = source.indexOf(functionStart);
@@ -155,20 +155,20 @@ export function stageOrbitAmpFactory(source: string, destination: string): void 
 	}
 }
 
-function patchSource(root: string, file: string, patch: (source: string) => string): void {
+function patchSource(root: string, file: string, patch: (source: string) => string) {
 	const path = join(root, file);
 	chmodSync(path, 0o600);
 	writeFileSync(path, patch(readFileSync(path, 'utf8')));
 }
 
-function replaceOnce(source: string, original: string, replacement: string): string {
+function replaceOnce(source: string, original: string, replacement: string) {
 	if (source.indexOf(original) < 0 || source.indexOf(original) !== source.lastIndexOf(original)) {
 		throw new Error('The pinned OrbitAmp model-loading patch does not apply.');
 	}
 	return source.replace(original, replacement);
 }
 
-function absolute(path: string | undefined): string {
+function absolute(path: string | undefined) {
 	if (path === undefined || !isAbsolute(path)) throw new TypeError('OrbitAmp requires absolute pinned source and SDK paths.');
 	return path;
 }

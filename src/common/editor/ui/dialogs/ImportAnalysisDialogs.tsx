@@ -72,7 +72,7 @@ export function RawPcmImportDialog({ controller, snapshot, copy, run, onClose, f
 			busyRef.current = false;
 		};
 	}, [projectSession]);
-	const close = (): void => {
+	const close = () => {
 		pendingOperation.current?.abort();
 		onClose();
 	};
@@ -123,7 +123,7 @@ export function RawPcmImportDialog({ controller, snapshot, copy, run, onClose, f
 		if (!file || busyRef.current || blockedRef.current) return;
 		const cancellation = new AbortController();
 		pendingOperation.current = cancellation;
-		const projectIsCurrent = (): boolean => !cancellation.signal.aborted
+		const projectIsCurrent = () => !cancellation.signal.aborted
 			&& editorProjectEditSessionKey(controller, controller.project?.id) === projectSession;
 		busyRef.current = true;
 		setBusy(true);
@@ -230,7 +230,7 @@ export function RegularIntervalAnnotationDialog({ controller, snapshot, copy, ru
 	}, [defaults.endFrame, defaults.intervalFrames, defaults.kind, defaults.namePrefix, defaults.startFrame, projectIdentity]);
 	// The create button lives in the shared footer, outside the form, so both
 	// it and the form's Enter submit enter through one named handler.
-	const create = (): void => {
+	const create = () => {
 		if (blockedRef.current || !project
 			|| stateProjectIdentity.current !== projectIdentity
 			|| controller.project?.id !== project.id) return;

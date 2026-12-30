@@ -40,12 +40,12 @@ export function midiFileNoteReleases(tracks: readonly Readonly<{ events: readonl
 	const checkSustain = messages.some(({ event }) => (event.status & 240) === 176 && event.data[0] === 64 && event.data[1] >= 64);
 	const released = new Set<string>(), unheld = new Set<string>();
 	let lastFrame = -1;
-	const assertSustainOrder = (): void => {
+	const assertSustainOrder = () => {
 		for (const destination of unheld) if (pedals.get(destination)) {
 			throw new RangeError('MIDI import cannot preserve sustain and key-release order at the same sample.');
 		}
 	};
-	const releaseAtFrame = (onset: TickMessage, destination: string): void => {
+	const releaseAtFrame = (onset: TickMessage, destination: string) => {
 		if (!checkSustain || frame(onset.tick) >= lastFrame) return;
 		released.add(destination);
 		if (!pedals.get(destination)) unheld.add(destination);
@@ -98,7 +98,7 @@ export function midiFileNoteReleases(tracks: readonly Readonly<{ events: readonl
 }
 
 /** Keep global and track-local FIFO heads without searching or shifting the active stack. */
-function queueNote(queue: KeyQueue, note: NoteStart): void {
+function queueNote(queue: KeyQueue, note: NoteStart) {
 	const entry: QueuedNote = { ...note, previous: queue.last, next: null, localNext: null };
 	if (queue.last) queue.last.next = entry; else queue.first = entry;
 	queue.last = entry;

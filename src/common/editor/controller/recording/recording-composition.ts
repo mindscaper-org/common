@@ -93,10 +93,10 @@ export function createRecordingComposition(dependencies: RecordingCompositionDep
 		if (!project) throw new Error('Recording requires an open project.');
 		return project;
 	};
-	const projectSampleRateOf = ({ sampleRate }: Readonly<{ readonly sampleRate?: number }>): number => (
+	const projectSampleRateOf = ({ sampleRate }: Readonly<{ readonly sampleRate?: number }>) => (
 		sampleRate !== undefined && Number.isSafeInteger(sampleRate) && sampleRate > 0 ? sampleRate : AUDIO_EDITOR_SAMPLE_RATE
 	);
-	const activeSelectionOf = ({ selection }: Readonly<{ readonly selection?: unknown }>): RecordingSelection | null => (
+	const activeSelectionOf = ({ selection }: Readonly<{ readonly selection?: unknown }>) => (
 		isRecordingSelection(selection) && selection.endFrame > selection.startFrame ? selection : null
 	);
 	const routing: RecordingRouting = createRecordingRoutingService({
@@ -133,11 +133,11 @@ export function createRecordingComposition(dependencies: RecordingCompositionDep
 		store,
 		updatePreferences: dependencies.updatePreferences,
 	});
-	const releaseUnretainedRecordingInputs = (options: Readonly<{ readonly force?: boolean }> = {}): void => {
+	const releaseUnretainedRecordingInputs = (options: Readonly<{ readonly force?: boolean }> = {}) => {
 		routing.releaseUnretainedRecordingInputs({ force: options.force === true });
 	};
-	const syncRecordingPoolSnapshot = (): void => { routing.syncRecordingPoolSnapshot(); };
-	const publishRecordingPreview = (): void => {
+	const syncRecordingPoolSnapshot = () => { routing.syncRecordingPoolSnapshot(); };
+	const publishRecordingPreview = () => {
 		const now = globalThis.performance?.now?.() ?? Date.now();
 		if (now - state.recordingPreviewLastPublishedAt < LIVE_RECORDING_WAVEFORM_PUBLISH_INTERVAL_MS) return;
 		state.recordingPreviewLastPublishedAt = now;
@@ -494,14 +494,14 @@ export function createRecordingComposition(dependencies: RecordingCompositionDep
 		streamAudioChannelCount,
 	});
 
-	const setMonitoring = (enabled: unknown): boolean => {
+	const setMonitoring = (enabled: unknown) => {
 		state.monitoring = Boolean(enabled);
 		state.recorder?.setMonitoring?.(state.monitoring);
 		void dependencies.persistSetting('input-monitor', state.monitoring);
 		dependencies.publishDocumentSnapshot();
 		return state.monitoring;
 	};
-	const setLatencyOffset = (value: unknown): number => {
+	const setLatencyOffset = (value: unknown) => {
 		state.latencyOffsetMs = normalizeLatencyOffset(value);
 		void dependencies.persistSetting('recording-latency-offset-ms', state.latencyOffsetMs);
 		dependencies.publishDocumentSnapshot();
@@ -512,7 +512,7 @@ export function createRecordingComposition(dependencies: RecordingCompositionDep
 		if (state.recordingKind === 'take-cycle' && state.recordingStarting) takeCycle.routed.setInputGain(gain);
 		return gain;
 	};
-	const invalidateTakeCycleRecording = async (reason: unknown): Promise<void> => {
+	const invalidateTakeCycleRecording = async (reason: unknown) => {
 		state.recordingStartGeneration += 1;
 		takeCycle.cancel(reason);
 		await session.stopRecording().catch(dependencies.handleError);

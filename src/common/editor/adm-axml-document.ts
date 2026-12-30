@@ -146,7 +146,7 @@ export function inspectAdmAxml(input: string | Uint8Array | ArrayBuffer | ArrayB
 			formatRoot,
 		});
 	});
-	const appendText = (text: string): void => {
+	const appendText = (text: string) => {
 		const frame = frames.at(-1);
 		if (!frame?.referenceName) return;
 		frame.text += text;
@@ -242,7 +242,7 @@ function createBuilder(
 	return null;
 }
 
-function applyReference(frame: XmlFrame, referenceIds: Map<string[], Set<string>>): void {
+function applyReference(frame: XmlFrame, referenceIds: Map<string[], Set<string>>) {
 	const value = frame.text.trim();
 	const pattern = REFERENCE_PATTERNS[frame.referenceName];
 	if (!pattern?.test(value)) throw new Error(`ADM ${frame.referenceName} is missing or invalid.`);
@@ -265,7 +265,7 @@ function validateLocalReferences(
 	objects: readonly ObjectBuilder[],
 	trackUids: readonly TrackUidBuilder[],
 	definedFormats: ReadonlyMap<string, string>,
-): void {
+) {
 	const contentIds = new Set(contents.map((value) => value.id.toUpperCase()));
 	const objectIds = new Set(objects.map((value) => value.id.toUpperCase()));
 	for (const programme of programmes) for (const ref of programme.contentRefs) requireDefined(ref, contentIds);
@@ -279,7 +279,7 @@ function validateLocalReferences(
 	}
 }
 
-function requireDefined(reference: string, ids: ReadonlySet<string>): void {
+function requireDefined(reference: string, ids: ReadonlySet<string>) {
 	if (!ids.has(reference.toUpperCase())) throw new Error(`ADM reference ${reference} is not defined in AXML.`);
 }
 
@@ -302,11 +302,11 @@ export function isCommonDefinition(reference: string): boolean {
 	return type >= 0x0001 && type <= 0x0005 && value >= 0x0001 && value <= 0x0fff;
 }
 
-function isZeroAdmElementId(value: string): boolean {
+function isZeroAdmElementId(value: string) {
 	return /^(?:(?:APR|ACO|AO)_0{4}|(?:ATU|AP|AC)_0{8}|AT_0{8}_0{2})$/iu.test(value);
 }
 
-function isAdmNamespace(namespace: string): boolean {
+function isAdmNamespace(namespace: string) {
 	return namespace === '' || /^urn:ebu:metadata-schema:ebucore(?:_\d{4})?$/iu.test(namespace);
 }
 
@@ -334,25 +334,25 @@ export function boundedString(value: unknown, field: string, maximumBytes: numbe
 	return value;
 }
 
-function attribute(tag: SaxesTagNS, name: string): string | undefined {
+function attribute(tag: SaxesTagNS, name: string) {
 	return Object.values(tag.attributes).find((candidate) => (
 		candidate.local === name && candidate.prefix === '' && candidate.uri === ''
 	))?.value;
 }
 
-function requiredName(tag: SaxesTagNS, name: string): string {
+function requiredName(tag: SaxesTagNS, name: string) {
 	const value = attribute(tag, name);
 	if (value === undefined) throw new Error(`ADM ${name} is required.`);
 	return boundedString(value, `ADM ${name}`, MAX_ATTRIBUTE_BYTES).trim();
 }
 
-function parsedLanguage(tag: SaxesTagNS, name: string): string {
+function parsedLanguage(tag: SaxesTagNS, name: string) {
 	const value = attribute(tag, name);
 	if (value === undefined) return '';
 	return boundedString(value, `ADM ${name}`, MAX_ATTRIBUTE_BYTES).trim();
 }
 
-function decodeAxml(input: string | Uint8Array | ArrayBuffer | ArrayBufferView): string {
+function decodeAxml(input: string | Uint8Array | ArrayBuffer | ArrayBufferView) {
 	if (typeof input === 'string') return boundedString(input, 'ADM AXML', ADM_AXML_MAX_BYTES, true);
 	const bytes = byteView(input, 'ADM AXML');
 	if (bytes.byteLength > ADM_AXML_MAX_BYTES) throw new RangeError('ADM AXML exceeds 16 MiB.');
@@ -374,7 +374,7 @@ export function equalId(left: string, right: string): boolean { return left.toUp
 
 export function sameIds(left: readonly string[], right: readonly string[]): boolean { return left.length === right.length && left.every((value, index) => equalId(value, right[index] ?? '')); }
 
-function addUnique(values: string[], value: string, field: string, referenceIds: Map<string[], Set<string>>): void {
+function addUnique(values: string[], value: string, field: string, referenceIds: Map<string[], Set<string>>) {
 	let ids = referenceIds.get(values);
 	if (!ids) { ids = new Set(); referenceIds.set(values, ids); }
 	const key = value.toUpperCase();
@@ -383,12 +383,12 @@ function addUnique(values: string[], value: string, field: string, referenceIds:
 	ids.add(key);
 }
 
-function setOnce<Target extends { [key in Key]: string }, Key extends keyof Target>(target: Target, key: Key, value: string, field: string): void {
+function setOnce<Target extends { [key in Key]: string }, Key extends keyof Target>(target: Target, key: Key, value: string, field: string) {
 	if (target[key]) throw new Error(`ADM ${field} occurs more than once for an element.`);
 	target[key] = value as Target[Key];
 }
 
-function setTrackReference(target: TrackUidBuilder, value: string, kind: Exclude<AdmTrackUid['trackRefKind'], ''>): void {
+function setTrackReference(target: TrackUidBuilder, value: string, kind: Exclude<AdmTrackUid['trackRefKind'], ''>) {
 	if (target.trackRef) throw new Error(`ADM audioTrackUID ${target.uid} has more than one track or channel reference.`);
 	target.trackRef = value;
 	target.trackRefKind = kind;

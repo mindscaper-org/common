@@ -129,23 +129,23 @@ function canonicalJson(value: unknown, depth = 0): string {
 	return JSON.stringify(value);
 }
 
-function assertManifestBudget(value: string, maximum: number): void {
+function assertManifestBudget(value: string, maximum: number) {
 	if (new TextEncoder().encode(value).byteLength > maximum) throw new RangeError('Binary cache manifest exceeds its byte budget.');
 }
 
-function boundedText(value: unknown, maximum: number): string {
+function boundedText(value: unknown, maximum: number) {
 	if (typeof value !== 'string' || value.length > maximum) throw new TypeError('Binary cache requires bounded text.');
 	return value;
 }
 
-function identifier(value: unknown, maximum: number): string {
+function identifier(value: unknown, maximum: number) {
 	if (typeof value !== 'string' || value.length > maximum || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/u.test(value)) throw new TypeError('Binary cache requires a bounded identifier.');
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number): number {
+function integer(value: unknown, minimum: number, maximum: number) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) throw new RangeError('Binary cache integer exceeds its supported bounds.');
 	return value;
 }
 
-function digest(value: unknown): string { if (!isMediaContentSha256(value)) throw new TypeError('Binary cache requires a lowercase SHA-256 digest.'); return value; }
+function digest(value: unknown) { if (!isMediaContentSha256(value)) throw new TypeError('Binary cache requires a lowercase SHA-256 digest.'); return value; }

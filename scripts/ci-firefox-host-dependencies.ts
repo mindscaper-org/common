@@ -31,7 +31,7 @@ export interface DependencyCommand {
 
 type CommandRunner = (command: DependencyCommand) => DependencyResult;
 
-function requireCompleted(result: DependencyResult, label: string): void {
+function requireCompleted(result: DependencyResult, label: string) {
 	if (result.error || result.signal || result.status === null) {
 		throw new Error(`${label} did not complete: ${result.error?.message ?? result.signal ?? 'no exit status'}`);
 	}
@@ -111,7 +111,7 @@ export function installFirefoxHostDependencies({
 		return run({ executable, args, cwd: root, env: { ...commandEnv, ...overrides }, timeoutMs: Math.min(timeoutMs, remainingMs) });
 	};
 	const inventory = () => parseFirefoxDependencyInventory(invoke(process.execPath, [cli, 'install-deps', '--dry-run', 'firefox']));
-	const configured = (name: string): boolean => {
+	const configured = (name: string) => {
 		const result = invoke('dpkg-query', ['--show', '--showformat=${db:Status-Status}', name], 15_000);
 		requireCompleted(result, `Package status for ${name}`);
 		if (result.status === 1 && result.stdout === '') return false;

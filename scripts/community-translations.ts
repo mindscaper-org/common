@@ -124,7 +124,7 @@ export async function runCommunityTranslationCli(args: readonly string[]): Promi
 		contributor: flags.get('--contributor'), apply, keys: flags.get('--keys')?.split(',').filter(Boolean) });
 	process.stdout.write(`${JSON.stringify(report, null, '\t')}\n`);
 
-	function requiredFlag(flag: string): string {
+	function requiredFlag(flag: string) {
 		const value = flags.get(flag);
 		if (!value) throw new TypeError(`Missing ${flag}`);
 		return value;

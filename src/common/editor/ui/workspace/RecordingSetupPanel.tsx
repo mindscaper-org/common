@@ -133,10 +133,10 @@ export default function RecordingSetupPanel({
 	const phase = capture?.phase ?? 'inactive';
 	const availability = capture?.availability ?? { status: 'checking' };
 	const sourceLocked = capturePhaseIsSourceLocked(phase) || phase === 'permission-pending';
-	const invoke = (operation: (() => unknown) | undefined): void => {
+	const invoke = (operation: (() => unknown) | undefined) => {
 		if (operation) void run(operation);
 	};
-	const toggleRole = (role: CaptureSourceRole, enabled: boolean): void => {
+	const toggleRole = (role: CaptureSourceRole, enabled: boolean) => {
 		if (sourceLocked) return;
 		setSelectedRoles((current) => enabled
 			? Object.freeze([...new Set([...current, role])])
@@ -149,7 +149,7 @@ export default function RecordingSetupPanel({
 	const updateSetupDefaults = (next: Readonly<{
 		destination: CaptureDestination;
 		countdownMs: number;
-	}>): void => {
+	}>) => {
 		setDestination(next.destination);
 		setCountdownMs(next.countdownMs);
 		invoke(() => actions?.setSetupDefaults?.(next));
@@ -421,7 +421,7 @@ function captureStatusText(
 function sourceRoleLabel(
 	copy: Readonly<Record<string, string | undefined>>,
 	role: CaptureSourceRole,
-): string | undefined {
+) {
 	return {
 		camera: copy.captureCamera,
 		microphone: copy.captureMicrophone,
@@ -433,7 +433,7 @@ function sourceRoleLabel(
 function destinationLabel(
 	copy: Readonly<Record<string, string | undefined>>,
 	destination: CaptureDestination,
-): string | undefined {
+) {
 	return {
 		'project-bin': copy.captureDestinationProjectBin,
 		timeline: copy.captureDestinationTimeline,
@@ -444,7 +444,7 @@ function destinationLabel(
 function confidenceLabel(
 	copy: Readonly<Record<string, string | undefined>>,
 	confidence: 'exact' | 'estimated' | 'unavailable',
-): string | undefined {
+) {
 	return {
 		exact: copy.captureConfidenceExact,
 		estimated: copy.captureConfidenceEstimated,
@@ -466,6 +466,6 @@ function defaultSourceRoles(
 function sameSourceRoles(
 	left: readonly CaptureSourceRole[],
 	right: readonly CaptureSourceRole[],
-): boolean {
+) {
 	return left.length === right.length && left.every((role) => right.includes(role));
 }

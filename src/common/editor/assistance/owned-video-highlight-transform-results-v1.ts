@@ -130,7 +130,7 @@ function assertRows(
 	actual: readonly Readonly<{ resultId: string; timelineFrame: number; label: string }>[],
 	expected: readonly Readonly<{ resultId: string; timelineFrame: number; label: string }>[],
 	label: string,
-): void {
+) {
 	if (actual.length !== expected.length || actual.some((row, index) => {
 		const item = expected[index];
 		return !item || row.resultId !== item.resultId || row.timelineFrame !== item.timelineFrame

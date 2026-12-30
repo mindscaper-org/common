@@ -104,7 +104,7 @@ export function createProjectSwitchService<
 		nextProject: Project | Input,
 		options: ProjectSwitchOptions<History> = {},
 		token: EditorLifetimeToken = runtime.lifetime.capture(),
-	): Promise<void> {
+	) {
 		runtime.lifetime.assertActive(token);
 		if (options.adoptSessionRevision !== true
 			&& activationEditFence.pending === 0 && isActiveProjectSwitchInput(nextProject, readyProjectId, runtime.getProject()?.id)) return;
@@ -358,7 +358,7 @@ export function createProjectSwitchService<
 				await guard(openRecovery.deferGarbageCollection(() => runtime.garbageCollectSources()));
 			}
 			if (!options.save && !runtime.state.readOnly) {
-				const isCurrentWritable = (): boolean => {
+				const isCurrentWritable = () => {
 					try { runtime.lifetime.assertActive(token); }
 					catch { return false; }
 					return runtime.getProject()?.id === projectId
@@ -537,7 +537,7 @@ export function createProjectSwitchService<
 		runtime.state.analysisProcessing = false;
 		runtime.state.contrastSelections = { foreground: null, background: null };
 	}
-	async function discardLock(lock: ProjectLifecycleLock): Promise<void> {
+	async function discardLock(lock: ProjectLifecycleLock) {
 		lock.release();
 		await Promise.resolve(lock.finished).catch(() => undefined);
 	}

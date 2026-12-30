@@ -26,11 +26,11 @@ function contextState(context: BaseAudioContext): IdleContext {
 	return state;
 }
 
-function enabledFor(state: IdleSettings, key: string): boolean {
+function enabledFor(state: IdleSettings, key: string) {
 	return effectAutoIdleEnabled({ suspendIdleEffectProcessing: state.enabled, effectAutoIdleOverrides: state.overrides }, key);
 }
 
-function publishNode(state: IdleContext, node: AudioWorkletNode, key: string): void {
+function publishNode(state: IdleContext, node: AudioWorkletNode, key: string) {
 	node.port.postMessage({ type: IDLE_EFFECT_CONTROL_MESSAGE, enabled: enabledFor(state, key) });
 }
 

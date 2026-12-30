@@ -174,13 +174,13 @@ function normalizeOptions(value: FfmpegOutputStreamOptions): FfmpegOutputStreamO
 	return Object.freeze(admitted);
 }
 
-function validatePath(path: string): void {
+function validatePath(path: string) {
 	if (!isNonEmptyString(path) || path.includes('\u0000')) {
 		throw new TypeError('Expected a non-empty FFmpeg output path without NUL bytes.');
 	}
 }
 
-function normalizeMaximumChunkBytes(value: number | undefined): number {
+function normalizeMaximumChunkBytes(value: number | undefined) {
 	const normalized = value ?? FFMPEG_OUTPUT_STREAM_MAXIMUM_CHUNK_BYTES;
 	if (
 		!Number.isSafeInteger(normalized)
@@ -194,7 +194,7 @@ function normalizeMaximumChunkBytes(value: number | undefined): number {
 	return normalized;
 }
 
-function normalizeFileSize(stat: unknown): number {
+function normalizeFileSize(stat: unknown) {
 	const size = stat && typeof stat === 'object'
 		? ownData(stat, 'size', 'FFmpeg output stat')
 		: undefined;

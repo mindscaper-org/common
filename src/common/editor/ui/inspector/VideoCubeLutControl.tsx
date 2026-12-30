@@ -26,7 +26,7 @@ export default function VideoCubeLutControl(props: VideoCubeLutControlProps) {
 	useLayoutEffect(() => { setError(null); }, [binding]);
 	const ownsBinding = () => live.current && latest.current === binding && !binding.disabled;
 	const current = () => ownsBinding() && Reflect.apply(binding.isCurrent, binding, []) === true && ownsBinding();
-	function run(work: () => PromiseLike<void> | void): void {
+	function run(work: () => PromiseLike<void> | void) {
 		if (active.current) return;
 		const task = {}; active.current = task;
 		try {
@@ -43,7 +43,7 @@ export default function VideoCubeLutControl(props: VideoCubeLutControlProps) {
 			if (live.current && latest.current === binding) { setPending(false); setError(binding.copy.videoEffectCubeLutFailed); }
 		}
 	}
-	function choose(event: ChangeEvent<HTMLInputElement>): void {
+	function choose(event: ChangeEvent<HTMLInputElement>) {
 		run(() => {
 			const file = takeSelectedFile(event.currentTarget);
 			if (file) return Reflect.apply(binding.onImport, binding, [file]);

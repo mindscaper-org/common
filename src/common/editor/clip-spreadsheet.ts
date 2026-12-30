@@ -144,7 +144,7 @@ function spreadsheetOwners(tracks: readonly SpreadsheetTrack[], requested?: Read
 	return owners;
 }
 
-function spreadsheetOffsetText(clip: SpreadsheetClip, source: SpreadsheetSource | undefined, audio: boolean, sampleRate: number): string {
+function spreadsheetOffsetText(clip: SpreadsheetClip, source: SpreadsheetSource | undefined, audio: boolean, sampleRate: number) {
 	const sourceRate = !audio && source?.frameRate ? source.frameRate.num / source.frameRate.den : source?.sampleRate || sampleRate;
 	const fallback = clip.sourceStartFrame / sourceRate;
 	return numberText(clip.kind === 'video' && source
@@ -152,16 +152,16 @@ function spreadsheetOffsetText(clip: SpreadsheetClip, source: SpreadsheetSource 
 		: fallback);
 }
 
-function spreadsheetPitchText(clip: SpreadsheetClip): string {
+function spreadsheetPitchText(clip: SpreadsheetClip) {
 	return numberText(clip.linkPitchAndTempo ? 12 * Math.log2(clip.speedRatio) : clip.pitchCents / 100);
 }
 
-function spreadsheetGainText(gain: number): string {
+function spreadsheetGainText(gain: number) {
 	return gain === 0 ? '-Infinity' : numberText(Number((20 * Math.log10(gain)).toPrecision(12)));
 }
 
 function editedCellText(clip: SpreadsheetClip, track: SpreadsheetTrack, source: SpreadsheetSource | undefined,
-	audio: boolean, sampleRate: number, column: ClipSpreadsheetColumnId): string {
+	audio: boolean, sampleRate: number, column: ClipSpreadsheetColumnId) {
 	switch (column) {
 		case 'name': return clip.title || source?.name || '';
 		case 'track': return track.id;
@@ -382,7 +382,7 @@ function createSourceReferenceReader(sources: ReadonlyMap<string, SpreadsheetSou
 	};
 }
 
-function validateSource(source: SpreadsheetSource): void {
+function validateSource(source: SpreadsheetSource) {
 	if (source.kind !== undefined && source.kind !== 'audio') throw new RangeError('Spreadsheet edits require an audio source file.');
 	for (const value of [source.sampleRate, source.frameCount, source.channelCount]) {
 		if (!isSafeIntegerInRange(value, 1)) throw new RangeError('The source file has invalid audio metadata.');
@@ -393,4 +393,4 @@ function runtimeProject(project: unknown): SpreadsheetProject {
 	if (!project || typeof project !== 'object') throw new RangeError('An open project is required.');
 	return projectForRuntimeConsumers(project as RuntimeClipProject) as unknown as SpreadsheetProject;
 }
-function numberText(value: number): string { return Number.isFinite(value) ? String(value) : ''; }
+function numberText(value: number) { return Number.isFinite(value) ? String(value) : ''; }

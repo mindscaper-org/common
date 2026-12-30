@@ -65,7 +65,7 @@ export function createWaveformPcmWindowRequester<
 	} = runtime;
 	const loadWaveformProvider = createWaveformSourceProviderLoader(runtime, registerStoredChunkProvider);
 
-	function releasePcmViewport(clipId: string): void {
+	function releasePcmViewport(clipId: string) {
 		const previous = clipWaveformPcmRequests.get(clipId);
 		if (!previous?.viewport) return;
 		clipWaveformPcmRequests.delete(clipId);

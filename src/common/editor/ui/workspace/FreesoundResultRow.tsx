@@ -123,7 +123,7 @@ function waveformSeekSeconds(
 	clientX: number,
 	bounds: Readonly<Pick<DOMRect, 'left' | 'width'>>,
 	durationSeconds: number,
-): number {
+) {
 	if (!Number.isFinite(clientX) || bounds.width <= 0 || durationSeconds <= 0) return 0;
 	const fraction = clampNumber((clientX - bounds.left) / bounds.width, 0, 1);
 	return fraction * durationSeconds;

@@ -135,7 +135,7 @@ export function createAssistanceWorkflowService(options: AssistanceWorkflowServi
 		return Object.freeze({ contractVersion: ASSISTANCE_WORKFLOW_BRIDGE_VERSION, jobId });
 	}
 
-	function assertJob(jobIdValue: unknown): void {
+	function assertJob(jobIdValue: unknown) {
 		const jobId = opaqueId(jobIdValue);
 		if (!jobs.has(jobId)) {
 			throw new Error('The assistance workflow job is unknown or completed.');
@@ -301,7 +301,7 @@ export function createAssistanceWorkflowService(options: AssistanceWorkflowServi
 		return opened;
 	}
 
-	function assertMutableJob(jobIdValue: unknown): void {
+	function assertMutableJob(jobIdValue: unknown) {
 		const jobId = opaqueId(jobIdValue);
 		assertJob(jobId);
 		if (activeRuns.has(jobId) || completedJobs.has(jobId)) {
@@ -309,7 +309,7 @@ export function createAssistanceWorkflowService(options: AssistanceWorkflowServi
 		}
 	}
 
-	async function dispose(): Promise<void> {
+	async function dispose() {
 		await Promise.all([...jobs].map((jobId) => cancel(jobId)));
 	}
 
@@ -371,14 +371,14 @@ function cancellation(
 	return Object.freeze({ contractVersion: ASSISTANCE_WORKFLOW_BRIDGE_VERSION, jobId, outcome });
 }
 
-function opaqueId(value: unknown): string {
+function opaqueId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f\d]{40}$/u.test(value)) {
 		throw new TypeError('The assistance workflow job ID is invalid.');
 	}
 	return value;
 }
 
-function slotId(value: unknown): string {
+function slotId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-z\d](?:[a-z\d.-]{0,62}[a-z\d])?$/u.test(value)) {
 		throw new TypeError('The assistance workflow stage or slot is invalid.');
 	}

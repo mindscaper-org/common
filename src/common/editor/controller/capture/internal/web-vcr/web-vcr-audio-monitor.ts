@@ -79,7 +79,7 @@ function releaseMonitorOwnership(
 	clone: CloneableAudioTrack,
 	source: MonitorNode | null,
 	gain: MonitorGainNode | null,
-): void {
+) {
 	try { source?.disconnect(); } catch { /* Nodes may already be disconnected. */ }
 	try { gain?.disconnect(); } catch { /* Nodes may already be disconnected. */ }
 	try { clone.stop(); } catch { /* A revoked clone may already be stopped. */ }

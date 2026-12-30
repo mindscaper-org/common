@@ -136,4 +136,4 @@ async function inspectChunks(
 	return null;
 }
 
-function malformed(): TypeError { return new TypeError('Retained media chunk geometry or ownership is malformed.'); }
+function malformed() { return new TypeError('Retained media chunk geometry or ownership is malformed.'); }

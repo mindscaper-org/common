@@ -170,7 +170,7 @@ function unchanged<Project>(project: Project): ProjectFeatureAudioRenderedFallba
 
 function qualifyingFallback(
 	report: ProjectFeatureRequirementsReport | null | undefined,
-): QualifiedFallback | null {
+) {
 	return selectSingleProjectFeatureRenderedFallback(report, {
 		kind: 'audio',
 		admittedRoles: ['project-audio-mix-v1', 'audio-track-render-v1'],
@@ -224,7 +224,7 @@ function assertAudioGeometry(project: RecordValue, source: RecordValue): void {
 	positiveSafeInteger(dataProperty(source, 'frameCount', 'rendered fallback source'), 'Rendered fallback frame count');
 }
 
-function assertAdmUnsupported(project: RecordValue): void {
+function assertAdmUnsupported(project: RecordValue) {
 	const metadata = recordValue(dataProperty(project, 'metadata', 'project'), 'project.metadata');
 	if (dataProperty(metadata, 'adm', 'project.metadata') !== null) {
 		throw new RangeError('Rendered fallback editor playback does not support ADM project routing.');

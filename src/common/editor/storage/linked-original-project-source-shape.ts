@@ -103,7 +103,7 @@ function bindableProjectSource(
 	}
 }
 
-function sourceIdentifier(identity: ProjectSourceIdentity): string {
+function sourceIdentifier(identity: ProjectSourceIdentity) {
 	if (typeof identity.id !== 'string' || identity.id.length === 0) {
 		throw new TypeError('A linked original project source id must be a non-empty string.');
 	}
@@ -161,7 +161,7 @@ function projectVideoSourceShape(source: Record<string, unknown>): Readonly<Reco
 	});
 }
 
-function rationalFrameRate(value: unknown): number {
+function rationalFrameRate(value: unknown) {
 	const rational = plainRecord(value, 'video source frame rate');
 	return Number(dataField(rational, 'num')) / Number(dataField(rational, 'den'));
 }

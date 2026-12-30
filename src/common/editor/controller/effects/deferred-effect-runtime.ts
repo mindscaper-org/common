@@ -84,7 +84,7 @@ export function createDeferredEffectRuntime(
 		...spectral,
 		createNyquistClient: (
 			options: ConstructorParameters<NyquistModule['NyquistEvaluationClient']>[0] = {},
-		): DeferredNyquistClient => createDeferredNyquistClient(loadNyquist, options),
+		) => createDeferredNyquistClient(loadNyquist, options),
 	});
 }
 

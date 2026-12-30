@@ -136,7 +136,7 @@ export function createPreparedProjectSources<Buffer, Provider>(
 		return result;
 	}
 
-	function discard(): Promise<void> {
+	function discard() {
 		if (state === 'discarded') return cleanupPromise ?? Promise.resolve();
 		if (state !== 'prepared') return Promise.resolve();
 		state = 'discarded';

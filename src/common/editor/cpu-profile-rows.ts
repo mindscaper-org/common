@@ -25,7 +25,7 @@ export function cpuProfileEffectRows(project: CpuProfileProject | null | undefin
 	readings: readonly CpuEffectReading[]): CpuProfileEffectRow[] {
 	const measured = new Map(readings.map(reading => [reading.key, reading]));
 	const rows: CpuProfileEffectRow[] = [];
-	const add = (scope: string, owner: Owner | undefined): void => {
+	const add = (scope: string, owner: Owner | undefined) => {
 		for (const [index, effect] of (owner?.effects ?? []).entries()) {
 			if (!effect.id) continue;
 			const key = effectGraphKey(scope, owner?.id, effect.id);

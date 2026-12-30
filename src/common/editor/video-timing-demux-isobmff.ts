@@ -518,7 +518,7 @@ function firstChild(bytes: Uint8Array, start: number, end: number, type: string)
 	return null;
 }
 
-function boxType(bytes: Uint8Array, offset: number): string {
+function boxType(bytes: Uint8Array, offset: number) {
 	if (offset + 4 > bytes.byteLength) return '';
 	return String.fromCharCode(
 		bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3],

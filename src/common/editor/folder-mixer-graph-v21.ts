@@ -170,7 +170,7 @@ export function validateFolderMixerGraphV21(
 		if (folderNames.has(vca.id)) throw new RangeError(`V21 VCA ${vca.id} reuses a track folder ID`)
 	}
 	const assignments = mixerAssignmentIndex(graph.edges)
-	const hasAssignment = (sourceKind: 'track' | 'mixer-node', sourceId: string, destinationId: string): boolean => (
+	const hasAssignment = (sourceKind: 'track' | 'mixer-node', sourceId: string, destinationId: string) => (
 		assignments ? assignments.has(assignmentKey(sourceKind, sourceId, destinationId)) : graph.edges.some((edge) => (
 			edge.enabled
 			&& edge.kind === 'assignment'
@@ -287,7 +287,7 @@ function folderAssignment(
 function isCanonicalFolderAssignment(
 	edge: MixerEdgeV21,
 	authority: FolderMixerAuthorityV21,
-): boolean {
+) {
 	if (edge.kind !== 'assignment' || edge.destination.kind === 'effect-sidechain') return false
 	if (edge.source.kind === 'track' && authority.audioTrackMembership.has(edge.source.id)) {
 		// Folder authority owns a track's route to master or to a folder bus. A route to

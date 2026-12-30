@@ -255,7 +255,7 @@ function scaledDimensions(
 	return Object.freeze({ outputWidth, outputHeight });
 }
 
-function roundPositiveRatio(numerator: bigint, denominator: bigint): number {
+function roundPositiveRatio(numerator: bigint, denominator: bigint) {
 	const rounded = (numerator * 2n + denominator) / (denominator * 2n);
 	if (rounded < 0n || rounded > BigInt(Number.MAX_SAFE_INTEGER)) {
 		throw new RangeError('Video preview capture scaled geometry exceeds the supported safe integer range.');
@@ -268,7 +268,7 @@ function normalizeDimensionMaximum(
 	hardMaximum: number,
 	name: string,
 	kind: VideoCaptureKind,
-): number {
+) {
 	const normalized = value === undefined ? hardMaximum : value;
 	if (!Number.isSafeInteger(normalized) || normalized < 2 || normalized > hardMaximum) {
 		throw new RangeError(
@@ -278,7 +278,7 @@ function normalizeDimensionMaximum(
 	return normalized;
 }
 
-function normalizeEncodedMaximum(value: number | undefined): number {
+function normalizeEncodedMaximum(value: number | undefined) {
 	const normalized = value === undefined ? VIDEO_PREVIEW_CAPTURE_MAXIMUM_ENCODED_BYTES : value;
 	if (!Number.isSafeInteger(normalized)
 		|| normalized < 0
@@ -291,7 +291,7 @@ function normalizeEncodedMaximum(value: number | undefined): number {
 	return normalized;
 }
 
-function safeByteNumber(value: bigint, field: string): number {
+function safeByteNumber(value: bigint, field: string) {
 	if (value < 0n || value > MAXIMUM_SAFE_BYTES) {
 		throw new RangeError(`${field} exceeds the supported safe integer range.`);
 	}

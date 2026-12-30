@@ -55,7 +55,7 @@ function assertSnapshotPayloadBound(value: object, role: VideoExportSnapshotRole
 	}
 }
 
-function isBinary(value: object, role: VideoExportSnapshotRole): boolean {
+function isBinary(value: object, role: VideoExportSnapshotRole) {
 	if (role === 'keyframe') return value instanceof Uint8Array || value instanceof ArrayBuffer;
 	return value instanceof ArrayBuffer
 		|| ArrayBuffer.isView(value)

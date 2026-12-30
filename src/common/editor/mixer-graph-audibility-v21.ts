@@ -84,7 +84,7 @@ export function createMixerGraphAudibilityV21(project: unknown, options: Readonl
 		.map((output) => `output:${String(output.id)}`));
 	const soloed = [...strips].filter(([, state]) => state.soloed).map(([key]) => key);
 	const soloRelated = soloed.length ? soloRelatedStrips(soloTopology, strips.keys(), soloed) : null;
-	const open = (key: string): boolean => {
+	const open = (key: string) => {
 		const state = strips.get(key);
 		if (state === undefined) return true;
 		if (state.muted || mutedByVca.has(key)) return false;
@@ -95,7 +95,7 @@ export function createMixerGraphAudibilityV21(project: unknown, options: Readonl
 		(from, to) => open(from) || preFaderSuccessors.get(from)?.has(to) === true);
 
 	return Object.freeze({
-		audibleTrack: (trackId: string): boolean => {
+		audibleTrack: (trackId: string) => {
 			const key = `track:${trackId}`;
 			if (!strips.has(key)) return true;
 			return programmeReachable.has(key);
@@ -110,6 +110,6 @@ export function createMixerGraphAudibilityV21(project: unknown, options: Readonl
 	});
 }
 
-function records(value: unknown): readonly DataRecord[] {
+function records(value: unknown) {
 	return (arrayOrEmpty(value) as readonly DataRecord[]);
 }

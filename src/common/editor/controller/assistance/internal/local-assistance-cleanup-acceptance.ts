@@ -255,7 +255,7 @@ async function commitAcceptedCleanup(
 function decisionProposalId(
 	value: Readonly<Record<string, unknown>>,
 	proposals: ReadonlyMap<string, DisfluencyProposal>,
-): string {
+) {
 	const command = exactRecord(value, DECISION_FIELDS, 'transcript cleanup decision command');
 	if (command.type !== DECISION_COMMAND_TYPE || typeof command.proposalId !== 'string'
 		|| !proposals.has(command.proposalId)) {
@@ -273,7 +273,7 @@ function timelineProposal(
 	return endFrame > startFrame ? [Object.freeze({ ...proposal, startFrame, endFrame })] : [];
 }
 
-function projectFrame(sourceFrame: number, authority: NormalizedAuthority): number {
+function projectFrame(sourceFrame: number, authority: NormalizedAuthority) {
 	return localAssistanceSourceFrameToTimelineFrame(sourceFrame, authority);
 }
 
@@ -448,17 +448,17 @@ function voiceActivityProposals(
 	}));
 }
 
-function safeAdd(left: number, right: number): number {
+function safeAdd(left: number, right: number) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError('Transcript cleanup frame geometry overflowed.');
 	return result;
 }
 
-function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): void {
+function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence) {
 	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
-function validateDependencies(value: LocalAssistanceTranscriptCleanupDependencies): void {
+function validateDependencies(value: LocalAssistanceTranscriptCleanupDependencies) {
 	if (!value || typeof value !== 'object' || typeof value.currentAuthority !== 'function'
 		|| typeof value.captureProject !== 'function' || typeof value.assertProject !== 'function'
 		|| typeof value.commit !== 'function') {
@@ -490,14 +490,14 @@ function optionalFrame(value: unknown, label: string): number | undefined {
 	return frame(value, label);
 }
 
-function frame(value: unknown, label: string): number {
+function frame(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`The ${label} must be a non-negative safe integer.`);
 	}
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) {
 		throw new RangeError(`The ${label} must be a positive safe integer.`);
 	}

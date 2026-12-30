@@ -98,6 +98,6 @@ export function retireImageDevelopFrameFailureV1(owner: ImageDevelopFrameOwnedPi
 	throw primary;
 }
 
-function append(failures: unknown[], error: unknown): void {
+function append(failures: unknown[], error: unknown) {
 	if (!failures.some(reason => Object.is(reason, error))) failures.push(error);
 }

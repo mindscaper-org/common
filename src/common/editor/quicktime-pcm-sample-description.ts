@@ -23,4 +23,4 @@ export function readQuickTimePcmSampleDescription(bytes: Uint8Array): Readonly<{
 	return offset === bytes.length ? { sampleRate, channelCount } : null;
 }
 
-function ascii(bytes: Uint8Array, offset: number): string { return String.fromCharCode(...bytes.subarray(offset, offset + 4)); }
+function ascii(bytes: Uint8Array, offset: number) { return String.fromCharCode(...bytes.subarray(offset, offset + 4)); }

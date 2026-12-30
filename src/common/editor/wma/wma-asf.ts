@@ -75,6 +75,6 @@ export function assertBundledWmaSource(header: WmaAsfHeader): void {
 		|| header.blockAlignment < 1) throw new UnsupportedWmaProfileError('This WMA profile is unsupported.');
 }
 
-function invalidAsf(): Error {
+function invalidAsf() {
 	return new Error('The WMA ASF header is malformed or incomplete.');
 }

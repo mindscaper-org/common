@@ -236,7 +236,7 @@ function assertSpoolChunk(
 	written: number,
 	expectedByteLength: number,
 	settled: boolean,
-): void {
+) {
 	if (settled || !(chunk instanceof Uint8Array) || chunk.byteLength < 1
 		|| chunk.byteLength > MAXIMUM_ENCODED_CHUNK_BYTES
 		|| written + chunk.byteLength > expectedByteLength) {
@@ -260,7 +260,7 @@ function assertChunkGeometry(
 	channels: readonly Float32Array[],
 	expectedFrames: number,
 	expectedChannels: number,
-): void {
+) {
 	if (!Array.isArray(channels) || channels.length !== expectedChannels
 		|| expectedChannels < 1 || expectedChannels > 64
 		|| !Number.isSafeInteger(expectedFrames) || expectedFrames < 0
@@ -270,7 +270,7 @@ function assertChunkGeometry(
 	}
 }
 
-async function yieldForCancellation(signal?: AbortSignal): Promise<void> {
+async function yieldForCancellation(signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	await new Promise<void>((resolve) => setTimeout(resolve, 0));
 	signal?.throwIfAborted();

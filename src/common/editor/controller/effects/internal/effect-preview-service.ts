@@ -391,7 +391,7 @@ export function createSelectionEffectPreviewService(runtime: SelectionEffectPrev
 }
 
 /** Fast constant transforms need more source audio to fill the output audition. */
-function rateChangePreviewInputFrames(type: string, params: Readonly<Record<string, unknown>>, auditionFrames: number): number {
+function rateChangePreviewInputFrames(type: string, params: Readonly<Record<string, unknown>>, auditionFrames: number) {
 	const percent = type === 'audacity-change-tempo' ? params.tempoPercent
 		: type === 'audacity-change-speed-pitch' ? params.speedPercent
 			: type === 'audacity-sliding-stretch' ? params.startTempoPercent : 0;
@@ -527,7 +527,7 @@ async function previewEqualizer(
 	return true;
 }
 
-function attachPreviewSource(source: RuntimeValue, runtime: SelectionEffectPreviewRuntime): void {
+function attachPreviewSource(source: RuntimeValue, runtime: SelectionEffectPreviewRuntime) {
 	const { copy, publishDocumentSnapshot, setStatus, state } = runtime;
 	source.onended = () => {
 		if (state.audacityPreviewSource !== source) return;
@@ -538,7 +538,7 @@ function attachPreviewSource(source: RuntimeValue, runtime: SelectionEffectPrevi
 	};
 }
 
-function stopStaleSource(source: RuntimeValue): void {
+function stopStaleSource(source: RuntimeValue) {
 	try { source.onended = null; source.onerror = null; source.stop?.(); } catch { /* A stale source may not have started. */ }
 	try { source.disconnect?.(); } catch { /* A stale source may already be disconnected. */ }
 }

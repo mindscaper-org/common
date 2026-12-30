@@ -233,7 +233,7 @@ export function nativeMediaPartialOutputIsDisposable(
 	));
 }
 
-function assertJobId(value: unknown): string {
+function assertJobId(value: unknown) {
 	if (typeof value !== 'string' || !JOB_ID_PATTERN.test(value)) {
 		throw new NativeMediaPublicationError('A native media publication requires the main-minted job id.');
 	}
@@ -247,18 +247,18 @@ function assertOutcome(value: unknown): NativeMediaPublicationOutcome {
 	return value as NativeMediaPublicationOutcome;
 }
 
-function assertFingerprint(value: unknown, label: string): string {
+function assertFingerprint(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SHA256_PATTERN.test(value)) {
 		throw new NativeMediaPublicationError(`A native media publication requires a lowercase SHA-256 ${label}.`);
 	}
 	return value;
 }
 
-function utf8Length(value: string): number {
+function utf8Length(value: string) {
 	return TEXT_ENCODER.encode(value).length;
 }
 
-function byteLength(value: unknown, label: string): number {
+function byteLength(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < 0) {
 		throw new NativeMediaPublicationError(`A native media publication requires a ${label} byte length.`);
 	}

@@ -156,7 +156,7 @@ export function conformVideoSourceRange(
 	const inFrame = nonNegativeSafeInteger(sourceInFrame, 'clip.sourceInFrame');
 	const count = positiveSafeInteger(sourceFrameCount, 'clip.sourceFrameCount');
 	const bound = positiveSafeInteger(newSourceFrameCount, 'source.sourceFrameCount');
-	const scale = (frame: number): number => roundRational(
+	const scale = (frame: number) => roundRational(
 		BigInt(frame) * BigInt(newRate.num) * BigInt(oldRate.den),
 		BigInt(newRate.den) * BigInt(oldRate.num),
 		'point',
@@ -301,7 +301,7 @@ export function mergeVideoSourceProfessionalCharacteristicsForReprobe(
 function historicalCharacteristicsProjection(
 	characteristics: VideoSourceCharacteristics,
 	rate: RationalRate,
-): VideoSourceCharacteristics {
+) {
 	return normalizeVideoSourceCharacteristics({
 		backend: characteristics.backend,
 		codedWidth: characteristics.codedWidth,
@@ -342,7 +342,7 @@ function upgradeTimingAsset(value: unknown, frameCount: number, source: DataReco
 	return Object.freeze({ ...reference });
 }
 
-function sameValue(left: unknown, right: unknown): boolean {
+function sameValue(left: unknown, right: unknown) {
 	return sourceCharacteristicsCanonicallyEqual(left, right);
 }
 
@@ -368,12 +368,12 @@ function nonEmptyString(value: unknown, name: string): string {
 	return value;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return Number(value);
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }

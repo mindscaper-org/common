@@ -139,7 +139,7 @@ export function createAudioEditorWebRuntimeLifecycle<
 			);
 			const extension = options.createExtension?.(controller, environment, fileService);
 			let disposal: Promise<void> | null = null;
-			const dispose = (): Promise<void> => {
+			const dispose = () => {
 				disposal ??= disposeRuntimeResources(
 					controller, environment, extension, monoConversionConfirmation, fileSizeWarningConfirmation, options,
 				);
@@ -396,6 +396,6 @@ function copyText(
 	copy: Readonly<Record<string, unknown>>,
 	key: string,
 	fallback: string,
-): string {
+) {
 	return typeof copy[key] === 'string' ? copy[key] : fallback;
 }

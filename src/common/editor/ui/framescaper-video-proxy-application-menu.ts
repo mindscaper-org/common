@@ -34,7 +34,7 @@ export function createFramescaperVideoProxyApplicationMenuItems(
 	})]);
 }
 
-function supportedProject(value: unknown): boolean {
+function supportedProject(value: unknown) {
 	if (!isNonArrayObject(value)) return false;
 	const project = value as Readonly<Record<string, unknown>>;
 	if (!isFramescaperVideoProxyProjectSchema(project)) return false;

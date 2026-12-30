@@ -22,7 +22,7 @@ export function renderMotionPointwiseEffect(source: MotionSurface, output: Motio
 			const [cb, cr] = chroma(r, g, b); const c = Math.cos(hue); const s = Math.sin(hue);
 			const shiftedCb = (cb * c - cr * s) * p.saturation; const shiftedCr = (cb * s + cr * c) * p.saturation;
 			r = y + shiftedCr * 1.5748; b = y + shiftedCb * 1.8556; g = (y - r * 0.2126 - b * 0.0722) / 0.7152;
-			const adjust = (v: number): number => clampMotionEffectChannel((Math.max(0, (v - 0.5) * p.contrast + 0.5 + p.brightness)) ** (1 / p.gamma));
+			const adjust = (v: number) => clampMotionEffectChannel((Math.max(0, (v - 0.5) * p.contrast + 0.5 + p.brightness)) ** (1 / p.gamma));
 			r = adjust(r); g = adjust(g); b = adjust(b);
 		} else if (plan.type === 'chroma-key') {
 			const uv = chroma(r, g, b); const distance = Math.hypot(uv[0] - keyChroma[0], uv[1] - keyChroma[1]) / Math.SQRT2;

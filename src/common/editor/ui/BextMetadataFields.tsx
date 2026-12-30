@@ -39,7 +39,7 @@ interface DraftFieldProps {
 	readonly onCommit: (value: string) => void;
 }
 
-function displayValue(value: string | number | null): string {
+function displayValue(value: string | number | null) {
 	return value == null ? '' : String(value);
 }
 

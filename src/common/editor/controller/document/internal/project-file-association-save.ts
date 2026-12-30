@@ -8,7 +8,7 @@ import type { NativeProjectServiceRuntime } from '../native-project-types.ts';
 export type ProjectFileAssociationSettings = Pick<KeyValueRepository, 'get' | 'put' | 'deleteIfCurrent'>;
 export type ConfirmProjectFileAssociation = () => Promise<boolean>;
 
-const settingKey = (projectId: string): string => `project-file-association-pending:${projectId}`;
+const settingKey = (projectId: string) => `project-file-association-pending:${projectId}`;
 
 /** A pending Save As must not restore the former file as a writer after restart. */
 export async function beginProjectFileAssociation(

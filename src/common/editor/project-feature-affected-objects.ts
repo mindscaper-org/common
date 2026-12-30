@@ -139,7 +139,7 @@ function affectedRequirement(
 	const objects: ProjectFeatureAffectedObject[] = [];
 	let omitted = 0;
 	let attributable = false;
-	const collect = (candidate: ProjectFeatureAffectedObject | null): void => {
+	const collect = (candidate: ProjectFeatureAffectedObject | null) => {
 		// A null candidate is an object whose identity could not be read. It is
 		// disclosed as omitted rather than throwing out of snapshot construction.
 		if (!candidate) {
@@ -344,7 +344,7 @@ function eachVideoTrack(
 	project: RecordValue,
 	onSkipped: () => void,
 	visit: (trackId: string) => void,
-): void {
+) {
 	const tracks = dataProperty(project, 'tracks');
 	if (!Array.isArray(tracks)) return;
 	tracks.forEach((owner) => {
@@ -361,7 +361,7 @@ function eachClip(
 	location: ProjectFeatureAffectedObjectLocation,
 	onSkipped: () => void,
 	visit: (clip: RecordValue, clipId: string, kind: unknown) => void,
-): void {
+) {
 	void location;
 	const container = dataProperty(project, key);
 	const clips = key === 'projectBin'
@@ -410,11 +410,11 @@ function clipObject(
 	};
 }
 
-function boundedType(value: string): string | null {
+function boundedType(value: string) {
 	return boundedString(value, PROJECT_FEATURE_AFFECTED_OBJECT_LIMITS.maximumObjectTypeLength);
 }
 
-function stableId(value: unknown): string | null {
+function stableId(value: unknown) {
 	return boundedString(value, PROJECT_FEATURE_AFFECTED_OBJECT_LIMITS.maximumStableIdLength);
 }
 
@@ -424,7 +424,7 @@ function boundedString(value: unknown, maximumLength: number): string | null {
 	return value;
 }
 
-function lowerOnlyLimit(value: unknown, production: number, name: string): number {
+function lowerOnlyLimit(value: unknown, production: number, name: string) {
 	return admitLowerOnly(value, {
 		ceiling: production,
 		floor: 0,

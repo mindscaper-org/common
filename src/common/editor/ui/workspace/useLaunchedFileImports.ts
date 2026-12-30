@@ -73,7 +73,7 @@ export function useLaunchedFileImports({
 		const { signal } = lifetime;
 		let pendingImports: Promise<unknown> = Promise.resolve();
 		const waiting = new Set<{ readonly launch: LaunchedFiles }>();
-		const report = (error: unknown): void => { errorRef.current(error); };
+		const report = (error: unknown) => { errorRef.current(error); };
 		// Claiming is idempotent, so a remount re-subscribes without disturbing the
 		// consumer the first mount installed.
 		claim({ desktop, onError: report });
@@ -81,7 +81,7 @@ export function useLaunchedFileImports({
 		// before the first collection reads a byte, so a remount finds nothing
 		// left to replay. The files land in the same buffer a launch does, which
 		// is drained by the subscription installed just below.
-		const reportCollectionError = (error: unknown): void => {
+		const reportCollectionError = (error: unknown) => {
 			report(desktop ? error : markWebFileLoadLimitFailure(error));
 		};
 		void Promise.resolve(collect({ desktop, onError: reportCollectionError })).catch(reportCollectionError);

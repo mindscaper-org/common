@@ -181,7 +181,7 @@ function addInventoryReference(
 	references: Map<string, string>,
 	binding: LinkedOriginalBinding,
 	maximumReferences: number,
-): void {
+) {
 	const key = locatorReferenceKey(binding);
 	const current = references.get(key);
 	if (current !== undefined && current !== binding.locatorRevision) {
@@ -201,6 +201,6 @@ function locatorReference(binding: LinkedOriginalBinding): LinkedOriginalLocator
 	});
 }
 
-function locatorReferenceKey(value: Pick<LinkedOriginalBinding, 'kind' | 'locatorId'>): string {
+function locatorReferenceKey(value: Pick<LinkedOriginalBinding, 'kind' | 'locatorId'>) {
 	return JSON.stringify([value.kind, value.locatorId]);
 }

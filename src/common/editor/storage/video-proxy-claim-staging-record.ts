@@ -246,13 +246,13 @@ function physicalIdentity(
 	};
 }
 
-function expiry(now: number): number {
+function expiry(now: number) {
 	const value = now + CLAIM_LEASE_MS;
 	if (!Number.isSafeInteger(value)) throw new RangeError('The video proxy claim expiry is outside the safe range.');
 	return value;
 }
 
-function safeNow(value: unknown): number {
+function safeNow(value: unknown) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('The video proxy claim clock is outside the safe range.');
 	}
@@ -288,7 +288,7 @@ function closedRecord<const Fields extends readonly string[]>(
 	return record;
 }
 
-function digestValue(value: unknown, label: string): string {
+function digestValue(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError(`A lowercase SHA-256 ${label} is required.`);
 	}

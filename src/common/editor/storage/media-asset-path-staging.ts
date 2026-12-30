@@ -183,7 +183,7 @@ function closedState(value: unknown): value is MediaAssetStagingStateRecord {
 		&& state.kind === 'state' && typeof state.generation === 'string' && state.generation.length > 0;
 }
 
-function sameClosedRecord(value: unknown, expected: Readonly<Record<string, unknown>>): boolean {
+function sameClosedRecord(value: unknown, expected: Readonly<Record<string, unknown>>) {
 	if (!value || typeof value !== 'object') return false;
 	const current = value as Record<string, unknown>, keys = Object.keys(expected);
 	return Object.keys(current).length === keys.length
@@ -215,7 +215,7 @@ async function assertPathSourceAvailable(store: IDBObjectStore, sourceId: string
 	});
 }
 
-function createId(prefix: string): string {
+function createId(prefix: string) {
 	const random = globalThis.crypto?.randomUUID?.()
 		?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 	return `${prefix}-${random}`;

@@ -142,7 +142,7 @@ export function normalizeVideoProxyCleanupTombstoneRecord(
 	return Object.freeze({ ...base, mediaChunkToken });
 }
 
-function timestamp(value: unknown, name: string): number {
+function timestamp(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`The ${name} must be a non-negative safe integer.`);
 	}

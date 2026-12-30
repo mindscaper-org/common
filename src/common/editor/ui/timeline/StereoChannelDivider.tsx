@@ -46,7 +46,7 @@ export function StereoChannelDivider({
 	if (!enabled || !(height > 0)) return null;
 	const minimumRatio = audioEditorStereoChannelHeightRatioAtPointer(0, 0, height);
 	const maximumRatio = audioEditorStereoChannelHeightRatioAtPointer(height, 0, height);
-	const pointerRatio = (event: Pick<PointerEvent<HTMLDivElement>, 'clientY'>): number => {
+	const pointerRatio = (event: Pick<PointerEvent<HTMLDivElement>, 'clientY'>) => {
 		const rect = rootRef.current?.getBoundingClientRect();
 		return audioEditorStereoChannelHeightRatioAtPointer(
 			event.clientY,

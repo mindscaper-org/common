@@ -69,12 +69,12 @@ export default function PluginEffectPresetHeader(props: PluginEffectPresetHeader
 		}).finally(() => { if (owner.current === current) setPending(false); });
 	};
 	const autoIdle = useEffectAutoIdleOption(props.controller, effectPluginKey({ type: props.effectType }), props.name, operation => { void run(operation); }, props.realtime === true);
-	const apply = (preset: PluginPreset): void => {
+	const apply = (preset: PluginPreset) => {
 		void run(async () => {
 			if (await session?.apply(preset) && owner.current === session) setSelection({ session, id: preset.id });
 		});
 	};
-	const save = (name: string, id?: string): Promise<boolean> => run(async () => {
+	const save = (name: string, id?: string) => run(async () => {
 		const saved = await session?.save(name, id);
 		if (saved && owner.current === session) setSelection({ session, id: saved.id });
 	});

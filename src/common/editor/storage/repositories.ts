@@ -161,7 +161,7 @@ export function createStorageRepositories(
 	const linkedVideoOriginals = options.linkedVideoOriginalPort
 		? new LinkedVideoOriginalResolver(linkedVideoOriginalBindings, options.linkedVideoOriginalPort)
 		: null;
-	const deleteStoredSource = async (source: StorageRecord): Promise<void> => {
+	const deleteStoredSource = async (source: StorageRecord) => {
 		const { deleteDetachedSourceBody } = await import('./source-deletion-repository.ts');
 		await deleteDetachedSourceBody(port, opfs, source);
 	};

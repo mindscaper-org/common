@@ -5,8 +5,8 @@ import { motionInteger, motionNumber } from './motion-values.ts';
 
 const KAPPA = 0.5522847498307936;
 const vertex = (point: MotionVector2, inTangent: MotionVector2 = [0, 0], outTangent: MotionVector2 = [0, 0]): MotionPathVertex => ({ point, inTangent, outTangent });
-const path = (vertices: readonly MotionPathVertex[]): MotionPathProperty => motionPropertyOfKind({ kind: 'path', value: { closed: true, vertices }, keyframes: [], segments: [], expression: null }, 'path');
-const positive = (value: number, name: string): number => motionNumber(value, name, Number.EPSILON, 32768);
+const path = (vertices: readonly MotionPathVertex[]) => motionPropertyOfKind({ kind: 'path', value: { closed: true, vertices }, keyframes: [], segments: [], expression: null }, 'path');
+const positive = (value: number, name: string) => motionNumber(value, name, Number.EPSILON, 32768);
 
 /** Primitive creation stores ordinary editable paths; no renderer-specific geometry is persisted. */
 export function motionRectanglePath(input: Readonly<{ x: number; y: number; width: number; height: number; radius?: number }>): MotionPathProperty {

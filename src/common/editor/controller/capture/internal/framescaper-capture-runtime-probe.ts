@@ -73,6 +73,6 @@ export async function completeFramescaperCaptureRuntimeProbe(
 function unavailable(reason: Parameters<typeof createCaptureRuntimeAvailability>[0] extends infer _Value
 	? 'embedded-route' | 'unsupported-platform' | 'display-capture-unavailable' | 'video-encoder-unavailable'
 		| 'audio-packet-source-unavailable' | 'durable-storage-unavailable' | 'media-probe-unavailable'
-	: never): CaptureRuntimeAvailability {
+	: never) {
 	return createCaptureRuntimeAvailability({ status: 'unavailable', reason, detail: null });
 }

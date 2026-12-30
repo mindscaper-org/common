@@ -65,7 +65,7 @@ export function createLinkedAudioRecoveryMenuItems(
 	});
 }
 
-function projectForLinkedAudioRecovery(project: unknown): DataRecord {
+function projectForLinkedAudioRecovery(project: unknown) {
 	return projectForRuntimeConsumers(project as RuntimeClipProject) as DataRecord;
 }
 
@@ -95,7 +95,7 @@ function trackForClip(tracks: readonly DataRecord[], clipId: string): DataRecord
 	return matches.length === 1 ? matches[0] : null;
 }
 
-function validRange(clip: DataRecord): boolean {
+function validRange(clip: DataRecord) {
 	return Number.isSafeInteger(clip.timelineStartFrame)
 		&& Number(clip.timelineStartFrame) >= 0
 		&& Number.isSafeInteger(clip.timelineEndFrame)

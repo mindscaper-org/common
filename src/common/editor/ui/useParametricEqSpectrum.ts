@@ -114,6 +114,6 @@ function createSpectrumCanvasPainter() {
 	};
 }
 
-function clamp(value: number, minimum: number, maximum: number): number {
+function clamp(value: number, minimum: number, maximum: number) {
 	return clampNumber(value, minimum, maximum);
 }

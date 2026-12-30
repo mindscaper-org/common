@@ -156,6 +156,6 @@ function requireSnapshotProject(value: unknown): Data & { readonly sources: read
 	return project as Data & { readonly sources: readonly Data[] };
 }
 
-function record(value: unknown): Data | null {
+function record(value: unknown) {
 	return isNonArrayObject(value) ? value as Data : null;
 }

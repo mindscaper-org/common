@@ -116,7 +116,7 @@ function nativeCanvasFactory(): () => ImageExportTextCanvasV1 {
 		}
 	};
 }
-function dimension(value: unknown): number {
+function dimension(value: unknown) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > 65_536) throw new RangeError('Export text delivery dimensions are invalid.');
 	return value;
 }

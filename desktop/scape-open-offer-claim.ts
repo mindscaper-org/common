@@ -62,7 +62,7 @@ export async function createScapeOpenOfferClaim({
 	const original = await Promise.resolve(readCapabilities.resolveOriginalFileGrant(descriptor.id, { owner, observeScapeOpenOfferExpiry: true })).catch(() => null);
 	if (!original?.expired) return undefined;
 	const { expired, identity, path } = original;
-	async function verifyReplacement(replacement: OpenDescriptor, replacementOwner: object): Promise<void> {
+	async function verifyReplacement(replacement: OpenDescriptor, replacementOwner: object) {
 		const pinned = await readCapabilities.resolveOriginalFileGrant(replacement.id, { owner: replacementOwner });
 		if (!pinned || !sameIdentity(identity, pinned.identity)) {
 			throw new Error('The selected Scape file changed before it could be opened. Open it again.');
@@ -111,7 +111,7 @@ export async function createScapeOpenOfferClaim({
 	return Object.assign(claim, { verifyReplacement });
 }
 
-function sameIdentity(left: ExactOriginalFileIdentity, right: ExactOriginalFileIdentity): boolean {
+function sameIdentity(left: ExactOriginalFileIdentity, right: ExactOriginalFileIdentity) {
 	return left.dev === right.dev && left.ino === right.ino && left.size === right.size
 		&& left.mtimeNs === right.mtimeNs && left.ctimeNs === right.ctimeNs;
 }

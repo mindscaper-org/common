@@ -329,7 +329,7 @@ function vertexOutput(
 	inputs: ReadonlyMap<string, number>,
 	key: string,
 	includeMaster: boolean,
-): number {
+) {
 	const vertex = model.vertices.get(key);
 	if (!vertex) throw new ReferenceError(`Unknown V21 PDC reference vertex ${key}.`);
 	const rackLatency = key === 'master' && !includeMaster ? 0 : vertex.rackLatencyFrames;
@@ -339,14 +339,14 @@ function vertexOutput(
 function assertAcyclic(
 	vertices: ReadonlyMap<string, ReferenceVertex>,
 	edges: readonly ReferenceEdge[],
-): void {
+) {
 	const outgoing = new Map(Array.from(vertices.keys(), (key) => [key, [] as string[]]));
 	for (const edge of edges) {
 		if (edge.destination.kind === 'vertex') outgoing.get(edge.source)?.push(edge.destination.key);
 	}
 	const visiting = new Set<string>();
 	const visited = new Set<string>();
-	const visit = (key: string): void => {
+	const visit = (key: string) => {
 		if (visiting.has(key)) throw new TypeError('V21 PDC reference graph contains a cycle.');
 		if (visited.has(key)) return;
 		visiting.add(key);
@@ -382,19 +382,19 @@ function createAutomationReference(
 	};
 }
 
-function addVertex(vertices: Map<string, ReferenceVertex>, key: string, vertex: ReferenceVertex): void {
+function addVertex(vertices: Map<string, ReferenceVertex>, key: string, vertex: ReferenceVertex) {
 	if (vertices.has(key)) throw new RangeError(`Duplicate V21 PDC reference vertex ${key}.`);
 	vertices.set(key, vertex);
 }
 
-function normalizedSampleRate(value: unknown): number {
+function normalizedSampleRate(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 8_000 || Number(value) > 768_000) {
 		throw new RangeError('V21 PDC reference sample rate must be an integer from 8000 through 768000.');
 	}
 	return Number(value);
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result) || result < 0) throw new RangeError(`${name} exceeds safe integer range.`);
 	return result;

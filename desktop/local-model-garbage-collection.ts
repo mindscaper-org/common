@@ -25,7 +25,7 @@ export interface LocalModelGarbageCollectionReport {
 	readonly reclaimedBytes: number;
 }
 
-function errorCode(error: unknown): string | undefined {
+function errorCode(error: unknown) {
 	return isObjectValue(error) && 'code' in error
 		? String((error as { code?: unknown }).code)
 		: undefined;

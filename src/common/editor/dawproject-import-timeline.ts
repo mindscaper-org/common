@@ -253,7 +253,7 @@ function visitClip(
 	if (duration !== null) endFrame = frameOf(scope, time + duration, resolver);
 	else if (playStop !== null) endFrame = frameOf(inner, playStop, resolver);
 	const fadeUnit = timeUnit(attribute(clip, 'fadeTimeUnit')) ?? scope.unit;
-	const fadeFrames = (value: number): number => (fadeUnit === 'seconds'
+	const fadeFrames = (value: number) => (fadeUnit === 'seconds'
 		? Math.round(Math.abs(value) * resolver.sampleRate)
 		: Math.max(0, resolver.frameAtBeat(clipStartBeat + Math.abs(value)) - startFrame));
 	const fadeIn = numberAttribute(clip, 'fadeInTime') ?? 0;
@@ -341,7 +341,7 @@ function visitWarps(
 	}
 	const contentUnit = timeUnit(attribute(element, 'contentTimeUnit')) ?? 'seconds';
 	// Content time in beats is read as seconds at the tempo of the content origin.
-	const contentSeconds = (value: number): number => (contentUnit === 'seconds'
+	const contentSeconds = (value: number) => (contentUnit === 'seconds'
 		? value
 		: (resolver.frameAtBeat(warpScope.originBeat + value) - warpScope.originFrame) / resolver.sampleRate);
 	const window = scope.window;
@@ -460,7 +460,7 @@ function visitAudio(
 	}));
 }
 
-function visitPoints(element: XmlElement, scope: Scope, state: WalkState, resolver: DawprojectTimeResolver): void {
+function visitPoints(element: XmlElement, scope: Scope, state: WalkState, resolver: DawprojectTimeResolver) {
 	const pointScope = rebase(scope, timeUnit(attribute(element, 'timeUnit')) ?? scope.unit, resolver);
 	const event = readDawprojectAutomationPoints(element, { trackId: pointScope.trackId,
 		frameAt: time => frameOf(pointScope, time, resolver), originBeat: pointScope.originBeat,
@@ -468,7 +468,7 @@ function visitPoints(element: XmlElement, scope: Scope, state: WalkState, resolv
 	if (event) state.automation.push(event);
 }
 
-function visitMarkers(element: XmlElement, scope: Scope, state: WalkState, resolver: DawprojectTimeResolver): void {
+function visitMarkers(element: XmlElement, scope: Scope, state: WalkState, resolver: DawprojectTimeResolver) {
 	const markerScope = rebase(scope, timeUnit(attribute(element, 'timeUnit')) ?? scope.unit, resolver);
 	for (const marker of childElements(element, 'Marker')) {
 		const time = numberAttribute(marker, 'time');

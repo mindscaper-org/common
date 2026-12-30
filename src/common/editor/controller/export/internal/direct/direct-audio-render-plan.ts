@@ -58,7 +58,7 @@ export function isDirectOfflineAudioRenderPlan(value: unknown): boolean {
 	try { return isDirectOfflineAudioRenderPlanInternal(recordValue(value)); } catch { return false; }
 }
 
-function isDirectOfflineAudioMixPlanInternal(plan: RecordValue | null): boolean {
+function isDirectOfflineAudioMixPlanInternal(plan: RecordValue | null) {
 	if (!plan || plan.mode !== 'mix' || plan.archive !== null) return false;
 	const outputs = plan.outputs;
 	if (!Array.isArray(outputs) || outputs.length !== 1 || !canonicalMixOutput(outputs[0])) return false;
@@ -191,7 +191,7 @@ function canonicalOfflineAdmission(
 		&& sameOutputAdmission(admission.outputAdmission, expected);
 }
 
-function canonicalGeometry(value: RecordValue): boolean {
+function canonicalGeometry(value: RecordValue) {
 	return safeInteger(value.channelCount, 1, 32)
 		&& safeInteger(value.sampleRate, 1)
 		&& safeInteger(value.contextFrames, 1)
@@ -251,7 +251,7 @@ function canonicalThresholds(value: unknown): value is Readonly<{
 			|| sameThresholds(thresholds, FAST_RENDER_THRESHOLDS.mobile)));
 }
 
-function sameThresholds(left: RecordValue, right: RecordValue): boolean {
+function sameThresholds(left: RecordValue, right: RecordValue) {
 	return left.outputBytes === right.outputBytes && left.totalBytes === right.totalBytes;
 }
 
@@ -261,16 +261,16 @@ function recordValue(value: unknown): RecordValue | null {
 		: null;
 }
 
-function sameKeys(value: RecordValue, expected: readonly string[]): boolean {
+function sameKeys(value: RecordValue, expected: readonly string[]) {
 	const keys = Reflect.ownKeys(value);
 	return keys.length === expected.length && expected.every((field) => keys.includes(field));
 }
 
-function safeInteger(value: unknown, minimum: number, maximum = Number.MAX_SAFE_INTEGER): boolean {
+function safeInteger(value: unknown, minimum: number, maximum = Number.MAX_SAFE_INTEGER) {
 	return Number.isSafeInteger(value) && Number(value) >= minimum && Number(value) <= maximum;
 }
 
-function addSafe(left: number, right: number): number {
+function addSafe(left: number, right: number) {
 	if (!safeInteger(left, 0) || !safeInteger(right, 0) || left > Number.MAX_SAFE_INTEGER - right) {
 		throw new RangeError('Direct audio render frame arithmetic exceeds JavaScript safe integers.');
 	}
@@ -281,7 +281,7 @@ function addSafeOrNull(left: number, right: number): number | null {
 	try { return addSafe(left, right); } catch { return null; }
 }
 
-function multiplySafe(...values: readonly number[]): number {
+function multiplySafe(...values: readonly number[]) {
 	let result = 1;
 	for (const value of values) {
 		if (!safeInteger(value, 0) || (value && result > Math.floor(Number.MAX_SAFE_INTEGER / value))) {
@@ -292,7 +292,7 @@ function multiplySafe(...values: readonly number[]): number {
 	return result;
 }
 
-function ceilScaledFrames(frames: number, outputRate: number, inputRate: number): number {
+function ceilScaledFrames(frames: number, outputRate: number, inputRate: number) {
 	if (!safeInteger(frames, 0) || !safeInteger(outputRate, 1) || !safeInteger(inputRate, 1)) {
 		throw new RangeError('Direct audio render rate conversion geometry is invalid.');
 	}

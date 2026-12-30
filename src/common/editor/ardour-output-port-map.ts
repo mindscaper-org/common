@@ -68,7 +68,7 @@ export function indexArdourOutputPorts(routes: readonly XmlElement[], playlists:
 		routesNamed: (name: string): readonly XmlElement[] => routesByName.get(name) ?? [],
 	};
 
-	function indexIO(route: XmlElement, io: XmlElement): void {
+	function indexIO(route: XmlElement, io: XmlElement) {
 		const input = io.attributes.direction === 'Input';
 		if (!input && io.attributes.direction !== 'Output') return;
 		const names = input ? inputsByName : outputsByName;

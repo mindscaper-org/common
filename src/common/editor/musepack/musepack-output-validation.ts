@@ -59,5 +59,5 @@ function variableInteger(bytes: Uint8Array, start: number): Readonly<{ value: nu
 	throw invalidFile();
 }
 
-function text(bytes: Uint8Array): string { return String.fromCharCode(...bytes); }
-function invalidFile(): Error { return new Error('The rendered Musepack file does not match the requested audio geometry or is incomplete.'); }
+function text(bytes: Uint8Array) { return String.fromCharCode(...bytes); }
+function invalidFile() { return new Error('The rendered Musepack file does not match the requested audio geometry or is incomplete.'); }

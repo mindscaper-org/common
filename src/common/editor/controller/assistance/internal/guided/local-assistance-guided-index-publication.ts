@@ -203,7 +203,7 @@ function assertReviewAuthority(
 	workflow: ReturnType<typeof validateAssistanceWorkflow>,
 	review: LocalAssistanceGuidedReviewedResult,
 	slotId: string,
-): void {
+) {
 	if (review.reviewVersion !== 1 || review.jobId !== workflow.jobId
 		|| review.workflowId !== workflow.workflowId || review.outputs.length !== 1) {
 		throw new TypeError('The Guided index review changed its workflow authority.');
@@ -248,7 +248,7 @@ async function assertCurrentFence(
 	resolve: LocalAssistanceGuidedIndexPublicationRequest['resolveCurrentFence'],
 	workflow: AssistanceWorkflowV1,
 	signal: AbortSignal,
-): Promise<void> {
+) {
 	signal.throwIfAborted();
 	const current = validateAssistanceWorkflowFenceV1(await resolve(workflow, signal));
 	signal.throwIfAborted();

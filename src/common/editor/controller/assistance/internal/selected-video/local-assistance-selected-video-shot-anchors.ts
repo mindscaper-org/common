@@ -96,13 +96,13 @@ export function readLocalAssistanceSelectedVideoShotAnchorFrames(
 	return Object.freeze(frames);
 }
 
-function exactFields(value: DataRecord, fields: readonly string[]): boolean {
+function exactFields(value: DataRecord, fields: readonly string[]) {
 	const keys = Reflect.ownKeys(value);
 	return keys.length === fields.length
 		&& keys.every((key) => typeof key === 'string' && fields.includes(key));
 }
 
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}

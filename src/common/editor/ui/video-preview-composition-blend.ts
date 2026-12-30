@@ -197,12 +197,12 @@ function compileShader(gl: WebGL2RenderingContext, type: number, source: string)
 	throw new Error(message);
 }
 
-function unit(value: number): number {
+function unit(value: number) {
 	if (!Number.isFinite(value)) throw new RangeError('Video preview blend samples must be finite.');
 	return clampNumber(value, 0, 1);
 }
 
-function unassociate(sample: readonly number[], alpha: number): number[] {
+function unassociate(sample: readonly number[], alpha: number) {
 	return sample.slice(0, 3).map((value) => alpha > 1e-5 ? value / alpha : 0);
 }
 
@@ -210,7 +210,7 @@ function blendChannel(
 	mode: VideoClipCompositionBlendMode,
 	backdrop: number,
 	source: number,
-): number {
+) {
 	switch (mode) {
 		case 'normal': return source;
 		case 'multiply': return backdrop * source;

@@ -26,10 +26,10 @@ function record(input: unknown, allowed: readonly string[]): Record<string, unkn
 function array(input: unknown, maximum: number): readonly unknown[] {
 	if (Object.prototype.toString.call(input) !== '[object Array]' || (input as unknown[]).length > maximum) throw new Error('Gaussian profile array budget exceeded.'); return input as readonly unknown[];
 }
-function text(input: unknown, maximum: number): string {
+function text(input: unknown, maximum: number) {
 	if (typeof input !== 'string' || !input.length || input.length > maximum || !/^[\x20-\x7e]+$/.test(input)) throw new Error('Gaussian profile text is invalid.'); return input;
 }
-function number(input: unknown, minimum: number, maximum: number): number {
+function number(input: unknown, minimum: number, maximum: number) {
 	if (typeof input !== 'number' || !isFinite(input) || input < minimum || input > maximum) throw new Error('Gaussian profile numeric bound or scale is invalid.'); return input;
 }
 /** Bounded scalar/group snapshots keep every retained default, including neutral built-in compositing controls. */

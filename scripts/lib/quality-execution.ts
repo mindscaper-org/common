@@ -20,7 +20,7 @@ export function qualityExecution(plan: ModuleTestPlan) {
 	if (plan.modules.length && !plan.nodeTests.length && !plan.browserTests.length) throw new Error('Quality selected an owner with no tests.');
 	const shared = plan.qualityPartition ? plan.qualityPartition === 'shared' : work && (full || !plan.productGate);
 	const native = shared || (plan.qualityPartition === 'product' && plan.productGate === true && plan.modules.includes('soundscaper'));
-	const includes = (...ids: string[]): boolean => shared || (!plan.qualityPartition && ids.some(id => plan.modules.includes(id)));
+	const includes = (...ids: string[]) => shared || (!plan.qualityPartition && ids.some(id => plan.modules.includes(id)));
 	const soundscaperOnly = plan.qualitySharedChecks === 'soundscaper';
 	const gpu = !soundscaperOnly && (includes('framescaper', 'lightscaper')
 		|| (plan.productGate === true && plan.modules.includes('lightscaper')));

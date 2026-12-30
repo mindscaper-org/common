@@ -218,7 +218,7 @@ function commandRequiresVideoKeyframesCapability(command: AudioEditorCommand): b
 	}
 }
 
-function nestedPayloadHasField(value: unknown, payloadKey: string, field: string): boolean {
+function nestedPayloadHasField(value: unknown, payloadKey: string, field: string) {
 	if (!isNonArrayObject(value)) return false;
 	const payload = Object.getOwnPropertyDescriptor(value, payloadKey);
 	if (!payload) return false;
@@ -226,7 +226,7 @@ function nestedPayloadHasField(value: unknown, payloadKey: string, field: string
 	return hasPossiblyDisguisedOwnField(payload.value, field);
 }
 
-function transformListHasField(value: unknown, field: string): boolean {
+function transformListHasField(value: unknown, field: string) {
 	const transformsValue = ownEnumerableDataValue(value, 'transforms');
 	if (transformsValue === INVALID_DATA_VALUE) return true;
 	const transforms = denseArrayDataValues(transformsValue, 100_000);
@@ -234,7 +234,7 @@ function transformListHasField(value: unknown, field: string): boolean {
 	return transforms.some((transform) => nestedPayloadHasField(transform, 'changes', field));
 }
 
-function optionalArrayPayloadHasField(value: unknown, key: string, field: string): boolean {
+function optionalArrayPayloadHasField(value: unknown, key: string, field: string) {
 	if (!isNonArrayObject(value)) return false;
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	if (!descriptor) return false;
@@ -243,14 +243,14 @@ function optionalArrayPayloadHasField(value: unknown, key: string, field: string
 	return !items || items.some((item) => hasPossiblyDisguisedOwnField(item, field));
 }
 
-function hasPossiblyDisguisedOwnField(value: unknown, field: string): boolean {
+function hasPossiblyDisguisedOwnField(value: unknown, field: string) {
 	if (!isNonArrayObject(value)) return false;
 	const descriptor = Object.getOwnPropertyDescriptor(value, field);
 	return descriptor !== undefined;
 }
 
 /** Inspect V1..V4 clip payloads without evaluating a disguised composition accessor. */
-function clipboardRequiresVideoGeometryCapability(value: unknown): boolean {
+function clipboardRequiresVideoGeometryCapability(value: unknown) {
 	return clipboardClipHasField(value, 'videoComposition');
 }
 
@@ -276,7 +276,7 @@ function clipboardClipHasField(value: unknown, field: string): boolean {
 }
 
 /** Cover every generic command carrier that can publish authored audio-warp state. */
-function commandRequiresAudioWarpCapability(command: AudioEditorCommand): boolean {
+function commandRequiresAudioWarpCapability(command: AudioEditorCommand) {
 	if (command.type.startsWith('audio-warp/')) return true;
 	switch (command.type) {
 		case 'clip/add':
@@ -293,7 +293,7 @@ function commandRequiresAudioWarpCapability(command: AudioEditorCommand): boolea
 	}
 }
 
-function hasAuthoredWarpMap(value: unknown): boolean {
+function hasAuthoredWarpMap(value: unknown) {
 	if (!isNonArrayObject(value)) return false;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'warpMap');
 	if (!descriptor) return false;
@@ -301,7 +301,7 @@ function hasAuthoredWarpMap(value: unknown): boolean {
 	return descriptor.value != null;
 }
 
-function hasWarpMapMutation(value: unknown): boolean {
+function hasWarpMapMutation(value: unknown) {
 	if (!isNonArrayObject(value)) return false;
 	return Object.getOwnPropertyDescriptor(value, 'warpMap') !== undefined;
 }
@@ -371,11 +371,11 @@ function clipboardRequiresTakeCompCapability(value: unknown): boolean {
 	return !Array.isArray(takeGroups.value) || takeGroups.value.length > 0;
 }
 
-function hasOwn(value: CommandObject, key: string): boolean {
+function hasOwn(value: CommandObject, key: string) {
 	return Object.hasOwn(value, key);
 }
 
-function hasItems(value: CommandObject, key: string): boolean {
+function hasItems(value: CommandObject, key: string) {
 	const candidate = value[key];
 	return isNonEmptyArray(candidate);
 }

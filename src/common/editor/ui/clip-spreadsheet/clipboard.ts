@@ -21,19 +21,19 @@ export interface SpreadsheetPasteCell extends SpreadsheetCell {
 
 type SpreadsheetMatrix = readonly (readonly string[])[];
 
-function isCoordinate(value: number): boolean {
+function isCoordinate(value: number) {
 	return Number.isSafeInteger(value) && value >= 0;
 }
 
-function assertCellCount(count: number): void {
+function assertCellCount(count: number) {
 	if (count > MAX_SPREADSHEET_CELLS) throw new Error('Spreadsheet data is too large.');
 }
 
-function assertTextLength(length: number): void {
+function assertTextLength(length: number) {
 	if (length > MAX_SPREADSHEET_TEXT_LENGTH) throw new Error('Spreadsheet data is too large.');
 }
 
-function matrixWidth(matrix: SpreadsheetMatrix): number {
+function matrixWidth(matrix: SpreadsheetMatrix) {
 	const width = matrix[0]?.length ?? 0;
 	if (!matrix.length || !width) throw new Error('Spreadsheet data is empty.');
 	assertCellCount(matrix.length * width);

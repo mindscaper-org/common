@@ -44,7 +44,7 @@ function normalizeRange(range: EnginePlaybackFrequencyRange | null, sampleRate: 
 	return Object.freeze({ minimumFrequency, maximumFrequency });
 }
 
-function disconnectOutput(output: ListeningOutput): void {
+function disconnectOutput(output: ListeningOutput) {
 	output.input.disconnect();
 	for (const node of output.nodes) node.disconnect();
 	output.nodes.length = 0;

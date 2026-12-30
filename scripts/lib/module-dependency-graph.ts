@@ -64,7 +64,7 @@ export function buildModuleGraph(snapshot: ModuleSnapshot, options: ModuleGraphO
 		const source = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true, kind(file));
 		const diagnostics = (source as ts.SourceFile & { readonly parseDiagnostics?: readonly ts.Diagnostic[] }).parseDiagnostics;
 		if (diagnostics?.length) unknown.push('source syntax could not be parsed');
-		const add = (specifier: string): void => {
+		const add = (specifier: string) => {
 			const substituted = options.resolveSpecifier?.(specifier, file);
 			if (substituted !== undefined && substituted !== null) {
 				const target = normalizeModulePath(substituted);
@@ -79,7 +79,7 @@ export function buildModuleGraph(snapshot: ModuleSnapshot, options: ModuleGraphO
 			if (target !== undefined) direct.add(target);
 			else unknown.push(`unresolved relative import ${specifier}`);
 		};
-		const literal = (node: ts.Node | undefined): void => {
+		const literal = (node: ts.Node | undefined) => {
 			if (node && ts.isStringLiteralLike(node)) add(node.text);
 			else unknown.push('computed module dependency cannot be resolved statically');
 		};

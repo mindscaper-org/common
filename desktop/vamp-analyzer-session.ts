@@ -343,7 +343,7 @@ function project(session: Session): Readonly<VampAnalyzerSessionProjection> {
 	});
 }
 
-async function closeBackend(backend: VampAnalyzerBackendInstance, cancellationReason: string): Promise<void> {
+async function closeBackend(backend: VampAnalyzerBackendInstance, cancellationReason: string) {
 	let failure: unknown = null;
 	try {
 		await backend.cancel(cancellationReason);
@@ -384,26 +384,26 @@ function closedRecord<const Keys extends readonly string[]>(
 	return record as Record<Keys[number], unknown>;
 }
 
-function opaqueId(value: unknown, label: string): string {
+function opaqueId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^vi[a-f\d]{30}$/u.test(value)) throw new TypeError(`Invalid Vamp ${label}.`);
 	return value;
 }
 
-function runtimeId(value: unknown, label: string): string {
+function runtimeId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value)) {
 		throw new TypeError(`Invalid Vamp ${label}.`);
 	}
 	return value;
 }
 
-function libraryDigest(value: unknown): string {
+function libraryDigest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f\d]{64}$/u.test(value)) {
 		throw new TypeError('Invalid Vamp library digest.');
 	}
 	return value;
 }
 
-function reason(value: unknown): string {
+function reason(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/u.test(value)) {
 		throw new TypeError('Invalid Vamp cancellation reason.');
 	}

@@ -40,7 +40,7 @@ export function createAudioWarpRuntimeHandlers(): Readonly<AudioWarpCommandHandl
 function setWarpMap(
 	project: MutableAudioWarpProject,
 	command: Extract<AudioEditorCommand, { readonly type: 'audio-warp/set' }>,
-): void {
+) {
 	const clip = writableAuthorizedClip(project, command.clipId, command.expectedClipAuthority);
 	const map = normalizeAudioWarpMapForClip(project, clip, command.warpMap);
 	replaceWarpMap(clip, map);
@@ -49,7 +49,7 @@ function setWarpMap(
 function clearWarpMap(
 	project: MutableAudioWarpProject,
 	command: Extract<AudioEditorCommand, { readonly type: 'audio-warp/clear' }>,
-): void {
+) {
 	const clip = writableAuthorizedClip(project, command.clipId, command.expectedClipAuthority);
 	if (clip.warpMap == null) throw new RangeError(`Audio clip ${command.clipId} has no warp map.`);
 	clip.warpMap = null;
@@ -59,7 +59,7 @@ function clearWarpMap(
 function quantizeWarpMap(
 	project: MutableAudioWarpProject,
 	command: Extract<AudioEditorCommand, { readonly type: 'audio-warp/quantize' }>,
-): void {
+) {
 	const clip = writableAuthorizedClip(project, command.clipId, command.expectedClipAuthority);
 	if (clip.warpMap == null) throw new RangeError(`Audio clip ${command.clipId} has no warp map.`);
 	const current = normalizeAudioWarpMapForClip(project, clip, clip.warpMap);
@@ -81,7 +81,7 @@ function writableAuthorizedClip(
 	return context.clip;
 }
 
-function replaceWarpMap(clip: DataRecord, map: Readonly<AudioWarpMap>): void {
+function replaceWarpMap(clip: DataRecord, map: Readonly<AudioWarpMap>) {
 	const current = clip.warpMap;
 	if (current != null && audioWarpMapFingerprint(current) === audioWarpMapFingerprint(map)) {
 		clip.warpMap = map;
@@ -91,7 +91,7 @@ function replaceWarpMap(clip: DataRecord, map: Readonly<AudioWarpMap>): void {
 	incrementRenderCacheRevision(clip);
 }
 
-function incrementRenderCacheRevision(clip: DataRecord): void {
+function incrementRenderCacheRevision(clip: DataRecord) {
 	const current = clip.renderCacheRevision;
 	if (!Number.isSafeInteger(current) || Number(current) < 0 || Number(current) >= Number.MAX_SAFE_INTEGER) {
 		throw new RangeError('Audio warp render cache revision cannot be incremented.');

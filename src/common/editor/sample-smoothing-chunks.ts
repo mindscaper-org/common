@@ -93,7 +93,7 @@ function triangle(readFrame: (frame: number) => number | undefined, frame: numbe
 	return clamped;
 }
 
-function missingSourceRange(): Error {
+function missingSourceRange() {
 	return new Error('The stored source does not cover the requested sample range.');
 }
 

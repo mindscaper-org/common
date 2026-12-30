@@ -78,4 +78,4 @@ export class ProjectRecoveryRepository {
 }
 
 function title(value: unknown): string { return isNonBlankString(value) ? value : 'Damaged project'; }
-function revision(value: unknown): number | null { return isSafeIntegerInRange(value, 0) ? Number(value) : null; }
+function revision(value: unknown) { return isSafeIntegerInRange(value, 0) ? Number(value) : null; }

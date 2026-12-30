@@ -66,7 +66,7 @@ export function standardFilterCoefficients(type: StandardFilterEffectType, sampl
 	return stages;
 }
 
-function maximumPoleMagnitude(a1: number, a2: number): number {
+function maximumPoleMagnitude(a1: number, a2: number) {
 	if (a2 === 0) return Math.abs(a1);
 	const discriminant = a1 * a1 - 4 * a2;
 	if (discriminant < 0) return Math.sqrt(a2);

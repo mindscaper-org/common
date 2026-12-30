@@ -120,7 +120,7 @@ function effectStripRef(scope: unknown, targetId: unknown): StripRef | null {
 	return null;
 }
 
-function latencyFrames(value: unknown): number {
+function latencyFrames(value: unknown) {
 	const number = Number(value);
 	return isSafeIntegerInRange(number, 0) ? number : 0;
 }

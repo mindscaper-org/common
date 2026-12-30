@@ -333,7 +333,7 @@ function closedRecord<const Keys extends readonly string[]>(
 	return record as Record<Keys[number], unknown>;
 }
 
-function sameKeys(record: Record<string, unknown>, expected: readonly string[]): boolean {
+function sameKeys(record: Record<string, unknown>, expected: readonly string[]) {
 	const actual = Object.keys(record).sort();
 	const sorted = [...expected].sort();
 	return actual.length === sorted.length && actual.every((key, index) => key === sorted[index]);

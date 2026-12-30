@@ -249,7 +249,7 @@ function validateStripEnvelope(
 	strip: ProjectDataRecord,
 	name: string,
 	authority: 'required' | 'forbidden',
-): void {
+) {
 	if (authority === 'required') {
 		validateProjectEnvelope(strip.envelope, `${name}.envelope`);
 		return;
@@ -259,7 +259,7 @@ function validateStripEnvelope(
 	}
 }
 
-function validateLabel(label: ProjectDataRecord, trackName: string, foundation: boolean): void {
+function validateLabel(label: ProjectDataRecord, trackName: string, foundation: boolean) {
 	const prefix = `${trackName}.label ${String(label.id)}`;
 	projectString(label.id, `${prefix}.id`);
 	projectString(label.title, `${prefix}.title`, true);
@@ -335,7 +335,7 @@ function validateStateReferences(
 	project: ProjectDataRecord,
 	clipById: ReadonlyMap<string, ProjectDataRecord>,
 	trackById: ReadonlyMap<string, ProjectDataRecord>,
-): void {
+) {
 	const selection = projectRecord(project.selection, 'project.selection');
 	const view = projectRecord(project.view, 'project.view');
 	for (const trackId of [
@@ -349,7 +349,7 @@ function validateStateReferences(
 	}
 }
 
-function validateLaneGroups(tracks: readonly ProjectDataRecord[]): void {
+function validateLaneGroups(tracks: readonly ProjectDataRecord[]) {
 	const groups = new Map<string, Array<{ readonly index: number; readonly track: ProjectDataRecord }>>();
 	for (const [index, track] of tracks.entries()) {
 		if (track.laneGroupId === null) continue;
@@ -395,7 +395,7 @@ function validateAvLinks(
 	}
 }
 
-function validateBinItems(clips: readonly ProjectDataRecord[]): void {
+function validateBinItems(clips: readonly ProjectDataRecord[]) {
 	const items = new Map<string, ProjectDataRecord[]>();
 	for (const clip of clips) {
 		const id = projectString(clip.binItemId, `Project Bin clip ${String(clip.id)}.binItemId`);
@@ -419,6 +419,6 @@ function recordArray(value: unknown, name: string): readonly ProjectDataRecord[]
 	return projectArray(value, name).map((item, index) => projectRecord(item, `${name}[${index}]`));
 }
 
-function optionalString(value: unknown, name: string): void {
+function optionalString(value: unknown, name: string) {
 	if (value !== null) projectString(value, name);
 }

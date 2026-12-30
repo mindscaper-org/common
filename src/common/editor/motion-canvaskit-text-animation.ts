@@ -94,7 +94,7 @@ function unitsFor(animator: MotionEvaluatedTextAnimator, groups: readonly Group[
 	return groups.map((group, i) => { const index = indices[i]; const anchor = anchors.get(index) ?? [group.x, group.y]; return { index, count, x: anchor[0], y: anchor[1], tracking: index < 0 ? 0 : tracking[index] }; });
 }
 
-function wordFor(words: readonly { readonly start: number; readonly end: number }[], offset: number): number {
+function wordFor(words: readonly { readonly start: number; readonly end: number }[], offset: number) {
 	let first = 0; let last = words.length;
 	while (first < last) { const mid = Math.floor((first + last) / 2); if (words[mid].start <= offset) first = mid + 1; else last = mid; }
 	return first > 0 && offset < words[first - 1].end ? first - 1 : -1;

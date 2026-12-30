@@ -256,7 +256,7 @@ export function readAudioEditorCueText(
 	return text.replace(/^\uFEFF/u, '').replace(/\r\n?/gu, '\n');
 }
 
-function cueFileName(value: string, line: number): string {
+function cueFileName(value: string, line: number) {
 	const match = value.match(/^("[^"]+"|'[^']+'|\S+)\s+\S+$/u)
 		?? value.match(/^(?!["'])([^"]+\.[a-z0-9]+)\s+[a-z][a-z0-9_-]*$/iu);
 	if (!match) throw cueError('A CUE FILE directive is malformed.', 'INVALID_FILE', { line });
@@ -278,7 +278,7 @@ function cueText(value: string, line: number, directive: string): string {
 	return text;
 }
 
-function parseCdFrame(value: string, line: number): number {
+function parseCdFrame(value: string, line: number) {
 	const match = value.match(/^(\d+):([0-5]\d):([0-7]\d)$/u);
 	if (!match || Number(match[3]) >= CUE_CD_FRAMES_PER_SECOND) {
 		throw cueError('A CUE timestamp must use MM:SS:FF with 75 frames per second.', 'INVALID_TIMESTAMP', {

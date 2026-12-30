@@ -113,21 +113,21 @@ function assertMode(value: unknown): NativeMediaComparisonMode {
 	return value;
 }
 
-function fingerprint(value: unknown): string {
+function fingerprint(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new NativeMediaComparisonError('A native media comparison requires both canonical plan fingerprints.');
 	}
 	return value;
 }
 
-function frameCount(value: unknown, label: string): number {
+function frameCount(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < 0) {
 		throw new NativeMediaComparisonError(`A native media comparison requires a ${label} frame count.`);
 	}
 	return value as number;
 }
 
-function mismatchedFrames(value: unknown): number {
+function mismatchedFrames(value: unknown) {
 	if (!Number.isSafeInteger(value) || (value as number) < 0) {
 		throw new NativeMediaComparisonError('A lossless native media comparison requires a mismatched-frame count.');
 	}
@@ -146,14 +146,14 @@ function ratio(value: unknown, label: string): number {
  * measuring tool prints for an identical pair and the best result a lossy path
  * can reach; it clears every threshold rather than failing the comparison.
  */
-function decibels(value: unknown): number {
+function decibels(value: unknown) {
 	if (typeof value !== 'number' || Number.isNaN(value) || value < 0) {
 		throw new NativeMediaComparisonError('A lossy native media comparison requires a measured PSNR in decibels.');
 	}
 	return value;
 }
 
-function endpointDelta(value: unknown): number {
+function endpointDelta(value: unknown) {
 	if (!Number.isSafeInteger(value)) {
 		throw new NativeMediaComparisonError('A native media comparison requires an integer endpoint frame delta.');
 	}

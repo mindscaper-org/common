@@ -10,7 +10,7 @@ export function loopSampleSmoothingSegments(
 	const loop = readClipLoop(clip);
 	if (!loop) return null;
 	const width = BigInt(clip.sourceDurationFrames);
-	const position = (frame: number): bigint => (
+	const position = (frame: number) => (
 		(BigInt(frame - clip.timelineStartFrame) + BigInt(loop.offsetFrames)) * width / BigInt(loop.periodFrames)
 	);
 	const first = position(startFrame);

@@ -51,7 +51,7 @@ export default function CpuProfilingPanel({ bridge, project, copy, locale, onClo
 	</AudioEditorDialogShell>;
 }
 
-function effectName(effect: EngineEffect, copy: Readonly<Record<string, string>>): string {
+function effectName(effect: EngineEffect, copy: Readonly<Record<string, string>>) {
 	const name = effect.params?.pluginName;
 	if (effect.type === 'native-plugin' && typeof name === 'string') return name;
 	try { return audioEffectLabel(effect.type ?? '', copy); }

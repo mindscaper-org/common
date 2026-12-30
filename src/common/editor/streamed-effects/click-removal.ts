@@ -23,7 +23,7 @@ export async function* streamClickRemoval(input: AsyncGenerator<Float32Array[]>,
 	}
 	if (start + hop < frameCount) { windows.forEach(channel => channel.fill(0, fill)); processWindow(); }
 	if (fill) yield windows.map(channel => channel.slice(0, fill));
-	function processWindow(): void {
+	function processWindow() {
 		for (const window of windows) separation = removeAudacityClicksFromWindowInPlace(window, Number(params.threshold), Number(params.maximumWidth), separation, workspace);
 	}
 }

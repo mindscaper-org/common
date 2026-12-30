@@ -25,7 +25,7 @@ interface Props {
 	readonly onClose: () => void;
 }
 
-function availableOptionLabel(name: string, reserved: ReadonlySet<string>, status = ''): string {
+function availableOptionLabel(name: string, reserved: ReadonlySet<string>, status = '') {
 	let label = `${name}${status}`;
 	for (let suffix = 2; reserved.has(label); suffix++) label = `${name} (${suffix})${status}`;
 	return label;
@@ -64,21 +64,21 @@ export default function TrackPlaylistsDialog({ controller, snapshot, copy, onClo
 	const selected = playlists.find(entry => entry.id === selectedId), active = selectedId === collection?.activeId;
 	const validName = Boolean(name.trim()) && name.trim().length <= TRACK_PLAYLIST_NAME_LIMIT;
 	const canCreate = validName && playlists.length < TRACK_PLAYLIST_LIMIT;
-	function perform(operation: () => unknown | PromiseLike<unknown>): void {
+	function perform(operation: () => unknown | PromiseLike<unknown>) {
 		if (blocked || pending.current || !trackId) return;
 		pending.current = true; setBusy(true); setError('');
 		void Promise.resolve().then(operation).catch((cause: unknown) => {
 			if (mounted.current) setError(feedbackFailure(cause));
 		}).finally(() => { pending.current = false; if (mounted.current) setBusy(false); });
 	}
-	function create(mode: 'empty' | 'duplicate'): void {
+	function create(mode: 'empty' | 'duplicate') {
 		if (!canCreate || !trackId) return;
 		perform(async () => {
 			const id = await actions.create(trackId, name, mode, text.original);
 			if (mounted.current) setSelectedId(id);
 		});
 	}
-	const close = (): void => { if (!pending.current) onClose(); };
+	const close = () => { if (!pending.current) onClose(); };
 	return <AudioEditorDialogShell title={text.title} onClose={close} closeOnEscape={!busy} width={580}
 		footer={<DialogFooter className="audio-editor-dialog-footer" rightContent={
 			<Button variant="secondary" disabled={busy} onClick={close}>{text.close}</Button>

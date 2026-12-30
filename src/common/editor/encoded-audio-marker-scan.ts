@@ -172,7 +172,7 @@ function isScanSource(value: unknown): value is EncodedAudioMarkerScanSource {
 		&& typeof source.slice === 'function';
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + length));
 }
 

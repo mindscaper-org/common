@@ -30,7 +30,7 @@ export function useTrackAutomationKeyboardDeletion(
 			.find(point => point.getAttribute('data-automation-point-id') === pending.nextId);
 		(next ?? svg.querySelector<SVGPathElement>('[data-automation-insert-point]'))?.focus({ preventScroll: true });
 	}, [lane, svgRef]);
-	return (event: DeletionKeyEvent, pointIds: readonly string[], pointId: string): void => {
+	return (event: DeletionKeyEvent, pointIds: readonly string[], pointId: string) => {
 		event.preventDefault();
 		event.stopPropagation();
 		if (pointIds.length === 1 && !event.shiftKey) return;

@@ -80,7 +80,7 @@ export interface NativeMediaV14SupportInventory {
 
 export function createNativeMediaV14SupportInventory(): NativeMediaV14SupportInventory {
 	const profiles = new Map(NATIVE_MEDIA_PROFESSIONAL_PROFILES.map((profile) => [profile.id, profile]));
-	const select = (ids: readonly string[], operation: NativeMediaOperation): readonly NativeMediaProfileV1[] => (
+	const select = (ids: readonly string[], operation: NativeMediaOperation) => (
 		Object.freeze(ids.map((id) => {
 			const profile = profiles.get(id);
 			if (!profile || profile.operation !== operation) {

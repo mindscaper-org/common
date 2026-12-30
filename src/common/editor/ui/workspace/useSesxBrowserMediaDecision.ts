@@ -59,7 +59,7 @@ export function useSesxBrowserMediaDecision(readProjectSession: () => string) {
 		});
 	}, [readProjectSession]);
 
-	const settle = useCallback((expected: SesxBrowserMediaPrompt | null, decision: SesxBrowserMediaDecision): boolean => {
+	const settle = useCallback((expected: SesxBrowserMediaPrompt | null, decision: SesxBrowserMediaDecision) => {
 		const choice = pending.current;
 		if (!choice || choice.prompt !== expected) return false;
 		return choice.finish(choice.signal.aborted || choice.projectSession !== readProjectSession() ? CANCEL : decision);

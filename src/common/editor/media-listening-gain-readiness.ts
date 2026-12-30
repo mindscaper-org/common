@@ -12,11 +12,11 @@ export function restoreMediaListeningGainOnMetadata(
 	currentGain: () => number,
 ): () => void {
 	let pending = true;
-	const retire = (): void => {
+	const retire = () => {
 		pending = false;
 		media.removeEventListener('loadedmetadata', ready);
 	};
-	const ready = (): void => {
+	const ready = () => {
 		if (!pending) return;
 		retire();
 		media.volume = currentGain();

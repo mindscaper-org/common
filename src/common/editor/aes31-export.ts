@@ -37,7 +37,7 @@ export function createAdlExport(request: Readonly<{ project: Data; sequenceId?: 
 	const report = (code: string, message: string, disposition: 'preserved' | 'omitted' | 'converted' | 'missing' = 'omitted') => {
 		addDeliveryReportItem(draft, { code: `adl.${code}`, disposition, message });
 	};
-	const quote = (value: unknown): string => {
+	const quote = (value: unknown) => {
 		const text = String(value ?? '');
 		const ascii = text.normalize('NFKD').replace(/[^\x20-\x7e]/gu, ' ').replaceAll('"', "'");
 		if (ascii !== text) report('text-converted', 'Non-ASCII characters, control characters or quotes were converted for EDML.', 'converted');

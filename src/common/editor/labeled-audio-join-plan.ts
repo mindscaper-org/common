@@ -67,7 +67,7 @@ export function planLabeledAudioJoinRuns(
 		return { type: 'clip/join', clipIds: padded };
 	});
 
-	function root(index: number): number {
+	function root(index: number) {
 		if (parents[index] !== index) parents[index] = root(parents[index]);
 		return parents[index];
 	}

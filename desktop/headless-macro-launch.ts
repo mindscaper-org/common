@@ -26,11 +26,11 @@ const STARTUP_TIMEOUT_MS = 90_000;
 const CANCELLATION_TIMEOUT_MS = 20_000;
 const ROW_STATUSES = new Set(['started', 'completed', 'failed', 'cancelled', 'skipped']);
 
-function errorText(value: unknown): string {
+function errorText(value: unknown) {
 	return (thrownValueMessage(value)).slice(0, 1000);
 }
 
-function writeLine(fd: number, line: string): void {
+function writeLine(fd: number, line: string) {
 	try { writeSync(fd, `${line}\n`); } catch { /* A closed output pipe cannot prevent shutdown. */ }
 }
 
@@ -98,7 +98,7 @@ export function prepareHeadlessMacroLaunch(options: Readonly<{
 			return true;
 		},
 		register({ handle, on, sendToRenderer, exit }: HeadlessIpc): void {
-			const settle = (code: number, message?: unknown): void => {
+			const settle = (code: number, message?: unknown) => {
 				if (settled) return;
 				settled = true;
 				clearTimeout(timer);

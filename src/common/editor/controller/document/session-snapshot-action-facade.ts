@@ -25,7 +25,7 @@ export function createSessionSnapshotActionFacade(dependencies: Dependencies) {
 		if (project?.schemaFamily !== 'soundscaper') throw new RangeError('Session snapshots require a Soundscaper project.');
 		return project;
 	}
-	function assertCurrentProject(projectId: string, generation: EditorProjectToken | undefined): void {
+	function assertCurrentProject(projectId: string, generation: EditorProjectToken | undefined) {
 		if (generation) dependencies.assertGeneration?.(generation);
 		if (requireProject().id !== projectId) throw new DOMException('The active snapshot project changed.', 'AbortError');
 	}

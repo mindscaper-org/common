@@ -164,7 +164,7 @@ function directChildrenBefore(
 	parentFolderId: string | null,
 	boundary: number,
 	excluded?: Readonly<{ readonly start: number; readonly end: number }>,
-): number {
+) {
 	let count = 0;
 	for (let index = 0; index < boundary && index < nodes.length; index += 1) {
 		if (excluded && index >= excluded.start && index < excluded.end) continue;

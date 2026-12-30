@@ -350,7 +350,7 @@ function wrapPreparedStart(
 		function clearStart() { if (startPromise === operation) startPromise = null; }
 	}
 
-	async function startReserved(): Promise<void> {
+	async function startReserved() {
 		const admission = startAdmission.begin();
 		try {
 			await admission.prepare();
@@ -376,7 +376,7 @@ function wrapPreparedStart(
 	function assertAllowed(
 		action: 'edit' | 'close' | 'delete' | 'handoff',
 		projectId: string,
-	): void {
+	) {
 		const assertions = {
 			edit: composition.assertOriginEditAllowed,
 			close: composition.assertOriginCloseAllowed,
@@ -394,7 +394,7 @@ function wrapPreparedStart(
 		assertions[action](projectId);
 	}
 
-	async function settled(): Promise<void> {
+	async function settled() {
 		await Promise.all([
 			Promise.resolve(startPromise).catch(() => undefined),
 			startAdmission.settled(),
@@ -402,7 +402,7 @@ function wrapPreparedStart(
 		]);
 	}
 
-	function dispose(): Promise<void> {
+	function dispose() {
 		if (disposePromise) return disposePromise;
 		disposed = true;
 		startAdmission.dispose();
@@ -438,11 +438,11 @@ function projectIds(projects: readonly Readonly<{ readonly id: string }>[]): rea
 	return Object.freeze(projects.map(({ id }) => stableId(id, 'Framescaper capture project ID')));
 }
 
-function framesToMicroseconds(frame: number, sampleRate: number): number {
+function framesToMicroseconds(frame: number, sampleRate: number) {
 	return roundRational(BigInt(frame) * 1_000_000n, BigInt(sampleRate), 'point');
 }
 
-function microsecondsToFrames(microseconds: number, sampleRate: number): number {
+function microsecondsToFrames(microseconds: number, sampleRate: number) {
 	return roundRational(BigInt(nonNegativeInteger(microseconds, 'capture playhead microseconds'))
 		* BigInt(sampleRate), 1_000_000n, 'point');
 }
@@ -452,13 +452,13 @@ function sameFence(
 		readonly projectId: string; readonly baseRevision: number; readonly baseSha256: string }>,
 	right: Readonly<{ readonly schemaFamily: 'framescaper'; readonly schemaVersion: 1;
 		readonly projectId: string; readonly baseRevision: number; readonly baseSha256: string }>,
-): boolean {
+) {
 	return left.schemaFamily === right.schemaFamily && left.schemaVersion === right.schemaVersion
 		&& left.projectId === right.projectId && left.baseRevision === right.baseRevision
 		&& left.baseSha256 === right.baseSha256;
 }
 
-function sameProject(left: unknown, right: unknown): boolean {
+function sameProject(left: unknown, right: unknown) {
 	return serializeScapeProjectDocument(left) === serializeScapeProjectDocument(right);
 }
 
@@ -468,7 +468,7 @@ function stableId(value: unknown, name: string): string {
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} is invalid.`);
 	return Number(value);
 }
@@ -494,7 +494,7 @@ function assertBindingOptions(options: FramescaperCaptureAppBindingOptions): voi
 	}
 }
 
-function assertCurrentFramescaperIdentity(value: unknown, label: string): void {
+function assertCurrentFramescaperIdentity(value: unknown, label: string) {
 	const identity = readProjectSchemaIdentity(value);
 	if (identity.schemaFamily !== FRAMESCAPER_PROJECT_SCHEMA_FAMILY
 		|| identity.schemaVersion !== PROJECT_SCHEMA_VERSION) {

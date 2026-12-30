@@ -210,7 +210,7 @@ export function createBrowserDedicatedAudioCodecClient(
 			}
 			failPort(new Error('The dedicated audio worker returned an invalid result.'), port);
 		});
-		const fail = (): void => failPort(new Error('The dedicated audio worker failed.'), port);
+		const fail = () => failPort(new Error('The dedicated audio worker failed.'), port);
 		port.addEventListener('error', fail);
 		port.addEventListener('messageerror', fail);
 		return port;
@@ -219,7 +219,7 @@ export function createBrowserDedicatedAudioCodecClient(
 	function settle(
 		item: QueuedOperation,
 		result: Extract<WorkerResponse, { readonly status: 'ok' }> | Error,
-	): void {
+	) {
 		if (active !== item) return;
 		active = null;
 		if (result instanceof Error) numericRequests.reject(item.id, result);
@@ -249,7 +249,7 @@ export function createBrowserDedicatedAudioCodecClient(
 	}
 }
 
-function terminatePort(port: WorkerPort | null): void {
+function terminatePort(port: WorkerPort | null) {
 	try { port?.terminate(); } catch { /* The original failure remains primary. */ }
 }
 
@@ -257,7 +257,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 	return Boolean(value) && typeof value === 'object';
 }
 
-function defaultWorker(): WorkerPort {
+function defaultWorker() {
 	return new Worker(new URL('./browser-dedicated-audio-worker.ts', import.meta.url), {
 		type: 'module',
 		name: 'soundscaper-dedicated-audio-codecs',
@@ -271,6 +271,6 @@ function workerError(response: Extract<WorkerResponse, { readonly status: 'error
 	return error;
 }
 
-function disposedError(): Error {
+function disposedError() {
 	return new Error('The dedicated browser audio worker was disposed.');
 }

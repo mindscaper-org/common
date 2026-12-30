@@ -37,7 +37,7 @@ function capture(root: MotionAeGaussianHostControl, kind: Kind, ignored?: readon
 }
 /** Read-only fresh-sample capture. No expression evaluation or source control writes. */
 export function captureMotionAeGaussianControls(root: MotionAeGaussianHostControl, kind: Kind): MotionAeGaussianControl { return capture(root, kind); }
-function compare(actual: MotionAeGaussianControl, expected: MotionAeGaussianControl, values: boolean): void {
+function compare(actual: MotionAeGaussianControl, expected: MotionAeGaussianControl, values: boolean) {
 	if (actual.kind !== expected.kind || actual.matchName !== expected.matchName) throw new Error('Gaussian host control closure changed.');
 	if (actual.kind === 'group' && expected.kind === 'group') {
 		if (actual.children.length !== expected.children.length) throw new Error('Gaussian host control inventory changed.');
@@ -52,7 +52,7 @@ export function applyMotionAeGaussianHostEffect(target: MotionAeGaussianHostCont
 	host: Readonly<{ kind: Kind; hold: unknown; linear: unknown }>): void {
 	const profile = normalizeMotionAeGaussianProfile(inputProfile), selected = motionAeGaussianControl(profile.controls, profile.blurrinessPath), maximum = Math.min(selected.maximum!, 20 * profile.blurrinessPerSigma);
 	if (blur.matchName !== selected.matchName || blur.expression !== null || blur.spatial || blur.keys.length > 4096) throw new Error('Gaussian scalar expression, dimensions or key budget is unsupported.');
-	function check(value: readonly number[]): void { if (value.length !== 1 || typeof value[0] !== 'number' || !isFinite(value[0]) || value[0] < 0 || value[0] > maximum) throw new Error('Gaussian scalar value exceeds admitted bounds.'); }
+	function check(value: readonly number[]) { if (value.length !== 1 || typeof value[0] !== 'number' || !isFinite(value[0]) || value[0] < 0 || value[0] > maximum) throw new Error('Gaussian scalar value exceeds admitted bounds.'); }
 	check(blur.value);
 	for (let index = 0; index < blur.keys.length; index++) {
 		const key = blur.keys[index]; check(key.value);
@@ -77,7 +77,7 @@ export function applyMotionAeGaussianHostEffect(target: MotionAeGaussianHostCont
 		for (let index = 0; index < blur.keys.length; index++) { const key = blur.keys[index]; destination.setInterpolationTypeAtKey(index + 1, key.inInterpolation === 'hold' ? host.hold : host.linear, key.outInterpolation === 'hold' ? host.hold : host.linear); }
 	}
 	target.enabled = enabled; if (target.enabled !== enabled || destination.numKeys !== blur.keys.length) throw new Error('Gaussian host changed enable or key state.');
-	function verify(actual: unknown, expected: number): void { if (typeof actual !== 'number' || !isFinite(actual) || Math.abs(actual - expected) > Math.max(1, Math.abs(expected)) * 1e-7) throw new Error('Gaussian host clamped or changed an applied scalar value.'); }
+	function verify(actual: unknown, expected: number) { if (typeof actual !== 'number' || !isFinite(actual) || Math.abs(actual - expected) > Math.max(1, Math.abs(expected)) * 1e-7) throw new Error('Gaussian host clamped or changed an applied scalar value.'); }
 	if (!blur.keys.length) verify(destination.valueAtTime(0, true), blur.value[0]);
 	else for (let index = 0; index < blur.keys.length; index++) {
 		const key = blur.keys[index], position = index + 1; verify(destination.keyValue(position), key.value[0]); verify(destination.keyTime(position), key.time);

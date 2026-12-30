@@ -15,7 +15,7 @@ export async function embedBrowserAudioChapters(
 ): Promise<Blob> {
 	if (format === 'musepack' || format === 'wma' || format === 'ac3' || isLegacyAudioFileFormat(String(format)) || isAmrFormat(String(format))
 		|| (!settings.embeddedChapters?.length && !Object.keys(settings.metadata ?? {}).length)) return blob;
-	const assertCurrent = (): void => {
+	const assertCurrent = () => {
 		settings.signal?.throwIfAborted();
 		settings.assertCurrent?.();
 	};

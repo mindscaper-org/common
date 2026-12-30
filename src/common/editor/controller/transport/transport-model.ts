@@ -277,14 +277,14 @@ function holdTempoMap(value: unknown, legacyBpm: unknown): HoldTempoMap {
 	});
 }
 
-function barLength(signature: SignatureEvent): Rational {
+function barLength(signature: SignatureEvent) {
 	return normalizeRational({
 		num: safeMultiply(signature.numerator, 4, 'signature bar length'),
 		den: signature.denominator,
 	}, { maximumDenominator: Number.MAX_SAFE_INTEGER });
 }
 
-function denominatorPulseLength(signature: SignatureEvent): Rational {
+function denominatorPulseLength(signature: SignatureEvent) {
 	return normalizeRational({ num: 4, den: signature.denominator }, {
 		maximumDenominator: Number.MAX_SAFE_INTEGER,
 	});
@@ -296,12 +296,12 @@ function metronomeAccent(signature: SignatureEvent, pulseIndex: number): AudioEd
 	return 'beat';
 }
 
-function normalizedSampleRateValue(value: unknown): number {
+function normalizedSampleRateValue(value: unknown) {
 	const sampleRate = Number(value);
 	return isSafeIntegerInRange(sampleRate, 1) ? sampleRate : AUDIO_EDITOR_SAMPLE_RATE;
 }
 
-function normalizedFrame(value: unknown, name: string): number {
+function normalizedFrame(value: unknown, name: string) {
 	const numeric = Number(value);
 	if (!Number.isFinite(numeric)) return 0;
 	const frame = Math.max(0, Math.round(numeric));
@@ -309,40 +309,40 @@ function normalizedFrame(value: unknown, name: string): number {
 	return frame;
 }
 
-function positiveFiniteOr(value: unknown, fallback: number): number {
+function positiveFiniteOr(value: unknown, fallback: number) {
 	const numeric = Number(value);
 	return Number.isFinite(numeric) && numeric > 0 ? numeric : fallback;
 }
 
-function positiveSafeIntegerOr(value: unknown, fallback: number): number {
+function positiveSafeIntegerOr(value: unknown, fallback: number) {
 	const numeric = Number(value);
 	return isSafeIntegerInRange(numeric, 1) ? numeric : fallback;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	const numeric = Number(value);
 	if (!isSafeIntegerInRange(numeric, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return numeric;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const numeric = Number(value);
 	if (!isSafeIntegerInRange(numeric, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return numeric;
 }
 
-function isPowerOfTwo(value: number): boolean {
+function isPowerOfTwo(value: number) {
 	const bits = BigInt(value);
 	return (bits & (bits - 1n)) === 0n;
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} is outside the safe integer domain.`);
 	return result;
 }
 
-function safeMultiply(left: number, right: number, name: string): number {
+function safeMultiply(left: number, right: number, name: string) {
 	const result = left * right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} is outside the safe integer domain.`);
 	return result;

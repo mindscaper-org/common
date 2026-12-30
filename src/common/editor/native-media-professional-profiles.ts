@@ -154,7 +154,7 @@ export const NATIVE_MEDIA_PROFESSIONAL_PROFILES: readonly NativeMediaProfileV1[]
 	sequenceEncode('encode-openexr-sequence', 'exr', rows('codec-encode-openexr-image-sequence')),
 ]);
 
-function rows(...exactRowIds: readonly string[]): readonly string[] {
+function rows(...exactRowIds: readonly string[]) {
 	return Object.freeze([CURRENT_SET, ...exactRowIds]);
 }
 
@@ -248,7 +248,7 @@ function appraiseBitDepth(
 	requirements: NativeMediaProfileRequirementsV1,
 	refusals: NativeMediaProfileRefusal[],
 	disclosures: NativeMediaProfileDisclosure[],
-): void {
+) {
 	if (source.bitDepth === null) {
 		if (requirements.preserveBitDepth === true) refusals.push('bit-depth-not-preserved');
 		disclosures.push('bit-depth-unreported');
@@ -265,7 +265,7 @@ function appraiseChroma(
 	requirements: NativeMediaProfileRequirementsV1,
 	refusals: NativeMediaProfileRefusal[],
 	disclosures: NativeMediaProfileDisclosure[],
-): void {
+) {
 	if (source.chromaFormat === null) {
 		if (requirements.preserveChroma === true) refusals.push('chroma-not-preserved');
 		disclosures.push('chroma-unreported');
@@ -299,7 +299,7 @@ function appraiseAlpha(
 	requirements: NativeMediaProfileRequirementsV1,
 	refusals: NativeMediaProfileRefusal[],
 	disclosures: NativeMediaProfileDisclosure[],
-): void {
+) {
 	if (source.hasAlpha === null) {
 		if (requirements.preserveAlpha === true) refusals.push('alpha-not-preserved');
 		if (!profile.supportsAlpha) disclosures.push('alpha-presence-unreported');

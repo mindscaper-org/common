@@ -457,7 +457,7 @@ function exactDeepFilterModels(models: AssistanceRuntimeFamilyWorkerExecutionCon
 function assertRuntimeJob(
 	context: AssistanceRuntimeFamilyWorkerExecutionContext,
 	task: SupportedTask,
-): void {
+) {
 	assertAssistanceOnnxJobV1(context, task,
 		`The ${task} adapter received a foreign authenticated CPU job.`);
 }
@@ -466,7 +466,7 @@ function assertSettings(
 	context: AssistanceRuntimeFamilyWorkerExecutionContext,
 	operation: SupportedTask,
 	outputRoles: readonly string[],
-): void {
+) {
 	const settings = context.settings;
 	if (settings.schemaVersion !== 1 || settings.operation !== operation
 		|| JSON.stringify(settings.inputRoles) !== '["audio"]'
@@ -525,7 +525,7 @@ function assertExactNames(
 	expected: readonly string[],
 	kind: string,
 	label: string,
-): void {
+) {
 	if (!sameJsonRepresentation(actual, expected)) {
 		throw new TypeError(`The ${label} ONNX graph ${kind} signature is invalid.`);
 	}

@@ -59,7 +59,7 @@ function normalizeSection(coefficients: AudacityShelfCoefficients): NormalizedIi
 	return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
 }
 
-function releaseFrames(coefficients: readonly NormalizedIirCoefficients[], gainDb: number): number {
+function releaseFrames(coefficients: readonly NormalizedIirCoefficients[], gainDb: number) {
 	if (!coefficients.length) return 0;
 	const gain = Math.exp(Math.log(10) * gainDb / 20);
 	const [b0, b1, b2, a1, a2] = coefficients[0]!;

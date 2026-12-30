@@ -223,7 +223,7 @@ function correlationOf(cross: number, leftSquares: number, rightSquares: number)
 	return clampNumber(cross / denominator, -1, 1);
 }
 
-function normalizedPhaseDegrees(correlation: number): number {
+function normalizedPhaseDegrees(correlation: number) {
 	const degrees = Math.acos(correlation) * 180 / Math.PI;
 	if (Math.abs(degrees) < 1e-12) return 0;
 	if (Math.abs(degrees - 90) < 1e-12) return 90;
@@ -239,7 +239,7 @@ function optionalField(
 	return Object.hasOwn(record, field) ? readClosedDomainField(record, field, name) : undefined;
 }
 
-function boundedInteger(value: unknown, name: string, minimum: number, maximum: number): number {
+function boundedInteger(value: unknown, name: string, minimum: number, maximum: number) {
 	if (!Number.isSafeInteger(value) || Object.is(value, -0) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`${name} must be an integer from ${minimum} through ${maximum}.`);
 	}

@@ -54,7 +54,7 @@ export interface ShotDetectionOptions {
 	readonly signal?: AbortSignal;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('Shot detection was cancelled.', 'AbortError');

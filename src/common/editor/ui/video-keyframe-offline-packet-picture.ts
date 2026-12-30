@@ -69,7 +69,7 @@ export async function createPacketPicturePresentation(options: Readonly<{
 		const lifetime = new AbortController();
 		let lastOrdinal = -1;
 		let retired = false;
-		const closeStream = async (): Promise<void> => {
+		const closeStream = async () => {
 			const current = stream;
 			stream = null;
 			if (current) await current.return();
@@ -104,7 +104,7 @@ export async function createPacketPicturePresentation(options: Readonly<{
 	} finally { if (!transferred) input.dispose(); }
 }
 
-function isUntranslatedQuarterTurn(matrix: TransformationMatrix): boolean {
+function isUntranslatedQuarterTurn(matrix: TransformationMatrix) {
 	const [a, b, u, c, d, v, x, y, w] = matrix;
 	return Number.isInteger(a) && Number.isInteger(b) && Math.abs(a) + Math.abs(b) === 1
 		&& c === -b && d === a && u === 0 && v === 0 && x === 0 && y === 0 && w === 1;
@@ -115,7 +115,7 @@ async function drawExactSample(
 	geometry: PacketPictureGeometry | null, signal: AbortSignal,
 	closeStream: () => Promise<void>,
 ): Promise<void> {
-	const cancel = (): void => { void closeStream().catch(() => undefined); };
+	const cancel = () => { void closeStream().catch(() => undefined); };
 	signal.addEventListener('abort', cancel, { once: true });
 	try {
 		while (!signal.aborted) {

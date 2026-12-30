@@ -47,18 +47,18 @@ export function createNativeAacEncoder(request: NativeAacRequest, resources = na
 	let pendingBytes = 0;
 	let inputFrames = 0;
 	let encodedFrames = 0;
-	const closeEncoder = (): void => {
+	const closeEncoder = () => {
 		if (closed || !encoder) return;
 		closed = true;
 		if (encoder.state !== 'closed') { try { encoder.close(); } catch { /* Keep the original failure when native cleanup also throws. */ } }
 	};
-	const fail = (error: unknown): void => {
+	const fail = (error: unknown) => {
 		if (failed) return;
 		failed = true; failure = error;
 		rejectFailure(error);
 		closeEncoder();
 	};
-	const assertCurrent = (): void => {
+	const assertCurrent = () => {
 		if (request.signal?.aborted) fail(abortReason(request.signal));
 		if (failed) throw failure;
 	};
@@ -70,7 +70,7 @@ export function createNativeAacEncoder(request: NativeAacRequest, resources = na
 		assertCurrent();
 		return value;
 	};
-	const onAbort = (): void => { fail(abortReason(request.signal!)); };
+	const onAbort = () => { fail(abortReason(request.signal!)); };
 	const output = (chunk: NativeAacChunk, metadata?: EncodedAudioChunkMetadata): void => {
 		try {
 			assertCurrent();
@@ -144,7 +144,7 @@ export function createNativeAacEncoder(request: NativeAacRequest, resources = na
 			return encodedFrames;
 		} finally { closeEncoder(); }
 	};
-	const dispose = (): void => {
+	const dispose = () => {
 		request.signal?.removeEventListener('abort', onAbort);
 		closeEncoder();
 	};
@@ -159,7 +159,7 @@ export async function awaitNativeAacAbort<Value>(operation: PromiseLike<Value>, 
 	if (signal.aborted) throw abortReason(signal);
 	let rejectAbort!: (reason: unknown) => void;
 	const aborted = new Promise<never>((_resolve, reject) => { rejectAbort = reject; });
-	const onAbort = (): void => { rejectAbort(abortReason(signal)); };
+	const onAbort = () => { rejectAbort(abortReason(signal)); };
 	signal.addEventListener('abort', onAbort, { once: true });
 	try {
 		if (signal.aborted) onAbort();
@@ -167,7 +167,7 @@ export async function awaitNativeAacAbort<Value>(operation: PromiseLike<Value>, 
 	} finally { signal.removeEventListener('abort', onAbort); }
 }
 
-function microsecondTimingMatches(microseconds: number, frames: number, rate: number): boolean {
+function microsecondTimingMatches(microseconds: number, frames: number, rate: number) {
 	// The native API uses integer microseconds; only that quantization is admitted.
 	return Number.isSafeInteger(microseconds) && Math.abs(microseconds - frames / rate * 1_000_000) <= 1;
 }
@@ -180,7 +180,7 @@ function validateNativeAacMetadata(metadata: EncodedAudioChunkMetadata | undefin
 	if (!description) return invalid();
 	const bytes = ArrayBuffer.isView(description) ? byteViewOf(description) : new Uint8Array(description);
 	let position = 0;
-	const read = (count: number): number => {
+	const read = (count: number) => {
 		if (position + count > bytes.byteLength * 8) invalid();
 		let value = 0;
 		while (count--) { value = value * 2 + ((bytes[position >> 3] >> (7 - (position++ & 7))) & 1); }

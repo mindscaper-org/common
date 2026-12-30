@@ -13,7 +13,7 @@ const runtime = new OpfsSyncWorkerRuntime({
 	mutationLocks: globalThis.navigator?.locks,
 });
 
-scope.onmessage = (event): void => {
+scope.onmessage = (event) => {
 	const request = event.data as { readonly id?: unknown; readonly type?: unknown };
 	if (request?.type === 'cancel') {
 		void runtime.handle(request).catch(() => undefined);

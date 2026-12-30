@@ -339,7 +339,7 @@ function assertReusableBuffer(value: unknown, byteLength: number): asserts value
 	}
 }
 
-function flipRowsInPlace(value: Uint8Array, scratch: Uint8Array, height: number): void {
+function flipRowsInPlace(value: Uint8Array, scratch: Uint8Array, height: number) {
 	const stride = scratch.byteLength;
 	for (let top = 0; top < Math.floor(height / 2); top += 1) {
 		const bottom = height - 1 - top;
@@ -351,13 +351,13 @@ function flipRowsInPlace(value: Uint8Array, scratch: Uint8Array, height: number)
 	}
 }
 
-function assertGlReady(gl: WebGL2RenderingContext): void {
+function assertGlReady(gl: WebGL2RenderingContext) {
 	if (gl.isContextLost()) throw new Error('The offline WebGL video compositor context was lost.');
 	const error = gl.getError();
 	if (error !== gl.NO_ERROR) throw new Error(`The offline WebGL video compositor failed with ${error}.`);
 }
 
-function entryCount(layers: readonly Readonly<Record<string, unknown>>[]): number {
+function entryCount(layers: readonly Readonly<Record<string, unknown>>[]) {
 	return layers.reduce((count, layer) => count + (layer.entries as readonly unknown[]).length, 0);
 }
 
@@ -374,6 +374,6 @@ function data(value: object, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw new DOMException('The offline video frame render was cancelled.', 'AbortError');
 }

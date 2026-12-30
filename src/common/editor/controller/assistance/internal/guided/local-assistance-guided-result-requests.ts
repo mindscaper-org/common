@@ -48,7 +48,7 @@ export function createGuidedTranscriptAcceptanceRequest(
 		|| captions.sampleRate !== audioRanges[0].sourceSampleRate) {
 		throw new AssistanceProposalStaleError();
 	}
-	const relative = (frame: number): number => {
+	const relative = (frame: number) => {
 		if (frame < fence.sourceStartFrame || frame > fence.sourceEndFrame) {
 			throw new RangeError('A caption exceeds the exact aggregate source range.');
 		}
@@ -91,7 +91,7 @@ export function createGuidedAttributedTranscriptAcceptanceRequest(
 		|| transcript.sampleRate !== audioRanges[0].sourceSampleRate) {
 		throw new AssistanceProposalStaleError();
 	}
-	const seconds = (frame: number): number => {
+	const seconds = (frame: number) => {
 		if (frame < fence.sourceStartFrame || frame > fence.sourceEndFrame) {
 			throw new RangeError('An attributed transcript segment exceeds its aggregate source range.');
 		}

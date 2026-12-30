@@ -45,7 +45,7 @@ export async function verifyAuditedPackageFiles(directory: string, files: readon
 	}
 }
 
-function sameFile(before: Stats, after: Stats): boolean {
+function sameFile(before: Stats, after: Stats) {
 	return after.isFile() && before.dev === after.dev && before.ino === after.ino && before.size === after.size
 		&& before.mtimeMs === after.mtimeMs && before.ctimeMs === after.ctimeMs;
 }

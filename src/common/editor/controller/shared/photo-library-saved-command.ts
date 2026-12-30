@@ -36,11 +36,11 @@ function detachContext(value: unknown): PhotoLibrarySavedCollectionContextV1 {
 		indexRevision: revision(read(input, 'indexRevision')), collectionStateRevision: revision(read(input, 'collectionStateRevision')), collectionCount });
 }
 function read(value: Readonly<Record<string, unknown>>, key: string): unknown { return field(value, key, 'saved filter'); }
-function id(value: unknown): string {
+function id(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Saved filter requires a stable ID.');
 	return value;
 }
-function revision(value: unknown): number {
+function revision(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
 		throw new TypeError('Saved filter revision requires a canonical nonnegative integer.');
 	}

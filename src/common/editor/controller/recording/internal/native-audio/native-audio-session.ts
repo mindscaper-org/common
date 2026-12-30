@@ -161,7 +161,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 		}
 	}
 
-	function open(request: NativeAudioOpenRequest): Promise<NativeAudioOpenOutcome> {
+	function open(request: NativeAudioOpenRequest) {
 		return track(runOpen(request));
 	}
 
@@ -408,7 +408,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 		});
 	}
 
-	function close(): Promise<void> {
+	function close() {
 		closing ??= runClose();
 		return closing;
 	}
@@ -440,7 +440,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 		return outcome;
 	}
 
-	function emit(): void {
+	function emit() {
 		try {
 			options.onStatus?.(status());
 		} catch { /* A status listener must never break device teardown. */ }
@@ -452,7 +452,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 		return live.lastLoss;
 	}
 
-	function closeQuietly(port: StreamPort | null | undefined): void {
+	function closeQuietly(port: StreamPort | null | undefined) {
 		if (port) void track(closeSafely(port));
 	}
 
@@ -462,7 +462,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 	 * may stop the caller: teardown, the loss report and the prefix commit all
 	 * run after this and none of them is conditional on the device agreeing.
 	 */
-	function closeSafely(port: StreamPort): Promise<void> {
+	function closeSafely(port: StreamPort) {
 		try {
 			return port.close({ signal: new AbortController().signal }).catch(() => undefined);
 		} catch { return Promise.resolve(); }
@@ -488,12 +488,12 @@ function abortable<Value>(
 	signals: readonly (AbortSignal | undefined)[],
 	start: (signal: AbortSignal) => Promise<Value>,
 	discard: (value: Value) => void,
-): Promise<Settlement<Value>> {
+) {
 	return new Promise<Settlement<Value>>((resolve) => {
 		const controller = new AbortController();
 		const detach: (() => void)[] = [];
 		let settled = false;
-		const finish = (settlement: Settlement<Value>): void => {
+		const finish = (settlement: Settlement<Value>) => {
 			if (settled) return;
 			settled = true;
 			for (const off of detach) off();
@@ -501,7 +501,7 @@ function abortable<Value>(
 		};
 		for (const signal of signals) {
 			if (!signal) continue;
-			const onAbort = (): void => {
+			const onAbort = () => {
 				controller.abort(signal.reason);
 				finish({ status: 'aborted', error: asSessionError(signal.reason) });
 			};

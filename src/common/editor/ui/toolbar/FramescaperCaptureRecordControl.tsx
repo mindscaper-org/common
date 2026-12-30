@@ -110,7 +110,7 @@ export default function FramescaperCaptureRecordControl({
 	const active = webVcrActive && webVcr
 		? webVcrPhaseIsActive(webVcr.phase)
 		: ['countdown', 'recording', 'paused'].includes(capture.phase);
-	const openSetup = (): void => {
+	const openSetup = () => {
 		if (webVcrActive) invoke(webVcrActions?.close);
 		void run(() => controller.actions.preferences.setPanelVisibility(FRAMESCAPER_CAPTURE_PANEL_ID, true));
 		if (typeof requestAnimationFrame !== 'function' || typeof document === 'undefined') return;
@@ -121,7 +121,7 @@ export default function FramescaperCaptureRecordControl({
 			panel.focus({ preventScroll: false });
 		});
 	};
-	const invoke = (operation: (() => unknown) | undefined): void => {
+	const invoke = (operation: (() => unknown) | undefined) => {
 		if (operation) void run(operation);
 	};
 	const executePrimary = (): void => {

@@ -13,10 +13,10 @@ export function createMicrophoneMeterReplacement(ports: Readonly<{
 }>) {
 	let current: object | null = null, attached: object | null = null;
 	let pending: Readonly<{ promise: Promise<void>; release(): void }> | null = null;
-	const release = (): void => { const previous = pending; pending = null; previous?.release(); };
+	const release = () => { const previous = pending; pending = null; previous?.release(); };
 	return Object.freeze({
 		get pending(): boolean { return pending !== null; },
-		settled: (): Promise<void> => pending?.promise ?? Promise.resolve(),
+		settled: () => pending?.promise ?? Promise.resolve(),
 		begin(): MicrophoneMeterInputReplacement {
 			const owner = {}; current = owner; attached = null;
 			if (!pending) {

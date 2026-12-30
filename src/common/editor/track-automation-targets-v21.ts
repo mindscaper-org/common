@@ -312,7 +312,7 @@ function scalarArrayElementValue(
 	return index >= 0 && index < values.length ? values[index] : null;
 }
 
-function nativeValue(value: unknown, descriptor: ParameterDescriptor): number {
+function nativeValue(value: unknown, descriptor: ParameterDescriptor) {
 	if (typeof value === 'boolean') return value ? 1 : 0;
 	return isFiniteNumber(value)
 		? value
@@ -324,20 +324,20 @@ function effectLabel(effect: DataRecord): string {
 		?? humanize(text(own(effect, 'type')) ?? 'Effect');
 }
 
-function effectParameterLabel(address: ParameterAddress): string {
+function effectParameterLabel(address: ParameterAddress) {
 	const label = humanize(address.parameterId);
 	return address.kind === 'effect' && address.elementId
 		? `${humanize(address.elementId)} · ${label}`
 		: label;
 }
 
-function humanize(value: string): string {
+function humanize(value: string) {
 	return value.replace(/([a-z0-9])([A-Z])/gu, '$1 $2')
 		.replace(/[-_:]+/gu, ' ')
 		.replace(/^./u, (character) => character.toUpperCase());
 }
 
-function unit(value: number): number {
+function unit(value: number) {
 	return clampNumber(finiteNumberOr(value, 0), 0, 1);
 }
 
@@ -361,6 +361,6 @@ function text(value: unknown): string | null {
 	return isNonEmptyString(value) ? value : null;
 }
 
-function positiveInteger(value: unknown, fallback: number): number {
+function positiveInteger(value: unknown, fallback: number) {
 	return isSafeIntegerInRange(value, 1) ? Number(value) : fallback;
 }

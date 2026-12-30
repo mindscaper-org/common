@@ -28,9 +28,9 @@ export function parseOmfDocument(bytes: Uint8Array): TimelineInterchangeDocument
 		if ((kind === 'WAVE' || kind === 'AIFC') && essence) embedded.set(uid(id, 'OMFI:MDAT:MobID'), { bytes: essence, extension: kind === 'WAVE' ? '.wav' : '.aif', mime: kind === 'WAVE' ? 'audio/wav' : 'audio/aiff' });
 	}
 	let visits = 0;
-	function visit(depth: number): void { if (++visits > 100_000 || depth > 32) throw new RangeError('OMF composition traversal exceeds its limit.'); }
+	function visit(depth: number) { if (++visits > 100_000 || depth > 32) throw new RangeError('OMF composition traversal exceeds its limit.'); }
 	function firstRef(id: number, property: string): number | undefined { return file.refs(id, `OMFI:${property}`)[0]; }
-	function rateOf(slot: number): Rational { return rational(file, slot, 'OMFI:MSLT:EditRate'); }
+	function rateOf(slot: number) { return rational(file, slot, 'OMFI:MSLT:EditRate'); }
 	function dataKind(segment: number): string { const kind = firstRef(segment, 'CPNT:DataKind'); return kind === undefined ? '' : file.text(kind, 'OMFI:DDEF:DataKindID'); }
 	function slotOf(mob: number, trackId: number): number | undefined {
 		return file.refs(mob, 'OMFI:MOBJ:Slots', true).find((slot) => {
@@ -153,5 +153,5 @@ function rational(file: OmfBentoFile, object: number, property: string, fallback
 	if (num <= 0 || den <= 0) throw new RangeError('OMF edit rate must be positive.');
 	return multiplyRationals({ num, den }, 1);
 }
-function hex(bytes: Uint8Array | undefined): string { return bytes ? [...bytes].map((value) => value.toString(16).padStart(2, '0')).join('') : ''; }
-function nonNegative(value: number, name: string): number { if (value < 0) throw new RangeError(`OMF ${name} is negative.`); return value; }
+function hex(bytes: Uint8Array | undefined) { return bytes ? [...bytes].map((value) => value.toString(16).padStart(2, '0')).join('') : ''; }
+function nonNegative(value: number, name: string) { if (value < 0) throw new RangeError(`OMF ${name} is negative.`); return value; }

@@ -7,7 +7,7 @@ const MAX_DESCRIPTION = 65_536;
 const MAX_NAL = 4_096;
 const MAX_PACKET = 64 * 1024 * 1024;
 const MAIN_LEVELS = [10, 11, 12, 13, 20, 21, 22, 30, 31, 32, 40, 41, 42, 50, 51, 52, 60, 61, 62];
-function mainLevelRank(level: number, constraints: number): number {
+function mainLevelRank(level: number, constraints: number) {
 	requireAvc(MAIN_LEVELS.includes(level) && (constraints & 3) === 0);
 	// AnnexA/RFC6184: Main Level1b lies between1 and1.1, signaled by level11+constraint_set3.
 	return level === 11 && (constraints & 16) !== 0 ? 10.5 : level;
@@ -15,7 +15,7 @@ function mainLevelRank(level: number, constraints: number): number {
 function requireAvc(condition: unknown): asserts condition {
 	if (!condition) throw new Error('Owned AVC color description is missing, conflicting or unsupported.');
 }
-function same(a: Uint8Array, b: Uint8Array): boolean {
+function same(a: Uint8Array, b: Uint8Array) {
 	return a.length === b.length && a.every((value, index) => value === b[index]);
 }
 
@@ -139,7 +139,7 @@ export function completeVideoAvcColorDescription(input: Uint8Array, geometry?: R
 	requireAvc(input.length >= 11 && input.length <= MAX_DESCRIPTION && input[0] === 1 && input[1] === 77
 		&& (input[4]! & 252) === 252 && (input[4]! & 3) !== 2 && (input[5]! & 224) === 224);
 	const output = [...input.subarray(0, 6)]; let offset = 6; let changed = false;
-	const copySet = (count: number, type: number): void => {
+	const copySet = (count: number, type: number) => {
 		requireAvc(count > 0);
 		for (let i = 0; i < count; i += 1) {
 			requireAvc(offset + 2 <= input.length);

@@ -390,7 +390,7 @@ async function retirePublishedSourceInStore(store: IDBObjectStore, owner: string
 	return lease || null;
 }
 
-function publishedDiscardKey(owner: string): string {
+function publishedDiscardKey(owner: string) {
 	return `lease:${PUBLISHED_SOURCE_DISCARD_PREFIX}${owner}`;
 }
 
@@ -416,18 +416,18 @@ function publishedDiscardForSource(value: unknown, sourceId: string): MediaAsset
 	return lease.sourceId.startsWith(prefix) && /^[a-z\d-]+$/iu.test(lease.sourceId.slice(prefix.length)) ? lease : null;
 }
 
-function assertNotDurablyReferenced(sourceId: string, projects: unknown[], revisions: unknown[], validate?: (project: unknown) => boolean): void {
+function assertNotDurablyReferenced(sourceId: string, projects: unknown[], revisions: unknown[], validate?: (project: unknown) => boolean) {
 	const retained = new Set<string>();
 	for (const project of projects) collectProjectStorageKeys(project, retained, validate);
 	for (const revision of revisions) collectProjectStorageKeys(asStorageRecord(revision)?.project, retained, validate);
 	if (retained.has(sourceId)) throw new Error(`Source ${sourceId} is retained by a saved project or revision.`);
 }
 
-function asStorageRecord(value: unknown): StorageRecord | null {
+function asStorageRecord(value: unknown) {
 	return value && typeof value === 'object' ? value as StorageRecord : null;
 }
 
-function deleteUnownedMemoryChunks(sources: Map<string, unknown>, chunks: Map<string, unknown>, token: StorageRecord['sourceToken']): void {
+function deleteUnownedMemoryChunks(sources: Map<string, unknown>, chunks: Map<string, unknown>, token: StorageRecord['sourceToken']) {
 	if (!token) return;
 	for (const source of sources.values()) if (asStorageRecord(source)?.sourceToken === token) return;
 	for (const [key, value] of chunks) if (asStorageRecord(value)?.sourceToken === token) chunks.delete(key);
@@ -438,7 +438,7 @@ function hasOtherMemoryPathOwner(sources: Map<string, unknown>, sourceId: string
 	return false;
 }
 
-function sourceDisposalOwner(source: StorageRecord): string {
+function sourceDisposalOwner(source: StorageRecord) {
 	return source.sourceToken || `legacy:${JSON.stringify([source.id, source.path])}`;
 }
 

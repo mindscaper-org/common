@@ -33,7 +33,7 @@ const SHORTCUT_INFORMATIONAL_ACTION_IDS: ReadonlySet<string> = new Set([
 ]);
 
 /** A dynamic ActionQuery template stands in for a family of parameterized invocations. */
-function isShortcutActionTemplate(id: string): boolean {
+function isShortcutActionTemplate(id: string) {
 	return id.includes('%1');
 }
 
@@ -58,7 +58,7 @@ export function audacityShortcutCommandDisabled(
 	if (!definition) return false;
 	const handler = definition.handler || '';
 	const locations = definition.locations || [];
-	const hasLocation = (root: string): boolean => locations.some((location) => (
+	const hasLocation = (root: string) => locations.some((location) => (
 		location === root || location.startsWith(`${root} >`)
 	));
 	if (disabled.has('record') && handler.startsWith('recording.')) return true;

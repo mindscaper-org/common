@@ -18,8 +18,8 @@ function record(value: unknown, keys: readonly string[]): Record<string, unknown
 	}
 	if (count !== keys.length) throw new Error('Shape profile is incomplete.'); return input;
 }
-function text(value: unknown): string { if (typeof value !== 'string' || !value.length || value.length > 128) throw new Error('Shape profile host identity is invalid.'); for (let index = 0; index < value.length; index++) if (value.charCodeAt(index) < 32) throw new Error('Shape profile host identity contains controls.'); return value; }
-function integer(value: unknown): number { if (typeof value !== 'number' || !isFinite(value) || value < 0 || value > 1_000_000_000 || Math.floor(value) !== value) throw new Error('Shape profile integer is invalid.'); return value; }
+function text(value: unknown) { if (typeof value !== 'string' || !value.length || value.length > 128) throw new Error('Shape profile host identity is invalid.'); for (let index = 0; index < value.length; index++) if (value.charCodeAt(index) < 32) throw new Error('Shape profile host identity contains controls.'); return value; }
+function integer(value: unknown) { if (typeof value !== 'number' || !isFinite(value) || value < 0 || value > 1_000_000_000 || Math.floor(value) !== value) throw new Error('Shape profile integer is invalid.'); return value; }
 /** User-reviewed calibration is evidence of selected UI labels, not an installed-AE renderer qualification. */
 export function parseMotionAeShapeProfile(json: string, expected: MotionAeShapeProfileHost): MotionAeShapeProfile {
 	if (json.length > 8192) throw new Error('Shape profile byte budget exceeded.');

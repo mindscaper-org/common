@@ -179,7 +179,7 @@ export function createTextToSpeechProjectPort(
 		}
 	}
 
-	function assertCurrent(initial: SpeechProject): void {
+	function assertCurrent(initial: SpeechProject) {
 		const current = dependencies.getProject();
 		if (!current || current.id !== initial.id || current.revision !== initial.revision) {
 			throw new Error('The project changed while speech was being accepted.');

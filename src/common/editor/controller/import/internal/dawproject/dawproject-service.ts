@@ -102,7 +102,7 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 		if (runtime.editingBlocked(true)) return undefined;
 		const operation = helpers.beginProjectTask('native-project-open');
 		const signal = operation.task.signal;
-		const assertReady = (): void => { helpers.assertOwnership(operation.task, operation.projectToken); };
+		const assertReady = () => { helpers.assertOwnership(operation.task, operation.projectToken); };
 		const persistedSourceIds: string[] = [];
 		let importedProject: NativeProjectDocument | null = null;
 		let activated = false;
@@ -117,7 +117,7 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 					.catch(() => undefined)
 				: undefined;
 			let metadataIssue: DawprojectMetadataIssue | undefined;
-			const onMetadataIssue = (issue: DawprojectMetadataIssue): void => { metadataIssue = issue; };
+			const onMetadataIssue = (issue: DawprojectMetadataIssue) => { metadataIssue = issue; };
 			archive = await readDawprojectArchive(file, { signal, confirmFileSizeWarning: runtime.confirmFileSizeWarning,
 				onMetadataIssue,
 				...(!!temporaryDirectory && { temporaryDirectory, maximumEntryBytes: Number.MAX_SAFE_INTEGER }) });
@@ -249,7 +249,7 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 		const snapshot = helpers.requireProject();
 		const operation = helpers.beginProjectTask('dawproject-export', snapshot.id, { scope: EDITOR_PROJECT_TASK_SCOPE });
 		const { signal } = operation.task;
-		const assertReady = (): void => { helpers.assertOwnership(operation.task, operation.projectToken); };
+		const assertReady = () => { helpers.assertOwnership(operation.task, operation.projectToken); };
 		const saving = runtime.copy.dawprojectSaving ?? 'Exporting DAWproject';
 		try {
 			setLocalizedStatus(runtime.setStatus, runtime.copy, 'dawprojectSaving', undefined, undefined, { fallback: 'Exporting DAWproject' });
@@ -376,7 +376,7 @@ export function createDawprojectService(runtime: NativeProjectServiceRuntime, he
 	}
 
 	async function mediaBlob(source: NativeProjectDocument['sources'][number]): Promise<BlobLike> {
-		const unavailable = (): Error => createLocalizedError(Error, runtime.copy, 'sourcePcmUnavailable', { source: source.name || source.id });
+		const unavailable = () => createLocalizedError(Error, runtime.copy, 'sourcePcmUnavailable', { source: source.name || source.id });
 		const blob = await runtime.store.loadMediaAsset?.(source.storageKey ?? source.id);
 		if (!blob) throw unavailable();
 		return blob;
@@ -427,7 +427,7 @@ async function* readWavChunks(reader: WavBlobPcmChunkReader, signal: AbortSignal
 	}
 }
 
-function withDawprojectExtension(fileName: string): string {
+function withDawprojectExtension(fileName: string) {
 	const trimmed = String(fileName).trim() || 'project';
 	return isDawprojectFileName(trimmed) ? trimmed : `${trimmed}${DAWPROJECT_FILE_EXTENSION}`;
 }

@@ -37,12 +37,12 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 	let snapshot: AudiocomPanelSnapshot = Object.freeze({
 		auth: { status: 'loading' as const }, search: emptySearch(), uploadQueue: { items: [], active: false }, previewingId: null,
 	});
-	const emit = (patch: Partial<AudiocomPanelSnapshot>): void => {
+	const emit = (patch: Partial<AudiocomPanelSnapshot>) => {
 		if (disposed) return;
 		snapshot = Object.freeze({ ...snapshot, ...patch });
 		for (const listener of listeners) listener();
 	};
-	const connected = (): boolean => snapshot.auth.status === 'connected' && !disposed;
+	const connected = () => snapshot.auth.status === 'connected' && !disposed;
 	const queue = createAudiocomUploadQueue(client, connected, () => emit({ uploadQueue: queue.snapshot() }), expire);
 	const stopPreview = (): void => {
 		previewAbort?.abort(); previewAbort = null;
@@ -54,7 +54,7 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 		previewSourceCleanup?.(); previewSourceCleanup = null;
 		if (snapshot.previewingId !== null) emit({ previewingId: null });
 	};
-	const routePreviewOutput = (audio: AudiocomPreviewAudio, deviceId: string): Promise<void> => {
+	const routePreviewOutput = (audio: AudiocomPreviewAudio, deviceId: string) => {
 		const output = previewOutput.catch(() => undefined).then(async () => {
 			if (previewAudio === audio && previewOutput === output) await audio.setSinkId?.(deviceId);
 		});
@@ -67,7 +67,7 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 		accountAbort?.abort(); searchAbort?.abort(); stopPreview(); queue.reset();
 		emit({ auth: { status: 'disconnected', requestFailure: onlineMediaFailure('connection-expired', error), errorMessage: error.message }, search: emptySearch() });
 	}
-	const applyAccount = (account: AudiocomAccount): void => {
+	const applyAccount = (account: AudiocomAccount) => {
 		emit({ auth: { status: account.connected ? 'connected' : 'disconnected', ...(!!account.user && { user: account.user }) } });
 	};
 	const initialize = (): Promise<void> => {
@@ -168,8 +168,8 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 				audio = options.createAudio?.() ?? new Audio();
 				previewAudio = audio; audio.volume = gain;
 				const releaseListeningGain = restoreMediaListeningGainOnMetadata(audio, () => gain);
-				const ended = (): void => { if (previewAudio === audio) stopPreview(); };
-				const failed = (): void => {
+				const ended = () => { if (previewAudio === audio) stopPreview(); };
+				const failed = () => {
 					if (previewAudio !== audio) return;
 					stopPreview(); emit({ previewFailure: onlineMediaFailure('preview'), previewError: 'The audio.com preview could not be played.' });
 				};
@@ -229,11 +229,11 @@ export function createPanelSession(options: AudiocomPanelSessionOptions): Audioc
 	};
 }
 
-function message(error: unknown): string { return error instanceof Error ? error.message : 'The audio.com request failed.'; }
+function message(error: unknown) { return error instanceof Error ? error.message : 'The audio.com request failed.'; }
 function waitForPoll(milliseconds: number, signal: AbortSignal): Promise<void> {
 	signal.throwIfAborted();
 	return new Promise((resolve, reject) => {
-		const aborted = (): void => { clearTimeout(timer); reject(signal.reason as unknown); };
+		const aborted = () => { clearTimeout(timer); reject(signal.reason as unknown); };
 		const timer = setTimeout(() => { signal.removeEventListener('abort', aborted); resolve(); }, milliseconds);
 		signal.addEventListener('abort', aborted, { once: true });
 	});

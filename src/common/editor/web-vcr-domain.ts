@@ -445,7 +445,7 @@ function normalizeCommandBase(candidate: DataRecord): WebVcrCommandBaseV1 {
 	});
 }
 
-function closedCommand(candidate: DataRecord, extraKeys: readonly string[]): void {
+function closedCommand(candidate: DataRecord, extraKeys: readonly string[]) {
 	closedKeys(candidate, 'Web VCR command', ['version', 'sessionId', 'generation', 'kind', ...extraKeys]);
 }
 
@@ -492,7 +492,7 @@ function dataRecord(value: unknown, name: string): DataRecord {
 	return Object.freeze(result);
 }
 
-function closedKeys(value: DataRecord, name: string, keys: readonly string[]): void {
+function closedKeys(value: DataRecord, name: string, keys: readonly string[]) {
 	const actualKeys = Object.keys(value);
 	const allowed = new Set(keys);
 	if (actualKeys.length !== keys.length
@@ -522,7 +522,7 @@ function enumValue<const Values extends readonly string[]>(
 	return value;
 }
 
-function canonicalString(value: unknown, name: string, maximumLength: number): string {
+function canonicalString(value: unknown, name: string, maximumLength: number) {
 	if (typeof value !== 'string' || value.length === 0 || value.length > maximumLength
 		|| value.trim() !== value || /[\u0000-\u001f\u007f]/u.test(value)) {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
@@ -530,7 +530,7 @@ function canonicalString(value: unknown, name: string, maximumLength: number): s
 	return value;
 }
 
-function boundedInputString(value: unknown, name: string): string {
+function boundedInputString(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0 || value.length > 64
 		|| /[\u0000-\u001f\u007f]/u.test(value)) {
 		throw new TypeError(`${name} must be a bounded non-control string.`);
@@ -551,24 +551,24 @@ function booleanValue(value: unknown, name: string): boolean {
 	return value;
 }
 
-function unitInterval(value: unknown, name: string): number {
+function unitInterval(value: unknown, name: string) {
 	return boundedFiniteNumber(value, name, 0, 1);
 }
 
-function positiveUnitInterval(value: unknown, name: string): number {
+function positiveUnitInterval(value: unknown, name: string) {
 	const result = boundedFiniteNumber(value, name, 0, 1);
 	if (result === 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function boundedFiniteNumber(value: unknown, name: string, minimum: number, maximum: number): number {
+function boundedFiniteNumber(value: unknown, name: string, minimum: number, maximum: number) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} must be a finite number from ${minimum} through ${maximum}.`);
 	}
 	return canonicalNumber(value);
 }
 
-function nonNegativeFiniteNumber(value: unknown, name: string): number {
+function nonNegativeFiniteNumber(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
 		throw new RangeError(`${name} must be a non-negative finite number.`);
 	}
@@ -583,6 +583,6 @@ function nullableFiniteNumber(value: unknown, name: string): number | null {
 	return canonicalNumber(value);
 }
 
-function canonicalNumber(value: number): number {
+function canonicalNumber(value: number) {
 	return value === 0 ? 0 : value;
 }

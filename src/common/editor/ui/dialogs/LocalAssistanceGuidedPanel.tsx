@@ -143,6 +143,6 @@ function statusMessage(copy: Copy, snapshot: LocalAssistanceGuidedSnapshot): str
 	return text(copy, 'localAssistanceWorkflowUnavailable', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceWorkflowUnavailable);
 }
 
-function text(copy: Copy, key: string, fallback: string): string {
+function text(copy: Copy, key: string, fallback: string) {
 	return copy[`ui.localAssistance.${key}`] || copy[key] || fallback;
 }

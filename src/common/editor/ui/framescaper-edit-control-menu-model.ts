@@ -111,7 +111,7 @@ export function createFramescaperEditControlMenuModel(
 	});
 }
 
-function projectForLinkedControls(project: DataRecord): DataRecord {
+function projectForLinkedControls(project: DataRecord) {
 	return projectForRuntimeConsumers(project as RuntimeClipProject) as DataRecord;
 }
 
@@ -240,7 +240,7 @@ function applicationMenuItem<Operation>(
 	});
 }
 
-function validRange(clip: DataRecord): boolean {
+function validRange(clip: DataRecord) {
 	return Number.isSafeInteger(clip.timelineStartFrame)
 		&& Number(clip.timelineStartFrame) >= 0
 		&& Number.isSafeInteger(clip.timelineEndFrame)

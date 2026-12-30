@@ -118,7 +118,7 @@ export function commitAutomationWriteModeV21(
 	});
 }
 
-function appendCaptured(entries: CapturedEntry[], entry: CapturedEntry): void {
+function appendCaptured(entries: CapturedEntry[], entry: CapturedEntry) {
 	const previous = entries.at(-1);
 	if (previous) {
 		const order = compareRationals(previous.point.position, entry.point.position);
@@ -187,7 +187,7 @@ function mergeCaptureIntoLane(
 	}, { descriptor: options.descriptor });
 }
 
-function persistedMaximumPoints(value: unknown): number {
+function persistedMaximumPoints(value: unknown) {
 	const maximum = value === undefined ? AUTOMATION_LANE_MAXIMUM_POINTS_V21 : value;
 	if (!isSafeIntegerInRange(maximum, 1)
 		|| Number(maximum) > AUTOMATION_LANE_MAXIMUM_POINTS_V21) {

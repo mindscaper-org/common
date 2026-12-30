@@ -456,7 +456,7 @@ function sourceStartInTimebase(
 function nativeSourceStart(
 	clip: Readonly<Record<string, unknown>>, source: Readonly<Record<string, unknown>> | undefined,
 	rate: SequenceRationalRate, sampleRate: number, origin?: ExactSourceTime,
-): number {
+) {
 	const trim = interchangeSourceInTime(clip, source, sampleRate);
 	const time = origin ? shiftSourceTime(trim, origin) : trim;
 	return Number(time.numerator * BigInt(rate.num)) / Number(time.denominator * BigInt(rate.den));
@@ -496,7 +496,7 @@ function reportNesting(project: Readonly<Record<string, unknown>>, draft: Draft)
  */
 function toTimebase(sampleFrame: number, walk: TrackWalk, context: {
 	sampleRate: number; sequenceRate: SequenceRationalRate;
-}): number {
+}) {
 	if (walk.kind === 'Audio') return sampleFrame;
 	return sequenceFrameAtSample(sampleFrame, context.sequenceRate, context.sampleRate);
 }
@@ -526,7 +526,7 @@ function asStrings(value: unknown): readonly string[] {
 	return (arrayOrEmpty(value)).map((entry) => String(entry));
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < 0) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
@@ -534,7 +534,7 @@ function nonNegativeInteger(value: unknown, name: string): number {
 	return number;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number <= 0) {
 		throw new RangeError(`${name} must be a positive safe integer.`);

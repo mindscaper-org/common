@@ -132,13 +132,13 @@ function roundedPositiveRatio(numerator: bigint, denominator: bigint): bigint {
 	return (numerator * 2n + denominator) / (denominator * 2n);
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = Number(value);
 	if (!isSafeIntegerInRange(result, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return result;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	const result = Number(value);
 	if (!isSafeIntegerInRange(result, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return result;

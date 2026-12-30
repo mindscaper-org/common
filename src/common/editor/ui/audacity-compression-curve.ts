@@ -15,12 +15,12 @@ const MIN_DB = -36;
 const RANGE_DB = 36;
 const SAMPLE_COUNT = 200;
 
-function parameter(value: unknown, fallback: number, minimum: number, maximum: number): number {
+function parameter(value: unknown, fallback: number, minimum: number, maximum: number) {
 	const number = typeof value === 'number' || typeof value === 'string' ? Number(value) : Number.NaN;
 	return Number.isFinite(number) ? Math.max(minimum, Math.min(maximum, number)) : fallback;
 }
 
-function coordinate(value: number): string {
+function coordinate(value: number) {
 	return String(Number(value.toFixed(4)));
 }
 

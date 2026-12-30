@@ -432,18 +432,18 @@ function endpointToken(endpoint: MixerEdgeV21['source'] | MixerEdgeV21['destinat
 	return `${endpoint.kind}-${safeToken(endpoint.id)}`;
 }
 
-function safeToken(value: string): string {
+function safeToken(value: string) {
 	return (value.replace(/[^a-z0-9_-]+/giu, '-').replace(/^-+|-+$/gu, '') || 'item').slice(0, 56);
 }
 
-function nextIdentifier(prefix: string, used: ReadonlySet<string>): string {
+function nextIdentifier(prefix: string, used: ReadonlySet<string>) {
 	if (!used.has(prefix)) return prefix;
 	let index = 2;
 	while (used.has(`${prefix}-${index}`)) index += 1;
 	return `${prefix}-${index}`;
 }
 
-function nextName(prefix: string, entries: readonly { readonly name: string }[]): string {
+function nextName(prefix: string, entries: readonly { readonly name: string }[]) {
 	return `${prefix} ${entries.length + 1}`;
 }
 
@@ -484,7 +484,7 @@ function edgeTouchesStrip(edge: MixerEdgeV21, strip: StripRef): boolean {
 		));
 }
 
-function stripEqual(left: StripRef, right: StripRef): boolean {
+function stripEqual(left: StripRef, right: StripRef) {
 	return left.kind === right.kind && (left.kind === 'master' || (right.kind !== 'master' && left.id === right.id));
 }
 
@@ -493,7 +493,7 @@ function endpointEqual(left: MixerEndpointV21, right: MixerEndpointV21 | StripRe
 	return left.kind === 'master' || (right.kind !== 'master' && left.id === right.id);
 }
 
-function numberArraysEqual(left: readonly number[], right: readonly number[]): boolean {
+function numberArraysEqual(left: readonly number[], right: readonly number[]) {
 	return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
@@ -505,6 +505,6 @@ function records(value: unknown): DataRecord[] {
 	return Array.isArray(value) ? value.map(record).filter((entry): entry is DataRecord => entry !== null) : [];
 }
 
-function positiveInteger(value: unknown, fallback: number): number {
+function positiveInteger(value: unknown, fallback: number) {
 	return Number.isSafeInteger(value) && Number(value) >= 1 && Number(value) <= 32 ? Number(value) : fallback;
 }

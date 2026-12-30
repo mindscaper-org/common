@@ -174,11 +174,11 @@ function transferredPlane(value: unknown): Plane | undefined {
 	if (!(buffer instanceof ArrayBuffer) || (RESIZABLE && Reflect.apply(RESIZABLE, buffer, []) === true)) throw new TypeError('RAW recovery output requires fixed private storage.');
 	return Object.freeze({ buffer, length: Number(Reflect.apply(SIZE, buffer, [])) });
 }
-function wipe(plane: Plane): void {
+function wipe(plane: Plane) {
 	if (Number(Reflect.apply(SIZE, plane.buffer, [])) !== plane.length) throw new TypeError('RAW recovery output detached or changed before physical retirement.');
 	new NativeBytes(plane.buffer).fill(0);
 }
-function privateOutput(view: Float32Array): void {
+function privateOutput(view: Float32Array) {
 	const buffer = Reflect.apply(BUFFER, view, []) as ArrayBuffer, length = Number(Reflect.apply(SIZE, buffer, []));
 	if (Reflect.apply(OFFSET, view, []) !== 0 || Reflect.apply(LENGTH, view, []) !== length || length > FRAME_LIMITS.maximumBytes) {
 		throw new RangeError('RAW recovery output requires exact bounded private backing.');
@@ -196,6 +196,6 @@ function captureMethod(value: unknown, name: string): (...args: unknown[]) => un
 	}
 	throw new TypeError(`RAW recovery worker requires ${name}.`);
 }
-function defaultWorker(): LibRawWorkerPortV2 {
+function defaultWorker() {
 	return new Worker(new URL('./libraw-worker-v2.ts', import.meta.url), { type: 'module', name: 'lightscaper-libraw-recovery' }) as LibRawWorkerPortV2;
 }

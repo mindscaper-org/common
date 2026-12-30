@@ -53,7 +53,7 @@ export function projectBinVideoReplacementRange(
 		sourceInFrame, sourceFrameCount: sourceEnd - sourceInFrame, sequenceFrameCount, shortens });
 }
 
-function timeAt(value: Source, ordinal: number): number {
+function timeAt(value: Source, ordinal: number) {
 	const index = registeredVideoTimingIndex(value);
 	if (index) return Number(ordinal === index.frameCount ? index.endTicks : index.presentationTicks[ordinal]) / index.timescale;
 	const rate = videoSourceCoordinateRate({ sourceInFrame: 0 }, value);
@@ -84,7 +84,7 @@ function rationalRate(value: unknown) {
 	return { num: positiveInteger(rate.num, 'sequence rate numerator'), den: positiveInteger(rate.den, 'sequence rate denominator') };
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const result = nonNegativeInteger(value, name);
 	if (result === 0) throw new RangeError(`${name} must be positive.`);
 	return result;

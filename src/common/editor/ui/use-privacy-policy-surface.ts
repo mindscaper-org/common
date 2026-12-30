@@ -13,7 +13,7 @@ export function usePrivacyPolicySurface(
 		if (initialSurface) setActiveSurface(initialSurface);
 	}, [initialSurface, setActiveSurface]);
 	useEffect(() => {
-		const openPrivacyPolicy = (event: Event): void => {
+		const openPrivacyPolicy = (event: Event) => {
 			if (event instanceof CustomEvent
 				&& event.detail?.productId && event.detail.productId !== productId) return;
 			setActiveSurface('privacy-policy');

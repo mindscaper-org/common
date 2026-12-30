@@ -35,8 +35,8 @@ export default function RepeatedSoundDialog({ controller, snapshot, copy, repeat
 	const blocked = selectAudioEditorEditBlock(snapshot).blocked || !snapshot.ready || !snapshot.project;
 	useEffect(() => () => { pending.current?.abort(); pending.current = null; }, [session]);
 	useEffect(() => { if (session !== openedSession) onClose(); }, [session, openedSession, onClose]);
-	const close = (): void => { pending.current?.abort(); onClose(); };
-	const create = useCallback((): void => {
+	const close = () => { pending.current?.abort(); onClose(); };
+	const create = useCallback(() => {
 		if (blocked || pending.current || session !== openedSession) return;
 		const cancellation = new AbortController();
 		pending.current = cancellation; setBusy(true); setError('');

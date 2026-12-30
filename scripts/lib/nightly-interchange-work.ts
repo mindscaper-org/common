@@ -6,7 +6,7 @@ import { setTimeout } from 'node:timers/promises';
 /** Windows can briefly retain Python DLL locks after the interpreter exits. */
 export async function relocateNightlyPython(source: string, destination: string, {
 	move = rename,
-	delay = (milliseconds: number): Promise<void> => setTimeout(milliseconds),
+	delay = (milliseconds: number) => setTimeout(milliseconds),
 } = {}): Promise<void> {
 	for (let attempt = 0; ; attempt += 1) {
 		try {
@@ -22,7 +22,7 @@ export async function relocateNightlyPython(source: string, destination: string,
 
 /** Remove temporary archives without hiding the provisioning diagnostic. */
 export async function withNightlyInterchangeWork<T>(work: string, provision: () => Promise<T>, {
-	remove = (path: string, options: { recursive: boolean; force: boolean; maxRetries: number; retryDelay: number }): Promise<void> => rm(path, options),
+	remove = (path: string, options: { recursive: boolean; force: boolean; maxRetries: number; retryDelay: number }) => rm(path, options),
 } = {}): Promise<T> {
 	let outcome: { ok: true; value: T } | { ok: false; error: unknown };
 	let cleanupFailure: { error: unknown } | null = null;

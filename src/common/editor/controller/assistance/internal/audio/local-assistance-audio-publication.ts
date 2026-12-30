@@ -218,7 +218,7 @@ async function publishSourcesBoundedly(
 	let next = 0;
 	let failed = false;
 	let primaryFailure: unknown;
-	async function drain(): Promise<void> {
+	async function drain() {
 		while (!failed && next < plans.length) {
 			const index = next++, plan = plans[index];
 			try {
@@ -300,7 +300,7 @@ function createTimelineClip(
 	plan: PublicationPlan,
 	authority: NormalizedAuthority,
 	clipId: string,
-): DataRecord {
+) {
 	return createAudioClip({
 		id: clipId, sourceId: String(plan.source.id), title: SOURCE_NAMES[plan.output.slotId],
 		timelineStartFrame: authority.timelineStartFrame, sourceStartFrame: 0,
@@ -381,7 +381,7 @@ function assertAuthorityCurrent(
 	dependencies: LocalAssistanceAudioPublicationDependencies,
 	result: NormalizedLocalAssistanceAudioResult,
 	initial: NormalizedAuthority,
-): void {
+) {
 	const current = normalizeAuthority(dependencies.currentAuthority(), result);
 	assertSameFence(result.selectionFence, current.fence);
 	if (!sameJsonRepresentation(current.project, initial.project) || !sameJsonRepresentation(current.source, initial.source)
@@ -410,7 +410,7 @@ function normalizeChoice(
 	return placement as LocalAssistanceEnhancementPlacement | LocalAssistanceSeparationPlacement;
 }
 
-function publicationBytes(outputs: readonly LocalAssistanceAudioReviewedOutput[], frameCount?: number): number {
+function publicationBytes(outputs: readonly LocalAssistanceAudioReviewedOutput[], frameCount?: number) {
 	const bytes = outputs.reduce((sum, { review }) => (
 		sum + (frameCount ?? review.frameCount) * review.channelCount * Float32Array.BYTES_PER_ELEMENT
 	), 0);
@@ -435,7 +435,7 @@ async function rollbackSources(
 	throw cause;
 }
 
-function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): void {
+function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence) {
 	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
@@ -461,20 +461,20 @@ function recordArray(value: unknown, label: string): readonly DataRecord[] {
 	return value as readonly DataRecord[];
 }
 
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function safeAdd(left: number, right: number, label: string): number {
+function safeAdd(left: number, right: number, label: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The ${label} exceeds safe timing.`);
 	return result;
 }
 
-function validateDependencies(value: LocalAssistanceAudioPublicationDependencies): void {
+function validateDependencies(value: LocalAssistanceAudioPublicationDependencies) {
 	if (!value || typeof value !== 'object' || typeof value.currentAuthority !== 'function'
 		|| typeof value.captureProject !== 'function' || typeof value.assertProject !== 'function'
 		|| typeof value.createId !== 'function' || typeof value.preflightStorage !== 'function'

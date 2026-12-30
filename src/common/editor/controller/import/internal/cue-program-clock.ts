@@ -10,7 +10,7 @@ const MAX_CUE_CLOCK_COMPONENT = 1n << 4_096n;
 export function createCueProgramClock(originFrame: number, projectSampleRate: number) {
 	let nextTime = exactFraction({ num: originFrame, den: projectSampleRate });
 	const rate = BigInt(projectSampleRate);
-	const projectFrame = (time: ExactInterpolationFraction): number => {
+	const projectFrame = (time: ExactInterpolationFraction) => {
 		try {
 			return roundRational(time.numerator * rate, time.denominator, 'point');
 		} catch (error) {
@@ -43,6 +43,6 @@ export function createCueProgramClock(originFrame: number, projectSampleRate: nu
 	};
 }
 
-function clockError(message: string): AudioEditorCueImportError {
+function clockError(message: string) {
 	return new AudioEditorCueImportError(message, 'CUE_PROGRAM_CLOCK');
 }

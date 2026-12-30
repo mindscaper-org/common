@@ -24,7 +24,7 @@ export function createGraphicEqGesture(range: Readonly<{ minimum: number; maximu
 			&& at.y >= band.top && at.y <= band.bottom);
 		return index < 0 ? null : index;
 	};
-	const update = (index: number | null, y: number): void => {
+	const update = (index: number | null, y: number) => {
 		if (index === null) return;
 		const band = bands[index];
 		const raw = range.maximum - (y - band.top) / (band.bottom - band.top) * (range.maximum - range.minimum);

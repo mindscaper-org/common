@@ -192,7 +192,7 @@ function assertNoRollStraddler(
 	lane: readonly FrameCanonicalTrackSpan[],
 	left: FrameCanonicalTrackSpan,
 	right: FrameCanonicalTrackSpan,
-): void {
+) {
 	for (const item of lane) {
 		if (item.clipId === left.clipId || item.clipId === right.clipId) continue;
 		if (item.timelineStart < editSample && item.timelineEnd > editSample) {

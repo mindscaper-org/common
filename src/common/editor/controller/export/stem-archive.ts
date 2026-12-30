@@ -235,7 +235,7 @@ async function createStreamingSevenZipArchive(
 	};
 }
 
-function validatePlan(plan: StemArchivePlan): void {
+function validatePlan(plan: StemArchivePlan) {
 	if (!plan.fileName || !Array.isArray(plan.entries)) throw new TypeError('Invalid stem archive plan.');
 	if (plan.format === '7z') {
 		if (plan.mimeType !== 'application/x-7z-compressed'
@@ -256,7 +256,7 @@ function validateAddition(
 	expected: StemArchiveEntryPlan | undefined,
 	fileName: string,
 	input: Blob | Uint8Array | ArrayBuffer | ArrayBufferView,
-): void {
+) {
 	if (!expected || fileName !== expected.fileName) {
 		throw new Error(`Unexpected stem archive entry: ${fileName}`);
 	}
@@ -288,7 +288,7 @@ function normalizeEntries(entries: readonly StemArchiveEntryPlan[]): readonly St
 	return Object.freeze(normalized);
 }
 
-function normalizeBaseName(baseName: string): string {
+function normalizeBaseName(baseName: string) {
 	if (!baseName || baseName.includes('\0') || baseName.includes('/') || baseName.includes('\\')) {
 		throw new TypeError('Stem archive base names must be flat, nonempty, and cannot contain NUL characters.');
 	}
@@ -308,7 +308,7 @@ function optionalByteLength(value: number | null): number | null {
 function requiredTemporaryBytes(
 	archiveByteLength: number,
 	entries: readonly ExactStemArchiveEntryPlan[],
-): number {
+) {
 	const largestEntry = entries.reduce(
 		(largest, entry) => Math.max(largest, entry.expectedByteLength),
 		0,
@@ -316,7 +316,7 @@ function requiredTemporaryBytes(
 	return addArchiveSafeIntegers(archiveByteLength, largestEntry);
 }
 
-function inputByteLength(input: Blob | Uint8Array | ArrayBuffer | ArrayBufferView): number {
+function inputByteLength(input: Blob | Uint8Array | ArrayBuffer | ArrayBufferView) {
 	const byteLength = input instanceof Blob ? input.size : toUint8Array(input).byteLength;
 	if (!isSafeIntegerInRange(byteLength, 0)) {
 		throw new RangeError('Archive input sizes must be nonnegative safe integers.');
@@ -331,6 +331,6 @@ function toUint8Array(input: Uint8Array | ArrayBuffer | ArrayBufferView): Uint8A
 }
 
 
-function normalizeError(error: unknown): Error {
+function normalizeError(error: unknown) {
 	return error instanceof Error ? error : new Error(String(error));
 }

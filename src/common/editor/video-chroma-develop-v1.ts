@@ -49,8 +49,8 @@ export function prepareChromaDevelopEffectV1(value: unknown): Readonly<PreparedC
 		params0: Object.freeze([Math.round((1+params.saturation/100)*Q), Math.round(params.vibrance/100*Q),0,0] as const),
 		params1: Object.freeze([0,0,0,0] as const) });
 }
-function luma(r: number,g: number,b: number): number { return Math.floor((54*r+183*g+19*b+128)/256); }
-function channel(byte: number,y: number,factor: number): number { return Math.floor(clampNumber(y*Q+(byte-y)*factor+Q/2, 0, 255*Q)/Q); }
+function luma(r: number,g: number,b: number) { return Math.floor((54*r+183*g+19*b+128)/256); }
+function channel(byte: number,y: number,factor: number) { return Math.floor(clampNumber(y*Q+(byte-y)*factor+Q/2, 0, 255*Q)/Q); }
 
 /** Owning admitted pixel loop: no tuple or frame allocation per pixel; hidden RGB and alpha remain independent. */
 export function applyChromaDevelopPixelV1(prepared: PreparedChromaDevelopEffectV1, pixels: Uint8Array, offset: number): void {

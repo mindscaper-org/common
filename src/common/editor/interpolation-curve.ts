@@ -174,7 +174,7 @@ export function evaluateInterpolationCurveAtExactPosition(
 function evaluateCurveAtPosition(
 	curve: InternalCurve,
 	position: ExactInterpolationFraction,
-): number {
+) {
 	const first = nonNullable(curve.anchors[0]);
 	const last = nonNullable(curve.anchors.at(-1));
 	if (compareFractions(position, first.position) <= 0) return first.value;
@@ -301,7 +301,7 @@ function inputPosition(value: unknown, name: string): Readonly<{
 	return Object.freeze({ public: normalized, exact: exactFraction(normalized) });
 }
 
-function queryPosition(value: RationalInput, name: string): ExactInterpolationFraction {
+function queryPosition(value: RationalInput, name: string) {
 	return inputPosition(value, name).exact;
 }
 
@@ -343,7 +343,7 @@ function evaluateSegment(segment: InternalSegment, position: ExactInterpolationF
 	);
 }
 
-function invertBezierTime(target: number, control1: number, control2: number): number {
+function invertBezierTime(target: number, control1: number, control2: number) {
 	if (target <= 0) return 0;
 	if (target >= 1) return 1;
 	let low = 0;
@@ -382,7 +382,7 @@ function invertMovingSegment(
 	return integerBracket(low);
 }
 
-function evaluateSegmentAtInteger(segment: InternalSegment, position: number): number {
+function evaluateSegmentAtInteger(segment: InternalSegment, position: number) {
 	const exact = integerFraction(position);
 	if (compareFractions(exact, segment.start.position) <= 0) return segment.start.value;
 	if (compareFractions(exact, segment.end.position) >= 0) return segment.end.value;
@@ -505,13 +505,13 @@ function normalizeOccurrences(values: readonly InverseOccurrence[]): InverseOccu
 
 function occurrenceStart(
 	value: Exclude<InverseOccurrence, { kind: 'bracket' }>,
-): ExactInterpolationFraction {
+) {
 	return exactFraction(value.kind === 'point' ? value.position : value.start);
 }
 
 function occurrenceEnd(
 	value: Exclude<InverseOccurrence, { kind: 'bracket' }>,
-): ExactInterpolationFraction {
+) {
 	return exactFraction(value.kind === 'point' ? value.position : value.end);
 }
 
@@ -519,7 +519,7 @@ function pointOccurrence(position: ExactInterpolationFraction): InverseOccurrenc
 	return Object.freeze({ kind: 'point', position: publicFraction(position) });
 }
 
-function between(target: number, start: number, end: number, direction: -1 | 1): boolean {
+function between(target: number, start: number, end: number, direction: -1 | 1) {
 	return direction === 1 ? target >= start && target <= end : target <= start && target >= end;
 }
 
@@ -527,7 +527,7 @@ function normalizedTime(
 	start: ExactInterpolationFraction,
 	end: ExactInterpolationFraction,
 	position: ExactInterpolationFraction,
-): number {
+) {
 	return fractionNumber(divideFractions(
 		subtractFractions(position, start),
 		subtractFractions(end, start),
@@ -541,7 +541,7 @@ function compiledCurve(value: unknown): InternalCurve {
 	return curve;
 }
 
-function finiteValue(value: unknown, name: string): number {
+function finiteValue(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isFinite(value)) throw new RangeError(`${name} must be finite.`);
 	return value;
 }

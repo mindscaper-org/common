@@ -122,10 +122,10 @@ export async function openWmaEncodeSession(
 		if (length < 0 || length > PACKET_BYTES) throw new Error('The WMA encoder exceeded its output packet bound.');
 		return new Uint8Array(runtime.memory.buffer, outputPointer, length).slice();
 	}
-	function assertOpen(): void {
+	function assertOpen() {
 		if (closed || finished) throw new Error('The WMA encoder is closed.');
 	}
-	function close(): void {
+	function close() {
 		if (closed) return;
 		closed = true;
 		runtime.call('free', outputPointer);
@@ -142,7 +142,7 @@ async function openRuntime(loadPayload: LoadWmaPayload, readInput?: ReadInput) {
 	}
 	const module = await WebAssembly.compile(bytes);
 	let readFailure: unknown;
-	const read = (offset: number, pointer: number, length: number): number => {
+	const read = (offset: number, pointer: number, length: number) => {
 		try {
 			if (!readInput || offset < 0 || length < 1 || length > PACKET_BYTES
 				|| pointer <= 0 || pointer + length > memory.buffer.byteLength) return -1;
@@ -166,7 +166,7 @@ async function openRuntime(loadPayload: LoadWmaPayload, readInput?: ReadInput) {
 	const initialize = instance.exports._initialize;
 	if (typeof initialize !== 'function') throw new Error('The WMA payload has no initializer.');
 	initialize();
-	function call(name: string, ...args: number[]): number {
+	function call(name: string, ...args: number[]) {
 		const operation = instance.exports[`scw_${name}`];
 		if (typeof operation !== 'function') throw new Error(`The WMA payload is missing ${name}.`);
 		const value = (operation as (...values: number[]) => number)(...args);

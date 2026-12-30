@@ -131,7 +131,7 @@ function assertFramePositionDomain(
 	frameCount: number,
 	sampleRate: number,
 	frameRate: RationalRate,
-): void {
+) {
 	const commonDenominator = BigInt(frameRate.num);
 	const maximumUnreducedNumerator = (BigInt(startFrame) * commonDenominator)
 		+ (BigInt(frameCount - 1) * BigInt(sampleRate) * BigInt(frameRate.den));
@@ -143,7 +143,7 @@ function assertFramePositionDomain(
 function exactSum(
 	integer: number,
 	rational: Readonly<{ num: number; den: number }>,
-): Readonly<{ num: number; den: number }> {
+) {
 	return safeRational(
 		(BigInt(integer) * BigInt(rational.den)) + BigInt(rational.num),
 		BigInt(rational.den),

@@ -119,7 +119,7 @@ export function createFramescaperCaptureStartAdmissionCoordinator(
 		return active?.captured ?? freezeOrigin(options.captureOrigin());
 	}
 
-	function notify(): void {
+	function notify() {
 		try { options.onChange?.(); } catch { /* Admission observers cannot own capture. */ }
 	}
 
@@ -154,7 +154,7 @@ function exposedOrigin(
 function sameCaptureOrigin(
 	left: Readonly<FramescaperCaptureStartOrigin>,
 	right: Readonly<FramescaperCaptureStartOrigin>,
-): boolean {
+) {
 	return left.projectFence.projectId === right.projectFence.projectId
 		&& left.projectFence.schemaFamily === right.projectFence.schemaFamily
 		&& left.projectFence.schemaVersion === right.projectFence.schemaVersion

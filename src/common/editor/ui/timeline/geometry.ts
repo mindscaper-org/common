@@ -188,6 +188,6 @@ export function meterPercent(dbfs: number | null | undefined): number {
 	return (clampNumber(value, -60, 0) + 60) / 60 * 100;
 }
 
-function clamp(value: number, minimum: number, maximum: number): number {
+function clamp(value: number, minimum: number, maximum: number) {
 	return clampNumber(value, minimum, maximum);
 }

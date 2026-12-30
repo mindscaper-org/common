@@ -258,7 +258,7 @@ function normalizeUnorderedCollection(
 	});
 }
 
-function compareOrdered(left: OrderedTransition, right: OrderedTransition): number {
+function compareOrdered(left: OrderedTransition, right: OrderedTransition) {
 	return left.overlapStartFrame - right.overlapStartFrame
 		|| compareStrings(left.transition.outgoingClipId, right.transition.outgoingClipId)
 		|| compareStrings(left.transition.incomingClipId, right.transition.incomingClipId)
@@ -353,14 +353,14 @@ function transitionAlignment(value: unknown, name: string): VideoTransitionAlign
 	return value;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !STABLE_ID.test(value)) {
 		throw new TypeError(`${name} must be a bounded canonical stable ID.`);
 	}
 	return value;
 }
 
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveInteger(value: unknown, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Object.is(value, -0) || Number(value) <= 0
 		|| Number(value) > maximum) {
 		throw new RangeError(`${name} must be a positive safe integer at most ${maximum}.`);

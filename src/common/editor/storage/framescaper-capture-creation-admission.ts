@@ -181,7 +181,7 @@ function freezeInventory(entries: readonly CaptureCreationAdmissionIdentity[]): 
 	});
 }
 
-function sameIdentity(left: CaptureCreationAdmissionIdentity, right: CaptureCreationAdmissionIdentity): boolean {
+function sameIdentity(left: CaptureCreationAdmissionIdentity, right: CaptureCreationAdmissionIdentity) {
 	return left.projectId === right.projectId && left.sessionId === right.sessionId;
 }
 

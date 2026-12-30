@@ -45,7 +45,7 @@ export function observeSoundscaperNativeAudioOutputs(listener: (context: BaseAud
 	return () => { routeListeners.delete(listener); };
 }
 
-function publishOutputRoute(context: BaseAudioContext): void {
+function publishOutputRoute(context: BaseAudioContext) {
 	for (const listener of routeListeners) listener(context);
 }
 
@@ -150,7 +150,7 @@ export function createSoundscaperNativeAudioRenderer(options: Readonly<{
 		} else session.attachment.reject(new Error(outcome.message));
 	};
 
-	const listen = (): void => {
+	const listen = () => {
 		if (listening || !windowValue) return;
 		listening = true;
 		windowValue.addEventListener('message', receive);
@@ -191,7 +191,7 @@ export function createSoundscaperNativeAudioRenderer(options: Readonly<{
 		}
 		const pending = prepareRoute(sessionId, request, route, generation);
 		preparations.add(pending);
-		const settled = (): void => { preparations.delete(pending); };
+		const settled = () => { preparations.delete(pending); };
 		void pending.then(settled, settled);
 		return pending;
 	};
@@ -221,7 +221,7 @@ export function createSoundscaperNativeAudioRenderer(options: Readonly<{
 				+ `a native route at ${request.sampleRate} Hz must be opened at the context rate.`);
 		}
 		let capture: PreparedSession['capture'] = null;
-		const lost = (value: Readonly<{ reason?: unknown }>, fallback: string): void => {
+		const lost = (value: Readonly<{ reason?: unknown }>, fallback: string) => {
 			if (!prepared.has(sessionId)) return;
 			const reason = nativeAudioLossReason(value.reason, fallback);
 			if (request.direction !== 'input' && directionGenerations.get('output') === generation) {
@@ -277,11 +277,11 @@ export function createSoundscaperNativeAudioRenderer(options: Readonly<{
 		}
 	}
 
-	function assertOpen(): void {
+	function assertOpen() {
 		if (disposed) throw new Error('The native audio renderer has been disposed.');
 	}
 
-	function assertCurrent(generation: number, requestedDirection: NativeAudioSessionOpenRequestV1['direction']): void {
+	function assertCurrent(generation: number, requestedDirection: NativeAudioSessionOpenRequestV1['direction']) {
 		assertOpen();
 		for (const direction of ['input', 'output'] as const) {
 			if ((requestedDirection === direction || requestedDirection === 'duplex') && directionGenerations.get(direction) !== generation) {
@@ -337,7 +337,7 @@ function createAttachment() {
 	return Object.freeze({ promise, resolve, reject });
 }
 
-async function restartIfPlaying(engine: EnginePort): Promise<void> {
+async function restartIfPlaying(engine: EnginePort) {
 	const state = engine.getState();
 	if (state.state !== 'playing') return;
 	if (engine.seek && state.positionFrame !== undefined && !state.cutPreview) {
@@ -348,7 +348,7 @@ async function restartIfPlaying(engine: EnginePort): Promise<void> {
 	await engine.play();
 }
 
-function close(port: NativeRealtimeTransferredPort): void {
+function close(port: NativeRealtimeTransferredPort) {
 	try { port.close(); } catch { /* already transferred */ }
 }
 
@@ -357,7 +357,7 @@ const NATIVE_AUDIO_LOSS_REASONS = new Set([
 	'pool-violation', 'peer-loss', 'malformed-message',
 ]);
 
-function nativeAudioLossReason(value: unknown, fallback: string): string {
+function nativeAudioLossReason(value: unknown, fallback: string) {
 	const reason = String(value || fallback);
 	return NATIVE_AUDIO_LOSS_REASONS.has(reason) ? reason : 'device-fault';
 }

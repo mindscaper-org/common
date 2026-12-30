@@ -76,13 +76,13 @@ export function createSoundActivatedRecordingCaptureSession(
 		return gate.state;
 	}
 
-	function publishState(previous: SoundActivationGateState): void {
+	function publishState(previous: SoundActivationGateState) {
 		const state = currentState();
 		if (state === null || state === previous || !isCurrent()) return;
 		publishDecisionState(state);
 	}
 
-	function publishDecisionState(state: SoundActivationGateState): void {
+	function publishDecisionState(state: SoundActivationGateState) {
 		if (!isCurrent()) return;
 		try {
 			port?.setState(source, state);
@@ -275,7 +275,7 @@ export function createSoundActivatedRecordingCaptureSession(
 	}
 }
 
-function normalizeSourceOffsetFrames(value: unknown): number {
+function normalizeSourceOffsetFrames(value: unknown) {
 	if (value === undefined) return 0;
 	if (!isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
 		throw new RangeError('The sound activation source offset is invalid.');

@@ -29,7 +29,7 @@ export async function retryDesktopDatabaseContention<Result>(
 	}
 }
 
-function isSqliteContention(error: unknown): boolean {
+function isSqliteContention(error: unknown) {
 	if (!(error instanceof Error)) return false;
 	const { errcode } = error as { readonly errcode?: unknown };
 	// Extended SQLite result codes retain BUSY (5) or LOCKED (6) in their low byte.
@@ -37,7 +37,7 @@ function isSqliteContention(error: unknown): boolean {
 		&& [5, 6].includes(errcode & 0xff);
 }
 
-function boundedMilliseconds(value: number, name: string): number {
+function boundedMilliseconds(value: number, name: string) {
 	if (!Number.isSafeInteger(value) || value < 0 || value > 600_000) {
 		throw new RangeError(`${name} must be an integer from 0 through 600000 milliseconds`);
 	}

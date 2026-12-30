@@ -112,17 +112,17 @@ function signatureEvents(map: SignatureMap): readonly SignatureEvent[] {
 	return map.events;
 }
 
-function measureBeats(event: SignatureEvent): Rational {
+function measureBeats(event: SignatureEvent) {
 	return normalizeRational({ num: event.numerator * 4, den: event.denominator });
 }
 
-function isPowerOfTwo(value: number): boolean {
+function isPowerOfTwo(value: number) {
 	if (!isSafeIntegerInRange(value, 1)) return false;
 	const bits = BigInt(value);
 	return (bits & (bits - 1n)) === 0n;
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return result;

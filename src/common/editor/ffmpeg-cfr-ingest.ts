@@ -79,7 +79,7 @@ export async function conformFfmpegVideoToCfr(options: FfmpegCfrIngestOptions): 
 	}, () => throwIfAborted(options.signal));
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('CFR ingest was cancelled.', 'AbortError');

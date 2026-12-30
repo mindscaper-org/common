@@ -41,7 +41,7 @@ async function read(store: IDBObjectStore, sourceId: string): Promise<unknown> {
 	return request(store.get(sourceId));
 }
 
-async function publish(store: IDBObjectStore, value: unknown): Promise<void> {
+async function publish(store: IDBObjectStore, value: unknown) {
 	const source = asRecord(value);
 	if (source?.pendingProjectUntil) await request(store.put(publishSource(source)));
 }

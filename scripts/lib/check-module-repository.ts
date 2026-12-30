@@ -33,13 +33,13 @@ export interface RepositoryModuleOptions {
 	readonly receiveInventory?: (policy: ReturnType<typeof parseModulePolicy>, suites: readonly ModuleTestSuite[]) => void;
 }
 
-function git(root: string, args: string[]): string {
+function git(root: string, args: string[]) {
 	return execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: MAX_GIT_OUTPUT, stdio: ['pipe', 'pipe', 'pipe'] });
 }
 
-function paths(value: string): string[] { return value.split('\0').filter(Boolean); }
+function paths(value: string) { return value.split('\0').filter(Boolean); }
 
-function streamedDigest(file: string, expectedBytes: number, buffer: Buffer): string {
+function streamedDigest(file: string, expectedBytes: number, buffer: Buffer) {
 	const digest = createHash('sha256');
 	const descriptor = openSync(file, 'r');
 	let length = 0;

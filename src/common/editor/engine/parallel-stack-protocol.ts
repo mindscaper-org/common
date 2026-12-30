@@ -143,15 +143,15 @@ export function publishParallelStackBank(views: ParallelStackViews, bank: Parall
 	wakeParallelStackWorkers(views);
 }
 
-function controlBytes(geometry: ParallelStackGeometry): number {
+function controlBytes(geometry: ParallelStackGeometry) {
 	return (HEADER_WORDS + geometry.workerCount * 2 + geometry.bankCount * (BANK_WORDS + geometry.taskCount)) * 4;
 }
 
-function pcmBytes(geometry: ParallelStackGeometry): number {
+function pcmBytes(geometry: ParallelStackGeometry) {
 	return geometry.bankCount * geometry.blockFrames * geometry.planeCount * 4;
 }
 
-function validateGeometry(geometry: ParallelStackGeometry): void {
+function validateGeometry(geometry: ParallelStackGeometry) {
 	for (const value of Object.values(geometry)) {
 		if (!Number.isSafeInteger(value) || value < 1) throw new RangeError('Parallel stack geometry requires positive safe integers.');
 	}
@@ -165,7 +165,7 @@ function validateGeometry(geometry: ParallelStackGeometry): void {
 	}
 }
 
-function validateShared(shared: SharedParallelStackBuffers): void {
+function validateShared(shared: SharedParallelStackBuffers) {
 	validateGeometry(shared.geometry);
 	if (!(shared.control instanceof SharedArrayBuffer) || !(shared.pcm instanceof SharedArrayBuffer)
 		|| shared.control.byteLength !== controlBytes(shared.geometry) || shared.pcm.byteLength !== pcmBytes(shared.geometry)) {

@@ -25,7 +25,7 @@ export function createSerialProjectOperationQueue<Operation extends ProjectOpera
 		};
 		const pending = (tail ?? Promise.resolve()).then(execute, execute);
 		tail = pending;
-		const clear = (): void => {
+		const clear = () => {
 			if (tail === pending) { tail = null; scope = null; }
 		};
 		void pending.then(clear, clear);

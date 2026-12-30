@@ -83,7 +83,7 @@ function assertTrackUnlocked(
 	track: FrameTrimDataRecord,
 	trackId: string,
 	isTrackLocked?: FrameCanonicalTrackLockPredicate,
-): void {
+) {
 	const descriptor = Object.getOwnPropertyDescriptor(track, 'locked');
 	if (!isEnumerableDataPropertyDescriptor(descriptor)
 		|| typeof descriptor.value !== 'boolean') {

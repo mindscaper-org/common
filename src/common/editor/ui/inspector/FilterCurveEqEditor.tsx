@@ -61,7 +61,7 @@ export default function FilterCurveEqEditor({
 	const viewport = useMemo<FilterCurveViewport>(() => ({
 		sampleRate, linearFrequencyScale, minimumDb, maximumDb,
 	}), [sampleRate, linearFrequencyScale, minimumDb, maximumDb]);
-	const text = (key: string): string => copy[key] || canonicalCopyValue(key);
+	const text = (key: string) => copy[key] || canonicalCopyValue(key);
 	const position = (point: FilterCurvePoint): FilterCurvePosition => {
 		const at = filterCurvePosition(point, viewport);
 		return { x: BOX.x + at.x * BOX.width, y: BOX.y + at.y * BOX.height };
@@ -82,7 +82,7 @@ export default function FilterCurveEqEditor({
 		return () => { active = false; };
 	}, [points, sampleRate, filterLength, linearFrequencyScale, frequencies]);
 
-	const cancel = (): void => {
+	const cancel = () => {
 		draftFrame.cancel();
 		gesture.current.cancel();
 		pointer.current = null;

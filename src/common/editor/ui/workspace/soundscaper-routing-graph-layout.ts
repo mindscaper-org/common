@@ -234,7 +234,7 @@ function positionedNode(node: PendingNode, rank: number, x: number, y: number): 
 	};
 }
 
-function curvePath(source: RoutingLayoutNode, destination: RoutingLayoutNode, parallelOffset: number): string {
+function curvePath(source: RoutingLayoutNode, destination: RoutingLayoutNode, parallelOffset: number) {
 	const startX = source.x + source.width;
 	const startY = source.y + source.height / 2;
 	const endX = destination.x;
@@ -243,7 +243,7 @@ function curvePath(source: RoutingLayoutNode, destination: RoutingLayoutNode, pa
 	return `M ${startX} ${startY} C ${startX + curve} ${startY + parallelOffset}, ${endX - curve} ${endY + parallelOffset}, ${endX} ${endY}`;
 }
 
-function controlPath(source: RoutingLayoutNode, destination: RoutingLayoutNode): string {
+function controlPath(source: RoutingLayoutNode, destination: RoutingLayoutNode) {
 	const startX = source.x + source.width / 2;
 	const startY = source.y + source.height;
 	const endX = destination.x + destination.width / 2;
@@ -252,7 +252,7 @@ function controlPath(source: RoutingLayoutNode, destination: RoutingLayoutNode):
 	return `M ${startX} ${startY} C ${startX} ${midpointY}, ${endX} ${midpointY}, ${endX} ${endY}`;
 }
 
-function predecessorMedian(predecessors: readonly string[] | undefined, order: ReadonlyMap<string, number>): number {
+function predecessorMedian(predecessors: readonly string[] | undefined, order: ReadonlyMap<string, number>) {
 	if (!predecessors?.length) return Number.MAX_SAFE_INTEGER;
 	if (predecessors.length === 1) return order.get(predecessors[0]) ?? 0;
 	const values = predecessors.map(key => order.get(key) ?? 0).sort(compareNumbersAscending);
@@ -260,12 +260,12 @@ function predecessorMedian(predecessors: readonly string[] | undefined, order: R
 	return values.length % 2 === 0 ? (values[middle - 1] + values[middle]) / 2 : values[middle];
 }
 
-function outputDetail(role: string, text: Readonly<{ main: string; controlRoom: string; auxiliary: string; outputDescription: string }>): string {
+function outputDetail(role: string, text: Readonly<{ main: string; controlRoom: string; auxiliary: string; outputDescription: string }>) {
 	const name = role === 'main' ? text.main : role === 'control-room' ? text.controlRoom : role === 'auxiliary' ? text.auxiliary : role;
 	return text.outputDescription.replace('{role}', name);
 }
 
-function label(value: unknown, fallback: string): string {
+function label(value: unknown, fallback: string) {
 	return isNonEmptyString(value) ? value : fallback;
 }
 
@@ -277,7 +277,7 @@ function records(value: unknown): DataRecord[] {
 	return Array.isArray(value) ? value.map(record).filter((entry): entry is DataRecord => entry !== null) : [];
 }
 
-function positiveInteger(value: unknown, fallback: number): number {
+function positiveInteger(value: unknown, fallback: number) {
 	return Number.isSafeInteger(value) && Number(value) >= 1 && Number(value) <= 32 ? Number(value) : fallback;
 }
 

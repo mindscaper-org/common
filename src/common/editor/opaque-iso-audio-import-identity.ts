@@ -54,7 +54,7 @@ export async function hasOpaqueIsoAacIdentity(file: Blob, signal?: AbortSignal):
 		if (!type || !movie || !media) return false;
 		const { BlobSource, Input, MP4 } = await raceAbortableRead(() => import('mediabunny'), signal); signal?.throwIfAborted();
 		const input = new Input({ source: new BlobSource(file, { maxCacheSize: MAXIMUM_MOVIE_BYTES, useStreamReader: false }), formats: [MP4] });
-		const onAbort = (): void => input.dispose(); signal?.addEventListener('abort', onAbort, { once: true });
+		const onAbort = () => input.dispose(); signal?.addEventListener('abort', onAbort, { once: true });
 		try {
 			const tracks = await raceAbortableRead(() => input.getTracks(), signal); signal?.throwIfAborted();
 			const track = tracks[0];

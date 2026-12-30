@@ -153,7 +153,7 @@ function planVersion(value: unknown): NativeMediaPlanVersionV3 {
 }
 
 /** A value no canonical form can describe states nothing, so it agrees with nothing. */
-function sameSemantics(left: unknown, right: unknown): boolean {
+function sameSemantics(left: unknown, right: unknown) {
 	const declared = semantic(left);
 	return declared !== null && declared === semantic(right);
 }

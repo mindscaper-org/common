@@ -39,7 +39,7 @@ export async function replayPixelFrameWebGl2MaskReferenceCurrentV1(planValue: un
 	const check = () => { checkRepairSignalV1(signal); checkValue(); }, budget = new RepairTaskBudgetV1(check);
 	let current = initial, backing = initial.pixels.buffer;
 	const rgb = { red: 0, green: 0, blue: 0 };
-	async function pointwise(pass: PreparedPixelFrameWebGl2PassCurrentV1, target: Float32Array<ArrayBuffer>): Promise<void> {
+	async function pointwise(pass: PreparedPixelFrameWebGl2PassCurrentV1, target: Float32Array<ArrayBuffer>) {
 		for (let offset = 0; offset < current.pixels.length; offset += 4) {
 			writePixelFrameWebGl2PassChannelsCurrentV1(pass, current.pixels[offset], current.pixels[offset + 1], current.pixels[offset + 2], rgb, resources);
 			const red = Math.fround(rgb.red), green = Math.fround(rgb.green), blue = Math.fround(rgb.blue);

@@ -95,7 +95,7 @@ function createCanaryProbeRunner(
 	const terminationGraceMs = boundedWait(options.terminationGraceMs, 500);
 	const killWaitMs = boundedWait(options.killWaitMs, 500);
 	return Object.freeze({
-		run: async (request: ExternalFfmpegProcessRequest): Promise<ExternalFfmpegProcessResult> => await runProbe({
+		run: async (request: ExternalFfmpegProcessRequest) => await runProbe({
 			request, workingDirectory: options.workingDirectory,
 			environment, signal, launch, terminationGraceMs, killWaitMs,
 		}),
@@ -286,7 +286,7 @@ function dataProperty(value: unknown, name: string, label: string): unknown {
 	return descriptor.value;
 }
 
-function validateOptions(options: ExternalFfmpegVideoCanaryInspectionRequest): void {
+function validateOptions(options: ExternalFfmpegVideoCanaryInspectionRequest) {
 	if (!options || typeof options !== 'object'
 		|| options.format !== 'mp4' && options.format !== 'webm' && options.format !== 'mov' && options.format !== 'cineform'
 		|| !validAbsolutePath(options.ffprobePath)
@@ -309,7 +309,7 @@ function validAbsolutePath(value: unknown): value is string {
 		&& !value.includes('\0') && isAbsolute(value);
 }
 
-function boundedWait(value: number | undefined, fallback: number): number {
+function boundedWait(value: number | undefined, fallback: number) {
 	return value === undefined ? fallback : value;
 }
 

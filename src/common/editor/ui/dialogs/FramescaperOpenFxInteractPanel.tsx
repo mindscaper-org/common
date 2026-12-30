@@ -61,7 +61,7 @@ export default function FramescaperOpenFxInteractPanel({ bridge, runtime, copy }
 	const latestDraftRef = useRef<object | null>(null);
 	const authoritiesRef = useRef(new Map<string, FramescaperOpenFxInteractInstanceNativeMedia>());
 
-	const installModel = useCallback((value: FramescaperOpenFxInteractAuthoringModelNativeMedia): void => {
+	const installModel = useCallback((value: FramescaperOpenFxInteractAuthoringModelNativeMedia) => {
 		authoritiesRef.current = new Map(value.instances.map((instance) => [
 			instance.effect.instanceId, instance,
 		]));
@@ -167,7 +167,7 @@ export default function FramescaperOpenFxInteractPanel({ bridge, runtime, copy }
 	}, [setStatus, submit]);
 	const pointer = useCallback((
 		phase: 'motion' | 'down' | 'up', value: React.PointerEvent<HTMLCanvasElement>,
-	): void => {
+	) => {
 		const normalized = normalizeOpenFxPointer(value.currentTarget.getBoundingClientRect(), value, phase);
 		const modifiers = openFxModifiers(value);
 		const button = phase === 'up' ? pointerRef.current?.button ?? normalized.button : normalized.button;
@@ -178,7 +178,7 @@ export default function FramescaperOpenFxInteractPanel({ bridge, runtime, copy }
 		if (phase === 'up') pointerRef.current = null;
 		event({ kind: 'pointer', phase, ...normalized, button, modifiers });
 	}, [event]);
-	const releasePointer = useCallback((modifiers?: readonly OfxInteractModifier[]): void => {
+	const releasePointer = useCallback((modifiers?: readonly OfxInteractModifier[]) => {
 		const owner = pointerRef.current;
 		if (owner === null) return;
 		pointerRef.current = null;
@@ -186,7 +186,7 @@ export default function FramescaperOpenFxInteractPanel({ bridge, runtime, copy }
 			button: owner.button, modifiers: modifiers ?? owner.modifiers });
 	}, [event]);
 
-	const keyboard = (phase: 'down' | 'up', value: React.KeyboardEvent<HTMLCanvasElement>): void => {
+	const keyboard = (phase: 'down' | 'up', value: React.KeyboardEvent<HTMLCanvasElement>) => {
 		if (phase === 'down' && CANVAS_SCROLL_KEYS.has(value.key)) value.preventDefault();
 		const modifiers = openFxModifiers(value);
 		if (pointerRef.current !== null) pointerRef.current = { ...pointerRef.current, modifiers };
@@ -195,7 +195,7 @@ export default function FramescaperOpenFxInteractPanel({ bridge, runtime, copy }
 		if (phase === 'down' && value.key === 'Escape' && !value.defaultPrevented && !value.nativeEvent.isComposing) value.currentTarget.blur();
 	};
 
-	const chooseInstance = (value: string): void => {
+	const chooseInstance = (value: string) => {
 		generationRef.current += 1;
 		setInstanceId(value); setTargetValue('overlay');
 	};
@@ -320,11 +320,11 @@ function parseTarget(value: string): InteractTarget {
 		: Object.freeze({ target: 'overlay', parameterName: null });
 }
 
-function paint(canvas: HTMLCanvasElement | null, rgba: Uint8Array): void {
+function paint(canvas: HTMLCanvasElement | null, rgba: Uint8Array) {
 	const context = canvas?.getContext('2d');
 	if (!context) throw new Error('The browser cannot display the OpenFX offscreen surface.');
 	const image = context.createImageData(64, 64);
 	image.data.set(rgba); context.putImageData(image, 0, 0);
 }
 
-function clamp(value: number): number { return clampNumber(value, 0, 1); }
+function clamp(value: number) { return clampNumber(value, 0, 1); }

@@ -74,7 +74,7 @@ export function assertMidiFileProgramOrder(tracks: readonly Readonly<{ events: r
 	messages.sort((a, b) => a.event.tick - b.event.tick || a.track - b.track || (canonical ? a.writeOrder - b.writeOrder : 0) || a.order - b.order);
 	const programs = new Map<string, string>(), original = new Map<TimedMessage, string | undefined>();
 	const banks = new Map<string, [number | null, number | null]>();
-	const update = ({ event, destination }: RoutedProgramMessage): void => {
+	const update = ({ event, destination }: RoutedProgramMessage) => {
 		if ((event.status & 240) === 176) {
 			const bank = banks.get(destination) ?? [null, null];
 			bank[event.data[0] === 0 ? 0 : 1] = event.data[1];

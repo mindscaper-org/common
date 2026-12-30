@@ -490,14 +490,14 @@ function hasCaptureRepositories(
 				'loadCreation', 'listProjectCreations', 'listCreations', 'publishCreation',
 				'replaceCreation', 'removeCreation']));
 }
-function hasCanonicalStore(store: FramescaperCaptureAppStore): boolean {
+function hasCanonicalStore(store: FramescaperCaptureAppStore) {
 	return methods(store, [
 		'getSourceMetadata', 'beginSourceWrite', 'discardSourceIfCurrent',
 		'getMediaAssetMetadata', 'beginMediaAssetWrite', 'loadMediaAsset',
 	]);
 }
 
-function methods(value: unknown, names: readonly string[]): boolean {
+function methods(value: unknown, names: readonly string[]) {
 	if (!value || typeof value !== 'object') return false;
 	const record = value as Readonly<Record<string, unknown>>;
 	return names.every((name) => typeof record[name] === 'function');
@@ -586,4 +586,4 @@ function settle(operation: Promise<void>): Promise<PromiseSettledResult<void>> {
 	return operation.then((value) => ({ status: 'fulfilled', value }),
 		(reason: unknown) => ({ status: 'rejected', reason }));
 }
-function defaultId(prefix: string): string { return `${prefix}-${globalThis.crypto.randomUUID()}`; }
+function defaultId(prefix: string) { return `${prefix}-${globalThis.crypto.randomUUID()}`; }

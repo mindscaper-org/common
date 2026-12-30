@@ -155,7 +155,7 @@ function projectWords(project: EditingProject, sources: ReadonlyMap<unknown, Rec
 			const loop = readClipLoop(clip);
 			const cycles = loop ? Math.ceil((clip.durationFrames + loop.offsetFrames) / loop.periodFrames) : 1;
 			const reversed = clip.reversed === true;
-			const map = (frame: number, policy: 'enclosingStart' | 'enclosingEnd'): number => {
+			const map = (frame: number, policy: 'enclosingStart' | 'enclosingEnd') => {
 				if (clip.warpMap != null) {
 					const outer = evaluateAudioWarpMapAtSource(clip.warpMap, frame);
 					return clip.anchor === 'musical'
@@ -218,7 +218,7 @@ function projectWords(project: EditingProject, sources: ReadonlyMap<unknown, Rec
 		|| trackOrder.get(left.trackId)! - trackOrder.get(right.trackId)! || left.clipId.localeCompare(right.clipId) || left.startFrame - right.startFrame);
 }
 
-function overlapsTranscriptCoverage(covered: readonly TranscriptCoverageRange[], start: number, end: number): boolean {
+function overlapsTranscriptCoverage(covered: readonly TranscriptCoverageRange[], start: number, end: number) {
 	const range = firstTranscriptCoverageAfter(covered, start);
 	return range !== undefined && range.start < end;
 }
@@ -249,7 +249,7 @@ function mergeTranscriptCoverage(previous: readonly TranscriptCoverageRange[], c
 	return merged;
 }
 
-function appendTranscriptCoverage(ranges: TranscriptCoverageRange[], range: TranscriptCoverageRange): void {
+function appendTranscriptCoverage(ranges: TranscriptCoverageRange[], range: TranscriptCoverageRange) {
 	const last = ranges.at(-1);
 	if (last && last.end >= range.start) last.end = Math.max(last.end, range.end);
 	else ranges.push({ ...range });

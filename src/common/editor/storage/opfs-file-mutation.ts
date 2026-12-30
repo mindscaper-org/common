@@ -67,7 +67,7 @@ export async function retainOpfsRollbackReceipt(
 
 async function storeOpfsWriteReceipt(
 	directory: FileSystemDirectoryHandle, path: string, generation: string,
-): Promise<void> {
+) {
 	const receipts = await receiptDirectory(directory, true);
 	if (!receipts) {
 		let local = localReceipts.get(directory);

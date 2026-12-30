@@ -152,18 +152,18 @@ class RawPcmWaveBlob extends Blob {
 	}
 }
 
-function relative(value: number, size: number): number {
+function relative(value: number, size: number) {
 	const integer = Number.isNaN(value) ? 0 : Math.trunc(value);
 	return integer < 0 ? Math.max(size + integer, 0) : Math.min(integer, size);
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, label: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	const result = Number(value);
 	if (!Number.isSafeInteger(result) || result < minimum || result > maximum) throw failure(new RangeError(`Invalid raw PCM ${label}.`), 'raw-pcm', 'integer-bounds', 'rawIntegerBounds', { minimum, maximum, field: { key: label === 'sample rate' ? 'sampleRate' : label === 'channel count' ? 'rawPcmChannelCount' : 'rawPcmByteOffset', fallback: label } });
 	return result;
 }
 
-function swapSamples(bytes: Uint8Array, width: number): void {
+function swapSamples(bytes: Uint8Array, width: number) {
 	for (let offset = 0; offset < bytes.length; offset += width) {
 		for (let left = 0, right = width - 1; left < right; left += 1, right -= 1) {
 			[bytes[offset + left], bytes[offset + right]] = [bytes[offset + right], bytes[offset + left]];
@@ -195,6 +195,6 @@ function wavHeader(
 	return bytes;
 }
 
-function writeAscii(target: Uint8Array, offset: number, value: string): void {
+function writeAscii(target: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) target[offset + index] = value.charCodeAt(index);
 }

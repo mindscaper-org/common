@@ -360,7 +360,7 @@ function result(
 	});
 }
 
-function assertReady(options: TrimMediaOperationOptions): void {
+function assertReady(options: TrimMediaOperationOptions) {
 	if (options.signal?.aborted) throw options.signal.reason ?? createAbortError('The operation was aborted.');
 	options.assertCurrent?.();
 }

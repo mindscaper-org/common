@@ -83,7 +83,7 @@ export default function LocalDiagnosticsDialog({
 			setPhase('error');
 		}
 	};
-	const exportReport = async (): Promise<void> => {
+	const exportReport = async () => {
 		if (!report) return;
 		setPhase('exporting');
 		try {
@@ -217,11 +217,11 @@ function diagnosticCapabilities(snapshot: unknown): unknown {
 	return isDataPropertyDescriptor(descriptor) ? descriptor.value : {};
 }
 
-function text(copy: Copy, key: string, fallback: string): string {
+function text(copy: Copy, key: string, fallback: string) {
 	return copy[key] || fallback;
 }
 
-function format(template: string, values: Readonly<Record<string, string | number>>): string {
+function format(template: string, values: Readonly<Record<string, string | number>>) {
 	return Object.entries(values).reduce(
 		(result, [key, value]) => result.replaceAll(`{${key}}`, String(value)),
 		template,

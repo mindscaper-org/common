@@ -19,7 +19,7 @@ export function projectBinLoopRanges(
 		const end = loop.offsetFrames + (column + 1) * durationFrames / columns;
 		let minimum = 1;
 		let maximum = -1;
-		const collect = (from: number, to: number): void => {
+		const collect = (from: number, to: number) => {
 			const first = Math.min(period.length - 1, Math.floor(from * period.length / loop.periodFrames));
 			const last = Math.min(period.length, Math.max(first + 1, Math.ceil(to * period.length / loop.periodFrames)));
 			for (let index = first; index < last; index += 1) {

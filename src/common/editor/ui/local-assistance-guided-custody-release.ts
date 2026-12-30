@@ -46,11 +46,11 @@ export function createLocalAssistanceGuidedCustodyReleaseTracker(
 		const results = await Promise.all([...new Set(jobIds)].map(release));
 		return results.every(Boolean);
 	};
-	const releaseLater = (jobIds: readonly string[]): void => {
+	const releaseLater = (jobIds: readonly string[]) => {
 		for (const jobId of jobIds) track(jobId);
 		void releaseMany(jobIds);
 	};
-	const releaseAll = (): Promise<boolean> => releaseMany([...pending]);
+	const releaseAll = () => releaseMany([...pending]);
 	return Object.freeze({ track, release, releaseLater, releaseAll,
 		pendingCount: () => pending.size });
 }

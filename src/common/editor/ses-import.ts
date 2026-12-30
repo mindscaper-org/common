@@ -70,7 +70,7 @@ export function parseSesDocument(
 	if (sampleRate < 1 || sampleRate > 768_000) throw new RangeError('The SES sample rate is invalid.');
 	const warnings: SesImportWarning[] = [{ code: 'ses.partial-import', message:
 		'Legacy SES import preserves supported audio tracks, clip timing, trims, static gains and mute/solo states. Effects, envelopes, pan, fades, loops, routing and other legacy settings may be omitted; verify the mix against the original session.' }];
-	const warn = (code: string, message: string): void => {
+	const warn = (code: string, message: string) => {
 		if (!warnings.some(warning => warning.code === code)) warnings.push({ code, message,
 			...(!!code.endsWith('-converted') && { disposition: 'converted' }) });
 	};
@@ -208,7 +208,7 @@ function readClips(
 }
 
 /** Binary legacy sessions do not establish SESX's stacking semantics. */
-function assertUnambiguousClipOrder(tracks: readonly (readonly SesxClip[])[]): void {
+function assertUnambiguousClipOrder(tracks: readonly (readonly SesxClip[])[]) {
 	for (const clips of tracks) {
 		const ordered = [...clips].sort((a, b) => a.startFrame - b.startFrame);
 		let endFrame = 0;
@@ -241,13 +241,13 @@ function readMediaPath(bytes: Uint8Array): string | null {
 	return [...path].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) ? null : path;
 }
 
-function terminatedString(bytes: Uint8Array): string {
+function terminatedString(bytes: Uint8Array) {
 	const end = bytes.indexOf(0);
 	if ((end < 0 ? bytes.length : end) > MAXIMUM_TEXT_BYTES) throw new RangeError('The SES text exceeds its length limit.');
 	return latin1(end < 0 ? bytes : bytes.subarray(0, end));
 }
 
-function latin1(bytes: Uint8Array): string {
+function latin1(bytes: Uint8Array) {
 	let result = '';
 	for (const byte of bytes) result += String.fromCharCode(byte);
 	return result;

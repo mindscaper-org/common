@@ -126,7 +126,7 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 		unadmittedAutomation: { format: document.format, sampleRate: document.sampleRate, curves: unadmittedCurves },
 	}) };
 
-	function bounded(value: number, minimum: number, maximum: number): number {
+	function bounded(value: number, minimum: number, maximum: number) {
 		if (!Number.isFinite(value)) throw new RangeError('Imported mix controls must be finite.');
 		const imported = clampNumber(value, minimum, maximum);
 		if (imported !== value) clampedValues++;
@@ -157,7 +157,7 @@ function replaceOutputAssignments(edges: readonly MixerEdgeV21[], replacements: 
 	}
 	return edges.flatMap((edge, index) => admitted.get(index) ?? [edge]);
 
-	function addEdge(edge: MixerEdgeV21, change: 1 | -1): void {
+	function addEdge(edge: MixerEdgeV21, change: 1 | -1) {
 		if (!edge.enabled || (edge.destination.kind !== 'master' && edge.destination.kind !== 'mixer-node')) return;
 		const source = mixerEndpointKeyV21(edge.source), destination = mixerEndpointKeyV21(edge.destination);
 		const previous = predecessors.get(destination) ?? new Map<string, number>();

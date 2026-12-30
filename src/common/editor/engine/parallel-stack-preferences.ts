@@ -91,7 +91,7 @@ export function parallelStackPreferencesRevision(): number { return revision; }
 /** Status publication must not automatically retry a configuration that missed its deadline. */
 export function parallelStackConfigurationRevision(): number { return configurationRevision; }
 
-function publish(): void {
+function publish() {
 	revision += 1;
 	for (const listener of listeners) listener();
 }

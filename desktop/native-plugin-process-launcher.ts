@@ -158,7 +158,7 @@ async function authenticatedFile(artifact: NativeChildIsolationArtifactDescripto
 	} catch (error) { await handle.close(); throw error; }
 }
 
-async function closeFiles(handles: readonly FileHandle[]): Promise<void> {
+async function closeFiles(handles: readonly FileHandle[]) {
 	const results = await Promise.allSettled(handles.map((handle) => handle.close()));
 	const failures = results.filter((result) => result.status === 'rejected');
 	if (failures.length) throw new AggregateError(failures.map((result) => result.reason), 'Plug-in artifact handles could not close.');

@@ -11,7 +11,6 @@ import {
 } from '../../../assistance/beat-proposals.ts';
 import {
 	planAssistanceBeatTempoMap,
-	type AssistanceBeatTempoMapPlan,
 } from '../../../assistance/beat-tempo-map.ts';
 import {
 	ASSISTANCE_BEAT_SAMPLE_RATE,
@@ -143,7 +142,7 @@ export function createLocalAssistanceBeatReviewSession(
 		operation: 'beat-tracking', phase, fence: request.fence, trackId,
 		proposals, tempoMapChoice, selectedProposalIds,
 	});
-	const assertReview = (): void => {
+	const assertReview = () => {
 		if (phase !== 'review') throw new Error('This beat review session no longer accepts decisions.');
 	};
 	const accept = async (proposalIds: readonly string[]): Promise<void> => {
@@ -189,11 +188,11 @@ export function createLocalAssistanceBeatReviewSession(
 			throw error;
 		}
 	};
-	const reject = async (): Promise<void> => {
+	const reject = async () => {
 		assertReview();
 		phase = 'rejected';
 	};
-	const cancel = async (): Promise<void> => {
+	const cancel = async () => {
 		assertReview();
 		phase = 'cancelled';
 		controller.abort(new DOMException('The beat review was cancelled.', 'AbortError'));
@@ -347,7 +346,7 @@ function beatTrackCommands(
 function planTempo(
 	proposal: AssistanceTempoProposalV1,
 	authority: NormalizedAuthority,
-): AssistanceBeatTempoMapPlan {
+) {
 	return planAssistanceBeatTempoMap(proposal, {
 		sequenceStartFrame: authority.timelineStartFrame,
 		sampleRate: authority.sampleRate,
@@ -400,11 +399,11 @@ function assertCurrentState(
 	return current;
 }
 
-function assertRequestCurrent(value: unknown, expected: NormalizedRequest): void {
+function assertRequestCurrent(value: unknown, expected: NormalizedRequest) {
 	if (!sameJsonRepresentation(normalizeRequest(value), expected)) throw new AssistanceProposalStaleError();
 }
 
-function beatTrackId(fence: AssistanceSelectionFence): string {
+function beatTrackId(fence: AssistanceSelectionFence) {
 	const digest = bytesToHex(sha256(UTF8.encode(JSON.stringify({
 		operation: 'beat-tracking', sourceId: fence.sourceId, sourceSha256: fence.sourceSha256,
 		sourceStartFrame: fence.sourceStartFrame, sourceEndFrame: fence.sourceEndFrame,
@@ -432,11 +431,11 @@ function compound(commands: readonly DataRecord[]): DataRecord {
 	return Object.freeze({ type: 'batch', commands: Object.freeze(commands) });
 }
 
-function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): void {
+function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence) {
 	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
-function validateDependencies(value: LocalAssistanceBeatDependencies): void {
+function validateDependencies(value: LocalAssistanceBeatDependencies) {
 	if (!value || typeof value !== 'object' || typeof value.currentAuthority !== 'function'
 		|| typeof value.captureProject !== 'function' || typeof value.assertProject !== 'function'
 		|| typeof value.commit !== 'function') {
@@ -462,7 +461,7 @@ function dataRecord(value: unknown): DataRecord | null {
 	return isNonArrayObject(value) ? value as DataRecord : null;
 }
 
-function safeAdd(left: number, right: number, label: string): number {
+function safeAdd(left: number, right: number, label: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The ${label} is invalid.`);
 	return result;

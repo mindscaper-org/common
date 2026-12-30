@@ -105,11 +105,11 @@ function validResponse(value: unknown, pending: Pending): value is BundledVideoW
 	}
 }
 
-function record(value: unknown): Record<string, unknown> | null {
+function record(value: unknown) {
 	return isObjectValue(value) ? value as Record<string, unknown> : null;
 }
 
-function exactAllocation(value: Uint8Array): boolean {
+function exactAllocation(value: Uint8Array) {
 	return value.buffer instanceof ArrayBuffer && value.byteOffset === 0 && value.byteLength === value.buffer.byteLength;
 }
 

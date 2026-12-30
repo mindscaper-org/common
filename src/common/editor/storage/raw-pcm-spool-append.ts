@@ -193,7 +193,7 @@ function identity(record: RawPcmSpoolRecord) {
 		sourceId: null,
 	});
 }
-function prefixMatches(record: RawPcmSpoolRecord, prefix: RawPcmAcknowledgedPrefix): boolean {
+function prefixMatches(record: RawPcmSpoolRecord, prefix: RawPcmAcknowledgedPrefix) {
 	return record.frameCount === prefix.frameCount && record.chunkCount === prefix.chunkCount;
 }
 function assertSameOwnership(left: RawPcmSpoolRecord, right: RawPcmSpoolRecord): void {
@@ -207,13 +207,13 @@ function sameObservedRecord(
 	value: unknown,
 	expected: RawPcmSpoolRecord,
 	loadRecord: (registryValue: unknown) => RawPcmSpoolRecord | null,
-): boolean {
+) {
 	if (value === undefined || value === null) return false;
 	try {
 		const observed = loadRecord(value);
 		return observed !== null && sameRecord(observed, expected);
 	} catch { return false; }
 }
-function sameRecord(left: RawPcmSpoolRecord, right: RawPcmSpoolRecord): boolean {
+function sameRecord(left: RawPcmSpoolRecord, right: RawPcmSpoolRecord) {
 	return sameJsonRepresentation(left, right);
 }

@@ -161,7 +161,7 @@ function normalizeReadRequest(
 	});
 }
 
-function safePositiveReadLimit(value: number): number {
+function safePositiveReadLimit(value: number) {
 	const limit = safeNonNegativeInteger(
 		value,
 		'The Scape byte-source maximum read must be a safe positive integer.',
@@ -175,7 +175,7 @@ function safePositiveReadLimit(value: number): number {
 	return limit;
 }
 
-function safeNonNegativeInteger(value: number, message: string): number {
+function safeNonNegativeInteger(value: number, message: string) {
 	if (!Number.isSafeInteger(value) || value < 0) throw new RangeError(message);
 	return value;
 }

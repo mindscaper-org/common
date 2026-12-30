@@ -252,7 +252,7 @@ export function createSelectionEffectResultService<Buffer extends AudioBufferLik
 		const assertCurrent = typeof options.assertCurrent === 'function'
 			? options.assertCurrent
 			: () => {};
-		const assertOperationCurrent = (): void => {
+		const assertOperationCurrent = () => {
 			throwIfAborted(signal);
 			assertCurrent();
 		};
@@ -490,7 +490,7 @@ function isCommand(command: AudioEditorCommand | null): command is AudioEditorCo
 	return Boolean(command);
 }
 
-function getExactClipEntries<Buffer extends AudioBufferLike>(entries: EffectResultEntry<Buffer>[]): ExactClipEffectResultEntry<Buffer>[] | null {
+function getExactClipEntries<Buffer extends AudioBufferLike>(entries: EffectResultEntry<Buffer>[]) {
 	return entries.every(isExactClipEntry) ? entries : null;
 }
 

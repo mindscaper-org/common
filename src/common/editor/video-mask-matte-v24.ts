@@ -354,7 +354,7 @@ export function videoMaskMatteWorkingBytesV1(graph: Readonly<VideoMaskMatteGraph
 	const nodes = new Map(graph.nodes.map(node => [node.id, node]));
 	const reached = new Set<string>();
 	let feather = false, currentFrame = false;
-	const visit = (id: string): void => {
+	const visit = (id: string) => {
 		if (reached.has(id)) return; reached.add(id);
 		const node = nodes.get(id)!;
 		currentFrame ||= node.kind === 'luminance-range' || node.kind === 'color-range';
@@ -368,7 +368,7 @@ export function videoMaskMatteWorkingBytesV1(graph: Readonly<VideoMaskMatteGraph
 	return Number(bytes);
 }
 
-function optionalCoordinate(value: unknown, name: string): VideoMaskCoordinateV1 | null {
+function optionalCoordinate(value: unknown, name: string) {
 	return value === null ? null : normalizeCoordinate(value, name);
 }
 
@@ -422,7 +422,7 @@ function booleanNode(value: unknown, name: string, id: string): VideoBooleanMask
 	});
 }
 
-function validateInputBindings(nodes: readonly VideoMaskMatteNodeV1[], inputs: ReadonlyMap<string, VideoMaskMatteInputV1>): void {
+function validateInputBindings(nodes: readonly VideoMaskMatteNodeV1[], inputs: ReadonlyMap<string, VideoMaskMatteInputV1>) {
 	for (const node of nodes) {
 		if (node.kind !== 'raster' && node.kind !== 'alpha') continue;
 		const input = inputs.get(node.inputName);
@@ -473,12 +473,12 @@ function nodeReferences(node: VideoMaskMatteNodeV1): readonly string[] {
 	return [];
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !STABLE_ID.test(value)) throw new TypeError(`${name} must be a stable ID.`);
 	return value;
 }
 
-function namedInput(value: unknown, name: string): string {
+function namedInput(value: unknown, name: string) {
 	if (typeof value !== 'string' || !INPUT_NAME.test(value)) throw new TypeError(`${name} must be a canonical named input.`);
 	return value;
 }

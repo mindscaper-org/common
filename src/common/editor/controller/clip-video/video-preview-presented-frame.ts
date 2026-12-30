@@ -27,7 +27,7 @@ interface PendingPresentedFrame {
 /** Coalesce media readiness behind the browser's first authenticated picture. */
 export function createVideoPreviewPresentedFrameGate(): VideoPreviewPresentedFrameGate {
 	let pending: PendingPresentedFrame | null = null;
-	const cancel = (): void => {
+	const cancel = () => {
 		const current = pending;
 		if (current === null) return;
 		pending = null;
@@ -71,7 +71,7 @@ export function createVideoPreviewPresentedFrameGate(): VideoPreviewPresentedFra
 			if (!presentedSynchronously) onPresented();
 		}
 	};
-	const seeked = (source: VideoPreviewPresentedFrameSource, onDecoded: () => void): void => {
+	const seeked = (source: VideoPreviewPresentedFrameSource, onDecoded: () => void) => {
 		if (source.seeking === true || !(Number(source.readyState) >= 2)) return;
 		// A paused or hidden video may have submitted its picture before `seeked`,
 		// leaving no future compositor callback. Decoder completion still owns a

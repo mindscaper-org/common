@@ -422,7 +422,7 @@ function isCanonicalPreserveMapping(value: unknown, channelCount: number): boole
 	});
 }
 
-function isFullRange(value: unknown, frameCount: number): boolean {
+function isFullRange(value: unknown, frameCount: number) {
 	if (!isRecord(value) || !sameKeys(value, ['startFrame', 'endFrame', 'durationFrames'])) return false;
 	return value.startFrame === 0
 		&& value.endFrame === frameCount
@@ -434,7 +434,7 @@ function compactRiffChunks(chunks: readonly Uint8Array[]): DirectRiffChunks {
 	return chunks.length === 1 ? chunks[0] : chunks;
 }
 
-function sameRiffChunks(value: unknown, expected: DirectRiffChunks): boolean {
+function sameRiffChunks(value: unknown, expected: DirectRiffChunks) {
 	if (expected === undefined) return value === undefined;
 	if (expected instanceof Uint8Array) return sameBytes(value, expected);
 	return Array.isArray(value)
@@ -445,7 +445,7 @@ function sameRiffChunks(value: unknown, expected: DirectRiffChunks): boolean {
 		});
 }
 
-function sameKeys(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
+function sameKeys(value: Readonly<Record<string, unknown>>, keys: readonly string[]) {
 	const actual = Object.keys(value).sort();
 	const expected = [...keys].sort();
 	return actual.length === expected.length && actual.every((key, index) => key === expected[index]);
@@ -459,13 +459,13 @@ function isOptionalRecord(value: unknown): value is Readonly<Record<string, unkn
 	return value === null || isRecord(value);
 }
 
-function sameStrings(value: unknown, expected: readonly string[]): boolean {
+function sameStrings(value: unknown, expected: readonly string[]) {
 	return Array.isArray(value)
 		&& value.length === expected.length
 		&& value.every((item, index) => item === expected[index]);
 }
 
-function sameBytes(value: unknown, expected: Uint8Array): boolean {
+function sameBytes(value: unknown, expected: Uint8Array) {
 	return value instanceof Uint8Array
 		&& value.byteLength === expected.byteLength
 		&& value.every((byte, index) => byte === expected[index]);

@@ -42,7 +42,7 @@ interface DesktopHostMenuRuntimeInput {
 }
 
 const EMPTY_SUBSCRIBE = (): (() => void) => () => undefined;
-const EMPTY_SNAPSHOT = (): null => null;
+const EMPTY_SNAPSHOT = () => null;
 
 export function useDesktopHostMenuRuntime({
 	development,

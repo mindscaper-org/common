@@ -203,7 +203,7 @@ export function createTransientAnalysisService(
 		task: EditorTaskScope,
 		projectToken: EditorProjectToken,
 		authority: Readonly<ClipAnalysisAuthority>,
-	): void {
+	) {
 		task.assertCurrent();
 		dependencies.assertProject(projectToken);
 		const current = captureAuthority(dependencies.getProject(), authority.clipId);
@@ -260,14 +260,14 @@ function captureAuthority(
 function findSource(
 	project: Readonly<TransientAnalysisControllerProject>,
 	sourceId: string,
-): TransientAnalysisControllerSource | null {
+) {
 	return project.sources.find((candidate) => candidate.id === sourceId) ?? null;
 }
 
 function sameAuthority(
 	left: Readonly<ClipAnalysisAuthority>,
 	right: Readonly<ClipAnalysisAuthority>,
-): boolean {
+) {
 	return left.projectId === right.projectId
 		&& left.clipId === right.clipId
 		&& left.sourceId === right.sourceId
@@ -281,7 +281,7 @@ function sameAuthority(
 		&& left.verifiedSourceSha256 === right.verifiedSourceSha256;
 }
 
-function validateReadChannels(channels: readonly Float32Array[], expectedFrames: number): void {
+function validateReadChannels(channels: readonly Float32Array[], expectedFrames: number) {
 	if (!Array.isArray(channels) || channels.length < 1
 		|| channels.some((channel) => !(channel instanceof Float32Array) || channel.length !== expectedFrames)) {
 		throw new Error('Transient analysis PCM did not match the requested source range.');
@@ -321,13 +321,13 @@ function requiredId(value: unknown, message: string): string {
 	return value;
 }
 
-function positiveSafeInteger(value: unknown, field: string): number {
+function positiveSafeInteger(value: unknown, field: string) {
 	const normalized = nonNegativeSafeInteger(value, field);
 	if (normalized < 1) throw new RangeError(`${field} must be positive.`);
 	return normalized;
 }
 
-function boundedPositiveSafeInteger(value: unknown, maximum: number, field: string): number {
+function boundedPositiveSafeInteger(value: unknown, maximum: number, field: string) {
 	const normalized = positiveSafeInteger(value, field);
 	if (normalized > maximum) {
 		throw new RangeError(`${field} must be no greater than ${maximum}.`);
@@ -335,7 +335,7 @@ function boundedPositiveSafeInteger(value: unknown, maximum: number, field: stri
 	return normalized;
 }
 
-function safeAdd(left: number, right: number, field: string): number {
+function safeAdd(left: number, right: number, field: string) {
 	if (right > Number.MAX_SAFE_INTEGER - left) throw new RangeError(`${field} exceeds the safe integer range.`);
 	return left + right;
 }

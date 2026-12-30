@@ -76,7 +76,7 @@ export function sameProjectVideoFallbackSelector(
 	));
 }
 
-function validRelationship(role: unknown, targetClipId: unknown): boolean {
+function validRelationship(role: unknown, targetClipId: unknown) {
 	if (role === 'project-video-render-v1') return targetClipId === null;
 	return role === 'video-clip-render-v1' && typeof targetClipId === 'string'
 		&& targetClipId.length <= PROJECT_FEATURE_REQUIREMENTS_LIMITS.maximumSourceIdLength
@@ -87,7 +87,7 @@ function validRelationship(role: unknown, targetClipId: unknown): boolean {
 function sameRelationship(
 	claim: ProjectFeatureFallback,
 	selector: ProjectVideoFallbackIntegritySelector,
-): boolean {
+) {
 	return claim.role === selector.role
 		&& (claim.role === 'video-clip-render-v1' ? claim.targetClipId : null) === selector.targetClipId;
 }

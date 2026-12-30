@@ -179,7 +179,7 @@ export function createVideoKeyframeOfflineHtmlVideoSourceResolver(
 		}
 	};
 
-	function assertLifecycleCurrent(lifecycle: SourceLifecycle): void {
+	function assertLifecycleCurrent(lifecycle: SourceLifecycle) {
 		if (disposed || lifecycle.retired
 			|| !lifecycle.video.isConnected
 			|| currentTokens.get(lifecycle.occurrenceKey) !== lifecycle.token) {
@@ -310,7 +310,7 @@ export function createVideoKeyframeOfflineHtmlVideoSourceResolver(
 		});
 	}
 
-	function retireLifecycle(lifecycle: SourceLifecycle): void {
+	function retireLifecycle(lifecycle: SourceLifecycle) {
 		if (!lifecycle.retired) {
 			lifecycle.retired = true;
 			lifecycle.lifetime.abort();
@@ -326,7 +326,7 @@ export function createVideoKeyframeOfflineHtmlVideoSourceResolver(
 		ownedLifecycles.delete(lifecycle);
 	}
 
-	function dispose(): void {
+	function dispose() {
 		if (!disposed) {
 			disposed = true;
 			lifetime.abort();
@@ -372,7 +372,7 @@ function snapshotOptions(value: unknown): NormalizedOptions {
 	const createVideo = (name: 'video'): OfflineHtmlVideoElement => (
 		(documentValue as Pick<Document, 'createElement'>).createElement(name)
 	);
-	const appendVideo = (video: OfflineHtmlVideoElement): void => {
+	const appendVideo = (video: OfflineHtmlVideoElement) => {
 		body.append(video as unknown as Node);
 	};
 	const objectUrl = urlValue as OfflineObjectUrlPort;
@@ -430,7 +430,7 @@ function sourceRequest(value: unknown): Readonly<{ signal: AbortSignal }> {
 function createAbortScope(signals: readonly AbortSignal[]) {
 	const controller = new AbortController();
 	const sources = [...new Set(signals)];
-	const onAbort = (): void => { controller.abort(); };
+	const onAbort = () => { controller.abort(); };
 	for (const signal of sources) {
 		if (signal.aborted) { controller.abort(); break; }
 		signal.addEventListener('abort', onAbort, { once: true });
@@ -447,7 +447,7 @@ function mediaCleanup(video: OfflineHtmlVideoElement, objectUrl: string): MediaC
 	return { video, objectUrl, paused: false, sourceCleared: false, reloaded: false, removed: false, revoked: false };
 }
 
-function cleanupLifecycle(lifecycle: SourceLifecycle, url: OfflineObjectUrlPort): Error | null {
+function cleanupLifecycle(lifecycle: SourceLifecycle, url: OfflineObjectUrlPort) {
 	return cleanupMedia(lifecycle.cleanup, url);
 }
 
@@ -498,17 +498,17 @@ function data(value: object, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function boundedTimeout(value: unknown): number {
+function boundedTimeout(value: unknown) {
 	if (!isSafeIntegerInRange(value, 1) || Number(value) > MAXIMUM_TIMEOUT_MS) {
 		throw new RangeError(`Offline video timeoutMs must be between 1 and ${MAXIMUM_TIMEOUT_MS}.`);
 	}
 	return Number(value);
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw abortError();
 }
 
-function errorValue(value: unknown): Error {
+function errorValue(value: unknown) {
 	return value instanceof Error ? value : new Error(String(value));
 }

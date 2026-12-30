@@ -60,7 +60,7 @@ export function runtimeTimelineAnnotationContentRange(project: object | null | u
 	let startFrame = Number.POSITIVE_INFINITY, endFrame = 0;
 	for (const annotation of annotationProject.timelineAnnotations) resolveAnnotation(annotation, resolveBeatFrame, include);
 
-	function include(annotation: TimelineAnnotationV11, start: number, end: number): void {
+	function include(annotation: TimelineAnnotationV11, start: number, end: number) {
 		if (typeof owner === 'string' && annotation.sequenceId !== owner) return;
 		startFrame = Math.min(startFrame, start);
 		endFrame = Math.max(endFrame, end);
@@ -150,7 +150,7 @@ export function assertRuntimeTimelineAnnotationsProjectionShape(
 	let index = 0;
 	for (const timing of authoredTiming) resolveAnnotation(timing, resolveBeatFrame, assertMatchingProjection);
 
-	function assertMatchingProjection(_annotation: AnnotationTiming, start: number, end: number, duration: number): void {
+	function assertMatchingProjection(_annotation: AnnotationTiming, start: number, end: number, duration: number) {
 		const actual = annotations[index++] as RuntimeTimelineAnnotationProjection;
 		if (actual.coordinateDomain !== 'resolved-samples' || actual.timelineStartFrame !== start
 			|| actual.timelineEndFrame !== end || actual.durationFrames !== duration) {
@@ -331,7 +331,7 @@ function projectSequenceOrder(project: RuntimeTimelineAnnotationProject): Readon
 	return order;
 }
 
-function sequenceIndex(order: ReadonlyMap<string, number>, sequenceId: string): number {
+function sequenceIndex(order: ReadonlyMap<string, number>, sequenceId: string) {
 	const index = order.get(sequenceId);
 	if (index === undefined) throw new ReferenceError(`Timeline annotation references missing sequence ${sequenceId}.`);
 	return index;
@@ -345,21 +345,21 @@ function binaryCompare(left: string, right: string): -1 | 0 | 1 {
 	return left < right ? -1 : left > right ? 1 : 0;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()) {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
 	}
 	return value;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return Number(value);
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) <= 0) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}

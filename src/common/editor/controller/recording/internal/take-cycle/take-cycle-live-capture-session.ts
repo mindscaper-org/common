@@ -147,7 +147,7 @@ function normalizeSessionRequest(value: BeginTakeCycleLiveSessionRequest): Begin
 	});
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }

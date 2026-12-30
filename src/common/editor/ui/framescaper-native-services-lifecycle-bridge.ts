@@ -366,11 +366,11 @@ function trueResult(value: unknown): true {
 	return true;
 }
 
-function settlementResult(value: unknown): 'released' | 'retained' {
+function settlementResult(value: unknown) {
 	return member(value, ['released', 'retained'] as const, 'scratch settlement');
 }
 
-function jobIdsResult(value: unknown): readonly string[] {
+function jobIdsResult(value: unknown) {
 	return Object.freeze(denseArray(value, 100_000, 'scratch cleanup jobs')
 		.map((entry) => pattern(entry, JOB_ID, 'scratch job id')));
 }
@@ -382,7 +382,7 @@ function recordResult(value: unknown): Readonly<Record<string, unknown>> {
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function optionalRecordResult(value: unknown): Readonly<Record<string, unknown>> | null {
+function optionalRecordResult(value: unknown) {
 	return value === null ? null : recordResult(value);
 }
 
@@ -446,18 +446,18 @@ function member<const Value extends string>(
 	return value as Value;
 }
 
-function pattern(value: unknown, matcher: RegExp, label: string): string {
+function pattern(value: unknown, matcher: RegExp, label: string) {
 	if (typeof value !== 'string' || !matcher.test(value)) {
 		throw new TypeError(`A Framescaper ${label} is invalid.`);
 	}
 	return value;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	return pattern(value, SHA256, label);
 }
 
-function identifier(value: unknown, label: string): string {
+function identifier(value: unknown, label: string) {
 	return pattern(value, PROJECT_ID, label);
 }
 
@@ -469,7 +469,7 @@ function text(value: unknown, label: string, maximum: number): string {
 	return value;
 }
 
-function nonNegative(value: unknown, label: string): number {
+function nonNegative(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < 0) {
 		throw new RangeError(`A Framescaper ${label} must be a non-negative safe integer.`);
 	}

@@ -43,6 +43,6 @@ export async function hydrateDefaultEffectMacroLibrary(
 	}
 }
 
-function createLibrary(value?: unknown): EffectMacroLibraryState {
+function createLibrary(value?: unknown) {
 	return (createEffectMacroLibrary as (stored?: unknown) => unknown)(value) as EffectMacroLibraryState;
 }

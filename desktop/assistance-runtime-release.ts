@@ -29,7 +29,7 @@ export interface AssistanceRuntimeRelease {
 	readonly bytes: Buffer;
 }
 
-function versionPath({ familyId, runtimeVersion, targetId }: AssistanceRuntimeReleaseIdentity): string {
+function versionPath({ familyId, runtimeVersion, targetId }: AssistanceRuntimeReleaseIdentity) {
 	if (!/^[a-z][a-z0-9-]*$/u.test(familyId) || !/^[a-z\d][a-z\d._-]*$/iu.test(runtimeVersion)
 		|| !/^(?:linux-(?:x64|arm64)|mac-arm64|win-(?:x64|arm64))$/u.test(targetId)) {
 		throw new TypeError('Invalid runtime release identity.');

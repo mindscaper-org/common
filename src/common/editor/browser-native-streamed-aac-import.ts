@@ -53,7 +53,7 @@ export function createNativeStreamedAacImport(options: Readonly<{
 	let outputChannels: number | null = null;
 	let activeSample: BrowserContainerAudioSample | null = null;
 	let wake: () => void = () => undefined;
-	const returnPackets = (): void => {
+	const returnPackets = () => {
 		if (returned) return;
 		returned = true;
 		try { void packets?.return?.().catch(() => undefined); } catch { /* Preserve the original failure. */ }
@@ -67,10 +67,10 @@ export function createNativeStreamedAacImport(options: Readonly<{
 		for (const sample of queue.splice(0)) sample.close();
 		queuedFrames = 0; returnPackets(); wake();
 	};
-	const dispose = (): void => { if (!controller.signal.aborted) controller.abort(); };
-	const fail = (error: unknown): void => { if (!controller.signal.aborted) { failure.abort(error); controller.abort(error); } };
-	const onAbort = (): void => controller.abort(options.signal?.reason);
-	const onDequeue = (): void => { wake(); };
+	const dispose = () => { if (!controller.signal.aborted) controller.abort(); };
+	const fail = (error: unknown) => { if (!controller.signal.aborted) { failure.abort(error); controller.abort(error); } };
+	const onAbort = () => controller.abort(options.signal?.reason);
+	const onDequeue = () => { wake(); };
 	controller.signal.addEventListener('abort', release, { once: true });
 	options.signal?.addEventListener('abort', onAbort, { once: true });
 	if (options.signal?.aborted) onAbort();
@@ -164,7 +164,7 @@ export function createNativeStreamedAacImport(options: Readonly<{
 export async function primeNativeStreamedAacImport(session: ReturnType<typeof createNativeStreamedAacImport>, signal?: AbortSignal) {
 	const iterator = session.samples();
 	let disposed = false;
-	const dispose = (): void => { if (!disposed) { disposed = true; session.dispose(); void iterator.return(undefined).catch(() => undefined); } };
+	const dispose = () => { if (!disposed) { disposed = true; session.dispose(); void iterator.return(undefined).catch(() => undefined); } };
 	try {
 		signal?.throwIfAborted();
 		const first = await iterator.next();
@@ -185,7 +185,7 @@ export async function primeNativeStreamedAacImport(session: ReturnType<typeof cr
 
 function abortable<Value>(operation: Promise<Value>, signal: AbortSignal): Promise<Value> {
 	return new Promise((resolve, reject) => {
-		const abort = (): void => { signal.removeEventListener('abort', abort); reject(signal.reason); };
+		const abort = () => { signal.removeEventListener('abort', abort); reject(signal.reason); };
 		signal.addEventListener('abort', abort, { once: true });
 		if (signal.aborted) abort();
 		void operation.then(value => { signal.removeEventListener('abort', abort); resolve(value); },

@@ -163,7 +163,7 @@ function prepareDtmf(options: Options, sampleRate: number, channelCount: number)
 	let symbolIndex = 0;
 	let activeToneStart = 0;
 	let activeToneEnd = 0;
-	function updateToneGeometry(): void {
+	function updateToneGeometry() {
 		const toneStart = !scaledDuration ? symbolIndex * (toneFrames + silenceFrames)
 			: Math.round(symbolIndex * (toneSeconds + silenceSeconds) / naturalDuration * frameCount);
 		const toneEnd = !scaledDuration ? toneStart + toneFrames
@@ -173,7 +173,7 @@ function prepareDtmf(options: Options, sampleRate: number, channelCount: number)
 	}
 	updateToneGeometry();
 	function fillTone(output: Float32Array, destination: number, start: number, frames: number,
-		symbol: string, symbolFrames: number): void {
+		symbol: string, symbolFrames: number) {
 		const [low, high] = DTMF[symbol];
 		const lowAngular = 2 * Math.PI * low;
 		const highAngular = 2 * Math.PI * high;
@@ -306,7 +306,7 @@ function waveformOscillator(waveform: Waveform, atNyquist: boolean): (phase: num
 }
 
 /** Use a symmetric polynomial correction around the phase discontinuity. */
-function correctedSawtooth(phase: number, step: number): number {
+function correctedSawtooth(phase: number, step: number) {
 	const value = phase * 2 - 1;
 	if (phase < step) {
 		const edge = phase / step - 1;
@@ -324,25 +324,25 @@ function sineCarrier(atNyquist: boolean): (angle: number) => number {
 	return atNyquist ? Math.cos : Math.sin;
 }
 
-function boundedFrameCount(seconds: number, sampleRate: number): number {
+function boundedFrameCount(seconds: number, sampleRate: number) {
 	const frames = Math.round(seconds * sampleRate);
 	if (!Number.isSafeInteger(frames) || frames <= 0 || frames > 0x7fff_ffff) throw failure(new RangeError('Generator output is too large.'), 'generatorOutputTooLarge');
 	return frames;
 }
 
-function finiteInRange(value: unknown, minimum: number, maximum: number, name: string): number {
+function finiteInRange(value: unknown, minimum: number, maximum: number, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number < minimum || number > maximum) throw failure(new RangeError(`${name} must be between ${minimum} and ${maximum}.`), 'generatorBounds', { field: generatorFieldMessage(name), minimum, maximum });
 	return number;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number <= 0) throw failure(new RangeError(`${name} must be a positive safe integer.`), 'generatorPositive', { field: generatorFieldMessage(name) });
 	return number;
 }
 
-function integerInRange(value: unknown, minimum: number, maximum: number, name: string): number {
+function integerInRange(value: unknown, minimum: number, maximum: number, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < minimum || number > maximum) throw failure(new RangeError(`${name} must be between ${minimum} and ${maximum}.`), 'generatorBounds', { field: generatorFieldMessage(name), minimum, maximum });
 	return number;

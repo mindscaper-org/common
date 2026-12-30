@@ -42,13 +42,13 @@ export function readOmfBento(bytes: Uint8Array): OmfBentoFile {
 	const continuedParts = new Map<Entry, { chunks: Uint8Array[]; length: number }>();
 	let position = start, object = 0, property = 0, type = 0, referenceList: number | undefined;
 	let continued = false;
-	function take(size: number): number {
+	function take(size: number) {
 		if (position + size > end) throw new RangeError('Truncated OMF Bento TOC record.');
 		const offset = position;
 		position += size;
 		return offset;
 	}
-	function segment(value: Uint8Array, next: boolean): void {
+	function segment(value: Uint8Array, next: boolean) {
 		const previous = entries.at(-1);
 		if (continued && previous && previous.object === object && previous.property === property && previous.type === type) {
 			const parts = continuedParts.get(previous) ?? { chunks: [previous.bytes], length: previous.bytes.length };
@@ -60,7 +60,7 @@ export function readOmfBento(bytes: Uint8Array): OmfBentoFile {
 		}
 		continued = next;
 	}
-	function external(offset: number, size: number, next: boolean): void {
+	function external(offset: number, size: number, next: boolean) {
 		const limit = object === 1 && (property === 4 || property === 5) ? bytes.length : MAX_VALUE_BYTES;
 		if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(size) || size > limit || offset + size > bytes.length) throw new RangeError('OMF Bento value is outside the container or exceeds its limit.');
 		segment(bytes.subarray(offset, offset + size), next);
@@ -101,7 +101,7 @@ export function readOmfBento(bytes: Uint8Array): OmfBentoFile {
 	const lookup = (id: number, name: string) => indexed.get(`${id}:${names.get(name) ?? -1}`);
 	const byteOrder = lookup(1, 'OMFI:HEAD:ByteOrder')?.bytes;
 	const dataLittle = byteOrder ? byteOrder[0] === 0x49 && byteOrder[1] === 0x49 : little;
-	const integer = (data: Uint8Array): number => {
+	const integer = (data: Uint8Array) => {
 		if (![1, 2, 4, 8].includes(data.length)) throw new TypeError('Invalid OMF integer width.');
 		const v = dataViewOf(data);
 		const n = data.length === 8 ? Number(v.getBigInt64(0, dataLittle)) : data.length === 4 ? v.getInt32(0, dataLittle) : data.length === 2 ? v.getInt16(0, dataLittle) : data[0] ?? 0;
@@ -150,7 +150,7 @@ export function writeOmfBento(properties: readonly OmfBentoProperty[]): Uint8Arr
 	if (properties.length > MAX_ENTRIES) throw new RangeError('OMF Bento property count exceeds its limit.');
 	const records: Entry[] = [], dictionary = new Map<string, number>();
 	let seed = properties.reduce((next, entry) => Math.max(next, entry.object + 1), 65_536);
-	function nameId(name: string, kind: 23 | 24): number {
+	function nameId(name: string, kind: 23 | 24) {
 		const key = `${kind}:${name}`, known = dictionary.get(key);
 		if (known !== undefined) return known;
 		const id = seed++; dictionary.set(key, id);
@@ -190,7 +190,7 @@ export function writeOmfBento(properties: readonly OmfBentoProperty[]): Uint8Arr
 }
 
 function padded(bytes: Uint8Array): Uint8Array { const result = new Uint8Array(4); result.set(bytes); return result; }
-function decodeText(bytes: Uint8Array): string { return decoder.decode(bytes).replace(/\0.*$/su, ''); }
+function decodeText(bytes: Uint8Array) { return decoder.decode(bytes).replace(/\0.*$/su, ''); }
 function join(chunks: readonly Uint8Array[]): Uint8Array {
 	const result = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
 	let offset = 0;

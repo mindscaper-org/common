@@ -118,6 +118,6 @@ async function unretainedMediaAssets(mediaAssets: IDBObjectStore, roots: IDBObje
 	}
 }
 
-function asRecord(value: unknown): Record<string, unknown> | null {
+function asRecord(value: unknown) {
 	return value && typeof value === 'object' ? value as Record<string, unknown> : null;
 }

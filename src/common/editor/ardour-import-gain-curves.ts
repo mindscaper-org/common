@@ -45,7 +45,7 @@ export function composeArdourGainCurves(factors: readonly ArdourGainFactor[]): r
 	return output;
 }
 
-function evaluate(curve: ArdourGainFactor, frame: number): number {
+function evaluate(curve: ArdourGainFactor, frame: number) {
 	if (!curve.points.length) return curve.gain;
 	let low = 0, high = curve.points.length;
 	while (low < high) { const middle = (low + high) >>> 1; if (curve.points[middle].frame <= frame) low = middle + 1; else high = middle; }

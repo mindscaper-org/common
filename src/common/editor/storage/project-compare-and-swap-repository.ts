@@ -200,7 +200,7 @@ async function publishIndexedDb(
 	revisionRecord: ProjectRevisionRecord,
 	writeFence?: string,
 	audit?: Readonly<ProjectMediaResourceAuditV1>,
-): Promise<boolean> {
+) {
 	return transact(database, ['projects', 'revisions', 'sources', 'mediaAssets', 'settings'], 'readwrite', async ({
 		projects, revisions, sources, mediaAssets, settings,
 	}) => {
@@ -263,10 +263,10 @@ function canonicalProject(value: ProjectDocument): ProjectDocument {
 	return compactProjectSourceMetadata(clone(value));
 }
 
-function sameProject(left: unknown, right: ProjectDocument): boolean {
+function sameProject(left: unknown, right: ProjectDocument) {
 	return Boolean(left) && sameSerializedScapeProjectDocument(left, right);
 }
 
-function revisionNumber(value: unknown): number {
+function revisionNumber(value: unknown) {
 	return isSafeIntegerInRange(value, 0) ? Number(value) : 0;
 }

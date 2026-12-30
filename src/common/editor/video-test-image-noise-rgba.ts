@@ -134,13 +134,13 @@ function dimensions(width: number, height: number): Readonly<{ width: number; he
 	return { width, height };
 }
 
-function mix32(value: number): number {
+function mix32(value: number) {
 	let mixed = value >>> 0;
 	mixed = Math.imul(mixed ^ (mixed >>> 16), 0x7feb352d);
 	mixed = Math.imul(mixed ^ (mixed >>> 15), 0x846ca68b);
 	return (mixed ^ (mixed >>> 16)) >>> 0;
 }
 
-function throwIfAborted(signal: AbortSignal | undefined): void {
+function throwIfAborted(signal: AbortSignal | undefined) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('Video generation aborted.', 'AbortError');
 }

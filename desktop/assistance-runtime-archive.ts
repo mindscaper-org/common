@@ -49,13 +49,13 @@ class ExactStreamReader {
 	}
 }
 
-function headerText(header: Buffer, start: number, length: number): string {
+function headerText(header: Buffer, start: number, length: number) {
 	const field = header.subarray(start, start + length);
 	const end = field.indexOf(0);
 	return field.subarray(0, end < 0 ? field.length : end).toString('utf8');
 }
 
-function octal(header: Buffer, start: number, length: number): number {
+function octal(header: Buffer, start: number, length: number) {
 	const value = headerText(header, start, length).trim();
 	if (!/^[0-7]+$/u.test(value)) throw new Error('The runtime archive has an invalid USTAR number.');
 	const number = Number.parseInt(value, 8);

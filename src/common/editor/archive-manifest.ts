@@ -131,7 +131,7 @@ export async function createArchiveManifestFromStreams(
 	return assembleArchiveManifest(entries, context);
 }
 
-function admitMemberId(value: unknown, seen: Set<string>): string {
+function admitMemberId(value: unknown, seen: Set<string>) {
 	const id = nonEmpty(value, 'member id');
 	if (seen.has(id)) throw new RangeError(`Archive member ${id} is listed twice.`);
 	seen.add(id);
@@ -350,7 +350,7 @@ export async function saveArchiveManifest(
 	return serialized;
 }
 
-function manifestFileName(manifest: ArchiveManifest): string {
+function manifestFileName(manifest: ArchiveManifest) {
 	const title = portableFileStem(manifest.projectTitle, 'project');
 	const stamp = portableFileStem((manifest.generatedAt ?? '').slice(0, 10));
 	return stamp ? `${title}-archive-manifest-${stamp}.json` : `${title}-archive-manifest.json`;
@@ -366,17 +366,17 @@ function mismatch(
 	return Object.freeze({ member, kind, expected, actual, message });
 }
 
-function nonEmpty(value: unknown, label: string): string {
+function nonEmpty(value: unknown, label: string) {
 	const text = String(value ?? '').trim();
 	if (!text) throw new TypeError(`An archive ${label} is required.`);
 	return text;
 }
 
-function nonEmptyOrNull(value: unknown): string | null {
+function nonEmptyOrNull(value: unknown) {
 	return isNonBlankString(value) ? value.trim() : null;
 }
 
-function nonNegativeInteger(value: unknown, label: string): number {
+function nonNegativeInteger(value: unknown, label: string) {
 	const number = Number(value);
 	if (!isSafeIntegerInRange(number, 0)) {
 		throw new RangeError(`${label} must be a non-negative safe integer.`);

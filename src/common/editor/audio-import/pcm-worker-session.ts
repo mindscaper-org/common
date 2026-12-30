@@ -21,9 +21,9 @@ export async function openPcmWorkerSession(
 	const failure = new AbortController();
 	let pending: Readonly<{ resolve: (response: PcmWorkerResponse) => void; reject: (error: unknown) => void }> | null = null;
 	let closed = false, started = false;
-	const abort = (): void => dispose(signal?.reason);
-	const crash = (): void => dispose(new Error('The audio import worker failed.'));
-	const receive = ({ data }: MessageEvent<PcmWorkerResponse>): void => {
+	const abort = () => dispose(signal?.reason);
+	const crash = () => dispose(new Error('The audio import worker failed.'));
+	const receive = ({ data }: MessageEvent<PcmWorkerResponse>) => {
 		if (data?.type === 'error') { dispose(new Error(data.message)); return; }
 		if (!pending) { dispose(new TypeError('The audio import worker replied without a request.')); return; }
 		const request = pending;

@@ -149,7 +149,7 @@ export function createTimelineGridLines(options: TimelineGridLineOptions): reado
 
 type PlaceLine = (x: number, major: boolean) => void;
 
-function placeMinutesAndSeconds(place: PlaceLine, pixelsPerSecond: number, scrollX: number, width: number): void {
+function placeMinutesAndSeconds(place: PlaceLine, pixelsPerSecond: number, scrollX: number, width: number) {
 	const majorInterval = timelineMajorInterval(pixelsPerSecond);
 	const minorInterval = majorInterval / MINOR_TICKS_PER_MAJOR;
 	const startTime = Math.floor(scrollX / pixelsPerSecond / minorInterval) * minorInterval;
@@ -200,7 +200,7 @@ function placeBeatsAndMeasures(
 	}
 }
 
-function rationalValue(value: unknown, fallback: number): number {
+function rationalValue(value: unknown, fallback: number) {
 	const rational = value as Readonly<{ num?: unknown; den?: unknown }> | undefined;
 	const numerator = Number(rational?.num);
 	const denominator = Number(rational?.den);
@@ -209,13 +209,13 @@ function rationalValue(value: unknown, fallback: number): number {
 		: fallback;
 }
 
-function positiveFinite(value: unknown, name: string): number {
+function positiveFinite(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number <= 0) throw new RangeError(`${name} must be positive.`);
 	return number;
 }
 
-function nonNegativeFinite(value: unknown, name: string): number {
+function nonNegativeFinite(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number < 0) throw new RangeError(`${name} must not be negative.`);
 	return number;

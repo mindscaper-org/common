@@ -194,14 +194,14 @@ export function inspectPlanarPcmSinkPacket(input: unknown): AdmittedPlanarPcmPac
 	});
 }
 
-function integerInRange(value: unknown, minimum: number, maximum: number, name: string): number {
+function integerInRange(value: unknown, minimum: number, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
 		throw new RangeError(`${name} must be an integer from ${minimum} through ${maximum}.`);
 	}
 	return value as number;
 }
 
-function checkedProduct(values: readonly number[], name: string): number {
+function checkedProduct(values: readonly number[], name: string) {
 	let product = 1;
 	for (const value of values) {
 		if (product > Math.floor(Number.MAX_SAFE_INTEGER / value)) {

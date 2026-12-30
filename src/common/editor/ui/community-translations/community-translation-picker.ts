@@ -88,7 +88,7 @@ function matchTemplate(template: string, text: string): Readonly<Record<string, 
 	return parameters;
 }
 
-function escapeRegExp(value: string): string {
+function escapeRegExp(value: string) {
 	return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 }
 
@@ -98,7 +98,7 @@ export function retainCommunityTranslationPicker(
 	inspect: (event: MouseEvent) => void,
 	cancel: (event: KeyboardEvent) => void,
 ): () => void {
-	const suppressStart = (event: Event): void => {
+	const suppressStart = (event: Event) => {
 		if (!(event.target instanceof Element) || panel.current?.contains(event.target)) return;
 		event.preventDefault();
 		event.stopImmediatePropagation();

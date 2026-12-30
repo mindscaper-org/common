@@ -142,13 +142,13 @@ function dataProperty(value: object, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = nonNegativeSafeInteger(value, name);
 	if (result === 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function safeSum(left: number, right: number): number {
+function safeSum(left: number, right: number) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) {
 		throw new RangeError('The video keyframe preview clip range exceeds the safe integer domain.');

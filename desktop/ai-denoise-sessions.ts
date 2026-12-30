@@ -93,7 +93,7 @@ export class AiDenoiseSessions {
 					});
 				}
 				const attempt = this.options.spawn(); child = attempt; lastHeartbeat = Date.now();
-				const failedStart = (failure: unknown): void => {
+				const failedStart = (failure: unknown) => {
 					if (closed) return;
 					this.fail(port, failure);
 					close();

@@ -171,7 +171,7 @@ export async function readScapeArchiveEnvelope<Family extends string>(
 	return { entryByName, expandedByteBudget, manifest, projectDocument, projectText };
 }
 
-function assertManifestProjectIdentity<Family extends string>(manifest: ScapeManifest<Family>, projectDocument: unknown, codec: ScapeFamilyCodec<Family>): void {
+function assertManifestProjectIdentity<Family extends string>(manifest: ScapeManifest<Family>, projectDocument: unknown, codec: ScapeFamilyCodec<Family>) {
 	const identity = codec.readIdentity(projectDocument);
 	if (manifest.project.schemaFamily !== identity.schemaFamily
 		|| manifest.project.schemaVersion !== identity.schemaVersion) {
@@ -182,7 +182,7 @@ function assertManifestProjectIdentity<Family extends string>(manifest: ScapeMan
 async function validateEntryLayouts(
 	entries: Iterable<ScapeArchiveEntry>,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	for (const entry of entries) {
 		throwIfScapeAborted(signal);
 		if (typeof entry.getData !== 'function') continue;
@@ -251,13 +251,13 @@ function indexEntries(
 	return entryByName;
 }
 
-function validateEntrySize(value: number, filename: string, label: string): void {
+function validateEntrySize(value: number, filename: string, label: string) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`The Scape entry ${filename} has an invalid ${label} size.`);
 	}
 }
 
-function assertMetadataLimit(entry: ScapeArchiveEntry, label: string, maximumBytes: number): void {
+function assertMetadataLimit(entry: ScapeArchiveEntry, label: string, maximumBytes: number) {
 	if (entry.uncompressedSize > maximumBytes) throw new RangeError(`${label} exceeds the metadata limit.`);
 }
 
@@ -352,7 +352,7 @@ function allowedAssetKinds(additional: readonly string[], familyKinds: readonly 
 	return result;
 }
 
-function validateDescriptor(descriptor: Record<string, unknown>): void {
+function validateDescriptor(descriptor: Record<string, unknown>) {
 	validateScapeEntryName(descriptor.entry);
 	if (!Number.isSafeInteger(descriptor.size) || (descriptor.size as number) < 0) {
 		throw new RangeError('A Scape asset has an invalid size.');
@@ -393,7 +393,7 @@ function claimDescriptor(
 	label: string,
 	entryByName: ReadonlyMap<string, ScapeArchiveEntry>,
 	ownedEntries: Set<string>,
-): void {
+) {
 	if (ownedEntries.has(descriptor.entry)) {
 		throw new Error(`The Scape entry ${descriptor.entry} is owned by more than one descriptor.`);
 	}

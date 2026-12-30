@@ -94,12 +94,12 @@ function request(profile: Profile, value: unknown, fields: readonly string[]) {
 	return input;
 }
 function bounded<Value>(value: Value): Value { checkBytes(JSON.stringify(value)); return value; }
-function checkBytes(value: string): void {
+function checkBytes(value: string) {
 	if (value.length > IMAGE_DEVELOP_LIMITS_V1.maximumBytes || new TextEncoder().encode(value).byteLength > IMAGE_DEVELOP_LIMITS_V1.maximumBytes) {
 		throw new RangeError('Image Develop presets exceed their scalar byte budget.');
 	}
 }
-function assertProfile(profile: unknown, policy: unknown): void {
+function assertProfile(profile: unknown, policy: unknown) {
 	if (profile !== 'legacy2' && profile !== 'current3' && profile !== 'current4') throw new RangeError('Unsupported fixed preset profile.');
 	if (policy !== 'external' && policy !== 'selected' || profile === 'legacy2' && policy !== 'external') throw new RangeError('Unsupported preset reference policy.');
 }

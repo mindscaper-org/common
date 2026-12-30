@@ -115,6 +115,6 @@ function digest(value: unknown): value is string {
 	return typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value);
 }
 
-function nullablePositiveInteger(value: unknown): boolean {
+function nullablePositiveInteger(value: unknown) {
 	return value === null || (Number.isSafeInteger(value) && Number(value) > 0);
 }

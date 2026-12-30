@@ -243,18 +243,18 @@ export function framescaperImageSequenceCompanionAudioFileNameV15(
 function assertMuxContainer(
 	codec: UnifiedExactRenderCaptionDeliveryV15['mux'] extends infer _Mux ? 'mov_text' | 'webvtt' : never,
 	container: DeliveryContext['container'],
-): void {
+) {
 	if ((codec === 'mov_text' && (container === 'mov' || container === 'mp4'))
 		|| (codec === 'webvtt' && container === 'webm')) return;
 	throw new RangeError(`Caption codec ${codec} cannot be muxed into ${container}.`);
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-function sha256(value: unknown, name: string): string {
+function sha256(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} must be lowercase SHA-256.`);
 	return value;
 }

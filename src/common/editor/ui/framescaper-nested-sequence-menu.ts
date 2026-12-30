@@ -250,7 +250,7 @@ function sharedSequence(value: DataRecord): SharedSequence | null {
 		? { ...value, id, name, rate: frameRate, startTimecode, dropFrame: value.dropFrame } : null;
 }
 
-function parseFrame(value: string, minimum: number): number | null {
+function parseFrame(value: string, minimum: number) {
 	return /^\d{1,16}$/u.test(value.trim()) ? safeInteger(Number(value), minimum) : null;
 }
 
@@ -279,7 +279,7 @@ function timecode(value: unknown): Readonly<{
 		: { negative: candidate.negative, hours, minutes, seconds, frames };
 }
 
-function emptyArray(value: unknown): boolean {
+function emptyArray(value: unknown) {
 	return Array.isArray(value) && value.length === 0;
 }
 
@@ -287,7 +287,7 @@ function string(value: unknown): string | null {
 	return isNonEmptyString(value) ? value : null;
 }
 
-function safeInteger(value: unknown, minimum: number): number | null {
+function safeInteger(value: unknown, minimum: number) {
 	return Number.isSafeInteger(value) && Number(value) >= minimum ? Number(value) : null;
 }
 

@@ -147,7 +147,7 @@ function assertRangeRequest(
 	frameStart: number,
 	frameCount: number,
 	signal?: AbortSignal,
-): void {
+) {
 	if (!source || typeof source !== 'object' || typeof source.readSamples !== 'function'
 		|| !Number.isSafeInteger(source.sampleCount) || source.sampleCount <= HALF_FFT) {
 		throw new RangeError('Beat This preprocessing requires one exact ranged PCM source.');
@@ -170,7 +170,7 @@ function fillWindowedFrame(
 	readStart: number,
 	frame: number,
 	totalSamples: number,
-): void {
+) {
 	const center = frame * ASSISTANCE_BEAT_THIS_HOP_SAMPLES;
 	for (let index = 0; index < ASSISTANCE_BEAT_THIS_FFT_SIZE; index += 1) {
 		const sourceIndex = reflectedIndex(center + index - HALF_FFT, totalSamples);
@@ -180,7 +180,7 @@ function fillWindowedFrame(
 }
 
 /** torch.stft(center=true, pad_mode="reflect") for the single required pad. */
-function reflectedIndex(index: number, length: number): number {
+function reflectedIndex(index: number, length: number) {
 	if (index < 0) return -index;
 	if (index >= length) return 2 * length - 2 - index;
 	return index;
@@ -260,19 +260,19 @@ function slaneyMelFilterBank(): Float32Array {
 	return result;
 }
 
-function hzToSlaneyMel(hz: number): number {
+function hzToSlaneyMel(hz: number) {
 	const linearSpacing = 200 / 3;
 	if (hz < 1_000) return hz / linearSpacing;
 	return 15 + Math.log(hz / 1_000) / (Math.log(6.4) / 27);
 }
 
-function slaneyMelToHz(mel: number): number {
+function slaneyMelToHz(mel: number) {
 	const linearSpacing = 200 / 3;
 	if (mel < 15) return mel * linearSpacing;
 	return 1_000 * Math.exp((Math.log(6.4) / 27) * (mel - 15));
 }
 
-async function yieldForCancellation(signal?: AbortSignal): Promise<void> {
+async function yieldForCancellation(signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	await new Promise<void>((resolve) => setTimeout(resolve, 0));
 	signal?.throwIfAborted();

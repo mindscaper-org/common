@@ -235,10 +235,10 @@ export class ImageRepairSpotsAuthoringKernelV1<Original> {
 		return work;
 	}
 }
-function normalizedSpot(value: unknown): Readonly<ImageDevelopRepairSpotV1> {
+function normalizedSpot(value: unknown) {
 	return normalizeImageDevelopRepairSpotsV1({ schemaVersion: 1, spots: [value] }).spots[0];
 }
-function stableId(value: unknown): string {
+function stableId(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Repair authoring requires a stable Photo/spot ID.'); return value;
 }
 export function captureImageRepairSpotsSignalV1(value: unknown): AbortSignal | undefined {

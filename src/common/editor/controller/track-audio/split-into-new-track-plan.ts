@@ -112,7 +112,7 @@ interface PlannedClip {
 }
 
 /** A clip an audio edit may lift onto another track on its own. */
-function liftable(clip: RuntimeValue, track: RuntimeValue): boolean {
+function liftable(clip: RuntimeValue, track: RuntimeValue) {
 	return Boolean(clip) && clip.kind !== 'video' && !clip.avLinkId && track?.type === 'audio';
 }
 

@@ -40,9 +40,9 @@ export default function DialogueAlignmentDialog({ controller, snapshot, copy, on
 		// Acceptance publishes its own revision before its promise settles.
 		if (stale && pendingKind.current !== 'apply') { pending.current?.abort(); setReview(null); void actions.discard().catch(() => undefined); }
 	}, [actions, stale, busy]);
-	const close = (): void => { pending.current?.abort(); onClose(); };
-	const reset = (): void => { setReview(null); setError(''); void actions.discard().catch(() => undefined); };
-	const stopPreview = (): void => {
+	const close = () => { pending.current?.abort(); onClose(); };
+	const reset = () => { setReview(null); setError(''); void actions.discard().catch(() => undefined); };
+	const stopPreview = () => {
 		if (pendingKind.current === 'preview') pending.current?.abort();
 		void actions.stopPreview().catch((cause: unknown) => { if (mounted.current) setError(feedbackFailure(cause)); });
 	};

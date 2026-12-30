@@ -93,6 +93,6 @@ async function decodeWithDeadline(decode: NativeDecoder, encoded: ArrayBuffer, s
 	} finally { clearTimeout(timer); }
 }
 
-function timeoutError(): DOMException {
+function timeoutError() {
 	return new DOMException('Native audio decoding timed out.', 'TimeoutError');
 }

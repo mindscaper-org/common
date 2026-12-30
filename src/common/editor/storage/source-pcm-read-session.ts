@@ -83,7 +83,7 @@ export function createSourcePcmReadSession(
 	const closedError = new Error('The source PCM read session was released.');
 	closedError.name = SOURCE_PCM_READ_SESSION_RELEASED_ERROR_NAME;
 	const lifetime = new AbortController();
-	const release = (): Promise<void> => {
+	const release = () => {
 		closed = true;
 		if (!lifetime.signal.aborted) lifetime.abort(closedError);
 		releasePromise ??= Promise.all(queues)
@@ -182,7 +182,7 @@ export function combineSourceReadAbortSignals(
 async function releaseSession(
 	release: () => Promise<void>,
 	primaryFailure: unknown,
-): Promise<void> {
+) {
 	try {
 		await release();
 	} catch (cleanupError) {
@@ -197,14 +197,14 @@ async function releaseSession(
 	}
 }
 
-function isRequestCancellation(error: unknown, signal?: AbortSignal): boolean {
+function isRequestCancellation(error: unknown, signal?: AbortSignal) {
 	return Boolean(signal?.aborted && (
 		error === signal.reason
 		|| isAbortError(error)
 	));
 }
 
-function isAbortError(error: unknown): boolean {
+function isAbortError(error: unknown) {
 	return isObjectValue(error)
 		&& 'name' in error
 		&& error.name === 'AbortError';

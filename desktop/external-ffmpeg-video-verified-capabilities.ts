@@ -142,7 +142,7 @@ export function createExternalFfmpegVideoBeginGate<Owner extends object>(options
 	const states = new WeakMap<object, {
 		owner: Owner; active: boolean; completion: Promise<void>; settle(): void;
 	}>();
-	const cancel = (token: object): Promise<void> => {
+	const cancel = (token: object) => {
 		const state = states.get(token)!; state.active = false;
 		if (owners.get(state.owner) === token) owners.delete(state.owner);
 		return state.completion;
@@ -187,14 +187,14 @@ export function createExternalFfmpegVideoBeginGate<Owner extends object>(options
 function unavailable(
 	format: DesktopVideoCodecFormat,
 	capabilities: DesktopExternalFfmpegVideoCapabilities,
-): ExternalFfmpegVideoCapabilityError {
+) {
 	return new ExternalFfmpegVideoCapabilityError(
 		'capability-unavailable',
 		capabilities.formats[format].reason ?? 'Desktop video export is unavailable.',
 	);
 }
 
-function assertOpen(disposal: Promise<void> | null): void {
+function assertOpen(disposal: Promise<void> | null) {
 	if (disposal) throw new ExternalFfmpegVideoCapabilityError(
 		'disposed', 'The external FFmpeg video verification service is disposed.',
 	);

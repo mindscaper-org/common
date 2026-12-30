@@ -29,7 +29,6 @@ import type {
 import type {
 	DesktopCodecOperation,
 	DesktopCodecPreflightResult,
-	DesktopCodecProvider,
 } from '../src/common/editor/desktop-codec-coordinator.ts';
 import type { DesktopCodecTarget } from '../src/common/editor/desktop-codec-provider-catalog.ts';
 import { DESKTOP_BUNDLED_WAVPACK_COMPRESSION_LEVEL } from '../src/common/editor/desktop-wavpack-codec-profile.ts';
@@ -343,7 +342,7 @@ function invokeCodec(
 	}
 }
 
-function allocate(runtime: ReviewedWavPackRuntime, byteLength: number): number {
+function allocate(runtime: ReviewedWavPackRuntime, byteLength: number) {
 	const pointer = runtime.exports.scwp_allocate(byteLength);
 	if (!Number.isSafeInteger(pointer) || pointer <= 0 || pointer + byteLength > runtime.memory.buffer.byteLength) {
 		if (Number.isSafeInteger(pointer) && pointer > 0) runtime.exports.scwp_free(pointer);
@@ -352,7 +351,7 @@ function allocate(runtime: ReviewedWavPackRuntime, byteLength: number): number {
 	return pointer;
 }
 
-function bundledProvider(target: DesktopCodecTarget): DesktopCodecProvider {
+function bundledProvider(target: DesktopCodecTarget) {
 	return createBundledAudioCodecProvider('wavpack', target, {
 		matches: supportedOperation,
 		unsupportedReason: 'The bundled WavPack payload supports only bounded float32 WavPack audio.',
@@ -360,7 +359,7 @@ function bundledProvider(target: DesktopCodecTarget): DesktopCodecProvider {
 	});
 }
 
-function supportedOperation(operation: DesktopCodecOperation): boolean {
+function supportedOperation(operation: DesktopCodecOperation) {
 	const resolvedGeometry = Number.isSafeInteger(operation.sampleRate) && operation.sampleRate! >= 8_000
 		&& operation.sampleRate! <= MAXIMUM_SAMPLE_RATE
 		&& Number.isSafeInteger(operation.channelCount) && operation.channelCount! >= 1
@@ -375,7 +374,7 @@ function supportedOperation(operation: DesktopCodecOperation): boolean {
 		&& geometrySupported;
 }
 
-function verifyCanary(codec: WavPackCodec): void {
+function verifyCanary(codec: WavPackCodec) {
 	const frames = 64;
 	const source = new Uint8Array(frames * 2 * Float32Array.BYTES_PER_ELEMENT);
 	const encoded = codec.encode(source, {

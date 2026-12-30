@@ -75,7 +75,7 @@ export function createPhaseWindowEstimator(frames: number, maximumLag: number) {
 
 	};
 
-	function correlation(lag: number): number {
+	function correlation(lag: number) {
 		const a = lag < 0 ? lp[frames] - lp[-lag] : lp[frames - lag];
 		const b = lag < 0 ? rp[frames + lag] : rp[frames] - rp[lag];
 		const index = lag <= 0 ? -lag : size - lag;
@@ -84,7 +84,7 @@ export function createPhaseWindowEstimator(frames: number, maximumLag: number) {
 
 	// Sinc interpolation resolves sub-sample offsets without the wideband
 	// bias of a three-point parabolic fit.
-	function interpolate(position: number): number {
+	function interpolate(position: number) {
 		let sum = 0, weights = 0;
 		for (let tap = Math.max(1 - halfWindow, Math.ceil(position) - 16), end = Math.min(halfWindow - 1, Math.floor(position) + 16); tap <= end; tap++) {
 			const distance = position - tap;

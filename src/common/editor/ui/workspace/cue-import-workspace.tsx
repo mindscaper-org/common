@@ -31,7 +31,7 @@ export interface CueImportDialogRuntime {
 	readonly settle: (destination: CueImportDestination | null) => void;
 }
 
-const readUnboundProjectIdentity = (): undefined => undefined;
+const readUnboundProjectIdentity = () => undefined;
 
 export function useCueImportWorkspace(controller: CueImportController, readProjectIdentity: () => unknown = readUnboundProjectIdentity) {
 	const projectIdentity = readProjectIdentity();

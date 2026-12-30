@@ -31,7 +31,7 @@ export function createNativeProjectOwnership(runtime: NativeProjectServiceRuntim
 	let saveRevision: unknown;
 	let disposed = false;
 
-	function assertNotDisposed(): void {
+	function assertNotDisposed() {
 		if (disposed) throw new EditorDisposedError();
 	}
 
@@ -76,29 +76,29 @@ export function createNativeProjectOwnership(runtime: NativeProjectServiceRuntim
 		};
 	}
 
-	function assertOwnership(task: EditorTaskScope, token: EditorProjectToken): void {
+	function assertOwnership(task: EditorTaskScope, token: EditorProjectToken) {
 		task.assertCurrent();
 		runtime.projectGeneration.assertCurrent(token);
 	}
 
-	function ownershipIsCurrent(task: EditorTaskScope, token: EditorProjectToken): boolean {
+	function ownershipIsCurrent(task: EditorTaskScope, token: EditorProjectToken) {
 		return isCurrentAssertion(() => assertOwnership(task, token));
 	}
 
-	function beginImport(task: EditorTaskScope): void {
+	function beginImport(task: EditorTaskScope) {
 		importOwner = task;
 		importBusy = claimImportBusyState(runtime.state);
 		runtime.publishDocumentSnapshot();
 	}
 
-	function finishImport(task: EditorTaskScope): void {
+	function finishImport(task: EditorTaskScope) {
 		if (importOwner !== task) return;
 		importOwner = null;
 		if (importBusy?.finish()) runtime.publishDocumentSnapshot();
 		importBusy = null;
 	}
 
-	function beginSave(task: EditorTaskScope, token: EditorProjectToken, snapshot: NativeProjectDocument = requireProject()): void {
+	function beginSave(task: EditorTaskScope, token: EditorProjectToken, snapshot: NativeProjectDocument = requireProject()) {
 		assertOwnership(task, token);
 		saveOwner = task;
 		saveRevision = snapshot.revision;
@@ -129,7 +129,7 @@ export function createNativeProjectOwnership(runtime: NativeProjectServiceRuntim
 		return true;
 	}
 
-	function failSave(task: EditorTaskScope, token: EditorProjectToken, state: 'saved' | 'dirty' = 'dirty'): void {
+	function failSave(task: EditorTaskScope, token: EditorProjectToken, state: 'saved' | 'dirty' = 'dirty') {
 		if (saveOwner !== task) return;
 		saveOwner = null;
 		try {

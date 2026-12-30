@@ -321,7 +321,7 @@ export function resolveInitialFocus(
 	}
 }
 
-function isAvailableFocusTarget(element: HTMLElement): boolean {
+function isAvailableFocusTarget(element: HTMLElement) {
 	return element.matches(FOCUSABLE_SELECTOR)
 		&& !element.matches(':disabled')
 		&& !element.closest('[hidden], [aria-hidden="true"], [inert], fieldset[disabled]');

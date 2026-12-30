@@ -146,13 +146,13 @@ function reportLosses(
 	});
 }
 
-function clearNormalizedAnnotations(project: DataRecord): void {
+function clearNormalizedAnnotations(project: DataRecord) {
 	project.timelineAnnotations = [];
 	const selection = recordOrNull(project.selection);
 	if (selection) selection.annotationIds = [];
 }
 
-function uniqueTrackId(used: Set<string>, base: string): string {
+function uniqueTrackId(used: Set<string>, base: string) {
 	let id = base;
 	let suffix = 1;
 	while (used.has(id)) id = `${base}-${++suffix}`;
@@ -160,7 +160,7 @@ function uniqueTrackId(used: Set<string>, base: string): string {
 	return id;
 }
 
-function addItem(report: DataRecord, item: DataRecord): void {
+function addItem(report: DataRecord, item: DataRecord) {
 	addAup4CompatibilityItem(report, item);
 }
 
@@ -174,11 +174,11 @@ function recordArray(value: unknown, name: string): DataRecord[] {
 	});
 }
 
-function recordOrNull(value: unknown): DataRecord | null {
+function recordOrNull(value: unknown) {
 	return isNonArrayObject(value) ? value as DataRecord : null;
 }
 
-function stringArray(value: unknown): string[] {
+function stringArray(value: unknown) {
 	return Array.isArray(value) ? value.map(String) : [];
 }
 

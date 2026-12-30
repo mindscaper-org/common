@@ -61,7 +61,7 @@ export function createProjectFeatureCompatibilityService(
 
 	function evaluateMaintainedProject(
 		candidate: ProjectWithFeatureRequirements,
-	): ProjectFeatureRequirementsReport {
+	) {
 		return evaluateProjectFeatureRequirements(
 			candidate.featureRequirements as ProjectFeatureRequirementsManifest,
 			{

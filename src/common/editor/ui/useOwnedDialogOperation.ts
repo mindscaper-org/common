@@ -51,7 +51,7 @@ export function useOwnedDialogOperation(options: Readonly<{
 		return () => { activeOperationRef.current = null; };
 	}, [options.owner]);
 
-	const reset = (): void => {
+	const reset = () => {
 		activeOperationRef.current = null;
 		setPending(null);
 	};
@@ -66,7 +66,7 @@ export function useOwnedDialogOperation(options: Readonly<{
 			|| activeOperationRef.current !== null) return;
 		const owner = options.owner;
 		const ownership = Object.freeze({ owner });
-		const ownsOperation = (): boolean => activeOperationRef.current === ownership
+		const ownsOperation = () => activeOperationRef.current === ownership
 			&& Object.is(currentOwnerRef.current, owner);
 		activeOperationRef.current = ownership;
 		setPending(name);

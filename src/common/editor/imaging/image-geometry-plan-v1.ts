@@ -93,4 +93,4 @@ function rotation(degrees: number): { cosine: number; sine: number } {
 	if (turn === 270) return { cosine: 0, sine: -1 };
 	return { cosine: Math.cos(turn * Math.PI / 180), sine: Math.sin(turn * Math.PI / 180) };
 }
-function canonical(value: number): number { return value === 0 ? 0 : value; }
+function canonical(value: number) { return value === 0 ? 0 : value; }

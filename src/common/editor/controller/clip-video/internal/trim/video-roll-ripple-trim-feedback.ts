@@ -22,7 +22,7 @@ export interface VideoRollRippleTrimFeedbackDependencies {
 export function createVideoRollRippleTrimResultReporter(
 	dependencies: VideoRollRippleTrimFeedbackDependencies,
 ): VideoRollRippleTrimResultReporter {
-	return (plan): void => {
+	return (plan) => {
 		if (plan.kind === 'noop') {
 			setLocalizedStatus(dependencies.setStatus, dependencies.copy, "noTrimAvailable", undefined, 'info');
 			return;
@@ -38,6 +38,6 @@ export function createVideoRollRippleTrimResultReporter(
 	};
 }
 
-function signedFrames(value: number): string {
+function signedFrames(value: number) {
 	return value > 0 ? `+${value}` : String(value);
 }

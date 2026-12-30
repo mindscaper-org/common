@@ -249,7 +249,7 @@ function uniqueChapterName(name: string, index: number, used: Set<string>): stri
 	return candidate;
 }
 
-function nonNegativeFrame(value: unknown, name: string): number {
+function nonNegativeFrame(value: unknown, name: string) {
 	const frame = Number(value);
 	if (!isSafeIntegerInRange(frame, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);

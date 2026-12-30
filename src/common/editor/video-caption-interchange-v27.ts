@@ -134,7 +134,7 @@ function reportUnreferencedDefinitions(
 	track: VideoCaptionTrackV1,
 	format: 'srt' | 'webvtt',
 	losses: VideoCaptionInterchangeLossV1[],
-): void {
+) {
 	const styleIds = new Set(track.cues.map((cue) => cue.styleId));
 	const regionIds = new Set(track.cues.map((cue) => cue.regionId));
 	const speakerIds = new Set(track.cues.map((cue) => cue.speakerId));
@@ -306,7 +306,7 @@ function exportWebVttCue(
 	return `${identifier}\n${timing}\n${body}`;
 }
 
-function wrapCaptionEmphasis(body: string, style: VideoCaptionStyleV1): string {
+function wrapCaptionEmphasis(body: string, style: VideoCaptionStyleV1) {
 	if (style.textDecoration === 'underline') body = `<u>${body}</u>`;
 	if (style.fontStyle === 'italic') body = `<i>${body}</i>`;
 	if (style.fontWeight === 'bold') body = `<b>${body}</b>`;
@@ -419,7 +419,7 @@ function textStyleId(
 	return id;
 }
 
-function textSpeakerId(name: string, state: TextImportState): string {
+function textSpeakerId(name: string, state: TextImportState) {
 	const existing = state.speakerIds.get(name);
 	if (existing) return existing;
 	const id = `speaker-${state.speakers.length + 1}`;
@@ -473,21 +473,21 @@ function webVttBlocks(lines: readonly string[], firstLine: number): string[] {
 	return blocks;
 }
 
-function beginsWebVttCue(lines: readonly string[], index: number): boolean {
+function beginsWebVttCue(lines: readonly string[], index: number) {
 	const line = lines[index] ?? '';
 	return VTT_TIMING.test(line) || (line.trim() !== '' && VTT_TIMING.test(lines[index + 1] ?? ''));
 }
 
-function assertCueCount(count: number, limits: Readonly<VideoCaptionInterchangeLimitsV1>): void {
+function assertCueCount(count: number, limits: Readonly<VideoCaptionInterchangeLimitsV1>) {
 	if (count > limits.maximumCues) throw interchangeError('Caption sidecar exceeds its cue-count limit.', 'CUE_LIMIT', { maximum: limits.maximumCues, observed: count });
 }
 
-function clockParts(match: RegExpMatchArray, offset: number): bigint {
+function clockParts(match: RegExpMatchArray, offset: number) {
 	return ((BigInt(match[offset] ?? 0) * 60n + BigInt(match[offset + 1] ?? 0)) * 60n
 		+ BigInt(match[offset + 2] ?? 0)) * 1_000n + BigInt(match[offset + 3] ?? 0);
 }
 
-function vttClockParts(match: RegExpMatchArray, offset: number): bigint {
+function vttClockParts(match: RegExpMatchArray, offset: number) {
 	return ((BigInt(match[offset] || 0) * 60n + BigInt(match[offset + 1] ?? 0)) * 60n
 		+ BigInt(match[offset + 2] ?? 0)) * 1_000n + BigInt(match[offset + 3] ?? 0);
 }
@@ -503,14 +503,14 @@ function formatMilliseconds(value: number, format: 'srt' | 'webvtt'): string {
 	return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}${separator}${String(milliseconds).padStart(3, '0')}`;
 }
 
-function timingLoss(id: string, field: 'startFrame' | 'endFrame', milliseconds: bigint, frame: number): VideoCaptionInterchangeLossV1 {
+function timingLoss(id: string, field: 'startFrame' | 'endFrame', milliseconds: bigint, frame: number) {
 	return captionLoss('timing-quantized', `cues.${id}.${field}`, 'The sidecar millisecond is not an exact sample-frame boundary.', { milliseconds: milliseconds.toString(), frame });
 }
 
-function exportTimingLoss(cue: VideoCaptionCueV1, field: 'startFrame' | 'endFrame', milliseconds: number): VideoCaptionInterchangeLossV1 {
+function exportTimingLoss(cue: VideoCaptionCueV1, field: 'startFrame' | 'endFrame', milliseconds: number) {
 	return captionLoss('timing-quantized', `cues.${cue.id}.${field}`, 'The sample frame is not exactly representable by the sidecar millisecond clock.', { frame: cue[field], milliseconds });
 }
 
-function escapePassiveText(value: string): string {
+function escapePassiveText(value: string) {
 	return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }

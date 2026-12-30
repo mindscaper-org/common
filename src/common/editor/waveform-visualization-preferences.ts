@@ -62,7 +62,7 @@ export function normalizeWaveformVisualizationPreferences(
 	return Object.freeze({ lowMidCrossoverHz, midHighCrossoverHz });
 }
 
-function crossoverFrequency(value: unknown, name: string): number {
+function crossoverFrequency(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value)
 		|| value < WAVEFORM_VISUALIZATION_MINIMUM_CROSSOVER_HZ
 		|| value > WAVEFORM_VISUALIZATION_MAXIMUM_CROSSOVER_HZ) {

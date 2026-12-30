@@ -197,7 +197,7 @@ function isWhitespace(code: number): boolean {
 	return code === 0x20 || code === 0x09 || code === 0x0a || code === 0x0d;
 }
 
-function isPrimitiveStart(code: number): boolean {
+function isPrimitiveStart(code: number) {
 	return code === 0x2d || (code >= 0x30 && code <= 0x39)
 		|| code === 0x74 || code === 0x66 || code === 0x6e;
 }

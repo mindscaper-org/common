@@ -144,7 +144,7 @@ function setLegacyTempo(
 	syncLegacyTempo(project, tempoMap, signatureMap);
 }
 
-function setTempoMapMode(project: DataRecord, mode: TempoMapMode, reconcile: ReconcileTempoCommand): void {
+function setTempoMapMode(project: DataRecord, mode: TempoMapMode, reconcile: ReconcileTempoCommand) {
 	if (mode !== 'musical' && mode !== 'sampleLocked') throw new RangeError('tempoMap.mode is unsupported.');
 	const tempoMap = requireTempoMap(project);
 	if (tempoMap.mode === mode) return;
@@ -267,7 +267,7 @@ function updateSignatureEvent(project: DataRecord, eventId: string, value: Signa
 	syncLegacyTempo(project, requireTempoMap(project), signatureMap);
 }
 
-function removeSignatureEvent(project: DataRecord, eventId: string, eventIds: DraftEventIds): void {
+function removeSignatureEvent(project: DataRecord, eventId: string, eventIds: DraftEventIds) {
 	const signatureMap = requireSignatureMap(project);
 	const index = requireEventIndex(signatureMap.events, eventId, 'signature');
 	if (index === 0) throw new RangeError('The signature event at bar zero cannot be removed.');
@@ -280,7 +280,7 @@ function syncLegacyTempo(
 	project: DataRecord,
 	tempoMap: TempoMapRecord,
 	signatureMap: SignatureMapRecord,
-): void {
+) {
 	const tempoRoot = tempoMap.events[0];
 	const signatureRoot = signatureMap.events[0];
 	project.tempo = {
@@ -312,7 +312,7 @@ function requireSignatureMap(project: DataRecord): SignatureMapRecord {
 	return map as SignatureMapRecord;
 }
 
-function hasAuthoritativeMaps(project: DataRecord): boolean {
+function hasAuthoritativeMaps(project: DataRecord) {
 	return isRecord(project.tempoMap) && Array.isArray(project.tempoMap.events)
 		&& isRecord(project.signatureMap) && Array.isArray(project.signatureMap.events);
 }
@@ -341,7 +341,7 @@ function signatureEvent(value: DataRecord): SignatureEventRecord {
 	return { id, bar, numerator, denominator };
 }
 
-function validateSignatureValues(numerator: number, denominator: number, name: string): void {
+function validateSignatureValues(numerator: number, denominator: number, name: string) {
 	if (!isSafeIntegerInRange(numerator, 1, 1_000)) {
 		throw new RangeError(`${name}.numerator must be between 1 and 1000.`);
 	}
@@ -350,7 +350,7 @@ function validateSignatureValues(numerator: number, denominator: number, name: s
 	}
 }
 
-function tempoBeat(value: unknown, name: string): Rational {
+function tempoBeat(value: unknown, name: string) {
 	return exactRational(value, name, false, Number.MAX_SAFE_INTEGER);
 }
 
@@ -422,20 +422,20 @@ function placeOrderedEvent<Event>(
 	return start;
 }
 
-function requireEventIndex(events: readonly DataRecord[], id: string, name: string): number {
+function requireEventIndex(events: readonly DataRecord[], id: string, name: string) {
 	if (events.at(-1)?.id === id) return events.length - 1;
 	const index = events.findIndex((event) => event.id === id);
 	if (index < 0) throw new ReferenceError(`Unknown ${name} event: ${id}.`);
 	return index;
 }
 
-function assertRootBeat(events: readonly TempoEventRecord[]): void {
+function assertRootBeat(events: readonly TempoEventRecord[]) {
 	if (compareRationals(events[0].beat, 0) !== 0) {
 		throw new RangeError('The first tempo event must remain at beat zero.');
 	}
 }
 
-function assertRootBar(events: readonly SignatureEventRecord[]): void {
+function assertRootBar(events: readonly SignatureEventRecord[]) {
 	if (events[0].bar !== 0) throw new RangeError('The first signature event must remain at bar zero.');
 }
 
@@ -443,39 +443,39 @@ function compareTempoBeats(left: TempoEventRecord, right: TempoEventRecord): num
 	return compareRationals(left.beat, right.beat);
 }
 
-function compareTempoSamples(left: TempoEventRecord, right: TempoEventRecord): number {
+function compareTempoSamples(left: TempoEventRecord, right: TempoEventRecord) {
 	return Number(left.samplePosition) - Number(right.samplePosition);
 }
 
-function compareSignatureBars(left: SignatureEventRecord, right: SignatureEventRecord): number {
+function compareSignatureBars(left: SignatureEventRecord, right: SignatureEventRecord) {
 	return left.bar - right.bar;
 }
 
-function projectSampleRate(project: DataRecord): number {
+function projectSampleRate(project: DataRecord) {
 	if (!Number.isSafeInteger(project.sampleRate) || Number(project.sampleRate) <= 0) {
 		throw new RangeError('project.sampleRate must be a positive safe integer.');
 	}
 	return Number(project.sampleRate);
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 
-function isPowerOfTwo(value: number): boolean {
+function isPowerOfTwo(value: number) {
 	if (!isSafeIntegerInRange(value, 1)) return false;
 	const integer = BigInt(value);
 	return (integer & (integer - 1n)) === 0n;
 }
 
-function assertOnlyKeys(value: DataRecord, allowed: readonly string[], name: string): void {
+function assertOnlyKeys(value: DataRecord, allowed: readonly string[], name: string) {
 	const allowedSet = new Set(allowed);
 	const unsupported = Object.keys(value).find((key) => !allowedSet.has(key));
 	if (unsupported) throw new RangeError(`${name} has unsupported field ${unsupported}.`);
 }
 
-function assertNonEmpty(value: DataRecord, name: string): void {
+function assertNonEmpty(value: DataRecord, name: string) {
 	if (!Object.keys(value).length) throw new TypeError(`${name} cannot be empty.`);
 }
 
@@ -484,6 +484,6 @@ function commandRecord(value: unknown, name: string): DataRecord {
 	return value;
 }
 
-function record(project: EditorCommandProject): DataRecord {
+function record(project: EditorCommandProject) {
 	return project as DataRecord;
 }

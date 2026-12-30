@@ -309,11 +309,11 @@ function finitePlane(value: unknown, length: number, label: string): Float32Arra
 	return value;
 }
 
-function version(value: unknown, label: string): void {
+function version(value: unknown, label: string) {
 	if (value !== 1) throw new TypeError(`The ${label} schema version is unsupported.`);
 }
 
-function rate(value: unknown): void {
+function rate(value: unknown) {
 	if (value !== ASSISTANCE_TIGER_DNR_SAMPLE_RATE) {
 		throw new RangeError('TIGER-DnR audio must be exactly 44100 Hz.');
 	}
@@ -327,7 +327,7 @@ function boundedArray(value: unknown, minimum: number, maximum: number, label: s
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}

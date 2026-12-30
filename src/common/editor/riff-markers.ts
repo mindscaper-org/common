@@ -186,21 +186,21 @@ function concat(...parts: readonly Uint8Array[]): Uint8Array {
 	return result;
 }
 
-function text(value: string, name: string): string {
+function text(value: string, name: string) {
 	if (typeof value !== 'string') throw new TypeError(`${name} must be a string.`);
 	if (value.includes('\0')) throw new RangeError(`${name} cannot contain NUL characters.`);
 	return value;
 }
 
-function uint32(value: number, name: string): number {
+function uint32(value: number, name: string) {
 	if (!Number.isInteger(value) || value < 0 || value > UINT32_MAX) throw new RangeError(`${name} must be an unsigned 32-bit integer.`);
 	return value;
 }
 
-function writeAscii(bytes: Uint8Array, offset: number, value: string): void {
+function writeAscii(bytes: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) bytes[offset + index] = value.charCodeAt(index);
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + length));
 }

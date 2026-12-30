@@ -34,6 +34,6 @@ export function decodeCaptionXmlFile(bytes: ArrayBuffer): string {
 	return decoder.decode(bytes);
 }
 
-function declaredEncoding(declaration: string): string | undefined {
+function declaredEncoding(declaration: string) {
 	return declaration.match(/\bencoding[ \t\r\n]*=[ \t\r\n]*(["'])([A-Za-z][A-Za-z0-9._-]*)\1/u)?.[2];
 }

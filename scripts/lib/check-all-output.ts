@@ -33,7 +33,7 @@ export function createCheckOutputReader(onProgress: (event: CheckProgress) => vo
 	const decoder = new StringDecoder('utf8');
 	let pending = '';
 	let oversized = false;
-	const line = (): void => {
+	const line = () => {
 		if (!oversized) {
 			let event: unknown;
 			if (pending.startsWith(PREFIX)) {
@@ -45,7 +45,7 @@ export function createCheckOutputReader(onProgress: (event: CheckProgress) => vo
 		pending = '';
 		oversized = false;
 	};
-	const consume = (text: string): void => {
+	const consume = (text: string) => {
 		for (const part of text.split(/(?<=\n)/u)) {
 			if (!oversized) {
 				if (pending.length + part.length > MAX_LINE) oversized = true;
@@ -135,6 +135,6 @@ export class CheckAllDisplay {
 	}
 }
 
-function clean(text: string): string {
+function clean(text: string) {
 	return stripVTControlCharacters(text).replace(/[\r\n\t]/gu, ' ');
 }

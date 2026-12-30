@@ -296,7 +296,7 @@ function assertClosedAnnotation(
 	kind: TimelineAnnotationV11['kind'],
 	anchor: TimelineAnnotationV11['anchor'],
 	name: string,
-): void {
+) {
 	const allowed = kind === 'marker'
 		? anchor === 'sample' ? SAMPLE_MARKER_KEYS : MUSICAL_MARKER_KEYS
 		: anchor === 'sample' ? SAMPLE_REGION_KEYS : MUSICAL_REGION_KEYS;
@@ -346,11 +346,11 @@ function annotationColor(value: unknown, name: string): TimelineAnnotationColor 
 	return value as TimelineAnnotationColor;
 }
 
-function annotationId(value: unknown, name: string): string {
+function annotationId(value: unknown, name: string) {
 	return canonicalString(value, name, AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumIdCodeUnits, false);
 }
 
-function annotationName(value: unknown, name: string): string {
+function annotationName(value: unknown, name: string) {
 	return canonicalString(value, name, AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumNameCodeUnits, true, INVALID_ANNOTATION_NAME_TEXT);
 }
 
@@ -361,7 +361,7 @@ export function isTimelineAnnotationNameValid(value: string): boolean {
 	} catch { return false; }
 }
 
-function canonicalString(value: unknown, name: string, maximumLength: number, allowEmpty: boolean, forbidden = INVALID_CANONICAL_TEXT): string {
+function canonicalString(value: unknown, name: string, maximumLength: number, allowEmpty: boolean, forbidden = INVALID_CANONICAL_TEXT) {
 	if (typeof value !== 'string' || (!allowEmpty && value.length === 0)) {
 		throw new TypeError(`${name} must be ${allowEmpty ? 'a string' : 'a non-empty string'}.`);
 	}
@@ -398,12 +398,12 @@ function canonicalCoordinate(value: unknown, name: string): Rational {
 	return normalized;
 }
 
-function assertClosedRational(value: unknown, name: string): void {
+function assertClosedRational(value: unknown, name: string) {
 	if (!isPlainRecord(value)) throw new TypeError(`${name} must be rational.`);
 	assertClosedOwnDataRecord(value, RATIONAL_KEYS, name);
 }
 
-function assertClosedOwnDataRecord(value: DataRecord, allowed: ReadonlySet<string>, name: string): void {
+function assertClosedOwnDataRecord(value: DataRecord, allowed: ReadonlySet<string>, name: string) {
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string' || !allowed.has(key)) {
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
@@ -421,7 +421,7 @@ function assertResolvedPoint(
 	sampleRate: number,
 	name: string,
 	resolveBeatFrame?: BeatFrameResolver,
-): void {
+) {
 	const resolved = resolveBeatFrame?.(beat) ?? beatToSampleFrame(beat, tempoMap, sampleRate, 'point');
 	if (resolved < 0) throw new RangeError(`${name} must resolve to a non-negative sample position.`);
 }

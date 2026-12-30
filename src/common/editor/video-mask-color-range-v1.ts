@@ -21,9 +21,9 @@ export function prepareVideoMaskColorRangeCoverageV1(node: Readonly<VideoColorRa
 	};
 }
 
-function sample(byte: number, linear: boolean): number {
+function sample(byte: number, linear: boolean) {
 	const value = byte / 255; return linear ? value : decode(value);
 }
-function decode(value: number): number {
+function decode(value: number) {
 	return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 }

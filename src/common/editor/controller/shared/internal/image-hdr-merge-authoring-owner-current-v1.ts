@@ -222,7 +222,7 @@ function finite(value: unknown, minimum: number, maximum: number): number {
 	if (!isFiniteNumber(value) || Object.is(value, -0) || value < minimum || value > maximum) throw new RangeError('HDR scalar is outside its finite authored range.'); return value;
 }
 function integer(value: unknown, minimum: number, maximum: number): number { const result = finite(value, minimum, maximum); if (!Number.isSafeInteger(result)) throw new RangeError('HDR authoring requires an integer index or extent.'); return result; }
-function text(value: unknown, maximum: number): string {
+function text(value: unknown, maximum: number) {
 	if (typeof value !== 'string' || !value.length || value.length > maximum) throw new TypeError('HDR authoring requires bounded safe text.');
 	for (let index = 0; index < value.length; index++) { const code = value.charCodeAt(index); if (code <= 31 || code === 127) throw new TypeError('HDR authoring requires bounded safe text.'); }
 	return value;

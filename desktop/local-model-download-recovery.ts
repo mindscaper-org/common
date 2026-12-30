@@ -34,14 +34,14 @@ export async function recoverLocalModelDownload<Value>(
 	if (!isSafeIntegerInRange(retryDelayMs, 0, 30_000)) {
 		throw new RangeError('The model download retry delay is invalid.');
 	}
-	const log = (message: string): void => {
+	const log = (message: string) => {
 		try { (options.log ?? globalThis.console?.warn)?.(message); }
 		catch { /* Diagnostics cannot interrupt an installation. */ }
 	};
 	for (let attempt = 1; ; attempt += 1) {
 		signal?.throwIfAborted();
 		const controller = new AbortController();
-		const abort = (): void => controller.abort(signal?.reason);
+		const abort = () => controller.abort(signal?.reason);
 		signal?.addEventListener('abort', abort, { once: true });
 		try {
 			const result = await operation({
@@ -74,7 +74,7 @@ export async function recoverLocalModelDownload<Value>(
 
 function retryDelay(milliseconds: number, signal?: AbortSignal): Promise<void> {
 	return raceAbortableRead(() => new Promise(resolve => {
-		const abort = (): void => { clearTimeout(timer); };
+		const abort = () => { clearTimeout(timer); };
 		const timer = setTimeout(() => {
 			signal?.removeEventListener('abort', abort);
 			resolve();
@@ -83,7 +83,7 @@ function retryDelay(milliseconds: number, signal?: AbortSignal): Promise<void> {
 	}), signal, 'immediate');
 }
 
-function positiveInteger(value: number, label: string, maximum: number): number {
+function positiveInteger(value: number, label: string, maximum: number) {
 	if (!isSafeIntegerInRange(value, 1) || value > maximum) {
 		throw new RangeError(`The model download ${label} is invalid.`);
 	}

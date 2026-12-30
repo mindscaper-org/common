@@ -6,7 +6,7 @@ const scope = globalThis as {
 	onmessage: ((event: Readonly<{ data: unknown }>) => void) | null;
 	postMessage(message: unknown, transfer: readonly Transferable[]): void;
 };
-scope.onmessage = (event): void => {
+scope.onmessage = (event) => {
 	const response = executeSignalGeneratorRequest(event.data);
 	scope.postMessage(response, response.type === 'result'
 		? response.result.channels.map(channel => channel.buffer as ArrayBuffer) : []);

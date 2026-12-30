@@ -122,15 +122,15 @@ async function optionalFile(path: string): Promise<BigIntStats | null> {
 	return entry;
 }
 
-async function removeStageFile(path: string): Promise<void> {
+async function removeStageFile(path: string) {
 	if (await optionalFile(path) !== null) await unlink(path);
 }
 
-function receiptConflict(destination: string): Error {
+function receiptConflict(destination: string) {
 	return new Error(`Verification conflict at "${destination}": the destination was created independently of the staged copy.`);
 }
 
-function sameFile(first: BigIntStats, second: BigIntStats): boolean {
+function sameFile(first: BigIntStats, second: BigIntStats) {
 	return first.ino > 0n && first.dev === second.dev && first.ino === second.ino;
 }
 
@@ -138,6 +138,6 @@ export function isDesktopStorageLinkUnavailable(error: unknown): boolean {
 	return ['EXDEV', 'ENOTSUP', 'EOPNOTSUPP', 'ENOSYS', 'EPERM', 'EMLINK'].includes(errorCode(error));
 }
 
-function errorCode(error: unknown): string {
+function errorCode(error: unknown) {
 	return error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
 }

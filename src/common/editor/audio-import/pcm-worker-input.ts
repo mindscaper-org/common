@@ -54,14 +54,14 @@ export function readPcmWorkerInput(input: Blob | ArrayBuffer): { size: number; r
 	}
 }
 
-function validSize(size: number, maximum: number): boolean {
+function validSize(size: number, maximum: number) {
 	return isSafeIntegerInRange(size, 1) && size <= maximum;
 }
 
-function assertRange(size: number, offset: number, length: number): void {
+function assertRange(size: number, offset: number, length: number) {
 	if (!isSafeIntegerInRange(offset, 0) || !isSafeIntegerInRange(length, 1) || length > size - offset) {
 		throw new RangeError('The compressed audio reader requested an invalid range.');
 	}
 }
 
-function invalidInput(): RangeError { return new RangeError('The audio source exceeds the import size limit.'); }
+function invalidInput() { return new RangeError('The audio source exceeds the import size limit.'); }

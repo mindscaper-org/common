@@ -185,7 +185,7 @@ function readLimits(value: unknown): Readonly<PixelFrameLimitsV1> {
 	return Object.freeze(limits);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) {
 		throw new RangeError(`${name} requires a positive safe integer.`);
 	}

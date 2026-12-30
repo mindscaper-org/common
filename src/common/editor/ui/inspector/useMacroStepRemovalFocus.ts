@@ -22,7 +22,7 @@ export function useMacroStepRemovalFocus(list: RefObject<HTMLElement | null>,
 		(rows?.[Math.min(request.index, effects.length - 1)]?.querySelector<HTMLElement>('[data-macro-step-cell="0"]')
 			?? list.current?.querySelector<HTMLElement>('[data-macro-add-effect]'))?.focus();
 	}, [effects, list]);
-	return (effectId: string, index: number): void => {
+	return (effectId: string, index: number) => {
 		const control = list.current?.ownerDocument.activeElement;
 		removal.current = control instanceof HTMLElement
 			&& (list.current?.contains(control) || control.getAttribute('role') === 'menuitem')

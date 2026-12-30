@@ -35,7 +35,7 @@ export async function* readSampleEditChunks(
 	}
 }
 
-async function releaseSession(session: SourcePcmReadSession, failed: boolean, failure: unknown): Promise<void> {
+async function releaseSession(session: SourcePcmReadSession, failed: boolean, failure: unknown) {
 	try { await session.release(); }
 	catch (cleanup) {
 		if (failed) throw new AggregateError([failure, cleanup], 'Sample source read and cleanup both failed.', { cause: cleanup });

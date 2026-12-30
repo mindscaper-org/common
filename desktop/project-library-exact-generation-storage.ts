@@ -168,7 +168,7 @@ export function deleteFramescaperDesktopExactProject(
 	return Object.freeze({ projectId, metadataRevision: revision + 1, deleted: true });
 }
 
-function retiredDocumentFile(projectId: string, row: StoredDocumentRow, label: string): string {
+function retiredDocumentFile(projectId: string, row: StoredDocumentRow, label: string) {
 	const entry = sha256(projectId).slice(0, 48);
 	const file = `${entry}/${nonNegative(row.project_revision, 'project revision')}-${digest(row.sha256, 'document')}.json`;
 	if (row.document_file !== file) throw new Error(`${label} retired document path changed`);

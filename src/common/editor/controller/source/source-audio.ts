@@ -259,7 +259,7 @@ export function createStoredChunkProvider(
 			}
 		}
 	};
-	const dispose = (): Promise<void> => {
+	const dispose = () => {
 		if (disposal) return disposal;
 		disposed = true;
 		lifetime.abort(disposedError);
@@ -317,7 +317,7 @@ export function isRetiredSourceReadError(error: unknown): boolean {
 
 async function releaseStoredSourceSession(
 	opening: Promise<StoredSourceReadSession | null> | null,
-): Promise<void> {
+) {
 	if (!opening) return;
 	let session: StoredSourceReadSession | null;
 	try {
@@ -499,7 +499,7 @@ export async function createAudioBuffer(
 	return buffer;
 }
 
-function audioBufferAllocationCleanupError(allocation: unknown, cleanup: unknown): AggregateError {
+function audioBufferAllocationCleanupError(allocation: unknown, cleanup: unknown) {
 	return new AggregateError([allocation, cleanup], 'Audio buffer allocation and temporary context cleanup both failed.', { cause: allocation });
 }
 

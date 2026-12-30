@@ -174,7 +174,7 @@ function sourceFrameReader(rows: readonly AssistanceSourceTimeRowV1[]):
 		} });
 }
 
-function lowerBoundRows<T>(rows: readonly T[], before: (row: T) => boolean): number {
+function lowerBoundRows<T>(rows: readonly T[], before: (row: T) => boolean) {
 	let low = 0;
 	let high = rows.length;
 	while (low < high) {
@@ -453,7 +453,7 @@ function reviewCropKeyframes(
 	return Object.freeze(cropKeyframes);
 }
 
-function nullableStableId(value: unknown, label: string): string | null {
+function nullableStableId(value: unknown, label: string) {
 	return value === null ? null : stableId(value, label);
 }
 
@@ -500,7 +500,7 @@ function crop(value: unknown, label: string): Readonly<{
 	return result;
 }
 
-function uniqueId(value: unknown, seen: Set<string>, label: string): string {
+function uniqueId(value: unknown, seen: Set<string>, label: string) {
 	const id = stableId(value, `${label} ID`);
 	if (seen.has(id)) throw new TypeError(`${label} repeats an identity.`);
 	seen.add(id);
@@ -511,7 +511,7 @@ function exactIdentity(
 	row: Record<'schemaVersion' | 'kind', unknown>,
 	kind: string,
 	label: string,
-): void {
+) {
 	if (row.schemaVersion !== 1 || row.kind !== kind) {
 		throw new TypeError(`The ${label} identity is unsupported.`);
 	}

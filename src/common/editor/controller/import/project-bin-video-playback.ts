@@ -63,11 +63,11 @@ export function createProjectBinRetimePlayback(dependencies: ProjectBinRetimePla
 			catch { /* Metadata readiness retries the same owned picture. */ }
 		}
 	};
-	function cancelFrame(): void {
+	function cancelFrame() {
 		if (frameId !== null) dependencies.cancelFrame(frameId);
 		frameId = null;
 	}
-	function tick(): void {
+	function tick() {
 		frameId = null;
 		if (disposed || !playing) return;
 		if (currentFrame() >= durationFrames) {

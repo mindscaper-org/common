@@ -103,7 +103,7 @@ export function assertProjectMediaResourceAuditRowV1(audit: Readonly<ProjectMedi
 	if (!expected || !row || !sameProjectSnapshot(rowIdentity(row), expected)) throw new Error('Frame resource body changed before the atomic project ACK.');
 }
 function state(audit: Readonly<ProjectMediaResourceAuditV1>): State { const value = STATES.get(audit); if (!value) throw new TypeError('Native resource audit requires its actual body owner.'); return value; }
-function canonical(value: ProjectDocument): string { return serializeScapeProjectDocument(compactProjectSourceMetadata(structuredClone(value))); }
+function canonical(value: ProjectDocument) { return serializeScapeProjectDocument(compactProjectSourceMetadata(structuredClone(value))); }
 function rowIdentity(value: Record<string, unknown>): Readonly<Record<string, unknown>> {
 	const { blob, ...identity } = value;
 	return { ...identity, ...(blob !== undefined && { blob: { size: canonicalMediaContentBlob(blob).size, type: canonicalMediaContentBlob(blob).type } }) };

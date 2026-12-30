@@ -87,7 +87,7 @@ function VideoKeyframeDialogSession({
 		?? model.keyframes?.curves[0] ?? null;
 	const disabled = model.operationsBlocked || pending;
 
-	const commit = (keyframes: unknown, message: PresentationFeedback, focusFallback?: () => HTMLElement | null): void => {
+	const commit = (keyframes: unknown, message: PresentationFeedback, focusFallback?: () => HTMLElement | null) => {
 		if (disabled || !model.clipId || !model.keyframes) return;
 		try {
 			const command = createVideoKeyframeSetCommand(model, keyframes);
@@ -122,7 +122,7 @@ function VideoKeyframeDialogSession({
 			setError({ key: 'videoKeyframesInvalid', fallback: 'Check the exact positions, values, and curve shape.' });
 		}
 	};
-	const copyCurve = (role: 'clipboard' | 'preset'): void => {
+	const copyCurve = (role: 'clipboard' | 'preset') => {
 		if (!editingCurve) return;
 		try {
 			setTransferText(serializeVideoKeyframeCurveTransfer(createVideoKeyframeCurveTransfer(model, {
@@ -134,7 +134,7 @@ function VideoKeyframeDialogSession({
 			setError('');
 		} catch { setError({ key: 'videoKeyframesTransferFailed', fallback: 'The curve could not be transferred.' }); }
 	};
-	const applyTransfer = (role: 'clipboard' | 'preset'): void => {
+	const applyTransfer = (role: 'clipboard' | 'preset') => {
 		if (!selected) return;
 		try {
 			const transfer = parseVideoKeyframeCurveTransfer(transferText, role);
@@ -237,7 +237,7 @@ function NumberField({ hook, label: fieldLabel, value, choice, onChange }: Reado
 	/></label>;
 }
 
-function choiceLabel(choice: VideoKeyframeTargetChoice, copy: Readonly<Record<string, string>>): string {
+function choiceLabel(choice: VideoKeyframeTargetChoice, copy: Readonly<Record<string, string>>) {
 	return label(copy, choice.labelKey, choice.fallbackLabel);
 }
 
@@ -253,5 +253,5 @@ function blockMessage(model: VideoKeyframeDialogModel, copy: Readonly<Record<str
 	return message ? label(copy, message[0], message[1]) : '';
 }
 
-function titleCase(value: string): string { return `${value[0]?.toUpperCase() ?? ''}${value.slice(1)}`; }
-function label(copy: Readonly<Record<string, string>>, key: string, fallback: string): string { return copy[key] || fallback; }
+function titleCase(value: string) { return `${value[0]?.toUpperCase() ?? ''}${value.slice(1)}`; }
+function label(copy: Readonly<Record<string, string>>, key: string, fallback: string) { return copy[key] || fallback; }

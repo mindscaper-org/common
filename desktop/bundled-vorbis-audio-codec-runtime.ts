@@ -30,7 +30,6 @@ import type {
 import type {
 	DesktopCodecOperation,
 	DesktopCodecPreflightResult,
-	DesktopCodecProvider,
 } from '../src/common/editor/desktop-codec-coordinator.ts';
 import type { DesktopCodecTarget } from '../src/common/editor/desktop-codec-provider-catalog.ts';
 
@@ -318,7 +317,7 @@ function invokeInput(
 	exports: VorbisExports,
 	input: Uint8Array,
 	invoke: (inputPointer: number) => number,
-): number {
+) {
 	const inputPointer = allocate(exports, input.byteLength);
 	try {
 		new Uint8Array(exports.memory.buffer, inputPointer, input.byteLength).set(input);
@@ -354,7 +353,7 @@ function invokeOutput(
 	}
 }
 
-function allocate(exports: VorbisExports, byteLength: number): number {
+function allocate(exports: VorbisExports, byteLength: number) {
 	if (!Number.isSafeInteger(byteLength) || byteLength < 1 || byteLength > MAXIMUM_OUTPUT_BYTES) {
 		throw new VorbisRuntimeError('The reviewed Vorbis allocation bound is invalid.');
 	}
@@ -396,7 +395,7 @@ function verifyCanary(codec: VorbisCodec): void {
 	}
 }
 
-function bundledProvider(target: DesktopCodecTarget): DesktopCodecProvider {
+function bundledProvider(target: DesktopCodecTarget) {
 	return createBundledAudioCodecProvider('vorbis', target, {
 		matches: supportedOperation,
 		unsupportedReason: 'The bundled libvorbis/libogg payload supports bounded 8–192 kHz mono/stereo only.',
@@ -404,7 +403,7 @@ function bundledProvider(target: DesktopCodecTarget): DesktopCodecProvider {
 	});
 }
 
-function supportedOperation(operation: DesktopCodecOperation): boolean {
+function supportedOperation(operation: DesktopCodecOperation) {
 	const resolved = Number.isSafeInteger(operation.sampleRate)
 		&& operation.sampleRate! >= MINIMUM_SAMPLE_RATE && operation.sampleRate! <= MAXIMUM_SAMPLE_RATE
 		&& Number.isSafeInteger(operation.channelCount)
@@ -414,7 +413,7 @@ function supportedOperation(operation: DesktopCodecOperation): boolean {
 	return matchingOperation(operation) && geometry;
 }
 
-function matchingOperation(operation: DesktopCodecOperation): boolean {
+function matchingOperation(operation: DesktopCodecOperation) {
 	const geometry = operation.direction === 'decode'
 		&& operation.sampleRate === null && operation.channelCount === null
 		|| Number.isSafeInteger(operation.sampleRate) && operation.sampleRate! >= MINIMUM_SAMPLE_RATE
@@ -429,7 +428,7 @@ function matchingOperation(operation: DesktopCodecOperation): boolean {
 
 function encodeProfileSupported(
 	request: Extract<DesktopAudioCodecRequest, { readonly operation: 'audio-encode' }>,
-): boolean {
+) {
 	return request.sampleRate >= MINIMUM_SAMPLE_RATE && request.sampleRate <= MAXIMUM_SAMPLE_RATE
 		&& request.channelCount >= 1 && request.channelCount <= MAXIMUM_CHANNELS;
 }

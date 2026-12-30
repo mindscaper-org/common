@@ -78,7 +78,7 @@ function hasMotionJpegStream(view: DataView): boolean {
 	return false;
 }
 
-function hasRealVideoStream(view: DataView, codec: number): boolean {
+function hasRealVideoStream(view: DataView, codec: number) {
 	for (let offset = 0; offset + 10 <= view.byteLength;) {
 		const end = offset + view.getUint32(offset + 4);
 		if (end < offset + 10 || end > view.byteLength) return false;

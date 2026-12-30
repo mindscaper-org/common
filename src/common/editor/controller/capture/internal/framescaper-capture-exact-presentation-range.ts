@@ -24,7 +24,7 @@ export function normalizeFramescaperCaptureExactPresentationRange(
 	return createFramescaperCaptureExactPresentationRange(first, end);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }

@@ -65,7 +65,7 @@ export function convertAutomationLaneControlPositionV21(
  * A control between two samples has no exact beat, and this conversion refuses
  * what it cannot state exactly rather than rounding it into the document.
  */
-function controlFrame(position: unknown): number {
+function controlFrame(position: unknown) {
 	const rational = canonicalRational(position);
 	if (rational.den !== 1) {
 		throw new RangeError('A Bézier control between samples cannot be stated in beats.');
@@ -95,14 +95,14 @@ function canonicalRational(value: unknown): Rational {
 	return normalizeRational({ num: Number(record.num), den: Number(record.den) });
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return Number(value);
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}

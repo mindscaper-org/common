@@ -96,11 +96,11 @@ export function createDesktopSd2Files({ scratchRoot, getExecutable }: Sd2FilesOp
 	});
 }
 
-function namedFork(path: string): string {
+function namedFork(path: string) {
 	return join(path, '..namedfork', 'rsrc');
 }
 
-function companionPath(path: string): string {
+function companionPath(path: string) {
 	return join(dirname(path), `._${basename(path)}`);
 }
 
@@ -145,12 +145,12 @@ async function audioFile(path: string, overhead = 0) {
 
 type SourceIdentity = Awaited<ReturnType<typeof audioFile>>;
 
-function sameSource(left: SourceIdentity, right: SourceIdentity): boolean {
+function sameSource(left: SourceIdentity, right: SourceIdentity) {
 	return left.dev === right.dev && left.ino === right.ino && left.size === right.size
 		&& left.mtimeMs === right.mtimeMs && left.ctimeMs === right.ctimeMs;
 }
 
-async function snapshotDataFork(path: string, staged: string, source: SourceIdentity, assertCurrent: () => void): Promise<void> {
+async function snapshotDataFork(path: string, staged: string, source: SourceIdentity, assertCurrent: () => void) {
 	const handle = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | (constants.O_NONBLOCK ?? 0));
 	try {
 		const opened = await handle.stat();
@@ -166,7 +166,7 @@ async function snapshotDataFork(path: string, staged: string, source: SourceIden
 	} finally { await handle.close(); }
 }
 
-async function requireStorage(directory: string, bytes: number): Promise<void> {
+async function requireStorage(directory: string, bytes: number) {
 	const volume = await statfs(directory, { bigint: true });
 	if (volume.bavail * volume.bsize < BigInt(bytes)) {
 		throw Object.assign(new Error('There is insufficient disk space to convert the Sound Designer II file.'), { code: 'ENOSPC' });
@@ -193,7 +193,7 @@ async function publishPair(
 	}
 }
 
-async function syncFile(path: string, mode: number): Promise<void> {
+async function syncFile(path: string, mode: number) {
 	const handle = await open(path, 'r+');
 	try {
 		if (process.platform !== 'win32') await handle.chmod(mode);
@@ -201,7 +201,7 @@ async function syncFile(path: string, mode: number): Promise<void> {
 	} finally { await handle.close(); }
 }
 
-async function assertMissing(path: string): Promise<void> {
+async function assertMissing(path: string) {
 	if (await lstat(path).catch(missingPath)) {
 		throw Object.assign(new Error('Choose a new name for this Sound Designer II export. A data file or resource fork already exists.'), {
 			code: 'SD2_DESTINATION_EXISTS',
@@ -214,6 +214,6 @@ function missingPath(error: unknown): null {
 	throw error;
 }
 
-async function removeScratch(directory: string): Promise<void> {
+async function removeScratch(directory: string) {
 	await rm(directory, { recursive: true, force: true, maxRetries: 3 });
 }

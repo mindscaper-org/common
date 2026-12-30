@@ -111,6 +111,6 @@ export async function renderSimpleDryTrackPcm(project: EffectAudioProject, sourc
 	return output;
 }
 
-function nonempty(value: unknown): boolean {
+function nonempty(value: unknown) {
 	return value != null && (!Array.isArray(value) || value.length > 0);
 }

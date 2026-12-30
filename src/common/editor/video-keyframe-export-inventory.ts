@@ -326,13 +326,13 @@ function id(value: unknown, name: string): string {
 	return value;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = nonNegativeSafeInteger(value, name);
 	if (result === 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer domain.`);
 	return result;

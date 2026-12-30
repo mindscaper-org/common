@@ -34,7 +34,7 @@ export function createSoundscaperNativeServicesDialogRuntime(
 	let state = initialState;
 	let operationTail: Promise<SoundscaperNativeServicesDialogState> | null = null;
 	const listeners = new Set<() => void>();
-	const publish = (next: SoundscaperNativeServicesDialogState): void => {
+	const publish = (next: SoundscaperNativeServicesDialogState) => {
 		if (next === state) return;
 		state = next;
 		for (const listener of listeners) listener();
@@ -68,7 +68,7 @@ export function createSoundscaperNativeServicesDialogRuntime(
 		void operation.then(clearTail, clearTail);
 		return operation;
 
-		function clearTail(): void {
+		function clearTail() {
 			if (operationTail === operation) operationTail = null;
 		}
 	};

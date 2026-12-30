@@ -80,7 +80,7 @@ export function createSherpaVadFactory(runtime: unknown, options: SherpaAccelera
 					provider: options.providerForModel?.(request.modelId ?? 'vad-model', provider) ?? provider, debug: 0,
 				}, 60));
 				const segments: Array<{ startSample: number; sampleCount: number }> = [];
-				const drain = (): void => {
+				const drain = () => {
 					while (!callSherpaNativeV1(() => vad.isEmpty())) {
 						const segment = vad.front(false);
 						segments.push({ startSample: segment.start, sampleCount: segment.samples.length });

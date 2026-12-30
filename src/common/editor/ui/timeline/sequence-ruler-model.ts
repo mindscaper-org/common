@@ -95,7 +95,7 @@ function labelStepFrames(nominalRate: number, pixelsPerFrame: number): number {
 	return Math.max(1, Math.ceil(required / (3_600 * nominalRate)) * 3_600 * nominalRate);
 }
 
-function minorStepFrames(labelStep: number, pixelsPerFrame: number): number {
+function minorStepFrames(labelStep: number, pixelsPerFrame: number) {
 	if (!Number.isFinite(pixelsPerFrame) || pixelsPerFrame <= 0) return labelStep;
 	for (const divisor of [10, 5, 4, 2]) {
 		if (labelStep % divisor !== 0) continue;
@@ -105,7 +105,7 @@ function minorStepFrames(labelStep: number, pixelsPerFrame: number): number {
 	return labelStep;
 }
 
-function positiveFinite(value: unknown, name: string): number {
+function positiveFinite(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number <= 0) throw new RangeError(`${name} must be positive.`);
 	return number;

@@ -47,7 +47,7 @@ export function createVideoImportDerivativeScheduler(options: VideoImportDerivat
 		const source = options.getProject()?.sources?.find(candidate => candidate.id === sourceId);
 		const activation = source && activations.get(source);
 		if (!activation) throw new DOMException('The imported video activation is unavailable.', 'AbortError');
-		const assertCurrent = (): void => {
+		const assertCurrent = () => {
 			options.lifetime.assertActive(); options.assertProject(activation.projectToken);
 			const current = options.getProject()?.sources?.find(candidate => candidate.id === sourceId);
 			if (!current || current.contentSha256 !== activation.contentSha256
@@ -57,8 +57,8 @@ export function createVideoImportDerivativeScheduler(options: VideoImportDerivat
 		};
 		assertCurrent();
 		await new Promise<void>((resolve, reject) => {
-			const cleanup = (): void => { signal.removeEventListener('abort', aborted); };
-			const aborted = (): void => { cleanup(); reject(signal.reason); };
+			const cleanup = () => { signal.removeEventListener('abort', aborted); };
+			const aborted = () => { cleanup(); reject(signal.reason); };
 			signal.addEventListener('abort', aborted, { once: true });
 			void activation.outcome.then(() => { cleanup(); resolve(); }, (error: unknown) => { cleanup(); reject(error); });
 			if (signal.aborted) aborted();
@@ -181,7 +181,7 @@ export function createVideoImportDerivativeScheduler(options: VideoImportDerivat
 
 function yieldToEditor(signal: AbortSignal): Promise<void> {
 	return new Promise((resolve, reject) => {
-		const onAbort = (): void => { clearTimeout(timer); reject(signal.reason); };
+		const onAbort = () => { clearTimeout(timer); reject(signal.reason); };
 		const timer = setTimeout(() => { signal.removeEventListener('abort', onAbort); resolve(); }, 0);
 		if (signal.aborted) onAbort();
 		else signal.addEventListener('abort', onAbort, { once: true });

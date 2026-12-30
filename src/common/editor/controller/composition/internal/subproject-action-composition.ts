@@ -53,7 +53,7 @@ export function createSubprojectActionComposition(runtime: EditorActionRuntime, 
 				prepare: () => actions.project.flush({ prepareCurrentSnapshot: true }),
 				reportError: runtime.handleError,
 				wait: signal => new Promise((resolve, reject) => {
-					const cancel = (): void => { clearTimeout(timer); reject(signal.reason); };
+					const cancel = () => { clearTimeout(timer); reject(signal.reason); };
 					const timer = setTimeout(() => { signal.removeEventListener('abort', cancel); resolve(); }, 1500);
 					if (signal.aborted) cancel(); else signal.addEventListener('abort', cancel, { once: true });
 				}),

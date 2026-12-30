@@ -145,7 +145,7 @@ function boundedExcerpt(values: readonly string[]): string | null {
 		? joined : characters.slice(0, MAXIMUM_EDITORIAL_EXCERPT_CHARACTERS).join('').trim();
 }
 
-function recordArray(value: unknown): Record<string, unknown>[] {
+function recordArray(value: unknown) {
 	return Array.isArray(value) ? value.filter((item): item is Record<string, unknown> => (
 		isNonArrayObject(item)
 	)) : [];

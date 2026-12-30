@@ -45,7 +45,7 @@ export function assistanceTaskModelsReady(settings: AssistanceWorkflowSettingsV1
 	}));
 }
 
-function requiresAccurateModel(settings: AssistanceWorkflowSettingsV1): boolean {
+function requiresAccurateModel(settings: AssistanceWorkflowSettingsV1) {
 	return (settings.workflowId === 'mark-cuts' && settings.mode === 'accurate')
 		|| (settings.workflowId === 'index-video' && settings.shotMode === 'accurate');
 }

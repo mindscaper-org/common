@@ -17,7 +17,7 @@ export async function prepareSubprojectTimePitchSources(project: EngineProject, 
 	const providers: ReturnType<typeof createStoredChunkProvider>[] = [];
 	const sources = new Map<string, Readonly<{ chunkSource: ReturnType<typeof createStoredChunkProvider>;
 		sourceStartFrame: 0; sourceDurationFrames: number; reversed: false }>>();
-	const close = async (): Promise<void> => {
+	const close = async () => {
 		try { for (const provider of providers) await provider.dispose(); }
 		finally { await cache.dispose(); }
 	};

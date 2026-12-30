@@ -15,7 +15,7 @@ interface CaptureProject {
 export function prepareMixRenderAudibility(
 	snapshot: CaptureProject, targetIds: ReadonlySet<string>, programmeNodeIds: ReadonlySet<string>,
 ): void {
-	const programme = (strip: StripRef): boolean => strip.kind === 'track' ? targetIds.has(strip.id)
+	const programme = (strip: StripRef) => strip.kind === 'track' ? targetIds.has(strip.id)
 		: strip.kind === 'mixer-node' ? programmeNodeIds.has(strip.id) : true;
 	snapshot.tracks = snapshot.tracks.map(track => ({ ...track,
 		mute: targetIds.has(track.id) ? false : track.mute, solo: false,

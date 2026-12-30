@@ -43,7 +43,7 @@ function hannWindow(size: number): HannWindow {
 	return window;
 }
 
-function hannWeight(index: number, size: number): number {
+function hannWeight(index: number, size: number) {
 	return size < 3 ? 1 : 0.5 - 0.5 * Math.cos(2 * Math.PI * index / (size - 1));
 }
 

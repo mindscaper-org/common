@@ -58,7 +58,7 @@ const PLANS = new WeakMap<object, Readonly<Prepared>>();
 // A physical rebase retains the exact prefix prepared from this original
 // private scalar metadata. Public repair-shaped objects grant no authority.
 const REPAIRS = new WeakMap<object, Readonly<PreparedPixelFrameWebGl2RepairCurrentV1>>();
-function sum(...values: readonly number[]): number {
+function sum(...values: readonly number[]) {
 	let result = 0;
 	for (const value of values) {
 		if (!isSafeIntegerInRange(value, 0) || !Number.isSafeInteger(result + value)) throw new RangeError('GPU phase requires bounded nonnegative physical fees.');

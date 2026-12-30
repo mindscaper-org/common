@@ -243,7 +243,7 @@ interface NativeChoice {
 	readonly automationBlockReason?: string;
 }
 
-function workletBackedWithoutParameterQueue(type: string): boolean {
+function workletBackedWithoutParameterQueue(type: string) {
 	return type === 'eq' || type === 'limiter' || type === 'gate' || type === 'delay'
 		|| type === 'bitcrusher' || isAudacityRackEffectType(type);
 }
@@ -289,7 +289,7 @@ function parameterChangesLatency(
 	minimum: number,
 	maximum: number,
 	sampleRate: number,
-): boolean {
+) {
 	const baseline = effectLatency(type, params, sampleRate);
 	return [minimum, maximum].some((value) => {
 		try {
@@ -327,7 +327,7 @@ function discreteDefinition(
 	};
 }
 
-function unitOf(definition: NumericMetadata): string {
+function unitOf(definition: NumericMetadata) {
 	return typeof definition.unit === 'string' && definition.unit ? definition.unit : 'unitless';
 }
 
@@ -348,7 +348,7 @@ function taperOf(definition: NumericMetadata, minimum: number): ParameterTaper {
 	return 'linear';
 }
 
-function toleranceOf(definition: NumericMetadata, minimum: number, maximum: number): number {
+function toleranceOf(definition: NumericMetadata, minimum: number, maximum: number) {
 	if (taperOf(definition, minimum) === 'discrete') return 0;
 	const step = stepOf(definition);
 	return step == null ? Math.max(1e-9, Math.abs(maximum - minimum) * 1e-6) : step / 100;
@@ -359,19 +359,19 @@ function stableElementId(value: unknown, name: string): string {
 	return value;
 }
 
-function finiteNumber(value: unknown, name: string): number {
+function finiteNumber(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new TypeError(`${name} must be finite.`);
 	return number;
 }
 
-function positiveSampleRate(value: unknown): number {
+function positiveSampleRate(value: unknown) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number <= 0) throw new RangeError('The descriptor sample rate must be positive.');
 	return number;
 }
 
-function nonNegativeFrames(value: unknown): number {
+function nonNegativeFrames(value: unknown) {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number < 0) return 0;
 	return Math.ceil(number);

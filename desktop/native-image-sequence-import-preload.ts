@@ -170,10 +170,10 @@ function portReply(
 	port: RendererPort,
 	message: unknown,
 	transfer: readonly ArrayBuffer[],
-): Promise<unknown> {
+) {
 	return new Promise((resolve, reject) => {
 		let settled = false;
-		const finish = (error: Error | null, value?: unknown): void => {
+		const finish = (error: Error | null, value?: unknown) => {
 			if (settled) return;
 			settled = true;
 			clearTimeout(timeout);

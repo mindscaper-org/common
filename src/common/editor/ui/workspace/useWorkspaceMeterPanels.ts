@@ -75,7 +75,7 @@ export function useWorkspaceMeterPanels(input: Readonly<{
 					} : settings);
 					setSettlementRevision(revision => revision + 1);
 				});
-				function finishRequest(): boolean {
+				function finishRequest() {
 					if (pendingRef.current.get(panelId) !== request) return false;
 					pendingRef.current.delete(panelId);
 					return mountedRef.current && currentControllerRef.current === controller;

@@ -259,13 +259,13 @@ function assertSettingsAndGrants(context: AssistanceRuntimeFamilyWorkerExecution
 	}
 }
 
-function compareSubjects(left: AssistanceSubjectDetectionV1, right: AssistanceSubjectDetectionV1): number {
+function compareSubjects(left: AssistanceSubjectDetectionV1, right: AssistanceSubjectDetectionV1) {
 	return right.confidence - left.confidence || left.kind.localeCompare(right.kind)
 		|| (left.classId ?? -1) - (right.classId ?? -1) || left.box.x - right.box.x
 		|| left.box.y - right.box.y;
 }
 
-function clampUnit(value: number): number {
+function clampUnit(value: number) {
 	if (!Number.isFinite(value) || value < 0 || value > 1) {
 		throw new RangeError('A YuNet probability is outside its exact unit interval.');
 	}

@@ -318,7 +318,7 @@ export async function analyzeChannelsInWorker(
 	return analyzeChannelsLocally(channels, meterOptions, frameCount, packetFrames, signal);
 }
 
-function unavailableAnalysisWorker(cause: unknown): AnalysisWorkerUnavailableError {
+function unavailableAnalysisWorker(cause: unknown) {
 	return new AnalysisWorkerUnavailableError('The audio analysis worker could not complete its request.', { cause });
 }
 
@@ -432,7 +432,7 @@ export function waveformPeaksHaveRms(
 	});
 }
 
-function previousPeakBlockSize(value: unknown): number {
+function previousPeakBlockSize(value: unknown) {
 	return value && typeof value === 'object' && 'blockSize' in value && typeof value.blockSize === 'number'
 		? value.blockSize
 		: 0;
@@ -453,27 +453,27 @@ export function waitForAnalysisWorker(
 ): Promise<AnalysisWorkerMessage> {
 	return new Promise((resolve, reject) => {
 		let settled = false;
-		const cleanup = (): void => {
+		const cleanup = () => {
 			globalThis.clearTimeout(timeout);
 			signal?.removeEventListener('abort', abort);
 			worker.onmessage = null;
 			worker.onerror = null;
 			worker.onmessageerror = null;
 		};
-		const resolveOnce = (value: AnalysisWorkerMessage): void => {
+		const resolveOnce = (value: AnalysisWorkerMessage) => {
 			if (settled) return;
 			settled = true;
 			cleanup();
 			resolve(value);
 		};
-		const rejectOnce = (error: unknown): void => {
+		const rejectOnce = (error: unknown) => {
 			if (settled) return;
 			settled = true;
 			cleanup();
 			reject(error);
 		};
-		const abort = (): void => rejectOnce(signal?.reason instanceof Error ? signal.reason : abortError());
-		const rejectTransport = (cause: unknown): void => rejectOnce(mapTransportError ? mapTransportError(cause) : cause);
+		const abort = () => rejectOnce(signal?.reason instanceof Error ? signal.reason : abortError());
+		const rejectTransport = (cause: unknown) => rejectOnce(mapTransportError ? mapTransportError(cause) : cause);
 		const timeout = globalThis.setTimeout(() => rejectTransport(
 			Object.assign(createLocalizedError(Error, copy, 'audioAnalysisWorkerFailed'), { code: 'WORKER_TIMEOUT' }),
 		), timeoutMs);

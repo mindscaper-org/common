@@ -113,7 +113,7 @@ function capacityLabel(
 	storage: Readonly<StorageUiSnapshot>,
 	locale: string,
 	copy: StorageCapacityUiCopy,
-): string {
+) {
 	const usage = formatBytes(storage.usage, locale);
 	const quota = formatBytes(storage.quota, locale);
 	const free = formatBytes(storage.free, locale);
@@ -121,12 +121,12 @@ function capacityLabel(
 	return `${usage} ${copy.usedOf} ${quota} · ${free} ${copy.free}`;
 }
 
-function backendLabel(storage: Readonly<StorageUiSnapshot>, copy: StorageCapacityUiCopy): string {
+function backendLabel(storage: Readonly<StorageUiSnapshot>, copy: StorageCapacityUiCopy) {
 	if (storage.backend === 'indexeddb') return copy.indexedDb;
 	return `${copy.memoryFallback}${storage.degradedReason ? ` (${storage.degradedReason})` : ''}`;
 }
 
-function evictionLabel(value: StorageEvictionProtection, copy: StorageCapacityUiCopy): string {
+function evictionLabel(value: StorageEvictionProtection, copy: StorageCapacityUiCopy) {
 	if (value === 'granted') return copy.protected;
 	if (value === 'best-effort') return copy.bestEffort;
 	if (value === 'unavailable') return copy.protectionUnavailable;
@@ -137,7 +137,7 @@ function preflightLabel(
 	preflight: Readonly<StoragePreflightSnapshot> | null,
 	locale: string,
 	copy: StorageCapacityUiCopy,
-): string {
+) {
 	if (!preflight) return copy.noPreflight;
 	return `${copy.operation[preflight.operation]}: ${formatBytes(preflight.requiredBytes, locale) ?? '—'} ${copy.requested} · ${formatBytes(preflight.requiredFreeBytes, locale) ?? '—'} ${copy.requiredFree} · ${copy.preflightStatus[preflight.status]}`;
 }

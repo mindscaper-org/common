@@ -58,4 +58,4 @@ function aligned(property: MotionSpatialProperty, from: Rational) {
 	return channels;
 }
 
-function validatedPoint(point: MotionVector2): MotionVector2 { return motionPropertyOfKind({ kind: 'vector2', value: point, curves: [null, null], expression: null }, 'vector2').value; }
+function validatedPoint(point: MotionVector2) { return motionPropertyOfKind({ kind: 'vector2', value: point, curves: [null, null], expression: null }, 'vector2').value; }

@@ -102,7 +102,7 @@ function pageSize(bytes: Uint8Array): number | null {
 	if (bytes.length < 27 || bytes.length < 27 + bytes[26]) return null;
 	return 27 + bytes[26] + bytes.subarray(27, 27 + bytes[26]).reduce((sum, byte) => sum + byte, 0);
 }
-function ascii(bytes: Uint8Array, offset: number, length: number): string { return String.fromCharCode(...bytes.subarray(offset, offset + length)); }
+function ascii(bytes: Uint8Array, offset: number, length: number) { return String.fromCharCode(...bytes.subarray(offset, offset + length)); }
 function completeComment(bytes: Uint8Array): boolean {
 	if (bytes.length < 8) return false;
 	const view = dataViewOf(bytes);

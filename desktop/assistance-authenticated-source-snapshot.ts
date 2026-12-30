@@ -131,7 +131,7 @@ function validateIdentity(
 	return Object.freeze({ byteLength: value.byteLength, sha256: value.sha256 });
 }
 
-async function removeSnapshot(path: string, directory: string): Promise<void> {
+async function removeSnapshot(path: string, directory: string) {
 	try { await unlink(path); } catch (error) {
 		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
 	}

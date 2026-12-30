@@ -176,7 +176,7 @@ function exactLiteral<const Value extends string | number>(
 	return expected;
 }
 
-function proxyStorageKey(value: unknown, sha256: string): string {
+function proxyStorageKey(value: unknown, sha256: string) {
 	const expected = `${PROXY_STORAGE_PREFIX}${sha256}`;
 	if (value !== expected) {
 		throw new TypeError('The video proxy attachment storage key does not match its digest.');
@@ -184,14 +184,14 @@ function proxyStorageKey(value: unknown, sha256: string): string {
 	return expected;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError(`${name} must have a lowercase SHA-256 digest.`);
 	}
 	return value;
 }
 
-function videoMimeType(value: unknown): string {
+function videoMimeType(value: unknown) {
 	if (typeof value !== 'string' || value.length > 128 || !VIDEO_MIME_TYPE.test(value)) {
 		throw new TypeError('The video proxy attachment MIME type is invalid.');
 	}
@@ -205,7 +205,7 @@ function originalAuthority(value: unknown): 'owned' | 'linked' {
 	return value;
 }
 
-function boundedIdentifier(value: unknown, name: string): string {
+function boundedIdentifier(value: unknown, name: string) {
 	if (typeof value !== 'string' || !PRINTABLE_ASCII.test(value) || value.trim() !== value
 		|| value.includes('/') || value.includes('\\')) {
 		throw new TypeError(`${name} must be a printable pathless identifier of at most 128 characters.`);
@@ -213,7 +213,7 @@ function boundedIdentifier(value: unknown, name: string): string {
 	return value;
 }
 
-function assertBoundaryCount(frameCount: number, boundaryCount: number): void {
+function assertBoundaryCount(frameCount: number, boundaryCount: number) {
 	const expected = BigInt(frameCount) + 1n;
 	if (expected > BigInt(Number.MAX_SAFE_INTEGER) || BigInt(boundaryCount) !== expected) {
 		throw new RangeError('The video proxy attachment boundary count must equal its frame count plus one.');

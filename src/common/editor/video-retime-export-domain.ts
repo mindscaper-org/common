@@ -81,7 +81,7 @@ export function captureVideoRetimeExportInput(value: unknown): CapturedVideoReti
 		: undefined;
 	const pictureCadence = readSequencePictureCadence(raw.pictureCadence);
 	let topologyRecordCount = 0;
-	const chargeTopology = (): void => {
+	const chargeTopology = () => {
 		topologyRecordCount += 1;
 		if (topologyRecordCount > VIDEO_RETIME_EXPORT_MAXIMUM_TOPOLOGY_RECORDS) {
 			throw new RangeError('Video retime export topology records exceed their limit.');
@@ -210,14 +210,14 @@ export function videoRetimeExportRequired<Value>(value: Value | null | undefined
 	return value;
 }
 
-function addExact(left: ExactSourceTime, right: ExactSourceTime): ExactSourceTime {
+function addExact(left: ExactSourceTime, right: ExactSourceTime) {
 	return normalizeExact(
 		left.numerator * right.denominator + right.numerator * left.denominator,
 		left.denominator * right.denominator,
 	);
 }
 
-function subtractExact(left: ExactSourceTime, right: ExactSourceTime): ExactSourceTime {
+function subtractExact(left: ExactSourceTime, right: ExactSourceTime) {
 	return normalizeExact(
 		left.numerator * right.denominator - right.numerator * left.denominator,
 		left.denominator * right.denominator,
@@ -307,13 +307,13 @@ function rationalRate(value: unknown, name: string): RationalRate {
 	return Object.freeze({ num, den });
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must be non-negative.`);
 	return result;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
@@ -329,5 +329,5 @@ function greatestCommonDivisor(left: bigint, right: bigint): bigint {
 	return left || 1n;
 }
 
-function absolute(value: bigint): bigint { return value < 0n ? -value : value; }
-function bitLength(value: bigint): number { return absolute(value).toString(2).length; }
+function absolute(value: bigint) { return value < 0n ? -value : value; }
+function bitLength(value: bigint) { return absolute(value).toString(2).length; }

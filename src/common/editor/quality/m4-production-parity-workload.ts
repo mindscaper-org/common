@@ -258,7 +258,7 @@ function parityAutomationLane(): Readonly<Record<string, unknown>> {
 	});
 }
 
-function normalizedParityLatencyFrames(value: number): number {
+function normalizedParityLatencyFrames(value: number) {
 	if (!isSafeIntegerInRange(value, 27) || value > SAMPLE_RATE) {
 		throw new RangeError(`M4 production parity latency must be an integer from 27 through ${SAMPLE_RATE}.`);
 	}
@@ -353,7 +353,7 @@ export function compareM4ProductionParityAudio(
 	return Object.freeze({ maximumAbsoluteSampleError, pdcErrorSamples });
 }
 
-function strongestFrame(channel: Float32Array): number {
+function strongestFrame(channel: Float32Array) {
 	let strongest = 0;
 	let magnitude = -1;
 	for (let frame = 0; frame < channel.length; frame += 1) {

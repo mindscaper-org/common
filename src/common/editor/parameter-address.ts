@@ -166,7 +166,7 @@ function record(value: unknown, name: string): UnknownRecord {
 	return Object.freeze(snapshot);
 }
 
-function closed(value: UnknownRecord, allowed: readonly string[], name: string): void {
+function closed(value: UnknownRecord, allowed: readonly string[], name: string) {
 	const allowedSet = new Set(allowed);
 	const unknown = Object.keys(value).find((key) => !allowedSet.has(key));
 	if (unknown) throw new TypeError(`${name} has an unknown member: ${unknown}.`);

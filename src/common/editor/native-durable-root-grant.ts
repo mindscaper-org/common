@@ -192,7 +192,7 @@ export function resolveDurableRootDestination(
 	return joined;
 }
 
-function isContained(base: string, candidate: string, separator: string): boolean {
+function isContained(base: string, candidate: string, separator: string) {
 	return candidate.startsWith(`${base}${separator}`) && !candidate.includes(`${separator}..${separator}`);
 }
 

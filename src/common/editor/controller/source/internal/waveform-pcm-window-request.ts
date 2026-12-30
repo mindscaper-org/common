@@ -77,7 +77,7 @@ export function waveformPcmWindowForVisibleRange<Window extends WaveformPcmWindo
 		visibleStartFrame: visibleRange.startFrame, visibleEndFrame: visibleRange.endFrame });
 }
 
-function boundedFrame(value: unknown, fallback: number, durationFrames: number): number {
+function boundedFrame(value: unknown, fallback: number, durationFrames: number) {
 	const numeric = value === undefined ? fallback : Number(value);
 	const frame = Number.isFinite(numeric) ? Math.round(numeric) : fallback;
 	return clampNumber(frame, 0, durationFrames);

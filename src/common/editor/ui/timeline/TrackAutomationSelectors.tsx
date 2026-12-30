@@ -115,7 +115,7 @@ function groupTargets(targets: readonly TrackAutomationTargetV21[]): readonly Re
 function modeCopy(
 	copy: Readonly<Record<string, string | undefined>>,
 	mode: typeof TRACK_AUTOMATION_MODES[number],
-): string {
+) {
 	const key = `automation${mode[0].toUpperCase()}${mode.slice(1)}`;
 	return copy[key] || `${mode[0].toUpperCase()}${mode.slice(1)}`;
 }

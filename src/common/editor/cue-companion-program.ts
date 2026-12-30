@@ -82,6 +82,6 @@ export function sharedCueCompanionError(): AudioEditorCueImportError {
 	return new AudioEditorCueImportError('A selected audio file belongs to more than one CUE programme.', 'CUE_COMPANION_AMBIGUOUS');
 }
 
-function unsupportedProgram(): AudioEditorCueImportError {
+function unsupportedProgram() {
 	return new AudioEditorCueImportError('Multi-file CUE import requires one distinct companion for each audio FILE section, with no separate gaps or data tracks.', 'CUE_PROGRAM_GEOMETRY');
 }

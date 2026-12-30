@@ -37,7 +37,7 @@ export function importTranslationPo(poContents: string | Buffer, manifestContent
 
 // gettext-parser validates duplicate/context/plural structure, but its lexer also
 // accepts unterminated strings at EOF. Reject incomplete quoted lines before it runs.
-function assertCompletePoStrings(contents: string): void {
+function assertCompletePoStrings(contents: string) {
 	for (const line of contents.split(/\r?\n/u)) {
 		if (!line.trim() || line.trimStart().startsWith('#')) continue;
 		let quoted = false;

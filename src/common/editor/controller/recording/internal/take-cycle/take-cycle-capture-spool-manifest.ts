@@ -152,17 +152,17 @@ function denseArray(value: unknown, maximum: number): readonly unknown[] {
 	return value;
 }
 
-function sha256(value: unknown): string {
+function sha256(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Take cycle SHA-256 is invalid.');
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }

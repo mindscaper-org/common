@@ -435,7 +435,7 @@ async function assertIdentity(
 	session: Session<object>,
 	preferences: Pick<ExternalFfmpegPreferenceService, 'invalidateAdmission'>,
 	digest: (path: string) => Promise<string>,
-): Promise<void> {
+) {
 	let matches: boolean;
 	try { matches = await externalFfmpegExecutablePairMatches(session.pair, digest); }
 	catch {
@@ -452,7 +452,7 @@ async function invalidate(
 	preferences: Pick<ExternalFfmpegPreferenceService, 'invalidateAdmission'>,
 	admission: ExternalFfmpegRuntimeAdmission,
 	reason: ExternalFfmpegRuntimeInvalidationReason,
-): Promise<void> {
+) {
 	try { await preferences.invalidateAdmission(admission, reason); }
 	catch { throw operationError(reason, 'External FFmpeg identity quarantine failed.'); }
 }
@@ -465,7 +465,7 @@ function executablePair(admission: ExternalFfmpegRuntimeAdmission): ExternalFfmp
 	return pair;
 }
 
-function sameAdmission(left: ExternalFfmpegRuntimeAdmission | null, right: ExternalFfmpegRuntimeAdmission): boolean {
+function sameAdmission(left: ExternalFfmpegRuntimeAdmission | null, right: ExternalFfmpegRuntimeAdmission) {
 	return left === right;
 }
 
@@ -517,27 +517,27 @@ function owned<Owner extends object>(value: Owner): Owner {
 	return value;
 }
 
-function operationIdValue(value: unknown): string {
+function operationIdValue(value: unknown) {
 	if (typeof value !== 'string' || !OPERATION_ID.test(value)) throw new TypeError('Desktop video operation ID is invalid.');
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, label: string): number {
+function nonNegativeInteger(value: unknown, label: string) {
 	return boundedInteger(value, 0, Number.MAX_SAFE_INTEGER, label);
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, label: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) {
 		throw new RangeError(`Desktop video ${label} is invalid.`);
 	}
 	return value;
 }
 
-function lowerLimit(value: number | undefined, fallback: number, hard: number, label: string): number {
+function lowerLimit(value: number | undefined, fallback: number, hard: number, label: string) {
 	return boundedInteger(value ?? fallback, 1, hard, label);
 }
 
-function validateOptions(options: ExternalFfmpegVideoOperationServiceOptions): void {
+function validateOptions(options: ExternalFfmpegVideoOperationServiceOptions) {
 	if (!options || typeof options !== 'object' || typeof options.scratchRoot !== 'string'
 		|| !isAbsolute(options.scratchRoot) || options.scratchRoot.length > 4_096
 		|| options.scratchRoot.includes('\0') || !options.preferences
@@ -551,7 +551,7 @@ function validateOptions(options: ExternalFfmpegVideoOperationServiceOptions): v
 	}
 }
 
-function assertAvailable(disposed: boolean): void {
+function assertAvailable(disposed: boolean) {
 	if (disposed) throw operationError('disposed', 'The desktop video service is disposed.');
 }
 
@@ -562,15 +562,15 @@ function deferred<Value>(): Deferred<Value> {
 	return { promise, resolve, reject };
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw signal.reason ?? createAbortError('The desktop video operation was cancelled.');
 }
 
-function operationError(reason: string, message: string): DesktopExternalFfmpegVideoOperationError {
+function operationError(reason: string, message: string) {
 	return new DesktopExternalFfmpegVideoOperationError(reason, message);
 }
 
-async function sha256File(path: string): Promise<string> {
+async function sha256File(path: string) {
 	return await sha256ExternalFfmpegRegularFile(path, {
 		notRegularFile: () => new Error('External FFmpeg is not a regular file.'),
 	});

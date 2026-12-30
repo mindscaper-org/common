@@ -134,7 +134,7 @@ function normalizeExpression(value: unknown): MotionExpression | null {
 	if (new Set(references.map(({ id }) => id)).size !== references.length) throw new RangeError('Expression references contain duplicate identity.');
 	return freezeMotionValue({ source: motionString(record.source, 'expression source', 16_384, true), enabled: motionBoolean(record.enabled, 'expression enabled'), references });
 }
-function vector2(value: unknown): MotionVector2 {
+function vector2(value: unknown) {
 	return motionArray(value, 2, 'path vector', 2).map((item) => motionNumber(item, 'path coordinate')) as unknown as MotionVector2;
 }
 

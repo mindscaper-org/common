@@ -28,7 +28,7 @@ export async function openAraHelperSession(options: Readonly<{
 	let failure: Error | null = null
 	let editorCapability: string | null = null
 	const analysisWait = new AbortController()
-	const fail = (error: Error): void => {
+	const fail = (error: Error) => {
 		if (failure) return
 		failure = error
 		pending?.reject(error)
@@ -77,7 +77,7 @@ export async function openAraHelperSession(options: Readonly<{
 		options.dispose()
 		await session.close()
 	}
-	const closeEditor = async (): Promise<void> => {
+	const closeEditor = async () => {
 		if (editorCapability === null) return
 		const answer = await request('close-vendor-ui', { windowHandleId: editorCapability })
 		if (answer.kind !== 'vendor-ui' || answer.status !== 'closed') throw new Error('ARA editor could not close.')

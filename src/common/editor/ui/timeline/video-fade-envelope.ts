@@ -60,9 +60,9 @@ export function createVideoFadeKeyframes(clip: VideoFadeClip, edge: 'in' | 'out'
 		(compareRationals(position, timeDomain.viewStart) < 0 || compareRationals(position, viewEnd) > 0) && opacity !== envelope.peak);
 	const curves = clip.videoKeyframes.curves.filter(({ target }) => target.kind !== 'composition' || target.parameterId !== 'opacity');
 	if (fadeIn || fadeOut || envelope.peak !== clip.videoComposition.opacity || hiddenOpacity) {
-		const at = (frame: number): Rational => mapVideoKeyframeVisiblePosition(timeDomain, clip.sequenceFrameCount, frame);
+		const at = (frame: number) => mapVideoKeyframeVisiblePosition(timeDomain, clip.sequenceFrameCount, frame);
 		const points = new Map<string, { position: Rational; value: number }>();
-		const put = (position: Rational, opacity: number): void => {
+		const put = (position: Rational, opacity: number) => {
 			points.set(`${position.num}:${position.den}`, { position, value: opacity });
 		};
 		if (existing) {
@@ -88,6 +88,6 @@ export function createVideoFadeKeyframes(clip: VideoFadeClip, edge: 'in' | 'out'
 	});
 }
 
-function rationalNumber(value: Readonly<{ num: number; den: number }>): number {
+function rationalNumber(value: Readonly<{ num: number; den: number }>) {
 	return value.num / value.den;
 }

@@ -28,7 +28,7 @@ export function useTimelineAnnotationModels(input: TimelineAnnotationUiModelInpu
 	return { model, projected };
 }
 
-function canonicalId(value: string, name: string): string {
+function canonicalId(value: string, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()) throw new TypeError(`${name} must be a canonical non-empty string.`);
 	return value;
 }

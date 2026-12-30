@@ -18,7 +18,7 @@ export function createMixerRoutingClosureIndex(
 	detector(seeds: Iterable<StripRef>): MixerRoutingClosure;
 }> {
 	const outgoing = new Map<string, Link[]>(), incoming = new Map<string, Link[]>();
-	const add = (index: Map<string, Link[]>, key: string, link: Link): void => {
+	const add = (index: Map<string, Link[]>, key: string, link: Link) => {
 		const links = index.get(key);
 		if (links) links.push(link); else index.set(key, [link]);
 	};

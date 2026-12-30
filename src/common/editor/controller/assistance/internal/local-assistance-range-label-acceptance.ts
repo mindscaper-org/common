@@ -304,7 +304,7 @@ function normalizeModels(value: unknown, operation: SupportedOperation): void {
 	}
 }
 
-function normalizeClaim(value: unknown, operation: SupportedOperation): void {
+function normalizeClaim(value: unknown, operation: SupportedOperation) {
 	const claim = exactRecord(value,
 		['claimVersion', 'claimId', 'jobId', 'role', 'mediaType', 'byteLength', 'sha256'],
 		'accepted range output claim');
@@ -330,7 +330,7 @@ function assertRangesWithinSelection(
 	ranges: readonly Readonly<{ startFrame: number; endFrame: number }>[],
 	selectionFrames: number,
 	requireDisjoint: boolean,
-): void {
+) {
 	let priorEnd = 0;
 	for (const [index, range] of ranges.entries()) {
 		if (range.startFrame < 0 || range.endFrame <= range.startFrame || range.endFrame > selectionFrames) {
@@ -360,7 +360,7 @@ function ownedTrack(track: DataRecord, operation: SupportedOperation, fence: Ass
 	return sameJsonRepresentation(extensions?.[TRACK_EXTENSION_KEY], trackExtension(operation, fence));
 }
 
-function rangeTrackId(operation: SupportedOperation, fence: AssistanceSelectionFence): string {
+function rangeTrackId(operation: SupportedOperation, fence: AssistanceSelectionFence) {
 	const digest = bytesToHex(sha256(UTF8.encode(JSON.stringify({
 		operation,
 		sourceId: fence.sourceId,
@@ -410,24 +410,24 @@ function dataRecord(value: unknown): DataRecord | null {
 		? value as DataRecord : null;
 }
 
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function safeAdd(left: number, right: number, label: string): number {
+function safeAdd(left: number, right: number, label: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The ${label} is invalid.`);
 	return result;
 }
 
-function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): void {
+function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence) {
 	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
-function validateDependencies(value: LocalAssistanceRangeLabelDependencies): void {
+function validateDependencies(value: LocalAssistanceRangeLabelDependencies) {
 	if (!value || typeof value !== 'object' || typeof value.currentAuthority !== 'function'
 		|| typeof value.captureProject !== 'function' || typeof value.assertProject !== 'function'
 		|| typeof value.commit !== 'function') {

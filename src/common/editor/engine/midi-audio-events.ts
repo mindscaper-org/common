@@ -20,12 +20,12 @@ export function chaseMidiAudioEvents(events: readonly MidiBlockEvent[], start: n
 	const channels = Array.from({ length: 16 }, () => ({
 		voices: new Set<ChasedVoice>(), held: new Map<number | undefined, ChasedVoice[]>(),
 	}));
-	const restart = (voice: ChasedVoice): void => {
+	const restart = (voice: ChasedVoice) => {
 		for (const data of programs.select(voice.channel, voice.program)) state.push({ frame: 0, data });
 		state.push({ frame: 0, data: voice.data });
 	};
-	const captured = (voice: ChasedVoice): boolean => voice.captured && sostenuto.has(voice.channel);
-	const prune = (voice: ChasedVoice): void => {
+	const captured = (voice: ChasedVoice) => voice.captured && sostenuto.has(voice.channel);
+	const prune = (voice: ChasedVoice) => {
 		if (!voice.held && !sustain.has(voice.channel) && !captured(voice)) {
 			voices.delete(voice);
 			channels[voice.channel].voices.delete(voice);
@@ -105,7 +105,7 @@ export function compileMidiAudioTimeline(data: MidiClipData, start = 0): MidiAud
 	const length = chased.length + all.length - first;
 	const frames = new Float64Array(length), messages = new Uint32Array(length);
 	let output = 0;
-	const append = (events: readonly MidiBlockEvent[], begin: number, offset: number): void => {
+	const append = (events: readonly MidiBlockEvent[], begin: number, offset: number) => {
 		for (let index = begin; index < events.length; index++) {
 			const { frame, data: bytes } = events[index];
 			frames[output] = frame - offset;

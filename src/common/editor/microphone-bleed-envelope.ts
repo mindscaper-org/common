@@ -19,14 +19,14 @@ export function composeMicrophoneBleedEnvelope(existing: readonly MicrophoneBlee
 	}
 	const knots = new Set([0, durationFrames, start, end, ...existing.map(point => point.frame),
 		...inside.map(point => point.frame + offsetFrames)]);
-	const evaluate = (frame: number): number => original(frame) * (frame >= start && frame <= end ? reduction(frame - offsetFrames) : 1);
+	const evaluate = (frame: number) => original(frame) * (frame >= start && frame <= end ? reduction(frame - offsetFrames) : 1);
 	const frames = [...knots].sort(compareNumbersAscending), points: MicrophoneBleedPoint[] = [];
-	const push = (frame: number, value: number): void => {
+	const push = (frame: number, value: number) => {
 		if (points.length >= MICROPHONE_BLEED_MAXIMUM_POINTS) throw new RangeError('Too many envelope points. Select a shorter range.');
 		points.push({ frame, value });
 	};
 	// The product of two linear segments is quadratic. Subdivide to bound linear approximation error.
-	const segment = (left: number, right: number, a: number, b: number): void => {
+	const segment = (left: number, right: number, a: number, b: number) => {
 		const middle = Math.floor((left + right) / 2), value = evaluate(middle);
 		const interpolated = a + (b - a) * (middle - left) / (right - left);
 		if (middle > left && Math.abs(value - interpolated) > .000025) {

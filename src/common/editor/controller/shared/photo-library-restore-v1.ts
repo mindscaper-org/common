@@ -123,7 +123,7 @@ export function readPhotoLibraryRestoreReceiptV1(value: unknown): Readonly<Photo
 	const catalogId = get('catalogId'), catalogName = get('catalogName');
 	if (typeof catalogId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(catalogId)
 		|| !isNonEmptyString(catalogName) || catalogName.length > 256) throw new TypeError('Catalog restore receipt text exceeds its scalar bound.');
-	const count = (key: string, maximum = Number.MAX_SAFE_INTEGER): number => {
+	const count = (key: string, maximum = Number.MAX_SAFE_INTEGER) => {
 		const value = get(key);
 		if (typeof value !== 'number' || !Number.isSafeInteger(value) || Object.is(value, -0) || value < 0 || value > maximum) throw new TypeError('Catalog restore receipt requires canonical bounded integers.');
 		return value;

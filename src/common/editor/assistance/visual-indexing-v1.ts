@@ -179,7 +179,7 @@ function exactRecord<const Field extends string>(
 	return record;
 }
 
-function stableId(value: unknown, label: string): string {
+function stableId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) {
 		throw new TypeError(`The assistance ${label} is invalid.`);
 	}
@@ -193,26 +193,26 @@ function boundedText(value: unknown, maximum: number, label: string): string {
 	return value;
 }
 
-function frame(value: unknown, label: string): number {
+function frame(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`The assistance ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) {
 		throw new RangeError(`The assistance ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function safeMultiply(left: number, right: number): number {
+function safeMultiply(left: number, right: number) {
 	const result = left * right;
 	if (!Number.isSafeInteger(result)) throw new RangeError('Assistance shot duration geometry overflowed.');
 	return result;
 }
 
-function quantize(value: number): number {
+function quantize(value: number) {
 	return Math.round(value * 1_000_000_000_000_000) / 1_000_000_000_000_000;
 }

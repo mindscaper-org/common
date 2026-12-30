@@ -326,7 +326,7 @@ function canonicalFloatWaveHeader(sampleCount: number): Uint8Array {
 	return header;
 }
 
-function assertFiniteFloatSamples(bytes: Uint8Array): void {
+function assertFiniteFloatSamples(bytes: Uint8Array) {
 	const view = dataViewOf(bytes);
 	for (let offset = 0; offset < bytes.byteLength; offset += 4) {
 		if (!Number.isFinite(view.getFloat32(offset, true))) {
@@ -335,7 +335,7 @@ function assertFiniteFloatSamples(bytes: Uint8Array): void {
 	}
 }
 
-function writeAscii(target: Uint8Array, offset: number, value: string): void {
+function writeAscii(target: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) {
 		target[offset + index] = value.charCodeAt(index);
 	}
@@ -370,19 +370,19 @@ async function runCli(options: Readonly<{
 		let terminating = false;
 		let terminalError: Error | null = null;
 		let forceKillTimer: ReturnType<typeof setTimeout> | null = null;
-		const abort = (): void => {
+		const abort = () => {
 			stop(options.signal?.reason instanceof Error
 				? options.signal.reason
 				: new DOMException('The whisper.cpp CLI was cancelled.', 'AbortError'));
 		};
-		const finish = (error: Error | null, result?: Uint8Array): void => {
+		const finish = (error: Error | null, result?: Uint8Array) => {
 			if (settled) return;
 			settled = true;
 			if (forceKillTimer !== null) clearTimeout(forceKillTimer);
 			options.signal?.removeEventListener('abort', abort);
 			if (error) reject(error); else resolve(result!);
 		};
-		const forceKill = (): void => {
+		const forceKill = () => {
 			if (settled) return;
 			try { child.kill('SIGKILL'); }
 			catch (error) {
@@ -395,7 +395,7 @@ async function runCli(options: Readonly<{
 				? new Error('The whisper.cpp CLI was force-terminated without an observed exit.', { cause: error })
 				: error);
 		};
-		const stop = (error: Error): void => {
+		const stop = (error: Error) => {
 			if (settled || terminating) return;
 			terminating = true;
 			terminalError = error;
@@ -459,7 +459,7 @@ async function runCli(options: Readonly<{
 	});
 }
 
-function boundedTerminationGrace(value: number | undefined): number {
+function boundedTerminationGrace(value: number | undefined) {
 	const admitted = value ?? DEFAULT_TERMINATION_GRACE_MS;
 	if (!isSafeIntegerInRange(admitted, 1) || admitted > MAXIMUM_TERMINATION_GRACE_MS) {
 		throw new RangeError('The whisper.cpp termination grace is invalid.');
@@ -525,7 +525,7 @@ function record(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function milliseconds(value: unknown, label: string): number {
+function milliseconds(value: unknown, label: string) {
 	if (!isSafeIntegerInRange(value, 0) || Number(value) > MAXIMUM_OFFSET_MS) {
 		throw new RangeError(`The whisper.cpp ${label} is invalid.`);
 	}

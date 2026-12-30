@@ -48,7 +48,7 @@ export function reconcileFolderAwareTrackHierarchy(
  * surface at export. Authored projects therefore refuse the ownership change
  * at the command, with the folder edit as the actionable message.
  */
-function assertAuthoredAdmOwnershipUnchanged(draft: DataRecord, persistedBase: DataRecord): void {
+function assertAuthoredAdmOwnershipUnchanged(draft: DataRecord, persistedBase: DataRecord) {
 	const metadata = draft.metadata as Readonly<{ adm?: Readonly<{ mode?: unknown }> | null }> | undefined;
 	if (metadata?.adm?.mode !== 'authored') return;
 	if (ownershipSignature(draft) === ownershipSignature(persistedBase)) return;
@@ -57,7 +57,7 @@ function assertAuthoredAdmOwnershipUnchanged(draft: DataRecord, persistedBase: D
 	);
 }
 
-function ownershipSignature(project: DataRecord): string {
+function ownershipSignature(project: DataRecord) {
 	const ownership = deriveFolderBusOwnershipV13(
 		Array.isArray(project.sequences) ? project.sequences as Readonly<{ trackNodes?: unknown }>[] : [],
 		Array.isArray(project.tracks) ? project.tracks as Readonly<{ id?: unknown; type?: unknown }>[] : [],

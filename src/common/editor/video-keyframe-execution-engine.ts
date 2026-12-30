@@ -126,7 +126,7 @@ export async function runVideoKeyframeExecution(
 			}
 		}
 	};
-	const onAbort = (): void => fail(signal?.reason ?? createAbortError('The operation was aborted.'));
+	const onAbort = () => fail(signal?.reason ?? createAbortError('The operation was aborted.'));
 	signal?.addEventListener('abort', onAbort, { once: true });
 	if (signal?.aborted) onAbort();
 	if (hasFailure) {
@@ -145,7 +145,7 @@ export async function runVideoKeyframeExecution(
 		fail(error);
 		execution = Promise.reject(error);
 	}
-	const videoIncomplete = (): boolean => (
+	const videoIncomplete = () => (
 		request.expectedVideoBytes === null
 			? !videoProductionComplete
 			: writtenVideoBytes !== request.expectedVideoBytes
@@ -277,14 +277,14 @@ function operationFailure(primary: unknown, cleanupFailures: readonly unknown[])
 	);
 }
 
-function exactExitCode(value: unknown): number {
+function exactExitCode(value: unknown) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
 		throw new TypeError('FFmpeg keyframe video encoding returned an invalid exit code.');
 	}
 	return value;
 }
 
-function assertReady(signal: AbortSignal | undefined, assertCurrent: (() => void) | undefined): void {
+function assertReady(signal: AbortSignal | undefined, assertCurrent: (() => void) | undefined) {
 	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 	assertCurrent?.();
 }

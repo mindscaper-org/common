@@ -111,7 +111,7 @@ export function resolveDesktopProjectLibraryAppData(
 	return absolutePath(smokeRoots[0], 'smoke appData');
 }
 
-function valuesForPrefix(argv: readonly string[], prefix: string): string[] {
+function valuesForPrefix(argv: readonly string[], prefix: string) {
 	return argv.filter((argument) => argument.startsWith(prefix)).map((argument) => argument.slice(prefix.length));
 }
 
@@ -122,19 +122,19 @@ function validateTask(task: DesktopShutdownTask): DesktopShutdownTask {
 	return Object.freeze({ name: task.name, run: task.run });
 }
 
-function validateExitCode(value: number): number {
+function validateExitCode(value: number) {
 	if (!Number.isSafeInteger(value) || value < 0 || value > MAXIMUM_EXIT_CODE) {
 		throw new RangeError('Desktop exit code must be an integer between 0 and 255');
 	}
 	return value;
 }
 
-function preferredExitCode(current: number | null, requested: number): number {
+function preferredExitCode(current: number | null, requested: number) {
 	if (current === null || (current === 0 && requested !== 0)) return requested;
 	return current;
 }
 
-function absolutePath(value: string | undefined, label: string): string {
+function absolutePath(value: string | undefined, label: string) {
 	if (!isNonEmptyString(value) || value.includes('\0') || !isAbsolute(value)) {
 		throw new TypeError(`Desktop ${label} must be an absolute path without NUL bytes`);
 	}

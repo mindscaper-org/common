@@ -109,10 +109,10 @@ export function createExportFormatAvailability(options: Options) {
 	};
 }
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	return isNonArrayObject(value) ? value as Record<string, unknown> : {};
 }
 
-function errorText(error: unknown): string {
+function errorText(error: unknown) {
 	return error instanceof Error ? error.message.slice(0, 2_048) : String(error).slice(0, 2_048);
 }

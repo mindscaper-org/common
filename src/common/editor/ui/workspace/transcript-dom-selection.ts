@@ -89,11 +89,11 @@ export function findTranscriptWordElement(root: HTMLElement, id: string): HTMLEl
 	return null;
 }
 
-function wordPosition(words: readonly TranscriptEditingWord[], element: HTMLElement, positions?: ReadonlyMap<string, number> | null): number {
+function wordPosition(words: readonly TranscriptEditingWord[], element: HTMLElement, positions?: ReadonlyMap<string, number> | null) {
 	const id = element.dataset.transcriptWord!;
 	return positions ? positions.get(id) ?? -1 : words.findIndex(word => word.id === id);
 }
 
-function elementAt(node: Node): Element | null {
+function elementAt(node: Node) {
 	return node.nodeType === 1 ? node as Element : node.parentElement;
 }

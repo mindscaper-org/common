@@ -203,9 +203,9 @@ export class PhotoLibraryCompareV1 {
 	}
 }
 
-function sameContext(left: PhotoLibraryCompareContextV1, right: PhotoLibraryCompareContextV1): boolean {
+function sameContext(left: PhotoLibraryCompareContextV1, right: PhotoLibraryCompareContextV1) {
 	return Object.is(left.generation, right.generation) && Object.is(left.pageIdentity, right.pageIdentity);
 }
-function sameIds(left: readonly string[], right: readonly string[]): boolean {
+function sameIds(left: readonly string[], right: readonly string[]) {
 	return left.length === right.length && left.every((id, index) => id === right[index]);
 }

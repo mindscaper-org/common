@@ -37,7 +37,7 @@ export function dawprojectLoopWindow(window: Readonly<{ start: number; end: numb
 		firstEndFrame: start + Math.min(end - start, periodFrames - phaseFrames), endFrame: end };
 }
 
-function changesDuringLoop(resolver: DawprojectTimeResolver, start: number, end: number): boolean {
+function changesDuringLoop(resolver: DawprojectTimeResolver, start: number, end: number) {
 	const from = resolver.beatAtFrame(start), to = resolver.beatAtFrame(end);
 	if (resolver.tempoVaries) return resolver.tempoVaries(from, to);
 	const beats = resolver.tempoChangeBeats ?? [];

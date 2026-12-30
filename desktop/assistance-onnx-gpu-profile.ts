@@ -64,7 +64,7 @@ function createKernelCounter(expectedProviderName: string) {
 	};
 }
 
-function addProcessId(processIds: Set<number>, value: unknown): void {
+function addProcessId(processIds: Set<number>, value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1, 0xffff_ffff)) return;
 	processIds.add(value);
 	if (processIds.size > 32) throw new Error('The native ONNX GPU profile exceeds its process ID count bound.');

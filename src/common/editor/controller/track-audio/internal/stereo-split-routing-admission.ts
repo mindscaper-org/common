@@ -33,12 +33,12 @@ export function assertStereoSplitRepresentable(
 	}
 }
 
-function hasStereoClipWithLinkedNoiseGate(project: ControllerProject, clips: readonly ControllerClip[]): boolean {
+function hasStereoClipWithLinkedNoiseGate(project: ControllerProject, clips: readonly ControllerClip[]) {
 	const linkedSources = new Set(clips.filter(hasActiveLinkedNoiseGate).map(clip => clip.sourceId));
 	return linkedSources.size > 0 && project.sources.some(source => (source.channelCount ?? 0) > 1 && linkedSources.has(source.id));
 }
 
-function hasActiveLinkedNoiseGate(owner: Pick<ControllerTrack, 'effects' | 'effectsActive'>): boolean {
+function hasActiveLinkedNoiseGate(owner: Pick<ControllerTrack, 'effects' | 'effectsActive'>) {
 	const defaults = NOISE_GATE_EFFECT_DEFINITION.defaults;
 	return owner.effectsActive !== false && owner.effects?.some(effect => effect.type === 'noise-gate'
 		&& effect.enabled !== false && effect.bypassed !== true

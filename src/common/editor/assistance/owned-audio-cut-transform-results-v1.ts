@@ -388,19 +388,19 @@ function exactKind(
 	row: Record<string, unknown>,
 	kind: string,
 	label: string,
-): void {
+) {
 	exactV1(row.schemaVersion, label);
 	if (row.kind !== kind) throw new TypeError(`The ${label} kind is invalid.`);
 }
 
-function exactV1(value: unknown, label: string): void {
+function exactV1(value: unknown, label: string) {
 	if (value !== 1) throw new TypeError(`The ${label} schema version is unsupported.`);
 }
 
 function compareProposalOrder(
 	left: Readonly<{ startFrame: number; endFrame: number; kind: string; id: string }>,
 	right: Readonly<{ startFrame: number; endFrame: number; kind: string; id: string }>,
-): number {
+) {
 	return left.startFrame - right.startFrame || left.endFrame - right.endFrame
 		|| compareCodeUnits(left.kind, right.kind) || compareCodeUnits(left.id, right.id);
 }

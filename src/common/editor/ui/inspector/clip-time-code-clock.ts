@@ -22,7 +22,7 @@ export function clipPropertiesSourceFrameRate(source: unknown, fallback: number)
 	return Number.isFinite(num) && Number.isFinite(den) && num > 0 && den > 0 ? num / den : fallback;
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>> : {};
 }

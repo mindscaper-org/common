@@ -87,7 +87,7 @@ function createDesktopCaptureSelection(
 			if (mode !== 'source-list') throw new Error('Desktop source listing is unavailable.');
 			signal?.throwIfAborted();
 			const requestedGeneration = ++generation;
-			async function retireInventory(): Promise<void> {
+			async function retireInventory() {
 				if (inventoryGeneration === requestedGeneration) inventoryGeneration = null;
 				if (currentGeneration === requestedGeneration) currentGeneration = null;
 				try { await bridge.teardown(requestedGeneration); }

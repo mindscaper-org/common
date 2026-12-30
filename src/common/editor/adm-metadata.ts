@@ -319,13 +319,13 @@ export function validateAdmCommonDefinitionChna(
 	return true;
 }
 
-function normalizedName(value: unknown, fallback: string, field: string): string {
+function normalizedName(value: unknown, fallback: string, field: string) {
 	if (value === undefined || value === null || value === '') return fallback;
 	const text = boundedString(value, field, MAX_ATTRIBUTE_BYTES).trim();
 	return text || fallback;
 }
 
-function normalizedLanguage(value: unknown): string {
+function normalizedLanguage(value: unknown) {
 	if (typeof value !== 'string') throw new TypeError('ADM language must be a string.');
 	const language = boundedString(value, 'ADM language', 128);
 	if (language && !/^[A-Za-z]{2,3}$/u.test(language)) {
@@ -334,7 +334,7 @@ function normalizedLanguage(value: unknown): string {
 	return language;
 }
 
-function escapeAttribute(value: string): string { return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;'); }
+function escapeAttribute(value: string) { return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;'); }
 function isChnaMetadata(value: unknown): value is ChnaMetadata {
 	return Boolean(value && typeof value === 'object' && 'numTracks' in value && 'entries' in value);
 }

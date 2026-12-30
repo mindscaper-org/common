@@ -65,7 +65,7 @@ export function createDawprojectTempoClock(input: readonly DawprojectTempoPoint[
 		secondAtBeat, beatAtSecond,
 	};
 
-	function secondAtBeat(beat: number): number {
+	function secondAtBeat(beat: number) {
 		const anchor = active('beat', beat);
 		if (!anchor) return anchors[0].second + 60 * (beat - anchors[0].beat) / transportBpm;
 		const delta = beat - anchor.beat;
@@ -73,7 +73,7 @@ export function createDawprojectTempoClock(input: readonly DawprojectTempoPoint[
 			: secondRampSeconds(delta, anchor.bpm, anchor.slope));
 	}
 
-	function beatAtSecond(second: number): number {
+	function beatAtSecond(second: number) {
 		const anchor = active('second', second);
 		if (!anchor) return anchors[0].beat + (second - anchors[0].second) * transportBpm / 60;
 		const delta = second - anchor.second;
@@ -84,7 +84,7 @@ export function createDawprojectTempoClock(input: readonly DawprojectTempoPoint[
 
 export type DawprojectTempoClock = ReturnType<typeof createDawprojectTempoClock>;
 
-function afterPosition(anchors: readonly DawprojectTempoAnchor[], axis: 'beat' | 'second', time: number): number {
+function afterPosition(anchors: readonly DawprojectTempoAnchor[], axis: 'beat' | 'second', time: number) {
 	let low = 0, high = anchors.length;
 	while (low < high) {
 		const middle = (low + high) >>> 1;
@@ -94,18 +94,18 @@ function afterPosition(anchors: readonly DawprojectTempoAnchor[], axis: 'beat' |
 	return low;
 }
 
-function beatRampSeconds(beats: number, bpm: number, slope: number): number {
+function beatRampSeconds(beats: number, bpm: number, slope: number) {
 	return slope ? 60 * Math.log1p(slope * beats / bpm) / slope : 60 * beats / bpm;
 }
 
-function beatRampBeats(seconds: number, bpm: number, slope: number): number {
+function beatRampBeats(seconds: number, bpm: number, slope: number) {
 	return slope ? bpm * Math.expm1(slope * seconds / 60) / slope : seconds * bpm / 60;
 }
 
-function secondRampBeats(seconds: number, bpm: number, slope: number): number {
+function secondRampBeats(seconds: number, bpm: number, slope: number) {
 	return seconds * (bpm + slope * seconds / 2) / 60;
 }
 
-function secondRampSeconds(beats: number, bpm: number, slope: number): number {
+function secondRampSeconds(beats: number, bpm: number, slope: number) {
 	return 120 * beats / (bpm + Math.sqrt(bpm ** 2 + 120 * slope * beats));
 }

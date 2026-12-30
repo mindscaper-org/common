@@ -185,7 +185,7 @@ function freshness(value: unknown, name: string): OfxEffectFreshnessV26 {
 	});
 }
 
-function equalFreshness(left: OfxEffectFreshnessV26, right: OfxEffectFreshnessV26): boolean {
+function equalFreshness(left: OfxEffectFreshnessV26, right: OfxEffectFreshnessV26) {
 	return (FRESHNESS_KEYS as readonly (keyof OfxEffectFreshnessV26)[])
 		.every((key) => left[key] === right[key]);
 }

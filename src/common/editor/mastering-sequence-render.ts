@@ -75,7 +75,7 @@ function writeSegment(
  * alternative makes a one-frame fade a no-op, which is a fade the operator
  * authored and cannot hear.
  */
-function fadeGain(frame: number, length: number, fadeIn: number, fadeOut: number): number {
+function fadeGain(frame: number, length: number, fadeIn: number, fadeOut: number) {
 	let gain = 1;
 	if (fadeIn > 0 && frame < fadeIn) gain = frame / fadeIn;
 	if (fadeOut > 0) {

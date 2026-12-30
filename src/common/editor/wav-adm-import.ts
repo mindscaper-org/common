@@ -74,7 +74,7 @@ export function finalizeWavAdmImport(options: Readonly<{
 		...(options.priorWarnings ?? []),
 		...(options.opaqueWarnings ?? []),
 	];
-	const addWarning = (code: string, error: unknown): void => {
+	const addWarning = (code: string, error: unknown) => {
 		const message = error instanceof Error ? error.message : String(error);
 		warnings.push(Object.freeze({ code, message }));
 	};
@@ -248,7 +248,7 @@ function decodeBxml(bytes: Uint8Array): BxmlDecodeResult {
 	}
 }
 
-function bytesToBase64(bytes: Uint8Array): string {
+function bytesToBase64(bytes: Uint8Array) {
 	const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 	let output = '';
 	for (let chunkOffset = 0; chunkOffset < bytes.byteLength; chunkOffset += 12_288) {

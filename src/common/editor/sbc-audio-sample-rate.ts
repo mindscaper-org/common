@@ -18,7 +18,7 @@ export function inspectSbcAudioSampleRate(bytes: Uint8Array): number | null {
 	return sampleRate;
 }
 
-function headerCrc(bytes: Uint8Array, offset: number, scaleBits: number): number {
+function headerCrc(bytes: Uint8Array, offset: number, scaleBits: number) {
 	let crc = 0x0f;
 	for (let index = 0; index < 16 + scaleBits; index++) {
 		const sourceBit = index < 16 ? 8 + index : 32 + index - 16;

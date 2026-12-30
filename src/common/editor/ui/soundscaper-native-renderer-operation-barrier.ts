@@ -6,7 +6,7 @@ export function createSoundscaperNativeRendererOperationBarrier() {
 
 	const track = <Value>(operation: Promise<Value>): Promise<Value> => {
 		pending.add(operation);
-		const settled = (): void => { pending.delete(operation); };
+		const settled = () => { pending.delete(operation); };
 		void operation.then(settled, settled);
 		return operation;
 	};

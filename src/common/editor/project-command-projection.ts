@@ -150,7 +150,7 @@ export function reconcileProjectCommandResult(draft: DataRecord, persistedBase: 
 	delete draft[FOLDER_AWARE_TRACK_STRUCTURE_EDIT];
 }
 
-function reconcileTimelineAnnotations(draft: DataRecord): void {
+function reconcileTimelineAnnotations(draft: DataRecord) {
 	draft.timelineAnnotations = recordArray(
 		draft.timelineAnnotations,
 		'project.timelineAnnotations',
@@ -389,7 +389,7 @@ function conformAudioClip(
 }
 
 
-function reconcileSequenceTracks(draft: DataRecord, sequences: readonly DataRecord[], primarySequenceId: string): void {
+function reconcileSequenceTracks(draft: DataRecord, sequences: readonly DataRecord[], primarySequenceId: string) {
 	const live = new Set(recordArray(draft.tracks, 'project.tracks').map(({ id }) => String(id)));
 	const assigned = new Set<string>();
 	for (const sequence of sequences) {
@@ -469,11 +469,11 @@ function assertLegacyV12SequenceBoundaries(trackIds: readonly string[], persiste
 	}
 }
 
-function sameStrings(left: readonly string[], right: readonly string[]): boolean {
+function sameStrings(left: readonly string[], right: readonly string[]) {
 	return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
-function stripProjection(clip: DataRecord, additional: readonly string[] = []): void {
+function stripProjection(clip: DataRecord, additional: readonly string[] = []) {
 	for (const name of [
 		'timelineEndFrame', 'sourceEndFrame', 'sequenceEndFrame', 'coordinateDomain',
 		'key', 'offsetFrame', ...additional,
@@ -483,7 +483,7 @@ function stripProjection(clip: DataRecord, additional: readonly string[] = []): 
 	delete clip[FOUNDATION_EDIT_OPERATION];
 }
 
-function projectBinClips(project: DataRecord): DataRecord[] {
+function projectBinClips(project: DataRecord) {
 	return recordArray(record(project.projectBin, 'project.projectBin').clips, 'project.projectBin.clips');
 }
 
@@ -504,7 +504,7 @@ function rationalRate(value: unknown, name: string): RationalRate {
 	return { num, den };
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return result;

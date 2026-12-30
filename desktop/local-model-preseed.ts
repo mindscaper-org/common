@@ -49,7 +49,7 @@ interface AuthenticatedSeed {
 
 const DEFAULT_CAPACITY = new LocalModelCapacity();
 
-function errorCode(error: unknown): string | undefined {
+function errorCode(error: unknown) {
 	return isObjectValue(error) && 'code' in error
 		? String((error as { code?: unknown }).code)
 		: undefined;
@@ -91,7 +91,7 @@ async function authenticateSource(
 	path: string,
 	artifact: LocalModelArtifact,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	signal?.throwIfAborted();
 	const metadata = await lstat(path);
 	signal?.throwIfAborted();

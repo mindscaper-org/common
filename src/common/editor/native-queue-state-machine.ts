@@ -413,14 +413,14 @@ function assertCurrentOrHistoricalRecord(
 	assertNativeQueueRecordV1(record);
 }
 
-function isPermanentlyUnsupported(record: NativeQueueRecordV1): boolean {
+function isPermanentlyUnsupported(record: NativeQueueRecordV1) {
 	return Object.hasOwn(record, 'recordVersion')
 		&& ((record as Readonly<{ recordVersion?: unknown }>).recordVersion === 3
 			? !isNativeQueueRecordV3Dispatchable(record as NativeQueueRecordV3)
 			: !isNativeQueueRecordV2Dispatchable(record as NativeQueueRecordV2));
 }
 
-function timestampAtOrAfter(record: NativeQueueRecordV1, atMs: number): number {
+function timestampAtOrAfter(record: NativeQueueRecordV1, atMs: number) {
 	if (!Number.isSafeInteger(atMs) || atMs < record.updatedAtMs) {
 		throw new RangeError('A native queue transition timestamp never precedes the row it updates.');
 	}
@@ -432,7 +432,7 @@ function timestampAtOrAfter(record: NativeQueueRecordV1, atMs: number): number {
  * machine, not a caller mistake, so recovery keeps the later of the two stamps
  * and still answers with a typed decision rather than an error.
  */
-function recoveryTimestamp(record: NativeQueueRecordV1, atMs: number): number {
+function recoveryTimestamp(record: NativeQueueRecordV1, atMs: number) {
 	if (!isSafeIntegerInRange(atMs, 0)) {
 		throw new RangeError('A native queue recovery timestamp must be a non-negative safe integer.');
 	}

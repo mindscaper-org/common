@@ -50,7 +50,7 @@ interface SelectedPreset { readonly revision: number; readonly info: PhotoLibrar
 const CHECK = AbortSignal.prototype.throwIfAborted;
 const ABORTED = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'aborted')!.get!;
 const REASON = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 
 /** One menu demand borrows the existing Session; recipes never become resource owners. */
 export class PhotoLibraryDevelopSettingsWorkflowKernelV1<Profile extends PhotoDevelopProfileV1> {

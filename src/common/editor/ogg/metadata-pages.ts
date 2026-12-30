@@ -28,19 +28,19 @@ export function createOggMetadataPages() {
 	const page = allocate(MAXIMUM_PAGE_BYTES);
 	const view = (pointer: number, length: number) => new Uint8Array(exports.memory.buffer, pointer, length);
 
-	function allocate(length: number): number {
+	function allocate(length: number) {
 		const pointer = exports.malloc(length);
 		if (!pointer) throw new RangeError('The Ogg metadata runtime reached its memory limit.');
 		return pointer;
 	}
 
-	function verify(bytes: Uint8Array): void {
+	function verify(bytes: Uint8Array) {
 		if (bytes.length > MAXIMUM_PAGE_BYTES) throw new RangeError('The Ogg page is too large.');
 		view(page, bytes.length).set(bytes);
 		if (!exports.scogg_verify_page(page, bytes.length)) throw new RangeError('The Ogg page checksum or framing is invalid.');
 	}
 
-	function checksum(bytes: Uint8Array): void {
+	function checksum(bytes: Uint8Array) {
 		if (bytes.length > MAXIMUM_PAGE_BYTES) throw new RangeError('The Ogg page is too large.');
 		view(page, bytes.length).set(bytes);
 		exports.scogg_checksum(page, 27 + bytes[26], bytes.length);

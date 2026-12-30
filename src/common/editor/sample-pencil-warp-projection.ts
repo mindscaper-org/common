@@ -47,7 +47,7 @@ export function createWarpPencilSampleEdits(
 			Math.floor(source.num / source.den)) };
 	});
 	const edits = new Map<number, SamplePencilEdit>();
-	const add = (frame: number, value: number): void => {
+	const add = (frame: number, value: number) => {
 		edits.set(frame, { channel, frame, value });
 		if (edits.size > maximumFrames) throw new RangeError(`A sample pencil stroke cannot exceed ${maximumFrames} source frames.`);
 	};

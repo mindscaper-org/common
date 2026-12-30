@@ -217,7 +217,7 @@ function nonNegativeFiniteNumber(value: unknown): number {
 	return value === 0 ? 0 : value;
 }
 
-function nonEmptyString(value: unknown, message: string): string {
+function nonEmptyString(value: unknown, message: string) {
 	const text = trimmedStringOr(value, '');
 	if (!text) throw new TypeError(message);
 	return text;

@@ -220,7 +220,7 @@ function snapshotTimingSource(source: DataRecord): DataRecord {
 	return deepFreeze(snapshot);
 }
 
-function assertTimingLoadCurrent(options: VideoExportTimingOptions): void {
+function assertTimingLoadCurrent(options: VideoExportTimingOptions) {
 	if (options.signal?.aborted) {
 		if (options.signal.reason !== undefined) throw options.signal.reason;
 		throw new DOMException('Video timing acquisition was cancelled.', 'AbortError');
@@ -239,7 +239,7 @@ function recordMode(value: unknown): unknown {
 		: undefined;
 }
 
-function stringValue(value: unknown): string | undefined {
+function stringValue(value: unknown) {
 	return typeof value === 'string' ? value : undefined;
 }
 

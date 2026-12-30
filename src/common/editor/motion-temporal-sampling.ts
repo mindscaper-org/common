@@ -39,7 +39,7 @@ function sampleQuality(composition: MotionSampleQualitySource, quality: MotionPr
 	return { temporal, count: reduced(quality.temporalSamples, temporal?.samples ?? 1, 'temporal samples'),
 		depthOfFieldSamples: reduced(quality.depthOfFieldSamples, motionDepthOfFieldSamples(composition.depthOfFieldSamples ?? 16), 'depth-of-field samples') };
 }
-function reduced(requested: number | undefined, authored: number, label: string): number {
+function reduced(requested: number | undefined, authored: number, label: string) {
 	const value = motionInteger(requested ?? authored, label, 1, 64);
 	if (value > authored) throw new RangeError(`Preview ${label} cannot exceed authored quality.`); return value;
 }

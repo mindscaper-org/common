@@ -119,7 +119,7 @@ export async function saveFramescaperCaptionSidecarFile(input: Readonly<{
 	return input.fileService.saveFile(request);
 }
 
-function fileBodyName(value: Blob): string {
+function fileBodyName(value: Blob) {
 	const name = (value as Blob & Readonly<{ name?: unknown }>).name;
 	if (!isNonBlankString(name)) {
 		throw new TypeError('The caption sidecar file name is unavailable.');
@@ -127,14 +127,14 @@ function fileBodyName(value: Blob): string {
 	return name.trim();
 }
 
-function safeFileStem(value: string): string {
+function safeFileStem(value: string) {
 	return String(value || 'captions').trim()
 		.replace(/[^A-Za-z0-9._-]+/gu, '-')
 		.replace(/^-+|-+$/gu, '')
 		|| 'captions';
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	throw signal.reason ?? new DOMException('Caption sidecar work was cancelled.', 'AbortError');
 }

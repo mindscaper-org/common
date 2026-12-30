@@ -72,7 +72,7 @@ function featureTitle(
 	outputName: string,
 	outputUnit: string,
 	index: number,
-): string {
+) {
 	const authored = label.trim();
 	if (authored) return authored;
 	if (values.length === 0) return outputName;
@@ -86,7 +86,7 @@ function boundedText(
 	name: string,
 	empty: boolean,
 	maximum: number,
-): string {
+) {
 	if (typeof value !== 'string' || (!empty && value.length === 0)
 		|| value.length > maximum || value.includes('\0')) {
 		throw new TypeError(`${name} must be ${empty ? 'a' : 'a non-empty'} bounded string.`);

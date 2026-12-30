@@ -255,13 +255,13 @@ export function createRoutedRecordingController(
 		},
 	};
 
-	function transitionSources(direction: 'pause' | 'resume'): boolean {
+	function transitionSources(direction: 'pause' | 'resume') {
 		const transitioned = transitionRoutedRecordingSources(sourceSessions, direction, beginStop);
 		if (transitioned) controllerState = direction === 'pause' ? 'paused' : 'recording';
 		return transitioned;
 	}
 
-	function beginStop(): Promise<void> {
+	function beginStop() {
 		if (stopPromise) return stopPromise;
 		generation++;
 		controllerState = 'stopping';
@@ -360,7 +360,7 @@ export function createRecordingSessionService(runtime: RecordingSessionServiceRu
 		return state.recordingPaused;
 	}
 
-	function toggleLeadInRecording(): boolean {
+	function toggleLeadInRecording() {
 		if (state.recorder || state.recordingStarting || state.recordingAdmissionPending || state.timedRecordingPreparing || state.timedRecording) {
 			return state.leadInRecording;
 		}
@@ -434,7 +434,7 @@ export function createRecordingSessionService(runtime: RecordingSessionServiceRu
 		publishDocumentSnapshot();
 	}
 
-	async function performFinalizeRecording(): Promise<void> {
+	async function performFinalizeRecording() {
 		if (!state.recorder || state.recordingFinishing) return;
 		const snapshot = finalizationSnapshot();
 		if (!snapshot) return;

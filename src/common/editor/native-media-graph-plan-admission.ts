@@ -450,7 +450,7 @@ function assertIntervals(value: unknown, range: NativeMediaGraphPlanRange): void
 	}
 }
 
-function assertLayers(value: unknown): void {
+function assertLayers(value: unknown) {
 	for (const entry of arrayValue(value, 'video export graph plan interval layers')) {
 		const layer = record(entry, 'video export graph plan interval layer');
 		exactKeys(layer, LAYER_KEYS, 'video export graph plan interval layer');
@@ -493,7 +493,7 @@ function dataValue(container: unknown, key: string): unknown {
  * requires: a re-ordered record is a different document, not a formatting
  * variant, and admitting it would let a peer launder one past the fingerprint.
  */
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string) {
 	exactOptionalKeys(value, keys, EMPTY_OPTIONAL_KEYS, label);
 }
 
@@ -502,7 +502,7 @@ function exactOptionalKeys(
 	fields: readonly string[],
 	optional: ReadonlySet<string>,
 	label: string,
-): void {
+) {
 	const present = Object.keys(value);
 	let index = 0;
 	for (const field of fields) {
@@ -517,18 +517,18 @@ function exactOptionalKeys(
 	}
 }
 
-function nonEmptyText(value: unknown, label: string): string {
+function nonEmptyText(value: unknown, label: string) {
 	if (typeof value !== 'string' || value.length === 0 || value.length > NATIVE_MEDIA_PLAN_CANONICAL_MAXIMUM_DEPTH * 1_024) {
 		nativeMediaPlanViolation('malformed', `Video export graph plan ${label} must be bounded non-empty text.`);
 	}
 	return value;
 }
 
-function optionalText(value: unknown, label: string): string | null {
+function optionalText(value: unknown, label: string) {
 	return value === null ? null : nonEmptyText(value, label);
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	const number = nonNegativeInteger(value, label);
 	if (number === 0) {
 		nativeMediaPlanViolation('malformed', `Video export graph plan ${label} must be greater than zero.`);
@@ -536,14 +536,14 @@ function positiveInteger(value: unknown, label: string): number {
 	return number;
 }
 
-function positiveFinite(value: unknown, label: string): number {
+function positiveFinite(value: unknown, label: string) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
 		nativeMediaPlanViolation('malformed', `Video export graph plan ${label} must be a positive finite number.`);
 	}
 	return value;
 }
 
-function nonNegativeFinite(value: unknown, label: string): number {
+function nonNegativeFinite(value: unknown, label: string) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
 		nativeMediaPlanViolation('malformed', `Video export graph plan ${label} must be a non-negative finite number.`);
 	}

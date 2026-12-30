@@ -172,7 +172,7 @@ export class LinkedOriginalLifecycleCoordinator {
 		}
 		return this.#enqueue(async () => {
 			let maintenance: Promise<void> | null = null;
-			const maintain = (): Promise<void> => {
+			const maintain = () => {
 				maintenance ??= this.#maintainProjectBindings(projectId, 'save-project', prune).then(() => undefined);
 				return maintenance;
 			};
@@ -475,14 +475,14 @@ export class LinkedOriginalLifecycleCoordinator {
 	}
 }
 
-function locatorReferenceKey(reference: LinkedOriginalLocatorReference): string {
+function locatorReferenceKey(reference: LinkedOriginalLocatorReference) {
 	return JSON.stringify([reference.kind, reference.locatorId]);
 }
 
 function sameLocatorIdentity(
 	left: LinkedOriginalLocatorReference,
 	right: LinkedOriginalLocatorReference,
-): boolean {
+) {
 	return left.kind === right.kind && left.locatorId === right.locatorId;
 }
 
@@ -493,6 +493,6 @@ function compareTransientBindings(
 	return compareCodeUnits(left.kind, right.kind) || compareCodeUnits(left.sourceId, right.sourceId);
 }
 
-function reportCleanupError(): void {
+function reportCleanupError() {
 	globalThis.console?.error?.('Committed linked-original cleanup remains pending.');
 }

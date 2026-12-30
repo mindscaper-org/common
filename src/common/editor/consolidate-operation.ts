@@ -309,7 +309,7 @@ function frozen(
 	return Object.freeze({ sourceId, outcome, storageKey, byteLength, sha256 });
 }
 
-function assertReady(options: ConsolidateOperationOptions): void {
+function assertReady(options: ConsolidateOperationOptions) {
 	if (options.signal?.aborted) throw options.signal.reason ?? createAbortError('The operation was aborted.');
 	options.assertCurrent?.();
 }

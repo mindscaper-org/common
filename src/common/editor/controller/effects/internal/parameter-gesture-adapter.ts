@@ -204,7 +204,7 @@ export function createParameterGestureAdapter<Value, Result, Authority>(
 			: false;
 	}
 
-	function revokeAll(): number {
+	function revokeAll() {
 		const identities = [...sessions.keys()];
 		const errors: unknown[] = [];
 		for (const identity of identities) {
@@ -218,7 +218,7 @@ export function createParameterGestureAdapter<Value, Result, Authority>(
 		return identities.length;
 	}
 
-	function requireSession(identity: string): void {
+	function requireSession(identity: string) {
 		if (sessions.has(identity)) return;
 		if (revokedIdentities.has(identity)) throw new ParameterGestureAuthorityChangedError();
 		throw new ParameterGestureNotActiveError();
@@ -312,7 +312,7 @@ function stableRevision(value: unknown): string {
 	return value;
 }
 
-function clone<Value>(value: Value): Value {
+function clone<Value>(value: Value) {
 	return typeof globalThis.structuredClone === 'function'
 		? structuredClone(value)
 		: JSON.parse(JSON.stringify(value)) as Value;

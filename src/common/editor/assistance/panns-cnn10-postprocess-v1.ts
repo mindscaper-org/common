@@ -221,13 +221,13 @@ function modelScores(
 	return value;
 }
 
-function sigmoid(value: number): number {
+function sigmoid(value: number) {
 	if (value >= 0) return canonicalProbability(1 / (1 + Math.exp(-value)));
 	const exponent = Math.exp(value);
 	return canonicalProbability(exponent / (1 + exponent));
 }
 
-function canonicalProbability(value: number): number {
+function canonicalProbability(value: number) {
 	if (value <= 0) return 0;
 	if (value >= 1) return 1;
 	return Math.round(value * 1e12) / 1e12;
@@ -259,7 +259,7 @@ function exactRecord<const Field extends string>(
 	return row;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}

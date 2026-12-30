@@ -216,7 +216,7 @@ function timecode(
 	rate: SequenceRationalRate,
 	dropFrame: boolean,
 	label: string,
-): string {
+) {
 	if (!isSafeIntegerInRange(frames, 0)) {
 		throw annotateFormatFileFailure(new RangeError(`EDL ${label} must be a non-negative frame count.`), 'edl', 'TIMECODE');
 	}
@@ -239,7 +239,7 @@ function reportReel(
 	reel: EdlReelName,
 	index: number,
 	draft: Parameters<typeof addDeliveryReportItem>[0],
-): string {
+) {
 	if (reel.truncated || reel.collisionResolved) addDeliveryReportItem(draft, {
 		code: reel.collisionResolved ? 'edl.reel-collision-resolved' : 'edl.reel-truncated',
 		disposition: 'converted',
@@ -252,7 +252,7 @@ function reportReel(
 	return reel.name;
 }
 
-function sanitizeTitle(value: string): string {
+function sanitizeTitle(value: string) {
 	return value.replaceAll(/[\r\n\v\f\u0085\u2028\u2029]+/gu, ' ');
 }
 

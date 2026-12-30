@@ -109,7 +109,7 @@ export default function CommunityTranslationSurface({ port, initialLocale, copy:
 			else if (!matches.length) setMessage({ key: 'noMatch' });
 			searchRef.current?.focus({ preventScroll: true });
 		};
-		const cancel = (event: KeyboardEvent): void => {
+		const cancel = (event: KeyboardEvent) => {
 			if (event.isComposing || event.keyCode === 229 || event.key !== 'Escape') return;
 			event.preventDefault();
 			event.stopImmediatePropagation();
@@ -118,20 +118,20 @@ export default function CommunityTranslationSurface({ port, initialLocale, copy:
 		};
 		return retainCommunityTranslationPicker(document, panelRef, inspect, cancel);
 	}, [picking, port, setMessage, loaded?.inventory, loaded?.published]);
-	function currentDraft(): TranslationContribution {
+	function currentDraft() {
 		return contributorRef.current?.getDraft() ?? loaded!.draft;
 	}
-	function close(): void { run(async () => { await contributorRef.current?.flush(); onClose(); }); }
-	function chooseCandidate(candidate: TranslationCandidate): void {
+	function close() { run(async () => { await contributorRef.current?.flush(); onClose(); }); }
+	function chooseCandidate(candidate: TranslationCandidate) {
 		setFilter('all');
 		setQuery(candidate.key);
 		setSelectedKey(candidate.key);
 	}
-	function run(operation: () => Promise<void>): void {
+	function run(operation: () => Promise<void>) {
 		setError('');
 		void operation().catch((failure: unknown) => setError(feedbackFailure(failure)));
 	}
-	async function importFile(file: File): Promise<void> {
+	async function importFile(file: File) {
 		if (!loaded) return;
 		if (file.size > 8 * 1024 * 1024) throw new Error(copy.invalid);
 		if (!await state.importContributionFile(file)) return;
@@ -139,19 +139,19 @@ export default function CommunityTranslationSurface({ port, initialLocale, copy:
 		setQuery('');
 		setMessage({ key: 'imported' });
 	}
-	function removeChange(control: HTMLButtonElement): void {
+	function removeChange(control: HTMLButtonElement) {
 		if (!loaded) return;
 		rememberRemovalFocus(control);
 		const draft: TranslationContribution = { ...currentDraft(), entries: loaded.draft.entries.filter(({ key }) => key !== selectedKey) };
 		run(() => save(draft));
 	}
-	function saveChange(): void {
+	function saveChange() {
 		if (!loaded || !baseline) return;
 		if (!acceptableTranslation(source, translation)) { setError({ key: 'invalid' }); return; }
 		const draft = updateTranslationDraft(currentDraft(), loaded.snapshot, selectedKey, translation, note);
 		run(async () => { await save(draft); setMessage({ key: 'saved' }); });
 	}
-	function useCurrentBaseline(): void {
+	function useCurrentBaseline() {
 		if (!loaded || !baseline) return;
 		if (!acceptableTranslation(source, translation)) { setError({ key: 'invalid' }); return; }
 		run(() => save(updateTranslationDraft(currentDraft(), loaded.snapshot, selectedKey, translation, note, { useCurrentBaseline: true })));

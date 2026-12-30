@@ -186,7 +186,7 @@ async function clockInteger(reader: VideoTimingDemuxReader, field: Element): Pro
 		? bigEndianUnsigned(await reader.read(field.body, width), 0, width) : null;
 }
 
-function isWebm(input: Blob): boolean {
+function isWebm(input: Blob) {
 	return /^(?:video|audio)\/webm(?:;|$)/iu.test(input.type)
 		|| ('name' in input && typeof input.name === 'string' && /\.webm$/iu.test(input.name));
 }

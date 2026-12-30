@@ -170,7 +170,7 @@ export function createBoundedPortMessage<Payload>(
 	});
 }
 
-function transferLimit(value: number, hardLimit: number, name: string): number {
+function transferLimit(value: number, hardLimit: number, name: string) {
 	const limit = nonNegativeSafeInteger(value, name);
 	if (limit === 0) throw new RangeError(`${name} must be greater than zero.`);
 	if (limit > hardLimit) throw new RangeError(`${name} exceeds the platform transfer hard limit.`);

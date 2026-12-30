@@ -433,7 +433,7 @@ function frameArray(value: unknown): readonly FramescaperImageFramePackFrameInpu
 	return value;
 }
 
-function validateCanonicalPixels(rgba: Uint8Array): boolean {
+function validateCanonicalPixels(rgba: Uint8Array) {
 	let hasAlpha = false;
 	for (let offset = 0; offset < rgba.byteLength; offset += 4) {
 		const alpha = rgba[offset + 3];
@@ -451,7 +451,7 @@ async function validateSectionDigest(
 	length: number,
 	expected: string,
 	label: string,
-): Promise<void> {
+) {
 	const hasher = sha256.create();
 	for (let consumed = 0; consumed < length;) {
 		cancelled(request.signal);
@@ -520,22 +520,22 @@ function data(value: PropertyDescriptor | undefined): value is PropertyDescripto
 	return Boolean(value && Object.hasOwn(value, 'value'));
 }
 
-function positiveInteger(value: unknown, maximum: number, name: string): number {
+function positiveInteger(value: unknown, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < 1 || (value as number) > maximum) {
 		throw new FramescaperImageFramePackV1Error(`The ${name} is outside its closed integer domain.`);
 	}
 	return value as number;
 }
 
-function digest(value: Uint8Array): string {
+function digest(value: Uint8Array) {
 	return bytesToHex(sha256(value));
 }
 
-function cancelled(signal?: AbortSignal): void {
+function cancelled(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('The image frame-pack operation was cancelled.', 'AbortError');
 }
 
-async function current(request: OpenFramescaperImageFramePackRequestV1): Promise<void> {
+async function current(request: OpenFramescaperImageFramePackRequestV1) {
 	cancelled(request.signal);
 	await request.assertCurrent?.();
 	cancelled(request.signal);

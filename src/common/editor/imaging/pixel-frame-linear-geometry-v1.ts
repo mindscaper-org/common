@@ -100,7 +100,7 @@ function cropBounds(plan: ImageGeometryPlanV1): Bounds {
 }
 
 function sample(source: Float32Array<ArrayBuffer>, target: Float32Array<ArrayBuffer>, offset: number,
-	width: number, x: number, y: number, bounds: Bounds): void {
+	width: number, x: number, y: number, bounds: Bounds) {
 	const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
 	let alpha = 0, red = 0, green = 0, blue = 0;
 	for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {

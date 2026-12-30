@@ -26,7 +26,7 @@ export async function readFramescaperCaptureRecoveryInventory(
 	retire: (manifest: Manifest) => Promise<void>,
 	onCleanupWarning?: (error: unknown) => void,
 ): Promise<readonly FramescaperCaptureRecoveryInventoryEntry[]> {
-	async function retryTerminalCleanup(manifest: Manifest): Promise<void> {
+	async function retryTerminalCleanup(manifest: Manifest) {
 		try { await retire(manifest); }
 		catch (error) {
 			// The terminal manifest remains available for a later cleanup attempt.

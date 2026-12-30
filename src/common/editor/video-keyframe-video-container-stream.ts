@@ -192,7 +192,7 @@ async function assertMp4(reader: Reader, size: number): Promise<void> {
 
 async function assertWebm(reader: Reader, size: number): Promise<void> {
 	let elements = 0;
-	const count = (): void => {
+	const count = () => {
 		elements += 1;
 		if (elements > MAXIMUM_ELEMENTS) invalid('webm');
 	};
@@ -244,7 +244,7 @@ async function forEachChild(
 	parent: Element,
 	count: () => void,
 	visit: (child: Element) => Promise<void> | void,
-): Promise<void> {
+) {
 	let offset = parent.payloadOffset;
 	while (offset < parent.end) {
 		const child = await ebmlElement(reader, offset, parent.end, count);
@@ -330,11 +330,11 @@ async function readExactRange(
 	return value.slice();
 }
 
-function digest(bytes: Uint8Array): string {
+function digest(bytes: Uint8Array) {
 	return hex(sha256(bytes));
 }
 
-function hex(bytes: Uint8Array): string {
+function hex(bytes: Uint8Array) {
 	let result = '';
 	for (const byte of bytes) result += byte.toString(16).padStart(2, '0');
 	return result;
@@ -346,7 +346,7 @@ function assertEvidence(value: unknown): asserts value is VideoKeyframeContainer
 	}
 }
 
-function assertEvidencePath(value: string, expected: string): void {
+function assertEvidencePath(value: string, expected: string) {
 	if (value !== expected) {
 		throw new TypeError('Video keyframe output evidence is bound to one exact MEMFS path.');
 	}
@@ -368,7 +368,7 @@ function ebmlVint(bytes: Uint8Array, offset: number, limit: number, isSize: bool
 	return Object.freeze({ length, value: Number(value), unknown });
 }
 
-function uint32(bytes: Uint8Array, offset: number): number {
+function uint32(bytes: Uint8Array, offset: number) {
 	return (bytes[offset] * 0x1000000) + (bytes[offset + 1] * 0x10000)
 		+ (bytes[offset + 2] * 0x100) + bytes[offset + 3];
 }
@@ -378,7 +378,7 @@ function safeBigEndianInteger(
 	offset: number,
 	length: number,
 	invalid_: () => never,
-): number {
+) {
 	let value = 0n;
 	for (let index = 0; index < length; index += 1) {
 		value = (value << 8n) | BigInt(bytes[offset + index]);
@@ -387,7 +387,7 @@ function safeBigEndianInteger(
 	return Number(value);
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	let result = '';
 	for (let index = 0; index < length; index += 1) {
 		const value = bytes[offset + index];
@@ -397,7 +397,7 @@ function ascii(bytes: Uint8Array, offset: number, length: number): string {
 	return result;
 }
 
-function assertReady(options: Readonly<{ signal?: AbortSignal; assertCurrent?: () => void }>): void {
+function assertReady(options: Readonly<{ signal?: AbortSignal; assertCurrent?: () => void }>) {
 	if (options.signal?.aborted) throw options.signal.reason ?? createAbortError('The operation was aborted.');
 	options.assertCurrent?.();
 }

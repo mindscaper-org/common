@@ -217,7 +217,7 @@ async function grantedPath(
 	return target;
 }
 
-async function assertDirectoryIdentity(grant: FramescaperNativeRootGrant): Promise<void> {
+async function assertDirectoryIdentity(grant: FramescaperNativeRootGrant) {
 	if (grant.revokedAtMs !== null) throw new Error('The native publication root grant was revoked.');
 	const stat = await lstat(grant.rootPath, { bigint: true });
 	if (!stat.isDirectory() || stat.isSymbolicLink()
@@ -252,7 +252,7 @@ async function inspectRegularFile(path: string): Promise<Omit<FramescaperNativeP
 	} finally { await handle.close(); }
 }
 
-function publicationRelativePath(value: string): string {
+function publicationRelativePath(value: string) {
 	if (typeof value === 'string') {
 		const temporary = /^(.*)\.[a-f0-9]{16}\.partial$/u.exec(value);
 		if (temporary) {
@@ -263,7 +263,7 @@ function publicationRelativePath(value: string): string {
 	return assertNativeMediaRelativeDestination(value);
 }
 
-async function assertAbsent(path: string): Promise<void> {
+async function assertAbsent(path: string) {
 	try {
 		await lstat(path);
 		throw new Error('Native publication refuses to replace an existing destination.');
@@ -275,13 +275,13 @@ async function assertAbsent(path: string): Promise<void> {
 function sameOutputTree(
 	left: NativeMediaAuthenticatedOutputTree,
 	right: NativeMediaAuthenticatedOutputTree,
-): boolean {
+) {
 	return left.byteLength === right.byteLength && left.sha256 === right.sha256
 		&& left.identity.dev === right.identity.dev && left.identity.ino === right.identity.ino
 		&& JSON.stringify(left.tree) === JSON.stringify(right.tree);
 }
 
-function missing(error: unknown): boolean {
+function missing(error: unknown) {
 	return Boolean(error && typeof error === 'object' && 'code' in error
 		&& (error.code === 'ENOENT' || error.code === 'ENOTDIR'));
 }

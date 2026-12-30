@@ -51,25 +51,25 @@ function triplet(value: unknown, minimum: number, maximum: number, name: string)
 	)) as [number, number, number]);
 }
 
-function sha(value: unknown, name: string): string {
+function sha(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} must be lowercase SHA-256.`);
 	return value;
 }
 
-function finite(value: unknown, name: string): number {
+function finite(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a finite number other than negative zero.`);
 	}
 	return value;
 }
 
-function bounded(value: unknown, minimum: number, maximum: number, name: string): number {
+function bounded(value: unknown, minimum: number, maximum: number, name: string) {
 	const result = finite(value, name);
 	if (result < minimum || result > maximum) throw new RangeError(`${name} is outside its bound.`);
 	return result;
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, name: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, name: string) {
 	const number = typeof value === 'string' && /^\d+$/u.test(value) ? Number(value) : value;
 	if (!Number.isSafeInteger(number) || Number(number) < minimum || Number(number) > maximum) {
 		throw new RangeError(`${name} is outside its integer bound.`);

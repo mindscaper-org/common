@@ -88,6 +88,6 @@ export class MediaCatalogOriginalRepairRepositoryV1 {
 }
 
 /** Native cancellation reasons are arbitrary values, including hostile proxies. */
-function isErrorInstance(value: unknown, kind: new (...args: never[]) => Error): boolean {
+function isErrorInstance(value: unknown, kind: new (...args: never[]) => Error) {
 	try { return value instanceof kind; } catch { return false; }
 }

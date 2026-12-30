@@ -29,7 +29,7 @@ export function createRecordingCheckpointWriter(options: CheckpointWriterOptions
 	let closed = false;
 	let finishing: Promise<RecordingWriterFinish> | null = null;
 
-	const snapshot = (): readonly RecordingSourceSegment[] => Object.freeze([...committed]);
+	const snapshot = () => Object.freeze([...committed]);
 	const commitActive = async (metadata: Readonly<Record<string, unknown>>): Promise<void> => {
 		const writer = active;
 		if (!writer || writer.framesWritten <= 0) return;
@@ -46,7 +46,7 @@ export function createRecordingCheckpointWriter(options: CheckpointWriterOptions
 		active = null;
 		await options.onCheckpoint?.(segment);
 	};
-	const failActive = async (error: unknown): Promise<void> => {
+	const failActive = async (error: unknown) => {
 		failure = error;
 		closed = true;
 		const writer = active;

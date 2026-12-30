@@ -5,7 +5,7 @@ import ts from 'typescript';
 export function desktopModuleSpecifiers(source: string): readonly string[] {
 	const specifiers: string[] = [];
 	const file = ts.createSourceFile('desktop-source.js', source, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS);
-	function visit(node: ts.Node): void {
+	function visit(node: ts.Node) {
 		if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node))
 			&& node.moduleSpecifier && ts.isStringLiteralLike(node.moduleSpecifier)) specifiers.push(node.moduleSpecifier.text);
 		if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword

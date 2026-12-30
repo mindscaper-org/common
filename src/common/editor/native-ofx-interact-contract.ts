@@ -250,7 +250,7 @@ function validateResultAuthority(
 		'project' | 'instanceId' | 'effectStateSha256' | 'target' | 'parameterName'
 		| 'acceptedSequences' | 'parameterMutations'>,
 	expected: FramescaperOpenFxInteractRequestV1,
-): void {
+) {
 	if (result.project.id !== expected.project.id || result.project.revision !== expected.project.revision
 		|| result.project.schemaFamily !== expected.project.schemaFamily
 		|| result.project.schemaVersion !== expected.project.schemaVersion
@@ -299,7 +299,7 @@ function projectIdentity(value: unknown, label: string): FramescaperOpenFxIntera
 		schemaVersion: PROJECT_SCHEMA_VERSION, id: project.id, revision: Number(project.revision) });
 }
 
-function standardParameter(context: OfxContext, name: string): boolean {
+function standardParameter(context: OfxContext, name: string) {
 	return (context === 'retimer' && name === 'SourceTime')
 		|| (context === 'transition' && name === 'Transition');
 }
@@ -318,7 +318,7 @@ function plainRecord(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function exactKeys(record: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(record: Record<string, unknown>, keys: readonly string[], label: string) {
 	const actual = Object.keys(record);
 	if (actual.length !== keys.length || actual.some((key) => !keys.includes(key))) {
 		throw contractError(`A ${label} must carry exactly its schema keys.`);
@@ -333,10 +333,10 @@ function deepFreeze<T>(value: T): T {
 	return value;
 }
 
-function errorMessage(value: unknown, fallback: string): string {
+function errorMessage(value: unknown, fallback: string) {
 	return value instanceof Error ? value.message : fallback;
 }
 
-function contractError(messageValue: string): OfxHostContractError {
+function contractError(messageValue: string) {
 	return new OfxHostContractError(messageValue);
 }

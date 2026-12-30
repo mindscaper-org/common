@@ -110,8 +110,8 @@ export function retimedClipSourceStretchFields(
 	} } };
 }
 
-function extensionsOf(clip: Pick<StretchClip, 'opaqueExtensions'>): Readonly<Record<string, unknown>> {
+function extensionsOf(clip: Pick<StretchClip, 'opaqueExtensions'>) {
 	return clip.opaqueExtensions && typeof clip.opaqueExtensions === 'object' && !Array.isArray(clip.opaqueExtensions)
 		? clip.opaqueExtensions as Readonly<Record<string, unknown>> : {};
 }
-function numberOf(value: Rational): number { return value.num / value.den; }
+function numberOf(value: Rational) { return value.num / value.den; }

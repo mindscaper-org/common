@@ -297,7 +297,7 @@ function projectIdentityV1(value: unknown): SoundscaperDeliveryProjectIdentityV1
 function sameProjectIdentity(
 	left: SoundscaperDeliveryProjectIdentityV1,
 	right: SoundscaperDeliveryProjectIdentityV1,
-): boolean {
+) {
 	return left.projectId === right.projectId
 		&& left.projectRevision === right.projectRevision
 		&& left.projectSha256 === right.projectSha256;
@@ -420,7 +420,7 @@ function boundedSnapshot<Value>(type: string, value: Value): Value {
 	}
 }
 
-function preflightStructure(value: unknown, label: string): void {
+function preflightStructure(value: unknown, label: string) {
 	try {
 		assertBoundedJsonStructureV1(value);
 	} catch (error) {
@@ -465,7 +465,7 @@ function member<const Value extends string>(value: unknown, values: readonly Val
 	return value as Value;
 }
 
-function patternText(value: unknown, pattern: RegExp, label: string): string {
+function patternText(value: unknown, pattern: RegExp, label: string) {
 	if (typeof value !== 'string' || !pattern.test(value)) {
 		throw violation('malformed', `The ${label} is invalid.`);
 	}
@@ -487,20 +487,20 @@ function nullableBoundedText(value: unknown, maximumBytes: number, label: string
 	return value === null ? null : boundedText(value, maximumBytes, label);
 }
 
-function nonNegativeInteger(value: unknown, label: string): number {
+function nonNegativeInteger(value: unknown, label: string) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw violation('malformed', `The ${label} must be a non-negative safe integer.`);
 	}
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	const output = nonNegativeInteger(value, label);
 	if (output === 0) throw violation('malformed', `The ${label} must be greater than zero.`);
 	return output;
 }
 
-function nullablePositiveInteger(value: unknown, label: string): number | null {
+function nullablePositiveInteger(value: unknown, label: string) {
 	return value === null ? null : positiveInteger(value, label);
 }
 
@@ -512,7 +512,7 @@ function nullablePositiveFinite(value: unknown, label: string): number | null {
 	return value;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	return patternText(value, SHA256, label);
 }
 
@@ -524,6 +524,6 @@ function violation(
 	code: SoundscaperDeliveryContractErrorCode,
 	message: string,
 	cause?: unknown,
-): SoundscaperDeliveryContractError {
+) {
 	return new SoundscaperDeliveryContractError(code, message, cause === undefined ? undefined : { cause });
 }

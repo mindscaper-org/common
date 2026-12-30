@@ -3,8 +3,8 @@ import type { MotionAeText } from './motion-ae-exchange-types.ts';
 export type MotionAeImportText = MotionAeText & { readonly layout: { readonly kind: 'box'; readonly orientation: 'horizontal'; readonly size: readonly [number, number]; readonly position: readonly [number, number] } };
 function record(value: unknown): Record<string, unknown> { if (!value || typeof value !== 'object' || Object.prototype.toString.call(value) === '[object Array]') throw new Error('AE text expected an object.'); return value as Record<string, unknown>; }
 function array(value: unknown, maximum: number): readonly unknown[] { if (Object.prototype.toString.call(value) !== '[object Array]' || (value as unknown[]).length > maximum) throw new Error('AE text array budget exceeded.'); return value as unknown[]; }
-function number(value: unknown, minimum: number, maximum: number): number { if (typeof value !== 'number' || !isFinite(value) || value < minimum || value > maximum) throw new Error('AE text numeric range is invalid.'); return value; }
-function text(value: unknown, maximum: number): string { if (typeof value !== 'string' || value.length > maximum) throw new Error('AE text string budget exceeded.'); return value; }
+function number(value: unknown, minimum: number, maximum: number) { if (typeof value !== 'number' || !isFinite(value) || value < minimum || value > maximum) throw new Error('AE text numeric range is invalid.'); return value; }
+function text(value: unknown, maximum: number) { if (typeof value !== 'string' || value.length > maximum) throw new Error('AE text string budget exceeded.'); return value; }
 function pair(value: unknown, minimum: number): readonly [number, number] { const values = array(value, 2); if (values.length !== 2) throw new Error('AE text box dimensions differ.'); return [number(values[0], minimum, 32768), number(values[1], minimum, 32768)]; }
 /** A bounded host-operation whitelist; no exchange expression is activated. */
 export function readMotionAeImportText(input: unknown, warnings: string[], budget: { properties: number; keys: number }): MotionAeImportText | null {

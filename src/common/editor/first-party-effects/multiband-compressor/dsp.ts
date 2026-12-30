@@ -29,13 +29,13 @@ function createProcessor({ sampleRate, channelCount, params = {} }: BandDynamics
 	let analysisInputPeak = 0;
 	let analysisOutputPeak = 0;
 	let analysisMinimumGain = 1;
-	function resetAnalysis(): void {
+	function resetAnalysis() {
 		analysisFrames = 0;
 		analysisInputPeak = 0;
 		analysisOutputPeak = 0;
 		analysisMinimumGain = 1;
 	}
-	function updateParams(value: Readonly<Record<string, unknown>>): void {
+	function updateParams(value: Readonly<Record<string, unknown>>) {
 		settings = normalizeBandDynamicsParams('multiband-compressor', { ...settings, ...value });
 		lower.configure(settings.lowCrossover); upper.configure(settings.highCrossover);
 		for (const [band, prefix] of ['low', 'mid', 'high'].entries()) {

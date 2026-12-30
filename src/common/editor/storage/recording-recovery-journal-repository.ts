@@ -119,13 +119,13 @@ export function normalizeRecordingRecoveryJournal(value: unknown): RecordingReco
 	if (lostCheckpointCount > lanes.length) throw new TypeError('Recording recovery may lose only one final checkpoint per lane.');
 	return Object.freeze({ version: 1, projectId, id, base, lanes: Object.freeze(lanes), decision, targetBase, target, lostCheckpointCount });
 }
-function assertCapturing(journal: RecordingRecoveryJournal): void { if (journal.decision !== null) throw new Error('Recording recovery is already settling.'); }
-function key(projectId: string): string { return `${RECORDING_RECOVERY_KEY_PREFIX}${encodeProjectIdKey(projectString(projectId, 'projectId'))}`; }
-function identifier(value: unknown, label: string): string {
+function assertCapturing(journal: RecordingRecoveryJournal) { if (journal.decision !== null) throw new Error('Recording recovery is already settling.'); }
+function key(projectId: string) { return `${RECORDING_RECOVERY_KEY_PREFIX}${encodeProjectIdKey(projectString(projectId, 'projectId'))}`; }
+function identifier(value: unknown, label: string) {
 	if (typeof value !== 'string' || !value.length || value.length > 512 || value.trim() !== value || [...value].some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) throw new TypeError(`Recording recovery ${label} is invalid.`);
 	return value;
 }
-function integer(value: unknown, label: string, minimum = 0): number {
+function integer(value: unknown, label: string, minimum = 0) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) throw new TypeError(`Recording recovery ${label} is invalid.`);
 	return Number(value);
 }

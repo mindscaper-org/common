@@ -470,7 +470,7 @@ async function readProjectRecord(
 		() => ({ status: 'fulfilled' as const }),
 		(reason: unknown) => ({ status: 'rejected' as const, reason }),
 	);
-	const abortTransaction = (): void => {
+	const abortTransaction = () => {
 		try { transaction.abort(); } catch { /* The transaction may already be inactive. */ }
 	};
 	if (signal) signal.addEventListener('abort', abortTransaction, { once: true });
@@ -495,6 +495,6 @@ async function readProjectRecord(
 	}
 }
 
-function throwIfProjectLoadAborted(signal?: AbortSignal): void {
+function throwIfProjectLoadAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason;
 }

@@ -58,7 +58,7 @@ export function nativePluginOfflineInstanceIds(
 	return Object.freeze([...new Set(instances)])
 }
 
-function collectOwner(owner: Record<string, unknown>, instances: string[]): void {
+function collectOwner(owner: Record<string, unknown>, instances: string[]) {
 	if (owner.effectsActive !== false) collect(owner.effects, instances)
 }
 
@@ -74,7 +74,7 @@ function collect(value: unknown, instances: string[]): void {
 	}
 }
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Record<string, unknown>
 		: {}

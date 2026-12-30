@@ -13,7 +13,7 @@ export function drawMotionCanvasKitShapes(kit: CanvasKit, canvas: Canvas, state:
 	planMotionShapeOperators(state);
 	const owned = new Set<Path>();
 	const own = (path: Path): Path => { owned.add(path); return path; };
-	const drop = (path: Path): void => { if (owned.delete(path)) path.delete(); };
+	const drop = (path: Path) => { if (owned.delete(path)) path.delete(); };
 	try {
 		let records = state.shapes.map((style): Record => ({ path: own(motionCanvasKitPath(kit, style.path)), style, matrix: MOTION_SHAPE_IDENTITY, opacity: 1 }));
 		for (const operator of state.operators ?? []) {
@@ -82,7 +82,7 @@ function transformed(kit: CanvasKit, path: Path, m: MotionShapeMatrix): Path {
 	const builder = new kit.PathBuilder();
 	try { if (!builder.addPath(path, [a, c, x, b, d, y, 0, 0, 1])) throw new Error('Motion shape transform failed.'); return builder.detach(); } finally { builder.delete(); }
 }
-function length(kit: CanvasKit, path: Path): number {
+function length(kit: CanvasKit, path: Path) {
 	const iterator = new kit.ContourMeasureIter(path, false, 1); let total = 0;
 	try { for (let contour = iterator.next(); contour; contour = iterator.next()) { try { total += contour.length(); } finally { contour.delete(); } } return total; } finally { iterator.delete(); }
 }
@@ -108,7 +108,7 @@ function trim(kit: CanvasKit, path: Path, operator: Extract<MotionEvaluatedShape
 	} finally { builder.delete(); }
 }
 
-function isSingleClosedContour(kit: CanvasKit, path: Path): boolean {
+function isSingleClosedContour(kit: CanvasKit, path: Path) {
 	const iterator = new kit.ContourMeasureIter(path, false, 1);
 	try {
 		const first = iterator.next();

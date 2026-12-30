@@ -422,7 +422,7 @@ export class RetentionRepository {
 async function abortStoreWriters(
 	mediaMaintenance: ReturnType<MediaRepository['beginAssetMaintenance']>,
 	sourceWriteMaintenance: SourceWriteMaintenance,
-): Promise<void> {
+) {
 	const results = await Promise.allSettled([
 		mediaMaintenance.abortActive(),
 		sourceWriteMaintenance.abortActive(),
@@ -436,11 +436,11 @@ async function abortStoreWriters(
 	}
 }
 
-function asRecord(value: unknown): Record<string, unknown> | null {
+function asRecord(value: unknown) {
 	return value && typeof value === 'object' ? value as Record<string, unknown> : null;
 }
 
-function asStorageRecord(value: unknown): StorageRecord | null {
+function asStorageRecord(value: unknown) {
 	return value && typeof value === 'object' ? value as StorageRecord : null;
 }
 

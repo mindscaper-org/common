@@ -36,7 +36,7 @@ export interface ClipLoopChange {
 	readonly sourceDurationFrames?: number;
 }
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	return isNonArrayObject(value) ? value as Record<string, unknown> : {};
 }
 
@@ -86,7 +86,7 @@ export function reverseClipLoopChange(clip: LoopAudioClip): ClipLoopChange | fal
 	return offsetFrames === loop.offsetFrames ? undefined : { periodFrames: loop.periodFrames, offsetFrames };
 }
 
-function frame(value: unknown, minimum: number, name: string): number {
+function frame(value: unknown, minimum: number, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum) throw new RangeError(`Invalid loop ${name}.`);
 	return value;
 }

@@ -77,6 +77,6 @@ export function createMacroProjectFileService(runtime: ProjectFilesRuntime) {
 	}
 }
 
-function isAudacityProject(step: ProjectFileStep): boolean {
+function isAudacityProject(step: ProjectFileStep) {
 	return step.mode === 'open' && /\.aup(?:[34]|4unsaved)$/iu.test(step.file);
 }

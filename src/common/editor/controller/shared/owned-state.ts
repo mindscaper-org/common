@@ -107,7 +107,7 @@ function isObject(value: unknown): value is object {
 	return value !== null && (typeof value === 'object' || typeof value === 'function');
 }
 
-function isReadonlyViewCandidate(value: object): boolean {
+function isReadonlyViewCandidate(value: object) {
 	if (Array.isArray(value) || value instanceof Map || value instanceof Set) return true;
 	const prototype = Object.getPrototypeOf(value) as object | null;
 	return prototype === null || prototype === Object.prototype;

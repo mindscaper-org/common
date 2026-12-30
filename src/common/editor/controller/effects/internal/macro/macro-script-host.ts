@@ -112,7 +112,7 @@ export function createMacroScriptHost(runtime: MacroScriptHostRuntime) {
 			void work.then(() => pending.delete(work), () => pending.delete(work));
 			return work;
 		};
-		const drain = async (): Promise<void> => {
+		const drain = async () => {
 			while (pending.size) {
 				await Promise.allSettled([...pending]);
 			}
@@ -376,7 +376,7 @@ function currentTrackIds(runtime: MacroScriptHostRuntime): readonly string[] {
 }
 
 /** The host already resolved clip geometry into its project-sample read model. */
-function projectFrames(project: Readonly<Record<string, unknown>>): number {
+function projectFrames(project: Readonly<Record<string, unknown>>) {
 	let frames = asArray(project.clips).reduce((end, clip) => Math.max(end,
 		Number(clip.timelineStartFrame ?? 0) + Number(clip.durationFrames ?? 0)), 0);
 	for (const track of asArray(project.tracks)) {
@@ -409,7 +409,7 @@ function numericParams(
 	return params;
 }
 
-function optionsOf(value: unknown): Readonly<Record<string, unknown>> {
+function optionsOf(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: {};
@@ -419,11 +419,11 @@ function trackIdsOf(options: Readonly<Record<string, unknown>>): readonly string
 	return Array.isArray(options.trackIds) ? options.trackIds.map(String) : null;
 }
 
-function asArray(value: unknown): Record<string, unknown>[] {
+function asArray(value: unknown) {
 	return (arrayOrEmpty(value) as Record<string, unknown>[]);
 }
 
-function numberOf(value: unknown): number {
+function numberOf(value: unknown) {
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new TypeError('A macro must pass a finite number.');
 	return number;

@@ -104,7 +104,7 @@ export function createSessionLoudnessHistory(optionsValue: unknown): SessionLoud
 	let size = 0;
 	let sequence = 0;
 
-	function record(snapshot: EbuMeterSnapshot): void {
+	function record(snapshot: EbuMeterSnapshot) {
 		const loudness = snapshot.loudness;
 		ring[writeIndex] = Object.freeze({
 			sequence: sequence += 1,
@@ -186,7 +186,7 @@ function optionalField(
 	return Object.hasOwn(record, field) ? readClosedDomainField(record, field, name) : undefined;
 }
 
-function boundedInteger(value: unknown, name: string, minimum: number, maximum: number): number {
+function boundedInteger(value: unknown, name: string, minimum: number, maximum: number) {
 	if (!Number.isSafeInteger(value) || Object.is(value, -0) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`${name} must be an integer from ${minimum} through ${maximum}.`);
 	}

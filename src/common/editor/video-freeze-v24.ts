@@ -145,7 +145,7 @@ function normalizeFreshnessInput(value: unknown, name: string): VideoFreezeFresh
 	});
 }
 
-function freshnessFields(record: ClosedDomainRecord, name: string): VideoFreezeFreshnessInputV1 {
+function freshnessFields(record: ClosedDomainRecord, name: string) {
 	return Object.freeze({
 		authoredStateSha256: field(record, 'authoredStateSha256', name),
 		inputIdentitiesSha256: field(record, 'inputIdentitiesSha256', name),
@@ -169,16 +169,16 @@ function disposition(
 	});
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !STABLE_ID.test(value)) throw new TypeError(`${name} must be a stable ID.`);
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} must be a lowercase SHA-256 digest.`);
 	return value;
 }
 
-function hashCanonical(value: readonly string[]): string {
+function hashCanonical(value: readonly string[]) {
 	return bytesToHex(sha256(TEXT_ENCODER.encode(JSON.stringify(value))));
 }

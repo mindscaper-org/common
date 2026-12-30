@@ -41,7 +41,7 @@ export class PhotoLibraryCullingV1 {
 		const autoAdvance = field(input, 'autoAdvance', 'culling options');
 		const current = Object.hasOwn(input, 'isCurrent') ? field(input, 'isCurrent', 'culling options') : undefined;
 		if (current !== undefined && typeof current !== 'function') throw new TypeError('Culling currentness requires a synchronous callback.');
-		const isCurrent = (): boolean => {
+		const isCurrent = () => {
 			try { return current === undefined || Reflect.apply(current, options, []) === true; }
 			catch { return false; } // A presentation observer cannot replace a saved acknowledgement.
 		};
@@ -144,7 +144,7 @@ function readPageIds(value: unknown): readonly string[] {
 	});
 	return readPhotoLibrarySelectionIdsV1(ids);
 }
-function text(value: unknown, maximum: number, name: string): void {
+function text(value: unknown, maximum: number, name: string) {
 	if (typeof value !== 'string' || value.length > maximum) throw new TypeError(`Invalid bounded ${name}.`);
 }
-function aborted(signal: AbortSignal): boolean { return Reflect.apply(SIGNAL_ABORTED, signal, []) === true; }
+function aborted(signal: AbortSignal) { return Reflect.apply(SIGNAL_ABORTED, signal, []) === true; }

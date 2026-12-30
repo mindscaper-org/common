@@ -292,7 +292,7 @@ function currentScapeAssetProjectIdentity(
 	return identity;
 }
 
-function assertBaselineSchemaVersion(value: number | undefined): void {
+function assertBaselineSchemaVersion(value: number | undefined) {
 	if (value !== undefined && value !== PROJECT_SCHEMA_VERSION) {
 		throw new TypeError(`The current Scape project schema version must be ${PROJECT_SCHEMA_VERSION}.`);
 	}

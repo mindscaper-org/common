@@ -115,7 +115,7 @@ export function createFramescaperWebVcrCaptureAdapter(
 				},
 			});
 
-			async function disposePreview(): Promise<void> {
+			async function disposePreview() {
 				if (monitor === previewMonitor) monitor = null;
 				const failures = await settlePreviewCleanup([
 					() => detachMonitor(),
@@ -161,6 +161,6 @@ async function settlePreviewCleanup(operations: readonly PreviewCleanup[]): Prom
 	return results.flatMap((result) => result.status === 'rejected' ? [result.reason] : []);
 }
 
-async function settlePreviewFailure(...operations: readonly PreviewCleanup[]): Promise<void> {
+async function settlePreviewFailure(...operations: readonly PreviewCleanup[]) {
 	await settlePreviewCleanup(operations);
 }

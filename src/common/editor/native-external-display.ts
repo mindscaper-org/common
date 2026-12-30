@@ -229,7 +229,7 @@ export function restoreExternalDisplaySession(): null {
 	return null;
 }
 
-function assertWindowingSystem(value: unknown): void {
+function assertWindowingSystem(value: unknown) {
 	if (typeof value !== 'string'
 		|| !(NATIVE_EXTERNAL_DISPLAY_WINDOWING_SYSTEMS as readonly string[]).includes(value)) {
 		throw new RangeError('A clean programme output needs a known windowing system.');

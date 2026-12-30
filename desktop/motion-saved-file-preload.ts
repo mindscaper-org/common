@@ -13,4 +13,4 @@ export function createMotionSavedFilePreload(options: Readonly<{ invoke(channel:
 		async cancel(value) { acknowledgement(await options.invoke(MOTION_SAVED_FILE_CHANNELS.cancel, normalizeMotionSavedFileCancel(value))); },
 	} satisfies MotionSavedFileCapabilities);
 }
-function acknowledgement(value: unknown): void { if (value !== undefined) throw new TypeError('Invalid Motion saved-file acknowledgement.'); }
+function acknowledgement(value: unknown) { if (value !== undefined) throw new TypeError('Invalid Motion saved-file acknowledgement.'); }

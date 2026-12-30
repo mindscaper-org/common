@@ -148,7 +148,7 @@ function resolveOpenDecision(
 	throw new RangeError('Choose copy, replace, or cancel for the existing Scape project.');
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw signal.reason;
 }
 

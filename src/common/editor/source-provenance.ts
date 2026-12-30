@@ -520,7 +520,7 @@ function httpsUrl(value: unknown, name: string): string {
 	return parsed.href;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = nonNegativeSafeInteger(value, name);
 	if (result === 0) throw new RangeError(`${name} must be positive.`);
 	return result;

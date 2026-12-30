@@ -71,6 +71,6 @@ function toBytes(value: unknown): Uint8Array {
 	throw new TypeError('A Scape asset emitted a non-byte chunk.');
 }
 
-function hex(bytes: Uint8Array): string {
+function hex(bytes: Uint8Array) {
 	return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }

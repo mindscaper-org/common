@@ -22,7 +22,7 @@ export async function createFullRasterKeyingVideoDecoder(body: Blob, run: LocalA
 	const selected = selectedRangeDescriptorForBlob(body);
 	const url = selected?.url ?? URL.createObjectURL(body);
 	let disposed = false;
-	const dispose = (): void => {
+	const dispose = () => {
 		if (disposed) return; disposed = true;
 		releaseVideoFrameCaptureElement(video, () => { if (!selected) URL.revokeObjectURL(url); });
 		canvas.width = 0; canvas.height = 0;
@@ -59,9 +59,9 @@ function event(video: HTMLVideoElement, name: 'loadeddata' | 'seeked', signal: A
 			signal.removeEventListener('abort', aborted);
 			if (error !== undefined) reject(error); else resolve();
 		};
-		const ready = (): void => complete();
-		const failed = (): void => complete(new KeyingBrowserVideoDecodeError());
-		const aborted = (): void => complete(signal.reason);
+		const ready = () => complete();
+		const failed = () => complete(new KeyingBrowserVideoDecodeError());
+		const aborted = () => complete(signal.reason);
 		const timer = setTimeout(() => complete(new Error('Full-resolution keying video decode timed out.')), 30_000);
 		video.addEventListener(name, ready, { once: true }); video.addEventListener('error', failed, { once: true });
 		signal.addEventListener('abort', aborted, { once: true });
@@ -72,9 +72,9 @@ function presentedFrame(video: HTMLVideoElement, signal: AbortSignal, timestamp:
 	if (typeof video.requestVideoFrameCallback !== 'function') return Promise.resolve();
 	return new Promise((resolve, reject) => {
 		let callbackId = 0;
-		const clean = (): void => { clearTimeout(timer); signal.removeEventListener('abort', aborted);
+		const clean = () => { clearTimeout(timer); signal.removeEventListener('abort', aborted);
 			video.cancelVideoFrameCallback(callbackId); };
-		const aborted = (): void => { clean(); reject(signal.reason); };
+		const aborted = () => { clean(); reject(signal.reason); };
 		const timer = setTimeout(() => { clean(); reject(new Error('The keying source frame was not presented.')); }, 30_000);
 		signal.addEventListener('abort', aborted, { once: true });
 		const presented: VideoFrameRequestCallback = (_now, metadata) => {

@@ -22,7 +22,7 @@ export function createFramescaperNativeOpenFxFrameRuntimeNativeMedia(
 	return createFramescaperOpenFxFramePortClient({
 		openSession: (request) => bridge.openOpenFxFrameSession!.call(bridge, request),
 		subscribeOffers(listener) {
-			const receive = (event: MessageEvent<unknown>): void => {
+			const receive = (event: MessageEvent<unknown>) => {
 				if (event.source !== (scope.window ?? globalThis.window)) return;
 				try {
 					const envelope = exactEnvelope(event.data);

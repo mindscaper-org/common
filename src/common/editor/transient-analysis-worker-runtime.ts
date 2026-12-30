@@ -98,7 +98,7 @@ function boundedId(value: unknown): string {
 	return value;
 }
 
-function safeError(error: unknown): Readonly<{ name: string; message: string }> {
+function safeError(error: unknown) {
 	return Object.freeze({
 		name: error instanceof Error ? error.name : 'Error',
 		message: thrownValueMessage(error),

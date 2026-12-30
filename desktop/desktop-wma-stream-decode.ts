@@ -50,7 +50,7 @@ export async function decodeDesktopWmaFile(input: FileHandle, output: FileHandle
 	} finally { decoder.close(); }
 }
 
-async function writeAt(output: FileHandle, bytes: Uint8Array, offset: number): Promise<void> {
+async function writeAt(output: FileHandle, bytes: Uint8Array, offset: number) {
 	let written = 0;
 	while (written < bytes.length) {
 		const result = await output.write(bytes, written, bytes.length - written, offset + written);

@@ -204,7 +204,7 @@ const EntryEditor = memo(function EntryEditor({ copy, entry, index, lastIndex, s
 	const [gapBeforeFrames, setGapBeforeFrames] = useState(entry.gapBeforeFrames);
 	const [fadeInFrames, setFadeInFrames] = useState(entry.fadeInFrames);
 	const [fadeOutFrames, setFadeOutFrames] = useState(entry.fadeOutFrames);
-	const move = (toIndex: number): void => onOperation({
+	const move = (toIndex: number) => onOperation({
 		type: 'mastering-sequence/entry-reorder', sequenceId, entryId: entry.id, toIndex,
 	});
 	return <form data-mastering-entry={entry.id}

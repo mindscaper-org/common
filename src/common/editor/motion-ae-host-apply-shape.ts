@@ -13,12 +13,12 @@ interface Host {
 	readonly hold: unknown; readonly linear: unknown;
 }
 function property(parent: MotionAeShapeTarget, name: string | number): MotionAeShapeTarget { const value = parent.property(name); if (!value) throw new Error(`AE shape target control is unavailable: ${String(name)}`); return value; }
-function enable(target: MotionAeShapeTarget): void { if (!target.canSetEnabled) throw new Error('AE shape target enable switch is unavailable.'); target.enabled = true; }
-function popup(parent: MotionAeShapeTarget, name: string, value: number): void {
+function enable(target: MotionAeShapeTarget) { if (!target.canSetEnabled) throw new Error('AE shape target enable switch is unavailable.'); target.enabled = true; }
+function popup(parent: MotionAeShapeTarget, name: string, value: number) {
 	const target = property(parent, name); if (target.numKeys !== 0) throw new Error('New AE shape popup unexpectedly has keys.'); target.setValue(value);
 	if (target.value !== value) throw new Error('AE rejected a reviewed shape-style popup value. Recalibrate this exact host or use rendered fallback.');
 }
-function numeric(target: MotionAeShapeTarget, value: MotionAeImportNumeric, host: Host): void {
+function numeric(target: MotionAeShapeTarget, value: MotionAeImportNumeric, host: Host) {
 	if (target.numKeys !== 0) throw new Error('New AE shape control unexpectedly has keys.');
 	const hostValue = (input: readonly number[]) => input.length === 1 ? input[0] : input;
 	if (!value.keys.length) target.setValue(hostValue(value.value));

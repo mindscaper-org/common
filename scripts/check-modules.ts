@@ -40,13 +40,13 @@ export function parseModuleCommandArguments(args: readonly string[], defaultRoot
 	return result;
 }
 
-function command(root: string, args: string[], environment: NodeJS.ProcessEnv = process.env): void {
+function command(root: string, args: string[], environment: NodeJS.ProcessEnv = process.env) {
 	const result = spawnSync(process.execPath, args, { cwd: root, env: environment, stdio: 'inherit' });
 	if (result.error) throw result.error;
 	if (result.signal || result.status !== 0) throw new Error(`Module check failed (${result.signal ?? result.status}): ${args.join(' ')}`);
 }
 
-function summary(plan: RepositoryModulePlan): string {
+function summary(plan: RepositoryModulePlan) {
 	return [
 		`${plan.mode === 'full' ? 'Complete repository gate required' : 'Focused module gate'}: ${plan.modules.join(', ') || 'test changes only'}.`,
 		`${plan.nodeTests.length} Node files; ${plan.browserTests.length} browser specs; products: ${plan.products.join(', ') || 'none'}.`,
@@ -58,7 +58,7 @@ function summary(plan: RepositoryModulePlan): string {
 async function execute(root: string, plan: RepositoryModulePlan): Promise<void> {
 	const npmCli = process.env.npm_execpath;
 	if (!npmCli) throw new Error('Run module checks through npm.');
-	const npm = (script: string): void => command(root, [npmCli, 'run', script]);
+	const npm = (script: string) => command(root, [npmCli, 'run', script]);
 	if (plan.mode === 'full') {
 		npm('check');
 		npm('test:browser');
@@ -85,7 +85,7 @@ async function execute(root: string, plan: RepositoryModulePlan): Promise<void> 
 	const environment = { ...process.env, SCAPE_MODULE_PLAN: planFile, SCAPE_NODE_TEST_CONCURRENCY: '1' };
 	if (plan.nodeTests.length) command(root, [resolve(root, 'scripts/run-node-tests.mjs'),
 		...collectCoverage ? [`--coverage-directory=${rawDirectory}`] : []], environment);
-	const compact = (directory: string, name: string): void => command(root,
+	const compact = (directory: string, name: string) => command(root,
 		[resolve(root, 'scripts/compact-v8-coverage.mjs'), directory, resolve(combinedDirectory, `${name}.json`)], environment);
 	if (collectCoverage && plan.nodeTests.length) compact(rawDirectory, 'node');
 	if (plan.browserTests.length) {

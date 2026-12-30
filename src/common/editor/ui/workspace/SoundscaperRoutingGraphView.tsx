@@ -163,7 +163,7 @@ function RoutingGraphProjectSession({
 			.finally(() => setPending(false));
 	}, [captureOperationFocus, graphDisabled, onCommit, setError, setSelection, setStatus]);
 
-	const failAction = useCallback((reason: unknown): void => {
+	const failAction = useCallback((reason: unknown) => {
 		setError(feedbackFailure(reason)); setStatus(''); setToast({ type: 'error', id: ++toastIdRef.current });
 	}, [setError, setStatus]);
 
@@ -179,7 +179,7 @@ function RoutingGraphProjectSession({
 		setError(''); setToast(null);
 		setStatus({ key: 'chooseDestination', parameters: { source: source.kind === 'master' ? { key: 'master' } : sourceLabel } });
 	};
-	const connectTo = (destination: MixerEdgeV21['destination']): void => {
+	const connectTo = (destination: MixerEdgeV21['destination']) => {
 		if (!connecting || graphDisabled) return;
 		try {
 			applyCandidate('edge-create', connectSoundscaperRoutingEdge(project, graph, connecting, destination));
@@ -190,7 +190,7 @@ function RoutingGraphProjectSession({
 			failAction(reason);
 		}
 	};
-	const fitGraph = useCallback((): void => {
+	const fitGraph = useCallback(() => {
 		const viewportWidth = viewportRef.current?.clientWidth ?? 0;
 		const viewportHeight = viewportRef.current?.clientHeight ?? 0;
 		if (viewportWidth <= 0 || viewportHeight <= 0) {
@@ -428,7 +428,7 @@ function PortButton({ kind, nodeKey, label, disabled, active, sidechainIndex = 0
 	onActivate: () => void;
 }>) {
 	const data = kind === 'source' ? { 'data-routing-source': nodeKey } : { 'data-routing-destination': nodeKey };
-	const activate = (event: KeyboardEvent<HTMLButtonElement>): void => {
+	const activate = (event: KeyboardEvent<HTMLButtonElement>) => {
 		if (!routingGraphOwnsKeyboardEvent(event) || (event.key !== 'Enter' && event.key !== ' ')) return;
 		event.preventDefault();
 		onActivate();
@@ -461,7 +461,7 @@ function nodeKeyDown(
 	node: RoutingLayoutNode,
 	selection: RoutingSelection,
 	props: RoutingNodeCardProps,
-): void {
+) {
 	if (!routingGraphOwnsKeyboardEvent(event)) return;
 	const directions = {
 		ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Home: 'home', End: 'end',
@@ -481,7 +481,7 @@ function navigateNodes(
 	direction: 'left' | 'right' | 'up' | 'down' | 'home' | 'end',
 	setFocusKey: (key: string) => void,
 	refs: ReadonlyMap<string, HTMLButtonElement>,
-): void {
+) {
 	const next = routingNavigationTarget(nodes, fromKey, direction);
 	if (!next) return;
 	setFocusKey(next.key);
@@ -517,20 +517,20 @@ function edgeHandleStyle(source: RoutingLayoutNode, destination: RoutingLayoutNo
 	};
 }
 
-function previewPath(source: RoutingLayoutNode, destination: Readonly<{ x: number; y: number }>): string {
+function previewPath(source: RoutingLayoutNode, destination: Readonly<{ x: number; y: number }>) {
 	const startX = source.x + source.width;
 	const startY = source.y + source.height / 2;
 	const curve = Math.max(38, Math.abs(destination.x - startX) * 0.45);
 	return `M ${startX} ${startY} C ${startX + curve} ${startY}, ${destination.x - curve} ${destination.y}, ${destination.x} ${destination.y}`;
 }
 
-function edgeAriaLabel(copy: SoundscaperRoutingGraphCopy, edge: MixerEdgeV21, labels: { readonly sources: ReadonlyMap<string, string>; readonly destinations: ReadonlyMap<string, string> }): string {
+function edgeAriaLabel(copy: SoundscaperRoutingGraphCopy, edge: MixerEdgeV21, labels: { readonly sources: ReadonlyMap<string, string>; readonly destinations: ReadonlyMap<string, string> }) {
 	const source = labels.sources.get(routingEndpointValue(edge.source)) ?? routingEndpointValue(edge.source);
 	const destination = labels.destinations.get(routingEndpointValue(edge.destination)) ?? routingEndpointValue(edge.destination);
 	return fill(copy.edgeAccessibility, { kind: edge.kind, source, destination, position: edge.position, enabled: edge.enabled ? copy.enabled : copy.disabled, channels: String(edge.channelMap.length) });
 }
 
-function clampZoom(value: number): number {
+function clampZoom(value: number) {
 	return clamp(Number(value.toFixed(2)), MIN_ZOOM, MAX_ZOOM);
 }
 
@@ -542,6 +542,6 @@ function statusKeyForCommit(kind: RoutingCommitKind): string {
 	return 'routingUpdated';
 }
 
-function fill(template: string, values: Readonly<Record<string, string>>): string {
+function fill(template: string, values: Readonly<Record<string, string>>) {
 	return formatLocalizedTemplate(template, values);
 }

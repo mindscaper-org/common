@@ -161,7 +161,7 @@ function validateRawChunk(raw: Uint8Array, id: string, name: string, options: Re
 	}
 }
 
-function canonicalBase64(value: unknown, name: string): string {
+function canonicalBase64(value: unknown, name: string) {
 	if (typeof value !== 'string' || !BASE64_PATTERN.test(value)) {
 		throw new RangeError(`${name} must use canonical base64.`);
 	}
@@ -177,7 +177,7 @@ function decodeBase64(value: string): Uint8Array {
 	return Uint8Array.from(binary, (character) => character.charCodeAt(0));
 }
 
-function encodeBase64(value: Uint8Array): string {
+function encodeBase64(value: Uint8Array) {
 	let binary = '';
 	for (const byte of value) binary += String.fromCharCode(byte);
 	return btoa(binary);
@@ -196,6 +196,6 @@ export function wavOpaqueRiffPreservationWarning(message: string): WavOpaqueRiff
 	return warning(message);
 }
 
-function printable(value: string): string {
+function printable(value: string) {
 	return JSON.stringify(value.replace(/[^\x20-\x7e]/gu, '?'));
 }

@@ -169,7 +169,7 @@ export function isHexColor(value: unknown): value is string {
 	return typeof value === 'string' && /^#[0-9a-f]{6}$/iu.test(value);
 }
 
-function terminalSegment(value: string): string {
+function terminalSegment(value: string) {
 	const boundary = Math.max(value.lastIndexOf('/'), value.lastIndexOf('\\'));
 	return boundary === -1 ? value : value.slice(boundary + 1);
 }

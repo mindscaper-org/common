@@ -41,12 +41,12 @@ export function planMsiPayload(value: unknown, productName: string): { readonly 
 	return { files, cabinetCount: cabinets.length };
 }
 
-function segment(value: string): string {
+function segment(value: string) {
 	if (!value || value === '.' || value === '..' || [...value].some(character => character.charCodeAt(0) < 32)
 		|| /[\\/:*?"<>|]/u.test(value) || /[. ]$/u.test(value)) throw new Error('Invalid MSI payload path.');
 	return value;
 }
-function text(value: unknown): string {
+function text(value: unknown) {
 	if (typeof value !== 'string' || value.length > 4096) throw new Error('Invalid MSI table field.');
 	return value;
 }

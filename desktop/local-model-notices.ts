@@ -61,7 +61,7 @@ function provenanceSources(value: unknown): readonly string[] {
 	return Object.freeze(sources);
 }
 
-function assertInstallationMatches(entry: LocalModelCatalogEntry, installed: InstalledLocalModel): void {
+function assertInstallationMatches(entry: LocalModelCatalogEntry, installed: InstalledLocalModel) {
 	const totalBytes = entry.artifacts.reduce((total, artifact) => total + artifact.byteLength, 0);
 	const matches = installed.version === entry.version
 		&& installed.totalBytes === totalBytes

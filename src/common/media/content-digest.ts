@@ -148,14 +148,14 @@ async function readDigestChunk(blob: MediaContentDigestBlob, start: number, end:
 	return buffer;
 }
 
-function positiveSafeInteger(value: unknown, label: string): number {
+function positiveSafeInteger(value: unknown, label: string) {
 	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${label} must be a positive safe integer.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeSafeInteger(value: unknown, label: string): number {
+function nonNegativeSafeInteger(value: unknown, label: string) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`${label} must be a non-negative safe integer.`);
 	}

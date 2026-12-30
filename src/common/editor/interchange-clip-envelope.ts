@@ -104,7 +104,7 @@ function projectGainEnvelope(envelope: ClipEnvelope, start: number, duration: nu
 	}
 }
 
-function envelopeValue(points: readonly InterchangeAutomationPoint[], frame: number): number {
+function envelopeValue(points: readonly InterchangeAutomationPoint[], frame: number) {
 	const index = points.findIndex(point => point.frame >= frame);
 	if (index < 0) return points.at(-1)!.value;
 	const next = points[index], previous = points[index - 1];

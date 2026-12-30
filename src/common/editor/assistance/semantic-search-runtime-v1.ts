@@ -225,7 +225,7 @@ function reviewCustody(
 	return Object.freeze({ index });
 }
 
-function hasRows(index: unknown, provider: 'transcript' | 'visual' | 'ocr'): boolean {
+function hasRows(index: unknown, provider: 'transcript' | 'visual' | 'ocr') {
 	if (!index || typeof index !== 'object') return false;
 	const value = (index as Readonly<Record<string, unknown>>)[provider];
 	if (provider === 'ocr') return isNonEmptyArray(value);
@@ -254,7 +254,7 @@ function projectAuthority(value: unknown): AssistanceSemanticSearchProjectAuthor
 function assertSessionAuthority(
 	session: AssistanceSemanticSearchSession,
 	authority: AssistanceSemanticSearchProjectAuthorityV1,
-): void {
+) {
 	if (session.schemaFamily !== authority.schemaFamily || session.schemaVersion !== authority.schemaVersion
 		|| session.projectId !== authority.projectId
 		|| session.projectRevision !== authority.projectRevision) {

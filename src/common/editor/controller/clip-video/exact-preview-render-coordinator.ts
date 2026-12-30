@@ -58,7 +58,7 @@ export function createExactPreviewRenderCoordinator(requestLatestFrame: () => vo
 		const current: ActiveFrame = { epoch, stop, signal: Reflect.apply(SIGNAL, stop, []) as AbortSignal,
 			done: new Promise(resolve => { complete = resolve; }), complete: () => { complete(); }, superseded: false };
 		active = current;
-		let isCurrent = (): boolean => false;
+		let isCurrent = () => false;
 		try {
 			// Capture method identities and receivers before the first borrowed await.
 			const render = request.render.bind(request), publish = request.publish.bind(request), onError = request.onError.bind(request);
@@ -78,7 +78,7 @@ export function createExactPreviewRenderCoordinator(requestLatestFrame: () => vo
 		} finally { finish(current, isCurrent); }
 	}
 
-	function finish(current: ActiveFrame, isCurrent: () => boolean): void {
+	function finish(current: ActiveFrame, isCurrent: () => boolean) {
 		try {
 			// Currentness is borrowed code: it can demand another clock frame or
 			// supersede/retire this epoch. Decide from state after that callback.
@@ -94,7 +94,7 @@ export function createExactPreviewRenderCoordinator(requestLatestFrame: () => vo
 	 * this join succeeds. The host then swaps resources and requests its own
 	 * replacement; no automatic redraw crosses this barrier. Ordinary playing
 	 * clock advancement uses demand instead. */
-	function supersede(): Promise<void> {
+	function supersede() {
 		if (retirement) return retirement;
 		epoch = {};
 		const held = active;
@@ -111,7 +111,7 @@ export function createExactPreviewRenderCoordinator(requestLatestFrame: () => vo
 		return retirement;
 	}
 
-	async function join(held: ActiveFrame | null): Promise<void> {
+	async function join(held: ActiveFrame | null) {
 		if (held) await held.done;
 		if (failure) throw failure.value;
 	}

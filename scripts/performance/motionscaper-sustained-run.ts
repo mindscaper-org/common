@@ -31,7 +31,7 @@ interface Config {
 const root = resolve(import.meta.dirname, '../..');
 const pixelDigest = (bytes: Uint8Array | Uint8ClampedArray | Float32Array) => createHash('sha256').update(new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)).digest('hex');
 function distinct(digests: readonly string[]) { assert.equal(digests.length, 3); assert.equal(new Set(digests).size, 3, 'Selected pictures must all differ.'); }
-function clean(revision: string): void {
+function clean(revision: string) {
 	assert.match(revision, /^[a-f0-9]{40}$/u);
 	assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), revision);
 	assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }), '');

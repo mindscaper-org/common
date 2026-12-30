@@ -194,35 +194,35 @@ function enumValue<const Values extends readonly string[]>(
 	return value;
 }
 
-function domainId(value: unknown, label: string): string {
+function domainId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !DOMAIN_ID.test(value)) {
 		throw new TypeError(`The assistance workflow ${label} is invalid.`);
 	}
 	return value;
 }
 
-function slotId(value: unknown, label: string): string {
+function slotId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SLOT_ID.test(value)) {
 		throw new TypeError(`The assistance ${label} is invalid.`);
 	}
 	return value;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError(`The assistance workflow ${label} needs a lowercase SHA-256 digest.`);
 	}
 	return value;
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, label: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The assistance workflow ${label} is out of range.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, label: string): number {
+function nonNegativeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`The assistance ${label} is out of range.`);
 	}

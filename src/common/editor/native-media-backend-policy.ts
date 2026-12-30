@@ -233,7 +233,7 @@ function assertOperation(value: unknown): NativeMediaOperation {
 	return value as NativeMediaOperation;
 }
 
-function assertBackendId(value: unknown): string {
+function assertBackendId(value: unknown) {
 	if (value !== NATIVE_MEDIA_CPU_BACKEND
 		&& !(NATIVE_MEDIA_HARDWARE_BACKENDS as readonly unknown[]).includes(value)) {
 		throw new NativeMediaBackendPolicyError('A native media backend health record must name a known backend.');

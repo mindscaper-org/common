@@ -96,11 +96,11 @@ function gifAnimation(bytes: Uint8Array): { multipleFrames: true } | { multipleF
 	return null;
 }
 
-function tableBytes(packed: number): number {
+function tableBytes(packed: number) {
 	return (packed & 0x80) !== 0 ? 3 * 2 ** ((packed & 7) + 1) : 0;
 }
 
-function skipSubBlocks(bytes: Uint8Array, start: number): number {
+function skipSubBlocks(bytes: Uint8Array, start: number) {
 	let offset = start;
 	while (offset < bytes.byteLength) {
 		const length = bytes[offset];

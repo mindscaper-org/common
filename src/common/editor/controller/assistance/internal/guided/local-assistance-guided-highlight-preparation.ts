@@ -207,7 +207,7 @@ function preparedReviewVideo(
 function assertSameFence(
 	actual: LocalAssistanceGuidedPrimitiveFence,
 	expected: LocalAssistanceGuidedPrimitiveFence,
-): void {
+) {
 	if (actual.projectId !== expected.projectId || actual.schemaFamily !== expected.schemaFamily
 		|| actual.schemaVersion !== expected.schemaVersion
 		|| actual.revision !== expected.revision || actual.sequenceId !== expected.sequenceId
@@ -275,7 +275,7 @@ function assertLinkedFence(
 	audioOccurrenceId: string,
 	audioSampleRate: number,
 	authority: LocalAssistanceSelectedVideoSourceTimeDescriptorV1,
-): void {
+) {
 	if (audio.projectId !== video.projectId || audio.schemaFamily !== video.schemaFamily
 		|| audio.schemaVersion !== video.schemaVersion || audio.revision !== video.revision
 		|| audio.sequenceId !== video.sequenceId
@@ -338,7 +338,7 @@ function jsonInput(
 	return Object.freeze({ mediaType, bytes, fence });
 }
 
-function records(value: unknown): Record<string, unknown>[] {
+function records(value: unknown) {
 	return Array.isArray(value) ? value.filter((item): item is Record<string, unknown> => (
 		isNonArrayObject(item)
 	)) : [];
@@ -358,14 +358,14 @@ function identifier(value: unknown, label: string): string {
 	return value;
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError('The highlight digest authority is invalid.');
 	}
 	return value;
 }
 
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The highlight ${label} is invalid.`);
 	}

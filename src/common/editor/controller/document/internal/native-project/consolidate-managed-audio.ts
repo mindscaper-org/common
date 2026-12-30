@@ -168,7 +168,7 @@ async function verifyCopy(
 	}, () => copy.release());
 }
 
-function records(value: unknown): Record<string, unknown>[] {
+function records(value: unknown) {
 	return Array.isArray(value) ? value.flatMap((entry) => { const result = record(entry); return result ? [result] : []; }) : [];
 }
 function storedSource(value: unknown): StorageRecord | null {
@@ -184,11 +184,11 @@ function storedSource(value: unknown): StorageRecord | null {
 	return { ...item, id: item.id, storage: item.storage, sourceToken: item.sourceToken ?? null,
 		path: item.path ?? null, baseSourceId: item.baseSourceId ?? null, pcmEncodingVersion: item.pcmEncodingVersion ?? null };
 }
-function positiveInteger(value: unknown): number {
+function positiveInteger(value: unknown) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError('Consolidation requires positive source geometry.');
 	return Number(value);
 }
-function ready(assertCurrent: () => void, signal?: AbortSignal): void {
+function ready(assertCurrent: () => void, signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('Consolidation was cancelled.', 'AbortError');
 	assertCurrent();
 }

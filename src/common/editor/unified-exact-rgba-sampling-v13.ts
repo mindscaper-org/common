@@ -20,7 +20,7 @@ export function sampleUnifiedExactRgbaChannelV13(
 	const y1 = Math.min(frame.height - 1, y0 + 1);
 	const mixX = x - x0;
 	const mixY = y - y0;
-	const pixel = (px: number, py: number): number => {
+	const pixel = (px: number, py: number) => {
 		const offset = (py * frame.width + px) * 4;
 		return frame.pixels[offset + channel] * (channel === 3 ? 1 : frame.pixels[offset + 3] / 255);
 	};
@@ -82,7 +82,7 @@ export function writeUnifiedExactRgbaSampleV13(
 
 function mixBilinear(
 	topLeft: number, topRight: number, bottomLeft: number, bottomRight: number, mixX: number, mixY: number,
-): number {
+) {
 	const top = topLeft + (topRight - topLeft) * mixX;
 	const bottom = bottomLeft + (bottomRight - bottomLeft) * mixX;
 	return top + (bottom - top) * mixY;

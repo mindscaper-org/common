@@ -67,7 +67,7 @@ export function createProjectAdminService<
 		return Object.freeze({ project, featureRequirementReadOnly });
 	}
 
-	function assertProjectHandoffAllowed(): void {
+	function assertProjectHandoffAllowed() {
 		void projectHandoffPreflight();
 	}
 
@@ -95,7 +95,7 @@ export function createProjectAdminService<
 	function assertExpectedHandoffProject(
 		project: Readonly<{ id?: unknown; revision?: unknown }>,
 		expected?: Readonly<ProjectHandoffExpectation>,
-	): void {
+	) {
 		if (expected === undefined) return;
 		if (project.id !== expected.projectId || project.revision !== expected.revision) {
 			throw new Error('The project changed while preparing its editable-copy handoff. Try again.');
@@ -269,7 +269,7 @@ export function createProjectAdminService<
 			expectedHistoryToken: historyCapture.token,
 		});
 		const failures: unknown[] = [];
-		const attempt = async (operation: () => PromiseLike<unknown> | unknown): Promise<void> => {
+		const attempt = async (operation: () => PromiseLike<unknown> | unknown) => {
 			try { await operation(); } catch (error) { failures.push(error); }
 		};
 		let deleteAttempted = false;
@@ -537,7 +537,7 @@ export function createProjectAdminService<
 	});
 }
 
-function throwProjectDeletionFailures(failures: readonly unknown[]): void {
+function throwProjectDeletionFailures(failures: readonly unknown[]) {
 	if (failures.length === 0) return;
 	if (failures.length === 1) throw failures[0];
 	throw new AggregateError(

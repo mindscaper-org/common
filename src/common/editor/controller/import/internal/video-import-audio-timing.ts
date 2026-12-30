@@ -38,7 +38,7 @@ async function inspectVideoContainerAudioTiming(blob: Blob, signal: AbortSignal 
 	const { BlobSource, Input, MATROSKA, MP4, QTFF, WEBM } = await import('mediabunny');
 	throwIfAborted(signal);
 	const input = new Input({ source: new BlobSource(blob), formats: [MP4, QTFF, MATROSKA, WEBM] });
-	const onAbort = (): void => input.dispose();
+	const onAbort = () => input.dispose();
 	signal?.addEventListener('abort', onAbort, { once: true });
 	try {
 		// getAudioTracks preserves file order, matching FFmpeg's explicit 0:a:0.

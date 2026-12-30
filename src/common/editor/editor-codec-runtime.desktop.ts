@@ -55,7 +55,7 @@ export function createEditorCodecRuntime(options: unknown = {}) {
 }
 
 function unavailableRuntime() {
-	const unavailable = (..._arguments: unknown[]): Promise<never> => (
+	const unavailable = (..._arguments: unknown[]) => (
 		Promise.reject(new DesktopCodecRuntimeUnavailableError())
 	);
 	return Object.freeze({

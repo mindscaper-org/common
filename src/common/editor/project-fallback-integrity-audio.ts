@@ -124,7 +124,7 @@ export function snapshotProjectAudioFallbackSelector(
 	});
 }
 
-function validAudioRelationship(role: unknown, targetTrackId: unknown): boolean {
+function validAudioRelationship(role: unknown, targetTrackId: unknown) {
 	if (role === 'project-audio-mix-v1') return targetTrackId === null;
 	return role === 'audio-track-render-v1' && typeof targetTrackId === 'string'
 		&& targetTrackId.length <= PROJECT_FEATURE_REQUIREMENTS_LIMITS.maximumSourceIdLength
@@ -146,7 +146,7 @@ export function selectProjectAudioFallbackTarget<Source extends ProjectAudioFall
 function sameAudioRelationship(
 	claim: ProjectFeatureFallback,
 	selector: ProjectAudioFallbackIntegritySelector,
-): boolean {
+) {
 	return claim.role === selector.role
 		&& (claim.role === 'audio-track-render-v1' ? claim.targetTrackId : null) === selector.targetTrackId;
 }
@@ -478,13 +478,13 @@ function cleanupPreservingAudioStore(
 	};
 }
 
-function assertDigest(claim: ScapeProjectFallbackClaim, digest: string): void {
+function assertDigest(claim: ScapeProjectFallbackClaim, digest: string) {
 	if (digest !== claim.sha256) {
 		throw new Error(`Rendered fallback source ${claim.sourceId} failed SHA-256 verification.`);
 	}
 }
 
-function sourceStorageKey(source: ProjectAudioFallbackSource): string {
+function sourceStorageKey(source: ProjectAudioFallbackSource) {
 	if (source.storageKey === undefined) return source.id;
 	if (typeof source.storageKey !== 'string' || !source.storageKey.trim()) {
 		throw new TypeError(`Rendered fallback source ${source.id} has an invalid storage key.`);
@@ -492,7 +492,7 @@ function sourceStorageKey(source: ProjectAudioFallbackSource): string {
 	return source.storageKey;
 }
 
-function canonicalSampleRate(value: unknown, sourceId: string): number {
+function canonicalSampleRate(value: unknown, sourceId: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 768_000) {
 		throw new RangeError(`Rendered fallback source ${sourceId} has an invalid sample rate.`);
 	}
@@ -507,7 +507,7 @@ function ownChunkData(record: Record<PropertyKey, unknown>, key: PropertyKey, so
 	return descriptor.value;
 }
 
-function assertProviderChunkIndex(chunkIndex: number, chunkCount: number): void {
+function assertProviderChunkIndex(chunkIndex: number, chunkCount: number) {
 	if (!Number.isSafeInteger(chunkIndex) || chunkIndex < 0 || chunkIndex >= chunkCount) {
 		throw new RangeError(`Source storage chunk ${chunkIndex} does not exist.`);
 	}
@@ -522,7 +522,7 @@ function providerSignal(
 	return AbortSignal.any([operationSignal, requestSignal]);
 }
 
-function throwIfExactAborted(signal?: AbortSignal): void {
+function throwIfExactAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason;
 }
 
@@ -535,7 +535,7 @@ function throwProviderIntegrity(error: unknown, chunkIndex: number): never {
 	);
 }
 
-function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
+function sameBytes(left: Uint8Array, right: Uint8Array) {
 	if (left.byteLength !== right.byteLength) return false;
 	let difference = 0;
 	for (let index = 0; index < left.byteLength; index += 1) {

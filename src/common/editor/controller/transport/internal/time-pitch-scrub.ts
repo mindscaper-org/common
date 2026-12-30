@@ -30,12 +30,12 @@ export function createTimePitchScrub<Project>(dependencies: Dependencies<Project
 	let active: ScrubRequest<Project> | null = null;
 	const engine = dependencies.engine;
 	const scrub = engine.scrub?.bind(engine);
-	function cancel(): void {
+	function cancel() {
 		const previous = active;
 		active = null;
 		previous?.abort.abort();
 	}
-	function current(request: ScrubRequest<Project>): boolean {
+	function current(request: ScrubRequest<Project>) {
 		return active === request && !request.abort.signal.aborted && !dependencies.blocked()
 			&& dependencies.getProject() === request.project;
 	}

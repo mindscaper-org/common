@@ -497,7 +497,7 @@ function numericOptions(values: readonly number[], suffix = ''): readonly Dialog
 }
 
 /** Keep a stale preset or variable-quality index inside its own row. */
-function clampedIndex(value: unknown, maximum: number, fallback: number): string {
+function clampedIndex(value: unknown, maximum: number, fallback: number) {
 	const requested = Number(value);
 	if (!Number.isSafeInteger(requested)) return String(fallback);
 	return String(clampNumber(requested, 0, maximum));
@@ -507,7 +507,7 @@ function closestOption(
 	value: unknown,
 	options: readonly DialogOption[],
 	fallback: number,
-): string {
+) {
 	const requested = Number(value);
 	const target = finiteNumberOr(requested, fallback);
 	return options.reduce((nearest, option) => (
@@ -522,6 +522,6 @@ function setChanged(
 	settings: Readonly<Record<string, unknown>>,
 	key: string,
 	value: unknown,
-): void {
+) {
 	if (settings[key] !== value) patch[key] = value;
 }

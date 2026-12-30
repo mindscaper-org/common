@@ -28,7 +28,7 @@ export async function renderMotionCompositionLinkPicture(plan: MotionComposition
 	const frame = await renderMotionCompositionLink(plan, sourceTime, options);
 	return motionCompositionLinkFrameToRgba8(frame, options);
 }
-function admit(width: number, height: number, maximum = MOTION_DEFAULT_WORKING_BYTES): void {
+function admit(width: number, height: number, maximum = MOTION_DEFAULT_WORKING_BYTES) {
 	// The returned float frame and new RGBA8 carrier coexist. Renderer scratch is admitted separately before its lease.
 	assertMotionWorkingBudget(motionSurfaceLength(width, height) * (Float32Array.BYTES_PER_ELEMENT + Uint8ClampedArray.BYTES_PER_ELEMENT), maximum);
 }

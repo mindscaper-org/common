@@ -24,11 +24,11 @@ export async function runStreamedEffectWorker(request: StreamedProcessingRequest
 	const broker = new WorkerRequestBroker();
 	let closed = false, written = 0;
 	const busy = new Set<string>();
-	const fail = (error: unknown): void => { broker.reject('stream', error); };
+	const fail = (error: unknown) => { broker.reject('stream', error); };
 	worker.addEventListener('error', event => fail(event.error ?? new Error(event.message ?? 'Streamed effect worker failed.')));
 	worker.addEventListener('messageerror', () => fail(new Error('Invalid streamed effect worker message.')));
 	worker.addEventListener('message', event => { void handle(event.data).catch(fail); });
-	function current(): void { signal.throwIfAborted(); ports.assertCurrent(); if (closed) throw new DOMException('Effect stream closed.', 'AbortError'); }
+	function current() { signal.throwIfAborted(); ports.assertCurrent(); if (closed) throw new DOMException('Effect stream closed.', 'AbortError'); }
 	async function handle(value: unknown): Promise<void> {
 		if (closed) return;
 		current(); broker.touch('stream');

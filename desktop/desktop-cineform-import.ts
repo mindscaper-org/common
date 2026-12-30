@@ -69,7 +69,7 @@ async function importSelectedCineForm<Output>(
 		throw new Error('CineForm import needs a compatible external FFmpeg. Manage it in Edit > Preferences > General.');
 	}
 	const digest = (file: string) => sha256ExternalFfmpegRegularFile(file, { notRegularFile: providerChanged });
-	const requireCurrentProvider = async (): Promise<void> => {
+	const requireCurrentProvider = async () => {
 		signal.throwIfAborted();
 		if (options.preferences.admission() !== admission) throw providerChanged();
 		if (!await externalFfmpegExecutablePairMatches(pair, digest).catch(() => false)) {
@@ -119,7 +119,7 @@ async function importSelectedCineForm<Output>(
 	}
 }
 
-function providerChanged(): Error {
+function providerChanged() {
 	return new Error('The configured FFmpeg changed during CineForm import. Rescan it in Edit > Preferences > General.');
 }
 
@@ -169,7 +169,7 @@ function isPositiveInteger(value: unknown): value is number {
 	return typeof value === 'number' && isSafeIntegerInRange(value, 1);
 }
 
-async function stageSelectedFile(source: string, target: string, signal: AbortSignal): Promise<void> {
+async function stageSelectedFile(source: string, target: string, signal: AbortSignal) {
 	signal.throwIfAborted();
 	const file = await open(source, 'r');
 	try {
@@ -206,7 +206,7 @@ function runCineFormProcess(
 			return Buffer.concat(stdout).toString('utf8');
 		},
 	});
-	const collect = (chunk: Buffer, retain: boolean): void => {
+	const collect = (chunk: Buffer, retain: boolean) => {
 		if (!operation.acceptsOutput()) return;
 		outputBytes += chunk.byteLength;
 		if (outputBytes > 64 * 1024) operation.terminate(new Error('CineForm import exceeded its FFmpeg diagnostic limit.'));

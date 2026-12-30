@@ -75,10 +75,10 @@ export function createLoudnessPowerHistogram(): LoudnessPowerHistogram {
 	}
 }
 
-function powerIndex(power: number): number {
+function powerIndex(power: number) {
 	return Math.round((Math.log10(power) - ABSOLUTE_GATE) * BIN_COUNT / -ABSOLUTE_GATE - 1);
 }
 
-function binPower(index: number): number {
+function binPower(index: number) {
 	return 10 ** (-ABSOLUTE_GATE / BIN_COUNT * (index + 1) + ABSOLUTE_GATE);
 }

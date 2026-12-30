@@ -132,7 +132,7 @@ export function projectAudioMetadata(value: unknown): Readonly<Record<string, st
 	return result;
 }
 
-function normalizedKey(key: string): string { return key.toLowerCase().replace(/[^a-z0-9]/gu, ''); }
+function normalizedKey(key: string) { return key.toLowerCase().replace(/[^a-z0-9]/gu, ''); }
 
 function canonicalTags(tags: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
 	const result: Record<string, unknown> = {};
@@ -144,6 +144,6 @@ function canonicalTags(tags: Readonly<Record<string, unknown>>): Readonly<Record
 	return result;
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	return value && typeof value === 'object' && !Array.isArray(value) ? value as Readonly<Record<string, unknown>> : {};
 }

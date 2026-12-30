@@ -81,10 +81,10 @@ export function canonicalizeNativeMediaSummaryValue(value: unknown): string {
 	return canonicalize(value, true);
 }
 
-function canonicalize(value: unknown, sortKeys: boolean): string {
+function canonicalize(value: unknown, sortKeys: boolean) {
 	const parts: string[] = [];
 	let length = 0;
-	const append = (text: string): void => {
+	const append = (text: string) => {
 		length += text.length;
 		// UTF-8 byte length is never smaller than UTF-16 code-unit length, so
 		// this refuses an oversized plan before the whole string is materialized.
@@ -155,7 +155,7 @@ function writeCanonicalArray(
 	depth: number,
 	ancestors: Set<object>,
 	sortKeys: boolean,
-): void {
+) {
 	append('[');
 	for (let index = 0; index < value.length; index += 1) {
 		if (index > 0) append(',');

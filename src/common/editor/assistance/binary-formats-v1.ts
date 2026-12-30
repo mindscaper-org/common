@@ -425,26 +425,26 @@ function framePackChunks(value: Uint8Array | readonly Uint8Array[]): readonly Ui
 	return chunks;
 }
 
-function embeddingByteLength(rowCount: number, dimensions: number): number {
+function embeddingByteLength(rowCount: number, dimensions: number) {
 	const byteLength = BigInt(EMBEDDING_HEADER_BYTES)
 		+ BigInt(rowCount) * BigInt(dimensions) * BigInt(Float32Array.BYTES_PER_ELEMENT);
 	return boundedByteLength(byteLength, 'embedding matrix');
 }
 
-function framePackByteLength(frameCount: number, rgbaBytes: number): number {
+function framePackByteLength(frameCount: number, rgbaBytes: number) {
 	const byteLength = BigInt(FRAME_PACK_HEADER_BYTES)
 		+ BigInt(frameCount) * (BigInt(FRAME_RECORD_HEADER_BYTES) + BigInt(rgbaBytes));
 	return boundedByteLength(byteLength, 'assistance frame-pack');
 }
 
-function boundedByteLength(value: bigint, label: string): number {
+function boundedByteLength(value: bigint, label: string) {
 	if (value > BigInt(ASSISTANCE_BINARY_MAXIMUM_BYTES) || value > BigInt(Number.MAX_SAFE_INTEGER)) {
 		throw new RangeError(`The ${label} exceeds its exact byte bound.`);
 	}
 	return Number(value);
 }
 
-function safeProduct(left: number, middle: number, right: number, label: string): number {
+function safeProduct(left: number, middle: number, right: number, label: string) {
 	const result = BigInt(left) * BigInt(middle) * BigInt(right);
 	if (result > BigInt(Number.MAX_SAFE_INTEGER) || result > BigInt(MAXIMUM_UINT32)) {
 		throw new RangeError(`The ${label} exceeds its exact integer bound.`);
@@ -461,7 +461,7 @@ function canonicalTick(value: unknown, label: string): bigint {
 	return tick;
 }
 
-function assertNormalized(row: Float32Array, rowIndex: number): void {
+function assertNormalized(row: Float32Array, rowIndex: number) {
 	let sum = 0;
 	for (const value of row) sum += value * value;
 	if (!Number.isFinite(sum) || Math.abs(Math.sqrt(sum) - 1) > UNIT_NORM_TOLERANCE) {
@@ -477,15 +477,15 @@ function binary(value: ArrayBuffer | ArrayBufferView, label: string): Uint8Array
 	throw new TypeError(`The ${label} must be exact binary bytes.`);
 }
 
-function hasMagic(value: Uint8Array, magic: Uint8Array): boolean {
+function hasMagic(value: Uint8Array, magic: Uint8Array) {
 	return magic.every((byte, index) => value[index] === byte);
 }
 
-function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
+function sameBytes(left: Uint8Array, right: Uint8Array) {
 	return left.byteLength === right.byteLength && left.every((byte, index) => byte === right[index]);
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is outside its exact integer bound.`);
 	}

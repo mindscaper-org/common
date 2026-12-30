@@ -16,7 +16,7 @@ const ownedProjects = new WeakSet<EngineProject>();
 export function ownStatelessOfflineProject(project: EngineProject | null): void {
 	if (!project || !canStreamStatelessOffline(project)) return;
 	const seen = new WeakSet<object>();
-	const freeze = (value: unknown): void => {
+	const freeze = (value: unknown) => {
 		if (!value || typeof value !== 'object' || seen.has(value)) return;
 		seen.add(value);
 		for (const child of Object.values(value)) freeze(child);
@@ -76,7 +76,7 @@ export async function renderStatelessOfflineToSink(
 	if (options.outputFrames != null && options.outputFrames !== totalFrames) throw new RangeError('Offline stream output geometry changed.');
 	const owned = ownedProjects.has(project);
 	const authority = owned ? null : JSON.stringify(project);
-	const assertCurrent = (): void => {
+	const assertCurrent = () => {
 		options.signal?.throwIfAborted();
 		if (engine.project !== project || (!owned && JSON.stringify(project) !== authority)) throw new Error('The project changed during offline streaming.');
 	};
@@ -109,4 +109,4 @@ export async function renderStatelessOfflineToSink(
 	return Object.freeze({ sampleRate: engine.sampleRate, channelCount, frameCount: frameOffset, chunkCount });
 }
 
-function nonempty(value: unknown): boolean { return value != null && (!Array.isArray(value) || value.length > 0); }
+function nonempty(value: unknown) { return value != null && (!Array.isArray(value) || value.length > 0); }

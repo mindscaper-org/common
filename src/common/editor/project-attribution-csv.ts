@@ -148,31 +148,31 @@ function summarizeContributions(source: ProjectAttributionSource): Record<string
 	};
 }
 
-function uniqueSummary(values: readonly string[]): string {
+function uniqueSummary(values: readonly string[]) {
 	return [...new Set(values)].join('; ');
 }
 
-function csvCell(value: unknown): string {
+function csvCell(value: unknown) {
 	const text = typeof value === 'number' ? String(value) : defendSpreadsheetFormula(String(value ?? ''));
 	return '"' + text.replaceAll('"', '""') + '"';
 }
 
-function defendSpreadsheetFormula(value: string): string {
+function defendSpreadsheetFormula(value: string) {
 	return /^[=+\-@\t\r\n]/u.test(value) ? "'" + value : value;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new RangeError(name + ' must be a positive safe integer.');
 	return Number(value);
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(name + ' must be a non-negative safe integer.');
 	}
 	return Number(value);
 }
 
-function pad(value: number | bigint, length: number): string {
+function pad(value: number | bigint, length: number) {
 	return String(value).padStart(length, '0');
 }

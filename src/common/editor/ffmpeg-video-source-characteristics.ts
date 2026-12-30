@@ -183,7 +183,7 @@ function readAudioStream(
 	stream: RegExpExecArray,
 	audioStreams: Record<string, unknown>[],
 	seen: Set<number>,
-): void {
+) {
 	const index = Number(stream[2]);
 	if (!Number.isSafeInteger(index) || seen.has(index)) return;
 	seen.add(index);
@@ -215,7 +215,7 @@ function channelCount(line: string): number | null {
 function isReadableSourceTimecode(
 	candidate: Readonly<{ dropFrame: boolean } & Record<string, unknown>>,
 	rate: SequenceRationalRate,
-): boolean {
+) {
 	if (candidate.dropFrame && !isSequenceDropFrameRate(rate)) return false;
 	return isLegalSequenceTimecode({
 		negative: false,

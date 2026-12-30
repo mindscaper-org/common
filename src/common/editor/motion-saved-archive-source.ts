@@ -54,7 +54,7 @@ function assetStream(entry: ScapeArchiveEntry, asset: MotionAsset, signals: read
 	const transport = new TransformStream<Uint8Array, Uint8Array>(), writer = transport.writable.getWriter(), reader = transport.readable.getReader();
 	const digest = createScapeDigest(); let bytes = 0, stopped = false, done = false, failure: unknown;
 	let stopping: Promise<void> | null = null;
-	async function stop(): Promise<void> {
+	async function stop() {
 		if (stopping) return stopping; stopped = true;
 		stopping = Promise.resolve().then(async () => { cancellation.abort(); try { await reader.cancel(signal.reason); } catch (error) { if (error !== failure && error !== signal.reason) throw error; } }); return stopping;
 	}

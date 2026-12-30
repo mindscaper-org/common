@@ -46,20 +46,20 @@ export default function TimecodeSyncDialog({ controller, copy: copyInput, onClos
 			(failure: unknown) => { if (requests.id === initialId) setError(String(failure)); });
 		return () => { requests.id++; };
 	}, [runtime]);
-	const run = (operation: (isCurrent: () => boolean) => Promise<unknown>): void => {
+	const run = (operation: (isCurrent: () => boolean) => Promise<unknown>) => {
 		const requests = operations.current;
 		const id = ++requests.id;
-		const isCurrent = (): boolean => requests.id === id;
+		const isCurrent = () => requests.id === id;
 		setBusy(true); setError('');
 		void operation(isCurrent).catch((failure: unknown) => {
 			if (isCurrent()) setError(thrownValueMessage(failure));
 		}).finally(() => { if (isCurrent()) setBusy(false); });
 	};
-	const refreshDevices = (requestAccess: boolean): void => run(async isCurrent => {
+	const refreshDevices = (requestAccess: boolean) => run(async isCurrent => {
 		const listed = await runtime.io.devices(requestAccess);
 		if (isCurrent()) setDevices(listed);
 	});
-	const update = <Key extends keyof TimecodeSyncSettings>(key: Key, value: TimecodeSyncSettings[Key]): void => { setDraft(current => ({ ...current, [key]: value })); };
+	const update = <Key extends keyof TimecodeSyncSettings>(key: Key, value: TimecodeSyncSettings[Key]) => { setDraft(current => ({ ...current, [key]: value })); };
 	const port = (key: 'midiInput' | 'midiOutput' | 'audioInput' | 'audioOutput', label: string, choices: readonly { id: string; name: string }[]) => <label>
 		<EditorControlLabel>{label}</EditorControlLabel><select aria-label={label} value={draft[key]} onChange={event => update(key, event.currentTarget.value)}>
 			<option value="">{key.startsWith('midi') ? copy.selectPort : copy.defaultDevice}</option>

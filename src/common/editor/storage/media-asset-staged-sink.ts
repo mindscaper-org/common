@@ -171,12 +171,12 @@ function storageFailure(operation: string, primary: unknown, signal?: AbortSigna
 	return isCancellation(primary, signal) ? primary : browserFileStorageFailure(operation, primary);
 }
 
-function isCancellation(error: unknown, signal?: AbortSignal): boolean {
+function isCancellation(error: unknown, signal?: AbortSignal) {
 	return Boolean(signal && (Reflect.apply(nativeAborted, signal, []) as boolean)
 		&& Object.is(Reflect.apply(nativeReason, signal, []), error));
 }
 
-async function discardFailedPlan(path: string, discard: (path: string) => Promise<void>, primary?: unknown): Promise<void> {
+async function discardFailedPlan(path: string, discard: (path: string) => Promise<void>, primary?: unknown) {
 	try { await discard(path); }
 	catch (cleanup) {
 		// The caller intentionally keeps the durable path lease if no verified
@@ -213,7 +213,7 @@ async function releaseLeaseAfterFailure(
 	throw primary;
 }
 
-function createMediaChunkToken(sourceId: string): string {
+function createMediaChunkToken(sourceId: string) {
 	const random = globalThis.crypto?.randomUUID?.()
 		?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 	return `media-${sourceId}-${random}`;

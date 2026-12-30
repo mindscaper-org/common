@@ -105,7 +105,7 @@ export async function readEncodedAlacCaf(file: Blob, signal?: AbortSignal): Prom
 	}
 }
 
-function writeChunk(view: DataView, offset: number, type: number, length: number): void {
+function writeChunk(view: DataView, offset: number, type: number, length: number) {
 	view.setUint32(offset, type);
 	view.setBigUint64(offset + 4, BigInt(length));
 }

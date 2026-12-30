@@ -101,7 +101,7 @@ export async function createNativeMediaImageSequenceSourcePackV25(
 		totalBytes = checkedAdd(totalBytes, entry.byteLength, 'pack byte length');
 	}
 	const packDigest = sha256.create();
-	const emit = async (value: Uint8Array): Promise<void> => {
+	const emit = async (value: Uint8Array) => {
 		cancelled(request.signal);
 		const chunk = value.slice();
 		packDigest.update(chunk);
@@ -416,12 +416,12 @@ function normalizeRate(value: unknown): NativeMediaImageSequenceRateV1 {
 	return Object.freeze({ num, den });
 }
 
-function greatestCommonDivisor(left: number, right: number): number {
+function greatestCommonDivisor(left: number, right: number) {
 	while (right !== 0) [left, right] = [right, left % right];
 	return left;
 }
 
-function checkedAdd(left: number, right: number, label: string): number {
+function checkedAdd(left: number, right: number, label: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result) || result > NATIVE_MEDIA_IMAGE_SEQUENCE_MAXIMUM_PACK_BYTES) {
 		throw new NativeMediaImageSequenceSourcePackV25Error(`The ${label} exceeds the source-pack ceiling.`);
@@ -429,7 +429,7 @@ function checkedAdd(left: number, right: number, label: string): number {
 	return result;
 }
 
-function checkedMultiply(left: number, right: number, label: string): number {
+function checkedMultiply(left: number, right: number, label: string) {
 	const result = left * right;
 	if (!Number.isSafeInteger(result) || result > NATIVE_MEDIA_IMAGE_SEQUENCE_MAXIMUM_PACK_BYTES) {
 		throw new NativeMediaImageSequenceSourcePackV25Error(`The ${label} exceeds the source-pack ceiling.`);
@@ -437,28 +437,28 @@ function checkedMultiply(left: number, right: number, label: string): number {
 	return result;
 }
 
-function safeUnsigned(value: bigint, label: string): number {
+function safeUnsigned(value: bigint, label: string) {
 	if (value > BigInt(NATIVE_MEDIA_IMAGE_SEQUENCE_MAXIMUM_PACK_BYTES)) {
 		throw new NativeMediaImageSequenceSourcePackV25Error(`The ${label} exceeds the source-pack ceiling.`);
 	}
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, label: string, maximum: number): number {
+function positiveInteger(value: unknown, label: string, maximum: number) {
 	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new NativeMediaImageSequenceSourcePackV25Error(`The ${label} is outside its bounded domain.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, label: string, maximum: number): number {
+function nonNegativeInteger(value: unknown, label: string, maximum: number) {
 	if (!isSafeIntegerInRange(value, 0) || Number(value) > maximum) {
 		throw new NativeMediaImageSequenceSourcePackV25Error(`The ${label} is outside its bounded domain.`);
 	}
 	return Number(value);
 }
 
-function sha(value: unknown, label: string): string {
+function sha(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new NativeMediaImageSequenceSourcePackV25Error(`The ${label} SHA-256 identity is invalid.`);
 	}
@@ -485,7 +485,7 @@ function closedRecord(value: unknown, keys: readonly string[], label: string): R
 	return output;
 }
 
-function cancelled(signal: AbortSignal | undefined): void {
+function cancelled(signal: AbortSignal | undefined) {
 	if (signal?.aborted) {
 		throw new NativeMediaImageSequenceSourcePackV25Error('Image-sequence source-pack work was cancelled.');
 	}

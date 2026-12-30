@@ -75,7 +75,7 @@ function audioDescriptor(value: unknown): AudioRelinkDescriptor {
 	return candidate as AudioRelinkDescriptor;
 }
 
-function throwIfAborted(signal: AbortSignal | undefined): void {
+function throwIfAborted(signal: AbortSignal | undefined) {
 	if (!signal?.aborted) return;
 	throw (signal.reason instanceof Error
 		? signal.reason

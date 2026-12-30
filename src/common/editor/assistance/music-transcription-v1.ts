@@ -55,7 +55,7 @@ export function musicTranscriptionMidiDocument(value: MusicTranscriptionV1, samp
 		}) }] };
 }
 
-function integer(value: unknown, minimum: number, maximum: number): number {
+function integer(value: unknown, minimum: number, maximum: number) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) throw new RangeError('Invalid music transcription note or sample geometry.');
 	return value;
 }

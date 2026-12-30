@@ -75,7 +75,7 @@ export function composeProductVideoVisualPreviewLayers(
 	return Object.freeze(layers);
 }
 
-function layerOrder(layer: ProductVideoVisualPreviewCompositorLayer): number {
+function layerOrder(layer: ProductVideoVisualPreviewCompositorLayer) {
 	const description = layer.entries[0]?.renderDescription as Partial<{ compositingOrder: number }> | null | undefined;
 	const order = description?.compositingOrder;
 	return typeof order === 'number' && Number.isSafeInteger(order) ? order : 0;
@@ -87,7 +87,7 @@ function entryEffects(entry: Data): Data[] {
 	return entry.effects.map((effect, index) => record(effect, `media clip effect ${index}`));
 }
 
-function assertExactLedger(frame: ProductVideoVisualPreviewFrame): void {
+function assertExactLedger(frame: ProductVideoVisualPreviewFrame) {
 	const requested = exactIds(frame.ledger.requestedNodeIds, 'requested visual nodes');
 	const consumed = exactIds(frame.ledger.consumedNodeIds, 'consumed visual nodes');
 	const omitted = exactIds(frame.ledger.omittedNodeIds, 'omitted visual nodes');
@@ -100,7 +100,7 @@ function assertExactLedger(frame: ProductVideoVisualPreviewFrame): void {
 function claimTrack(
 	byTrackId: Map<string, ProductVideoVisualPreviewCompositorLayer>,
 	layerValue: ProductVideoVisualPreviewCompositorLayer,
-): void {
+) {
 	if (byTrackId.has(layerValue.trackId)) {
 		throw new RangeError(`Product visual preview track ${layerValue.trackId} has ambiguous active layers.`);
 	}
@@ -135,7 +135,7 @@ function exactIds(value: unknown, name: string): string[] {
 	return result;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,4095}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable ID.`);
 	}

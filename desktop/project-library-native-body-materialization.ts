@@ -88,7 +88,7 @@ export class ProjectLibraryVerifiedBodyReader {
 	}
 }
 
-async function closeClaim(custody: BodyReadCustody): Promise<void> {
+async function closeClaim(custody: BodyReadCustody) {
 	const claim = await custody.claim.catch(() => null);
 	await claim?.handle.close();
 }
@@ -220,18 +220,18 @@ function fileIdentity(value: Readonly<{
 function sameFileIdentity(
 	left: Readonly<{ dev: number; ino: number; size: number; mtimeMs: number; ctimeMs: number }>,
 	right: Readonly<{ dev: number; ino: number; size: number; mtimeMs: number; ctimeMs: number }>,
-): boolean {
+) {
 	return left.dev === right.dev && left.ino === right.ino && left.size === right.size
 		&& left.mtimeMs === right.mtimeMs;
 }
 
-function absolute(value: unknown, label: string): string {
+function absolute(value: unknown, label: string) {
 	if (typeof value !== 'string' || value.includes('\0') || !isAbsolute(value)
 		|| normalize(value) !== value) throw new TypeError(`The ${label} path is invalid.`);
 	return value;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason
 		?? new DOMException('Native body materialization was cancelled.', 'AbortError');
 }

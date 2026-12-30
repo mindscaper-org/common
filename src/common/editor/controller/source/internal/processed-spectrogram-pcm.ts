@@ -24,7 +24,7 @@ export function processedSpectrogramPreparation(
 	if (clip.warpMap != null || !clipNeedsTimePitchRender(playbackClip)) return undefined;
 	return async signal => {
 		const assertAuthority = dependencies.captureAuthority(project.id);
-		const assertCurrent = (): void => {
+		const assertCurrent = () => {
 			signal.throwIfAborted();
 			assertAuthority();
 			if (dependencies.getProject() !== project) throw new DOMException('The spectral recording changed.', 'AbortError');

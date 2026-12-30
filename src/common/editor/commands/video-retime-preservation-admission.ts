@@ -80,23 +80,23 @@ export function createVideoRetimePreservationAdmission(
 		}));
 	}
 
-	function beforeCommand(_projectValue: unknown, command: CurrentAudioEditorMutationCommandV2): void {
+	function beforeCommand(_projectValue: unknown, command: CurrentAudioEditorMutationCommandV2) {
 		if (commandIntroducesRetimeState(command)) refuseSet();
 		const subject = protectedCommandSubject(command, baselines, persistedContext.sources);
 		if (subject !== null) refuse(subject);
 	}
 
-	function afterCommand(projectValue: unknown, command?: CurrentAudioEditorMutationCommandV2): void {
+	function afterCommand(projectValue: unknown, command?: CurrentAudioEditorMutationCommandV2) {
 		// Selection and musical maps leave raw video geometry, source and ownership unchanged.
 		if (command?.type === 'selection/set' || TEMPO_SIGNATURE_COMMAND_TYPES.some(type => type === command?.type)) return;
 		assertContext(createContext(record(projectValue, 'command project'), true), 'raw');
 	}
 
-	function assertPersistedResult(projectValue: unknown): void {
+	function assertPersistedResult(projectValue: unknown) {
 		assertContext(createContext(record(projectValue, 'persisted project'), false), 'persisted');
 	}
 
-	function assertContext(context: SnapshotContext, mode: 'raw' | 'persisted'): void {
+	function assertContext(context: SnapshotContext, mode: 'raw' | 'persisted') {
 		const actualEntries = context.retimed;
 		if (actualEntries.size !== baselines.size) refuseSet();
 		for (const [id, baseline] of baselines) {
@@ -240,7 +240,7 @@ function createContext(project: DataRecord, raw: boolean): SnapshotContext {
 
 const SOURCE_EXCLUSIONS = new Set(['frameCount']);
 
-function addMember(index: Map<string, string[]>, id: string, member: string): void {
+function addMember(index: Map<string, string[]>, id: string, member: string) {
 	const members = index.get(id);
 	if (members) members.push(member);
 	else index.set(id, [member]);
@@ -267,7 +267,7 @@ function clipEntries(project: DataRecord): readonly ClipEntry[] {
 	return Object.freeze(entries);
 }
 
-function isV2VideoRetime(clip: DataRecord): boolean {
+function isV2VideoRetime(clip: DataRecord) {
 	if (dataValue(clip, 'kind') !== 'video') return false;
 	const value = dataValue(clip, 'retimeMap');
 	if (!isNonArrayObject(value)) return false;
@@ -280,8 +280,8 @@ function protectedCommandSubject(
 	clips: ReadonlyMap<string, RetimeBaseline>,
 	sources: ReadonlyMap<string, SnapshotValue>,
 ): string | null {
-	const protectedClip = (id: unknown): string | null => typeof id === 'string' && clips.has(id) ? id : null;
-	const protectedClips = (ids: readonly string[] | undefined): string | null => (
+	const protectedClip = (id: unknown) => typeof id === 'string' && clips.has(id) ? id : null;
+	const protectedClips = (ids: readonly string[] | undefined) => (
 		ids?.find((id) => clips.has(id)) ?? null
 	);
 	switch (command.type) {
@@ -363,7 +363,7 @@ function optionalId(value: unknown): string | null {
 	return isNonEmptyString(value) ? value : null;
 }
 
-function entryKey(store: ClipStore, id: string): string {
+function entryKey(store: ClipStore, id: string) {
 	return `${store}:${id}`;
 }
 

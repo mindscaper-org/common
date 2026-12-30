@@ -144,7 +144,7 @@ export function renderBinaural(
  * elevated source is further from both ear axes, which is what makes elevation
  * shrink the arrival-time difference rather than leave it untouched.
  */
-function earAngleRadians(azimuthDegrees: number, elevationDegrees: number, ear: 1 | -1): number {
+function earAngleRadians(azimuthDegrees: number, elevationDegrees: number, ear: 1 | -1) {
 	const azimuth = (azimuthDegrees * Math.PI) / 180;
 	const elevation = (elevationDegrees * Math.PI) / 180;
 	const projection = Math.cos(elevation) * Math.sin(azimuth) * ear;
@@ -158,7 +158,7 @@ function earAngleRadians(azimuthDegrees: number, elevationDegrees: number, ear: 
  * wave creeps around the sphere and arrives late by the arc it travels. The two
  * branches meet at zero exactly where the source is broadside to the ear.
  */
-function earDelaySeconds(angleRadians: number): number {
+function earDelaySeconds(angleRadians: number) {
 	const scale = HEAD_RADIUS_METRES / SPEED_OF_SOUND_METRES_PER_SECOND;
 	return angleRadians < Math.PI / 2
 		? -scale * Math.cos(angleRadians)
@@ -171,7 +171,7 @@ function earDelaySeconds(angleRadians: number): number {
  * Doubles at the ear itself and falls to a tenth 150° away, then rises again
  * behind the head — the bright spot a sphere really does produce.
  */
-function shadowGain(angleRadians: number): number {
+function shadowGain(angleRadians: number) {
 	const degrees = (angleRadians * 180) / Math.PI;
 	const half = MINIMUM_SHADOW_GAIN / 2;
 	return 1 + half + (1 - half) * Math.cos((degrees / SHADOW_MAXIMUM_DEGREES) * Math.PI);
@@ -211,6 +211,6 @@ function mixShadowedEar(
 	}
 }
 
-function sampleAt(input: Float32Array, index: number): number {
+function sampleAt(input: Float32Array, index: number) {
 	return index >= 0 && index < input.length ? input[index] : 0;
 }

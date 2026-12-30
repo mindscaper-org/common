@@ -48,7 +48,7 @@ export function validateWmvAsf(bytes: Uint8Array, size: number, expected: Expect
 	if (!file || !picture || (expected.channelCount !== undefined && audio !== (expected.channelCount > 0))) invalid();
 }
 
-function validateDuration(actualSeconds: number, expected: ExpectedWmv): void {
+function validateDuration(actualSeconds: number, expected: ExpectedWmv) {
 	if (expected.frameCount !== undefined && expected.frameRate) {
 		const expectedSeconds = expected.frameCount * expected.frameRate.den / expected.frameRate.num;
 		// ASF rounds to milliseconds. WMA audio may also end on the next overlap boundary.
@@ -56,7 +56,7 @@ function validateDuration(actualSeconds: number, expected: ExpectedWmv): void {
 	}
 }
 
-function dimensionMatches(container: number, bitmap: number, expected?: number): boolean {
+function dimensionMatches(container: number, bitmap: number, expected?: number) {
 	return container > 0 && container % 2 === 0 && bitmap === container && (expected === undefined || container === expected);
 }
 

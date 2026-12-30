@@ -64,7 +64,7 @@ export function prepareFramescaperHdrImageOriginalCurrentV1(value: unknown) {
 	if (decodeWorkingBytes > BigInt(IMAGE_HDR_ORIGINAL_LIMITS_V1.maximumWorkingBytes)) throw new RangeError('Frame HDR decode exceeds its bounded working phase.');
 	return Object.freeze({ source, originalBytes, frameBytes, decodeWorkingBytes });
 }
-function dimension(value: unknown): number {
+function dimension(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > LIMITS.maximumDimension) throw new RangeError('Frame HDR natural dimension exceeds its bound.');
 	return value;
 }

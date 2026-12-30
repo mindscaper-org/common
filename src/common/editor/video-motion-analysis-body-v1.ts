@@ -60,7 +60,7 @@ function trackingStack(stack: VideoProcessorStackV1): VideoProcessorStackV1 {
 	return processors.length === stack.processors.length ? stack : { ...stack, processors };
 }
 
-function settingsDigest(stack: VideoProcessorStackV1): string {
+function settingsDigest(stack: VideoProcessorStackV1) {
 	return bytesToHex(sha256(UTF8.encode(JSON.stringify(stack))));
 }
 
@@ -193,42 +193,42 @@ function exactRecord(value: unknown, fields: readonly string[], name: string): R
 	return record;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} must be a stable ID.`);
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} must be lowercase SHA-256.`);
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 65_536) {
 		throw new RangeError(`${name} must be a positive bounded integer.`);
 	}
 	return Number(value);
 }
 
-function finite(value: unknown, name: string): number {
+function finite(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be finite.`);
 	}
 	return value;
 }
 
-function finitePositive(value: unknown, name: string): number {
+function finitePositive(value: unknown, name: string) {
 	const result = finite(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function finiteNonNegative(value: unknown, name: string): number {
+function finiteNonNegative(value: unknown, name: string) {
 	const result = finite(value, name);
 	if (result < 0) throw new RangeError(`${name} must be non-negative.`);
 	return result;

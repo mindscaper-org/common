@@ -71,7 +71,7 @@ export async function createScapeArchiveManifest(
 }
 
 /** An opaque archive owns its original layout and exact JSON bytes. */
-async function verifyOpaqueCopyBytes(archive: Blob | ScapeArchiveByteSource, sha256: string, signal: AbortSignal): Promise<void> {
+async function verifyOpaqueCopyBytes(archive: Blob | ScapeArchiveByteSource, sha256: string, signal: AbortSignal) {
 	const source = archive instanceof Blob ? createBlobScapeArchiveByteSource(archive) : archive;
 	const digest = createDigest();
 	for (let offset = 0; offset < source.size;) {

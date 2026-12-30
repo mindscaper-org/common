@@ -281,7 +281,7 @@ async function executeBeatThis(
 function assertRuntimeJob(
 	context: AssistanceRuntimeFamilyWorkerExecutionContext,
 	task: 'audio-tagging' | 'beat-tracking',
-): void {
+) {
 	assertAssistanceOnnxJobV1(context, task,
 		`The ${task} adapter received a foreign authenticated CPU job.`);
 }
@@ -290,7 +290,7 @@ function assertSettings(
 	context: AssistanceRuntimeFamilyWorkerExecutionContext,
 	operation: 'audio-tagging' | 'beat-tracking',
 	outputRole: 'audio-tags' | 'beat-grid',
-): void {
+) {
 	const settings = context.settings;
 	if (settings.schemaVersion !== 1 || settings.operation !== operation
 		|| JSON.stringify(settings.inputRoles) !== '["audio"]'
@@ -299,7 +299,7 @@ function assertSettings(
 	}
 }
 
-function assertExactNames(actual: readonly string[], expected: readonly string[], label: string): void {
+function assertExactNames(actual: readonly string[], expected: readonly string[], label: string) {
 	if (!sameJsonRepresentation(actual, expected)) {
 		throw new TypeError(`The ${label} graph signature is invalid.`);
 	}
@@ -391,7 +391,7 @@ function stitchBeatChunk(
 	beatTarget: Float32Array,
 	downbeatTarget: Float32Array,
 	assigned: Uint8Array,
-): void {
+) {
 	for (let local = BEAT_BORDER_FRAMES; local < beats.length - BEAT_BORDER_FRAMES; local += 1) {
 		const global = start + local;
 		if (global < 0 || global >= assigned.length || assigned[global] === 1) continue;

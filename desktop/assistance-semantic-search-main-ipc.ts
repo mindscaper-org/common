@@ -77,13 +77,13 @@ export function registerAssistanceSemanticSearchMainIpc(
 	const activeQueries = new Map<string, ActiveQuery>();
 	let disposed = false;
 
-	const remember = (value: object, session: AssistanceSemanticSearchSession): void => {
+	const remember = (value: object, session: AssistanceSemanticSearchSession) => {
 		let ids = sessionsByOwner.get(value);
 		if (!ids) { ids = new Set(); sessionsByOwner.set(value, ids); }
 		ids.add(session.sessionId);
 		ownersBySession.set(session.sessionId, value);
 	};
-	const forget = (sessionId: string): void => {
+	const forget = (sessionId: string) => {
 		const value = ownersBySession.get(sessionId);
 		ownersBySession.delete(sessionId);
 		if (!value) return;
@@ -91,17 +91,17 @@ export function registerAssistanceSemanticSearchMainIpc(
 		ids?.delete(sessionId);
 		if (ids?.size === 0) sessionsByOwner.delete(value);
 	};
-	const owns = (value: object, sessionId: string): void => {
+	const owns = (value: object, sessionId: string) => {
 		if (ownersBySession.get(sessionId) !== value) {
 			throw new Error('The semantic-search session does not belong to this renderer owner.');
 		}
 	};
-	const abortSession = async (sessionId: string, reason: DOMException): Promise<void> => {
+	const abortSession = async (sessionId: string, reason: DOMException) => {
 		const active = [...activeQueries.values()].filter((query) => query.sessionId === sessionId);
 		for (const query of active) query.controller.abort(reason);
 		await Promise.all(active.map(({ completion }) => completion));
 	};
-	const pruneTrackedSessions = (): void => {
+	const pruneTrackedSessions = () => {
 		for (const sessionId of authority.pruneExpired()) {
 			forget(sessionId);
 			void abortSession(sessionId, new DOMException(
@@ -325,14 +325,14 @@ function authorizationRequest(value: unknown): Readonly<{
 	});
 }
 
-function sessionIdValue(value: unknown): string {
+function sessionIdValue(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f\d]{40}$/u.test(value)) {
 		throw new TypeError('The semantic-search session ID is invalid.');
 	}
 	return value;
 }
 
-function queryIdValue(value: unknown): string {
+function queryIdValue(value: unknown) {
 	if (typeof value !== 'string' || !QUERY_ID.test(value)) {
 		throw new TypeError('The semantic-search query ID is invalid.');
 	}

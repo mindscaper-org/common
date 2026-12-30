@@ -541,7 +541,7 @@ export class LinkedOriginalStoreService {
 function throwIfRelinkAborted(
 	signal?: AbortSignal,
 	kind: 'audio' | 'video' = 'video',
-): void {
+) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	if (typeof DOMException === 'function') {

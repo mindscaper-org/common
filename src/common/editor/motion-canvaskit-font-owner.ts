@@ -20,7 +20,7 @@ export function createMotionFontProviderOwner(kit: CanvasKit, options: { readonl
 	if (!isSafeIntegerInRange(maximumProviders, 1, 8)
 		|| !isSafeIntegerInRange(maximumFontBytes, 1) || maximumFontBytes > MAXIMUM_FONT_BYTES) throw new RangeError('Motion font provider ownership exceeds its eight-provider/64 MiB budget.');
 	const entries = new Map<string, Entry>(); let fontBytes = 0, disposed = false;
-	function remove(key: string, entry: Entry): void { entry.provider.delete(); entries.delete(key); fontBytes -= entry.byteLength; }
+	function remove(key: string, entry: Entry) { entry.provider.delete(); entries.delete(key); fontBytes -= entry.byteLength; }
 	return {
 		acquire(runtime, fonts, fallbacks) {
 			if (disposed) throw new Error('Motion font provider owner is disposed.');
@@ -58,7 +58,7 @@ export function createMotionFontProviderOwner(kit: CanvasKit, options: { readonl
 	};
 }
 
-function registerFont(kit: CanvasKit, provider: TypefaceFontProvider, font: MotionFontBytes): void {
+function registerFont(kit: CanvasKit, provider: TypefaceFontProvider, font: MotionFontBytes) {
 	const face = kit.Typeface.MakeFreeTypeFaceFromData(new Uint8Array(font.bytes).buffer);
 	if (!face) throw new Error(`Motion font ${font.id} is not a supported font file.`);
 	face.delete(); provider.registerFont(font.bytes, font.id);

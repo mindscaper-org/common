@@ -365,7 +365,7 @@ function velocityAt(
 	startFrame: number,
 	endFrame: number,
 	frame: number,
-): number {
+) {
 	const offset = BigInt(frame - startFrame);
 	const span = BigInt(endFrame - startFrame);
 	const startWeight = span - offset;
@@ -375,16 +375,16 @@ function velocityAt(
 	return Number(numerator) / Number(denominator);
 }
 
-function retimeValue(curve: CompiledVideoRetimeCurve, frame: number): number {
+function retimeValue(curve: CompiledVideoRetimeCurve, frame: number) {
 	const exact = evaluateVideoRetimeCurve(curve, frame);
 	return Number(exact.numerator) / Number(exact.denominator);
 }
 
-function equalRationals(left: VideoRetimeCurveRational, right: VideoRetimeCurveRational): boolean {
+function equalRationals(left: VideoRetimeCurveRational, right: VideoRetimeCurveRational) {
 	return BigInt(left.num) * BigInt(right.den) === BigInt(right.num) * BigInt(left.den);
 }
 
-function unrepresentableRetimeRamp(): RangeError {
+function unrepresentableRetimeRamp() {
 	return new RangeError('The retime ramp cannot be expressed with absolute handles in the shared rational domain.');
 }
 
@@ -395,17 +395,17 @@ function anchor(position: RationalInput, value: number): InterpolationAnchor {
 	});
 }
 
-function adapterRational(value: RationalInput): Rational {
+function adapterRational(value: RationalInput) {
 	return normalizeRational(value, {
 		maximumDenominator: AUDIO_EDITOR_COORDINATE_MAXIMUM_DENOMINATOR,
 	});
 }
 
-function adapterFraction(value: RationalInput): ExactInterpolationFraction {
+function adapterFraction(value: RationalInput) {
 	return typeof value === 'number' ? numberFraction(value) : exactFraction(adapterRational(value));
 }
 
-function legacyBreakpointNumber(value: ExactInterpolationFraction): number {
+function legacyBreakpointNumber(value: ExactInterpolationFraction) {
 	if (!Number.isSafeInteger(Number(value.numerator))
 		|| !Number.isSafeInteger(Number(value.denominator))) {
 		throw new RangeError('The rational result is outside the safe integer domain.');
@@ -426,7 +426,7 @@ function interpolatePosition(start: number, end: number, numerator: bigint | num
 	return Object.freeze({ num, den });
 }
 
-function rationalNumber(value: number | Rational | VideoRetimeCurveRational): number {
+function rationalNumber(value: number | Rational | VideoRetimeCurveRational) {
 	return typeof value === 'number' ? value : value.num / value.den;
 }
 
@@ -435,13 +435,13 @@ function finiteNumber(value: unknown, name: string): number {
 	return value;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must be non-negative.`);
 	return result;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;

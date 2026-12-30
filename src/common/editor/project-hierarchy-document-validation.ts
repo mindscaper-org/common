@@ -198,7 +198,7 @@ function sequenceHierarchyProjection(
 	}));
 }
 
-function validateAnnotationSelection(value: unknown, annotations: readonly TimelineAnnotationV11[]): void {
+function validateAnnotationSelection(value: unknown, annotations: readonly TimelineAnnotationV11[]) {
 	const selection = projectRecord(value, 'project.selection');
 	const annotationIds = projectUniqueStrings(selection.annotationIds, 'selection.annotationIds');
 	const available = new Set(annotations.map(({ id }) => id));

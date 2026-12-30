@@ -12,8 +12,8 @@ export function createMotionPreviewWorkerWatchdog(kind: 'project' | 'render', fa
 	let stopped = false; let sequence = 0; let completedWork = 0;
 	let idle = setTimeout(() => finish('stall'), IDLE_MS);
 	const absolute = kind === 'render' ? setTimeout(() => finish('absolute'), FRAME_MS) : null;
-	function stop(): void { if (!stopped) { stopped = true; clearTimeout(idle); if (absolute !== null) clearTimeout(absolute); } }
-	function finish(reason: Failure): void { if (!stopped) { stop(); fail(reason); } }
+	function stop() { if (!stopped) { stopped = true; clearTimeout(idle); if (absolute !== null) clearTimeout(absolute); } }
+	function finish(reason: Failure) { if (!stopped) { stop(); fail(reason); } }
 	return {
 		stop,
 		cancel() { if (absolute !== null) clearTimeout(absolute); },

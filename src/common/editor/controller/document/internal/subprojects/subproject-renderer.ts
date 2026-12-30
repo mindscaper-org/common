@@ -292,7 +292,7 @@ function subprojectOutputChannels(channels: readonly Float32Array[], width: numb
 		? new Float32Array(channels[0].length) : channels[channel]);
 }
 
-function assertBackgroundRackSupport(project: Readonly<Record<string, unknown>>): void {
+function assertBackgroundRackSupport(project: Readonly<Record<string, unknown>>) {
 	const mixer = project.mixer as Record<string, unknown>;
 	const owners = [...project.tracks as unknown[], ...project.clips as unknown[], project.master,
 		...['groups', 'sends', 'cues'].flatMap(key => Array.isArray(mixer?.[key]) ? mixer[key] as unknown[] : [])];

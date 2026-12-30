@@ -35,11 +35,11 @@ export function superviseOneShotMessageChild<Result, Failure>(options: Readonly<
 		const durationTimer = setTimeout(() => stop(options.timeoutFailure), options.maximumDurationMs);
 		const removeMessage = options.child.onMessage(onMessage);
 		const removeExit = options.child.onExit(onExit);
-		const onAbort = (): void => stop(options.cancelledFailure);
+		const onAbort = () => stop(options.cancelledFailure);
 		options.signal?.addEventListener('abort', onAbort, { once: true });
 		if (options.signal?.aborted) onAbort();
 
-		function onMessage(value: unknown): void {
+		function onMessage(value: unknown) {
 			if (settled || stopping !== undefined) return;
 			try {
 				if (phase === 'ready') {
@@ -56,7 +56,7 @@ export function superviseOneShotMessageChild<Result, Failure>(options: Readonly<
 			}
 		}
 
-		function onExit(code: number | null): void {
+		function onExit(code: number | null) {
 			if (settled) return;
 			if (stopping !== undefined) {
 				finish(Object.freeze({ status: 'failed', reason: stopping }));
@@ -69,7 +69,7 @@ export function superviseOneShotMessageChild<Result, Failure>(options: Readonly<
 			finish(Object.freeze({ status: 'failed', reason: options.crashedFailure }));
 		}
 
-		function stop(reason: Failure): void {
+		function stop(reason: Failure) {
 			if (settled || stopping !== undefined) return;
 			stopping = reason;
 			try { options.child.kill(); }

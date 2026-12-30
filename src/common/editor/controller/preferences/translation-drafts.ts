@@ -56,11 +56,11 @@ export function createTranslationDraftStore(storage: TranslationDraftStorage) {
 		return operation;
 	}
 
-	function clear(snapshot: ContributionSnapshot): Promise<TranslationDraftState> {
+	function clear(snapshot: ContributionSnapshot) {
 		return save(createTranslationDraft(snapshot));
 	}
 }
 
-function settingKey(locale: string): string {
+function settingKey(locale: string) {
 	return `soundscaper-community-translations-v1:${locale}`;
 }

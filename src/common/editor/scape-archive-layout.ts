@@ -347,7 +347,7 @@ async function validateLocalEntry(
 function descriptorSizePlaceholdersMatch(
 	local: Readonly<{ compressedSize: number; uncompressedSize: number; zip64: boolean }>,
 	central: Readonly<{ compressedSize: number; uncompressedSize: number }>,
-): boolean {
+) {
 	const exact = local.compressedSize === central.compressedSize
 		&& local.uncompressedSize === central.uncompressedSize;
 	if (local.zip64 && (local.compressedSize !== 0 || local.uncompressedSize !== 0)) {
@@ -427,7 +427,7 @@ function parseExtraFields(bytes: Uint8Array, label: string): ReadonlyMap<number,
 	return fields;
 }
 
-function assertExactEntryPartition(ranges: EntryRange[], centralOffset: number): void {
+function assertExactEntryPartition(ranges: EntryRange[], centralOffset: number) {
 	ranges.sort((left, right) => left.start - right.start);
 	let cursor = 0;
 	for (const range of ranges) {
@@ -449,7 +449,7 @@ function descriptorMatches(bytes: Uint8Array, offset: number, expected: ScapeDat
 		&& bytesView.getBigUint64(offset + 12, true) === BigInt(expected.uncompressedSize);
 }
 
-function assertDescriptorExpectation(expected: ScapeDataDescriptorExpectation): void {
+function assertDescriptorExpectation(expected: ScapeDataDescriptorExpectation) {
 	for (const value of [expected.crc32, expected.compressedSize, expected.uncompressedSize]) {
 		if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('The Scape descriptor expectation is invalid.');
 	}
@@ -477,13 +477,13 @@ async function readRange(context: LayoutContext, offset: number, length: number)
 	return bytes;
 }
 
-function safeUint64(bytesView: DataView, offset: number, label: string): number {
+function safeUint64(bytesView: DataView, offset: number, label: string) {
 	const value = bytesView.getBigUint64(offset, true);
 	if (value > MAXIMUM_SAFE_BIGINT) throw new RangeError(`The Scape ${label} exceeds the safe integer range.`);
 	return Number(value);
 }
 
-function assertClassicValue(classic: number, sentinel: number, zip64: number, label: string): void {
+function assertClassicValue(classic: number, sentinel: number, zip64: number, label: string) {
 	if (classic !== sentinel && classic !== zip64) throw new Error(`The Scape classic and Zip64 ${label} disagree.`);
 }
 

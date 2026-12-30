@@ -349,7 +349,7 @@ export function admitVampAnalyzerLibraryObservation(
 	});
 }
 
-function descriptorClaim(observation: Readonly<VampAnalyzerLibraryObservation>): string {
+function descriptorClaim(observation: Readonly<VampAnalyzerLibraryObservation>) {
 	return createHash('sha256').update(JSON.stringify({
 		libraryBytes: observation.libraryBytes,
 		descriptors: [...observation.descriptors]
@@ -395,24 +395,24 @@ function enumeration<const Value extends string>(
 	return value as Value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
 		throw new RangeError(`Invalid Vamp ${label}.`);
 	}
 	return value as number;
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f\d]{64}$/u.test(value)) throw new TypeError('Invalid Vamp library digest.');
 	return value;
 }
 
-function opaqueId(value: unknown, label: string): string {
+function opaqueId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^vi[a-f\d]{30}$/u.test(value)) throw new TypeError(`Invalid Vamp ${label}.`);
 	return value;
 }
 
-function opaqueHash(prefix: string, ...parts: string[]): string {
+function opaqueHash(prefix: string, ...parts: string[]) {
 	const hash = createHash('sha256');
 	for (const part of parts) hash.update(part.length.toString(10)).update(':').update(part);
 	return `${prefix}${hash.digest('hex').slice(0, 30)}`;

@@ -124,7 +124,7 @@ export function createProjectBinReplacementService(
 	const retiringStages = new Set<Promise<void>>();
 	let preparation: Promise<void> | null = null;
 	let preparationGeneration = 0;
-	const assertCurrent = (task: EditorTaskScope, projectToken: EditorProjectToken): void => {
+	const assertCurrent = (task: EditorTaskScope, projectToken: EditorProjectToken) => {
 		task.assertCurrent();
 		dependencies.assertProject(projectToken);
 	};
@@ -275,7 +275,7 @@ export function createProjectBinReplacementService(
 			}
 		}
 
-		function onImported(result: ProjectBinImportResult): void {
+		function onImported(result: ProjectBinImportResult) {
 			if (isCurrentAssertion(() => dependencies.assertProject(projectToken))) recordImport(result);
 		}
 		function recordImport(result: ProjectBinImportResult): ReplacementImport {
@@ -291,12 +291,12 @@ export function createProjectBinReplacementService(
 			admission.receipt = { checkpoint, clips, sources };
 			return admission.receipt;
 		}
-		function assertExactImport(checkpoint: ProjectBinDocumentSnapshot): void {
+		function assertExactImport(checkpoint: ProjectBinDocumentSnapshot) {
 			if (!sameDocument(checkpoint, dependencies.captureActiveDocument())) {
 				throw new DOMException('The project changed during replacement preparation.', 'AbortError');
 			}
 		}
-		async function retireImport(sources: readonly ProjectBinSource[]): Promise<void> {
+		async function retireImport(sources: readonly ProjectBinSource[]) {
 			if (!sources.length) return;
 			const retained = new Set(dependencies.getProject().sources.map(({ id }) => id));
 			await discardImportedReplacement(sources.filter(({ id }) => !retained.has(id)));
@@ -326,7 +326,7 @@ export function createProjectBinReplacementService(
 				dependencies.publish();
 			}
 		}
-		function restoreBaseDocument(): void {
+		function restoreBaseDocument() {
 			dependencies.restoreActiveDocument(baseDocument);
 			restored = true;
 			finishImporting();
@@ -335,12 +335,12 @@ export function createProjectBinReplacementService(
 				dependencies.publish();
 			}
 		}
-		function finishImporting(): void {
+		function finishImporting() {
 			resumeProjectSaves();
 			if (importing) importing.finish();
 			else dependencies.setImporting(false);
 		}
-		function resumeProjectSaves(): void {
+		function resumeProjectSaves() {
 			if (!saveSuspended) return;
 			saveSuspended = false;
 			dependencies.replacementSaves.resumeProject(baseProject.id);
@@ -401,7 +401,7 @@ export function createProjectBinReplacementService(
 		return true;
 	}
 
-	async function cancelAllProjectBinReplacements(): Promise<void> {
+	async function cancelAllProjectBinReplacements() {
 		const pendingPreparation = preparation;
 		preparationGeneration += 1;
 		dependencies.lifetime.cancelTask(PROJECT_BIN_REPLACEMENT_TASK);
@@ -463,11 +463,11 @@ function requireImportedKind(
 	return clip;
 }
 
-function sameKinds(first: readonly string[], second: readonly string[]): boolean {
+function sameKinds(first: readonly string[], second: readonly string[]) {
 	return first.length === second.length && first.every((kind, index) => kind === second[index]);
 }
 
-function sameDocument(first: ProjectBinDocumentSnapshot, second: ProjectBinDocumentSnapshot): boolean {
+function sameDocument(first: ProjectBinDocumentSnapshot, second: ProjectBinDocumentSnapshot) {
 	return first.project === second.project && first.history === second.history;
 }
 

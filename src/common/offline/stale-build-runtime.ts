@@ -82,8 +82,8 @@ export function installStaleBuildDetection(options: InstallStaleBuildDetectionOp
 	});
 	controller = installed;
 	current = installed.snapshot();
-	const onPreloadError = (event: Event): void => { installed.report((event as PreloadErrorEvent).payload); };
-	const onRejection = (event: Event): void => {
+	const onPreloadError = (event: Event) => { installed.report((event as PreloadErrorEvent).payload); };
+	const onRejection = (event: Event) => {
 		installed.report((event as PromiseRejectionEvent).reason);
 	};
 	target?.addEventListener('vite:preloadError', onPreloadError);

@@ -132,7 +132,7 @@ export function planVideoKeyframeOfflineVideoSources(requestValue: Readonly<{
 	});
 }
 
-function assertGeneratedPresentation(presentation: VideoKeyframeOfflineSourcePresentation, expected: CanonicalVideoSource): void {
+function assertGeneratedPresentation(presentation: VideoKeyframeOfflineSourcePresentation, expected: CanonicalVideoSource) {
 	if (!presentation || typeof presentation !== 'object') throw new TypeError('Generated video presentation is invalid.');
 	for (const [key, value] of Object.entries({ sourceId: expected.sourceId, identity: expected.contentSha256,
 		decodedWidth: expected.decodedWidth, decodedHeight: expected.decodedHeight, displayWidth: expected.displayWidth, displayHeight: expected.displayHeight })) {
@@ -199,12 +199,12 @@ function captureCanonicalSources(
 	return result;
 }
 
-function assertReady(options: Readonly<{ signal: AbortSignal; assertCurrent: () => void }>): void {
+function assertReady(options: Readonly<{ signal: AbortSignal; assertCurrent: () => void }>) {
 	if (options.signal.aborted) throw options.signal.reason ?? new DOMException('Offline video export was cancelled.', 'AbortError');
 	options.assertCurrent();
 }
 
-function dimension(value: unknown, name: string): number {
+function dimension(value: unknown, name: string) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return value;
 }

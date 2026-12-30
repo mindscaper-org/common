@@ -151,7 +151,7 @@ export class AssistanceOperationTransfers {
 		const received = receiveHelperDataPlaneInputStream({
 			reservation: pending.reservation, port, sink: queue, signal: pending.controller.signal,
 		});
-		const transfer = (async (): Promise<void> => {
+		const transfer = (async () => {
 			try {
 				const [claim, completion] = await Promise.all([staged, received]);
 				assertInputCompletion(claim, completion, pending.expectedSha256);
@@ -347,17 +347,17 @@ function assertInputCompletion(
 	claim: AssistanceStagedInputClaim,
 	completion: HelperDataPlaneCompletion,
 	expectedSha256: string,
-): void {
+) {
 	if (claim.byteLength !== completion.byteLength || claim.sha256 !== completion.sha256
 		|| claim.sha256 !== expectedSha256) {
 		throw new Error('The staged assistance input disagrees with its exact SHA-256 transfer binding.');
 	}
 }
 
-function sameInputReservation(left: HelperDataPlaneInputReservation, right: HelperDataPlaneInputReservation): boolean {
+function sameInputReservation(left: HelperDataPlaneInputReservation, right: HelperDataPlaneInputReservation) {
 	return sameJsonRepresentation(left, right);
 }
-function sameBinding(left: HelperDataPlaneBinding, right: HelperDataPlaneBinding): boolean {
+function sameBinding(left: HelperDataPlaneBinding, right: HelperDataPlaneBinding) {
 	return sameJsonRepresentation(left, right);
 }
 function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
@@ -370,13 +370,13 @@ function exactRecord(value: unknown, keys: readonly string[], label: string): Re
 	}
 	return record;
 }
-function opaqueId(value: unknown, label: string): string {
+function opaqueId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`The assistance ${label} id is invalid.`);
 	return value;
 }
-function integer(value: unknown, minimum: number, maximum: number, message: string): number {
+function integer(value: unknown, minimum: number, maximum: number, message: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) throw new RangeError(message);
 	return Number(value);
 }
 function abortError(message: string): Error { return new DOMException(message, 'AbortError'); }
-function asError(value: unknown, fallback: string): Error { return value instanceof Error ? value : new Error(fallback); }
+function asError(value: unknown, fallback: string) { return value instanceof Error ? value : new Error(fallback); }

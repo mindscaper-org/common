@@ -31,7 +31,7 @@ export default function EffectPresetMenuPortal({ target, children }: {
 		data-editor-skin={skin} style={style}>{children}</div>, target.ownerDocument.body);
 }
 
-function directionFor(target: HTMLElement | null): string {
+function directionFor(target: HTMLElement | null) {
 	return target?.closest('[dir]')?.getAttribute('dir')
 		|| target?.ownerDocument.documentElement.getAttribute('dir') || 'ltr';
 }

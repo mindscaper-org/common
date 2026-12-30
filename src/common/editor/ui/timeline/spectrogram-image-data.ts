@@ -81,7 +81,7 @@ function alignedVerticalSpans(column: readonly number[], height: number, scale: 
 	return aligned;
 }
 
-function packedSpectrogramColor(value: string): number {
+function packedSpectrogramColor(value: string) {
 	const cached = packedColors.get(value);
 	if (cached !== undefined) return cached;
 	const rgb = Number.parseInt(value.slice(1), 16);

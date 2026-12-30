@@ -182,7 +182,7 @@ export function isMaintainedRenderedFallbackProjectSchema(value: unknown): boole
 	return isBaselineRenderedFallbackProject(value) || isInternalFoundationProject(value);
 }
 
-function isFramescaperProject(value: unknown): boolean {
+function isFramescaperProject(value: unknown) {
 	return isCurrentProjectSchemaIdentity(value, FRAMESCAPER_PROJECT_SCHEMA_FAMILY);
 }
 
@@ -190,7 +190,7 @@ function isFramescaperProject(value: unknown): boolean {
  * Recognize only the complete object emitted inside the shared V17 factory.
  * A bare number or {schemaVersion: 17} shell is intentionally insufficient.
  */
-function isInternalFoundationProject(value: unknown): boolean {
+function isInternalFoundationProject(value: unknown) {
 	if (!isRecord(value) || dataValue(value, 'schemaVersion') !== AUDIO_EDITOR_PROJECT_V17_SCHEMA_VERSION) {
 		return false;
 	}

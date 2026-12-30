@@ -212,13 +212,13 @@ function readClip(element: XmlElement): SesxClip {
 	});
 }
 
-function authoredName(value: string | null | undefined): string {
+function authoredName(value: string | null | undefined) {
 	return value?.trim() ? value : '';
 }
 
 function staticControls(element: XmlElement | null, scope: 'track' | 'clip'): Readonly<{ gain: number; pan: number; mute: boolean }> {
 	const components = element ? childElements(element, 'component') : [];
-	const find = (id: string): XmlElement | undefined => components.find((component) => attribute(component, 'id') === id);
+	const find = (id: string) => components.find((component) => attribute(component, 'id') === id);
 	const fader = find(scope === 'track' ? 'trackFader' : 'clipGain');
 	const mute = find(scope === 'track' ? 'trackMute' : 'clipMute');
 	const pan = scope === 'track' ? find('trackPan') : undefined;
@@ -240,14 +240,14 @@ function parameter(component: XmlElement | undefined, name: string): number | nu
 	return item ? numberAttribute(item, 'parameterValue') : null;
 }
 
-function fadeLength(fade: XmlElement | null): number {
+function fadeLength(fade: XmlElement | null) {
 	if (!fade) return 0;
 	const start = requiredInteger(fade, 'startPoint', 0);
 	const end = requiredInteger(fade, 'endPoint', 0);
 	return Math.abs(end - start);
 }
 
-function fadeTypeChanged(fade: XmlElement | null): boolean {
+function fadeTypeChanged(fade: XmlElement | null) {
 	const type = fade ? attribute(fade, 'type') : null;
 	return Boolean(type && type !== 'linear');
 }
@@ -260,7 +260,7 @@ function channelType(element: XmlElement | null, fallback: 1 | 2 | null): 1 | 2 
 	throw new RangeError('SESX audioChannelType must be mono or stereo. Surround sessions are unsupported.');
 }
 
-function requiredInteger(element: XmlElement, name: string, minimum: number): number {
+function requiredInteger(element: XmlElement, name: string, minimum: number) {
 	const value = integerAttribute(element, name);
 	if (value === null || value < minimum) {
 		throw new RangeError(`<${element.name}> ${name} must be an integer at least ${minimum}.`);
@@ -268,7 +268,7 @@ function requiredInteger(element: XmlElement, name: string, minimum: number): nu
 	return value;
 }
 
-function requiredTextAttribute(element: XmlElement, name: string): string {
+function requiredTextAttribute(element: XmlElement, name: string) {
 	const value = attribute(element, name)?.trim();
 	if (!value) throw new SyntaxError(`<${element.name}> requires ${name}.`);
 	return value;

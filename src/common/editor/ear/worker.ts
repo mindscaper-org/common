@@ -15,7 +15,7 @@ scope.addEventListener('message', ({ data }) => { void execute(data).catch((erro
 	scope.postMessage({ error: thrownValueMessage(error) });
 }); });
 
-async function execute(data: Readonly<{ plan: EarDeliveryPlan; channels: readonly Float32Array[] }>): Promise<void> {
+async function execute(data: Readonly<{ plan: EarDeliveryPlan; channels: readonly Float32Array[] }>) {
 	const response = await fetch(new URL('./ear.wasm', import.meta.url));
 	if (!response.ok) throw new Error(`The EBU EAR renderer could not be loaded (${response.status}).`);
 	const calculator = await createEarGainCalculator(new Uint8Array(await response.arrayBuffer()), data.plan.layout);

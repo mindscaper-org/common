@@ -73,7 +73,7 @@ export async function decodeBrowserContainerAudio(
 	const session = options.openSession
 		? await options.openSession(blob, options.signal)
 		: await openMediabunnySession(blob, options.signal, options.programmeSampleRate !== undefined);
-	const onAbort = (): void => session.dispose();
+	const onAbort = () => session.dispose();
 	options.signal?.addEventListener('abort', onAbort, { once: true });
 	try {
 		throwIfAborted(options.signal);
@@ -215,7 +215,7 @@ async function openMediabunnySession(
 	const { AudioSampleSink, BlobSource, Input, MATROSKA, MP4, QTFF, WEBM } = await import('mediabunny');
 	throwIfAborted(signal);
 	const input = new Input({ source: new BlobSource(blob), formats: [MP4, QTFF, MATROSKA, WEBM] });
-	const onAbort = (): void => input.dispose();
+	const onAbort = () => input.dispose();
 	signal?.addEventListener('abort', onAbort, { once: true });
 	try {
 		const [track, videoTrack] = await Promise.all([
@@ -294,7 +294,7 @@ export function isQuickTimeS16Pcm(codec: unknown): boolean {
 	return codec === 'pcm-s16' || codec === 'pcm-s16be';
 }
 
-function validateSession(session: BrowserContainerAudioDecodeSession): void {
+function validateSession(session: BrowserContainerAudioDecodeSession) {
 	if (session.endPaddingFrames !== undefined && (!Number.isSafeInteger(session.endPaddingFrames)
 		|| session.endPaddingFrames < 0 || session.endPaddingFrames > 5760)) throw new RangeError('The container audio end padding is invalid.');
 	if (!Number.isSafeInteger(session.sampleRate) || session.sampleRate < 1
@@ -307,14 +307,14 @@ function validateSession(session: BrowserContainerAudioDecodeSession): void {
 	}
 }
 
-function positiveDuration(value: number): number {
+function positiveDuration(value: number) {
 	if (!Number.isFinite(value) || Number(value) <= 0) {
 		throw new RangeError('The browser container audio duration must be positive.');
 	}
 	return Number(value);
 }
 
-function outputBound(value: number | undefined): number {
+function outputBound(value: number | undefined) {
 	const result = value ?? DEFAULT_MAXIMUM_OUTPUT_BYTES;
 	if (!isSafeIntegerInRange(result, 1) || result > DEFAULT_MAXIMUM_OUTPUT_BYTES) {
 		throw new RangeError('The browser container audio output bound must be between 1 byte and 128 MiB.');

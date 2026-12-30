@@ -68,7 +68,7 @@ function coalesceRestoredMedia(project: Record<string, unknown>, activeSources: 
 	});
 }
 
-function sourceIdentity(source: Record<string, unknown>): string {
+function sourceIdentity(source: Record<string, unknown>) {
 	const identity: Record<string, unknown> = { ...source, storageKey: source.storageKey || source.id };
 	delete identity.id;
 	return JSON.stringify(identity);

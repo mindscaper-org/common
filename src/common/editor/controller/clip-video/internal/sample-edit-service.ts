@@ -309,7 +309,7 @@ export function createSampleEditService<Project extends ControllerRuntimeProject
 		}
 	}
 
-	async function discardUnpublishedSampleEdit(sourceId: string, persisted: PersistedSampleEdit | null): Promise<void> {
+	async function discardUnpublishedSampleEdit(sourceId: string, persisted: PersistedSampleEdit | null) {
 		await retireSourceChunkProvider(sourceId);
 		sourceBuffers.delete(sourceId);
 		sourcePeaks.delete(sourceId);
@@ -355,7 +355,7 @@ export function createSampleEditService<Project extends ControllerRuntimeProject
 }
 
 /** Record the complete source correspondence independently of the current selection. */
-function sampleEditMapping(project: ControllerRuntimeProject, clip: SampleEditClip, source: SampleEditSource, pencil: boolean): string {
+function sampleEditMapping(project: ControllerRuntimeProject, clip: SampleEditClip, source: SampleEditSource, pencil: boolean) {
 	return stableSerialize([
 		project.sampleRate,
 		clip.anchor === 'musical' ? project.tempoMap : null,

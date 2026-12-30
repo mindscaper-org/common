@@ -219,7 +219,7 @@ function hasCanonicalKeyOrder(keys: readonly string[]): boolean {
 	return true;
 }
 
-function enterContainer(value: object, budget: EncodeBudget): void {
+function enterContainer(value: object, budget: EncodeBudget) {
 	if (budget.active.has(value)) throw new TypeError('Cyclic Scape project values are not supported.');
 	budget.active.add(value);
 }
@@ -231,7 +231,7 @@ function dataPropertyValue(descriptor: PropertyDescriptor, name: string): unknow
 	return descriptor.value;
 }
 
-function assertNoToJSONHook(value: Record<string, unknown>): void {
+function assertNoToJSONHook(value: Record<string, unknown>) {
 	const descriptor = projectDataPropertyDescriptor(value, 'toJSON');
 	if (!descriptor) return;
 	const candidate = dataPropertyValue(descriptor, 'toJSON');
@@ -296,7 +296,7 @@ export function admitBinary(byteLength: number, budget: Pick<BinaryBudget, 'limi
 	budget.totalPayloadBytes = totalPayloadBytes;
 }
 
-function encodeBase64(bytes: Uint8Array): string {
+function encodeBase64(bytes: Uint8Array) {
 	const native = (bytes as Uint8Array & { toBase64?: () => string }).toBase64;
 	if (typeof native === 'function') return native.call(bytes);
 	let output = '';
@@ -325,7 +325,7 @@ function requiredGetter(prototype: object, name: string): (this: object) => unkn
 	return getter;
 }
 
-function intrinsicByteLength(getter: (this: object) => unknown, value: object): number {
+function intrinsicByteLength(getter: (this: object) => unknown, value: object) {
 	const byteLength = Reflect.apply(getter, value, []) as unknown;
 	if (!isSafeIntegerInRange(byteLength, 0)) {
 		throw new RangeError('An opaque binary value has an invalid byte length.');

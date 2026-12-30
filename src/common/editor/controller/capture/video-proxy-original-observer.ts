@@ -187,7 +187,7 @@ function requireVideoSource(
 function assertRequestedIdentity(
 	request: Readonly<VideoProxyOriginalObservationRequest>,
 	source: VideoProxyOriginalSource,
-): void {
+) {
 	// The caller derived its request from a source record; if the live one has
 	// already moved, the observation is stale before it starts.
 	const storageKey = String(source.storageKey ?? source.id);
@@ -210,6 +210,6 @@ function signalOptions(signal: AbortSignal | undefined) {
 	return signal ? { signal } : undefined;
 }
 
-function throwIfAborted(signal: AbortSignal | undefined): void {
+function throwIfAborted(signal: AbortSignal | undefined) {
 	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 }

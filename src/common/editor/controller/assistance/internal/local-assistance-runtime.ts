@@ -220,7 +220,7 @@ export function createLocalAssistancePreparationRuntime(
 
 	async function acceptFramescaperReframe(
 		request: LocalAssistanceGuidedReframeAcceptanceRequest,
-	): Promise<void> {
+	) {
 		const { createFramescaperAssistanceReframePublication } = await import(
 			'../../../../../framescaper/editor-local-assistance-reframe-publication.ts'
 		);
@@ -235,7 +235,7 @@ export function createLocalAssistancePreparationRuntime(
 
 	async function acceptFramescaperHighlights(
 		request: LocalAssistanceGuidedHighlightAcceptanceRequest,
-	): Promise<void> {
+	) {
 		const { createFramescaperAssistanceHighlightPublication } = await import(
 			'../../../../../framescaper/editor-local-assistance-highlight-publication.ts'
 		);

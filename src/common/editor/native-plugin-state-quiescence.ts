@@ -49,13 +49,13 @@ export function createNativePluginStateCaptureProvider(
 		throw new TypeError('Native plug-in capture dependencies are incomplete.');
 	}
 	let tail = Promise.resolve();
-	const capture = (): Promise<void> => {
+	const capture = () => {
 		tail = tail.then(run, run);
 		return tail;
 	};
 	return Object.freeze({ capture });
 
-	async function run(): Promise<void> {
+	async function run() {
 		for (const instanceId of liveInstanceIds(dependencies.getProject())) {
 			if (!dependencies.isActive(instanceId)) {
 				throw new Error(`Native plug-in ${instanceId} is not restored for state capture.`);

@@ -318,7 +318,7 @@ function sourceNotes(
 	return Object.freeze(notes);
 }
 
-function optionalText(value: unknown): string | null {
+function optionalText(value: unknown) {
 	return typeof value === 'string' && value.length && value !== 'unknown' ? value : null;
 }
 

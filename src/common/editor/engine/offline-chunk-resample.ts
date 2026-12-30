@@ -91,7 +91,7 @@ function copyOutput(
 	offset: number,
 	values: readonly Float32Array[],
 	targetFrames: number,
-): number {
+) {
 	if (values.length !== target.length) throw new Error('The offline long-source resample changed channel count.');
 	const frames = values[0]?.length ?? 0;
 	if (values.some((channel) => channel.length !== frames) || offset > targetFrames) {

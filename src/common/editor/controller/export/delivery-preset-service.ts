@@ -57,7 +57,7 @@ export function createDeliveryPresetService(runtime: DeliveryPresetServiceRuntim
 		return result;
 	}
 
-	function assertWritable(): void {
+	function assertWritable() {
 		if (runtime.state.deliveryPresetsReadOnly === true) {
 			throw new RangeError('The delivery preset library is read-only because its saved data could not be loaded.');
 		}
@@ -84,14 +84,14 @@ export function createDeliveryPresetService(runtime: DeliveryPresetServiceRuntim
 	}
 
 	return Object.freeze({
-		flush: (): Promise<void> => mutationTail,
-		reset: (): void => {
+		flush: () => mutationTail,
+		reset: () => {
 			runtime.state.deliveryPresets = createDeliveryPresetState();
 			runtime.state.deliveryPresetsReadOnly = false;
 		},
-		list: (kind: DeliveryPresetKind | null = null): readonly DeliveryPreset[] =>
+		list: (kind: DeliveryPresetKind | null = null) =>
 			listDeliveryPresets(runtime.state.deliveryPresets, kind),
-		apply: (presetId: string): DeliveryPreset =>
+		apply: (presetId: string) =>
 			applyDeliveryPreset(runtime.state.deliveryPresets, presetId),
 		async save(options: {
 			id?: string;
@@ -137,7 +137,7 @@ export function createDeliveryPresetService(runtime: DeliveryPresetServiceRuntim
 				});
 			});
 		},
-		export: (presetId: string): string =>
+		export: (presetId: string) =>
 			exportDeliveryPreset(runtime.state.deliveryPresets, presetId),
 		/** Write one preset out through the reserved 'preset' purpose. */
 		async saveToFile(presetId: string): Promise<string> {

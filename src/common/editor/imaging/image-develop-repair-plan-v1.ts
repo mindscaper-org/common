@@ -66,7 +66,7 @@ export function planImageDevelopRepairSpotsV1(value: unknown, width: number, hei
 	return Object.freeze({ repairs, width, height, spots, cloneVisits, healRelaxations, maximumScratchBytes, kernelWorkingBytes, stageWorkingBytes });
 }
 
-function dimension(value: number, name: string): void {
+function dimension(value: number, name: string) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) throw new RangeError(`Image repair ${name} requires a positive safe integer.`);
 }
 
@@ -85,4 +85,4 @@ function expanded(value: Readonly<ImageDevelopRepairRectangleV1>, width: number,
 	const x = Math.max(0, value.x - 1), y = Math.max(0, value.y - 1);
 	return Object.freeze({ x, y, width: Math.min(width, value.x + value.width + 1) - x, height: Math.min(height, value.y + value.height + 1) - y });
 }
-function clip(value: number, maximum: number): number { return clampNumber(value, 0, maximum); }
+function clip(value: number, maximum: number) { return clampNumber(value, 0, maximum); }

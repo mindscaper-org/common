@@ -125,12 +125,12 @@ export function readAup4ClipTiming(
 	});
 }
 
-function finite(value: unknown, fallback: number): number {
+function finite(value: unknown, fallback: number) {
 	const number = Number(value);
 	return finiteNumberOr(number, fallback);
 }
 
-function positive(value: unknown, fallback: number): number {
+function positive(value: unknown, fallback: number) {
 	const number = Number(value);
 	return Number.isFinite(number) && number > 0 ? number : fallback;
 }
@@ -140,7 +140,7 @@ function optionalPositive(value: unknown): number | null {
 	return value != null && value !== '' && Number.isFinite(number) && number > 0 ? number : null;
 }
 
-function nonNegative(value: unknown): number {
+function nonNegative(value: unknown) {
 	const number = Number(value);
 	return Number.isFinite(number) && number >= 0 ? number : 0;
 }

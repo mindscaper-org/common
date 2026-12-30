@@ -84,7 +84,7 @@ export function createVideoTrimServices(
 	});
 }
 
-function liveSourceLabel(projectValue: unknown, sourceId: string, sourceFrame: number): string {
+function liveSourceLabel(projectValue: unknown, sourceId: string, sourceFrame: number) {
 	if (!isNonArrayObject(projectValue)) {
 		throw new TypeError('A project is required to label a slip source frame.');
 	}

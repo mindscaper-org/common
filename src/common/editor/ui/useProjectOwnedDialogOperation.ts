@@ -43,7 +43,7 @@ export function useProjectOwnedDialogOperation<Operation>(options: Readonly<{
 			options.onProjectChange();
 		},
 	});
-	const clearFeedback = (): void => {
+	const clearFeedback = () => {
 		setStatus('');
 		setError('');
 	};
@@ -53,7 +53,7 @@ export function useProjectOwnedDialogOperation<Operation>(options: Readonly<{
 		onSuccess?: () => void,
 		onSettled?: () => void,
 		admission?: Readonly<{ readonly allowWhenBlocked?: boolean }>,
-	): void => {
+	) => {
 		operationState.perform(name, () => options.execute(operation()), {
 			onStart: () => { setError(''); },
 			onSuccess: () => {

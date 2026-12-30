@@ -22,7 +22,7 @@ export interface QualityVerification {
 export function selectQualityScopeBases(before: string, head: string, verified: readonly QualityVerification[],
 	isAncestor: (base: string, tip: string) => boolean): Record<string, string | null> {
 	const ancestors = new Map<string, boolean>();
-	const isVerifiedAncestor = (base: string, tip: string): boolean => {
+	const isVerifiedAncestor = (base: string, tip: string) => {
 		const key = `${base}:${tip}`;
 		const result = ancestors.get(key) ?? isAncestor(base, tip);
 		ancestors.set(key, result);
@@ -56,14 +56,14 @@ export function verifiedQualityRun(sha: string, jobs: readonly WorkflowJob[], su
 }
 
 function verifiedBranchRuns(repo: string, branch: string, isEligible: (sha: string) => boolean): QualityVerification[] {
-	const query = <T>(endpoint: string, filters: readonly string[]): T => JSON.parse(execFileSync('gh',
+	const query = <T>(endpoint: string, filters: readonly string[]) => JSON.parse(execFileSync('gh',
 		['api', '--method', 'GET', endpoint, ...filters], { encoding: 'utf8', maxBuffer: 8 * 1024 ** 2 })) as T;
 	const endpoint = `repos/${repo}/actions/workflows/quality.yml/runs`;
 	const filters = ['-f', `branch=${branch}`];
 	// A scheduled qualification cannot certify that a previously failed production
 	// deploy reached its site. Branch pushes on main also verify publication.
 	const events = branch === 'main' ? ['push'] : ['push', 'workflow_dispatch', 'schedule'];
-	const trusted = (row: WorkflowRun): boolean => row.head_repository?.full_name === repo && row.head_branch === branch
+	const trusted = (row: WorkflowRun) => row.head_repository?.full_name === repo && row.head_branch === branch
 		&& events.includes(row.event) && commit.test(row.head_sha) && isEligible(row.head_sha);
 	const projection = ['--jq', '[.workflow_runs[] | {id, head_sha, head_repository: {full_name: .head_repository.full_name}, head_branch, event}]'];
 	const green = query<WorkflowRun[]>(endpoint, [...filters, '-f', 'status=success', '-F', 'per_page=25', ...projection]);
@@ -88,7 +88,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
 	const { GITHUB_REPOSITORY: repo, GITHUB_REF_NAME: branch, GITHUB_SHA: head, SCAPE_PUSH_BEFORE: before, GITHUB_OUTPUT: output } = process.env;
 	if (!repo || !branch || !head || !before || !output) throw new Error('Missing Quality push context.');
 	let verified: QualityVerification[] = [];
-	const isAncestor = (ancestor: string, tip: string): boolean =>
+	const isAncestor = (ancestor: string, tip: string) =>
 		spawnSync('git', ['merge-base', '--is-ancestor', ancestor, tip]).status === 0;
 	const validPush = commit.test(before) && commit.test(head) && isAncestor(before, head);
 	try {

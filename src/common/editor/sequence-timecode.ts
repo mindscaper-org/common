@@ -192,7 +192,7 @@ export function parseSequenceTimecode(
 	return assertSequenceTimecodeFields(timecode, nominalRate, droppedLabels);
 }
 
-function labelledFrameCount(count: number, nominalRate: number, droppedLabels: number): number {
+function labelledFrameCount(count: number, nominalRate: number, droppedLabels: number) {
 	const framesPerMinute = nominalRate * 60 - droppedLabels;
 	const framesPerTenMinutes = nominalRate * 600 - droppedLabels * 9;
 	const tenMinuteBlocks = Math.floor(count / framesPerTenMinutes);
@@ -230,29 +230,29 @@ function normalizeTimecodeFields(timecode: SequenceTimecode): SequenceTimecode {
 	});
 }
 
-function pad(value: number, digits: number): string {
+function pad(value: number, digits: number) {
 	return String(value).padStart(digits, '0');
 }
 
-function safeProduct(left: number, right: number): number {
+function safeProduct(left: number, right: number) {
 	const result = left * right;
 	if (!Number.isSafeInteger(result)) throw new RangeError('A timecode exceeds the safe integer range.');
 	return result;
 }
 
-function safeSum(left: number, right: number): number {
+function safeSum(left: number, right: number) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError('A timecode exceeds the safe integer range.');
 	return result;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must be non-negative.`);
 	return result;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;

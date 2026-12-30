@@ -186,5 +186,5 @@ export class LightscaperDesktopArchiveOpenCurrentV1 {
 	#report(error: unknown): void { try { this.#options.reportError(error); } catch { /* Diagnostics cannot release custody. */ } }
 }
 
-function retired(): DOMException { return new DOMException('The desktop archive presentation is retired.', 'AbortError'); }
-async function invoke<Result>(work: () => Promise<Result>): Promise<Result> { return await work(); }
+function retired() { return new DOMException('The desktop archive presentation is retired.', 'AbortError'); }
+async function invoke<Result>(work: () => Promise<Result>) { return await work(); }

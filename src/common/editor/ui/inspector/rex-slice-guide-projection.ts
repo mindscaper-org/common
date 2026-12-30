@@ -44,7 +44,7 @@ export function projectRexSliceGuides(project: ClipSourceTimingProject, clip: Cl
 	}
 	return [...columns.values()].sort((a, b) => a.displayFrame - b.displayFrame);
 
-	function putGuide(sourceFrame: number, displayFrame: number, number: number): void {
+	function putGuide(sourceFrame: number, displayFrame: number, number: number) {
 		const isReversedEnd = clip.reversed && sourceFrame === clip.sourceStartFrame && displayFrame === visible.endFrame;
 		if (displayFrame < from || displayFrame > to || displayFrame === to && !isReversedEnd) return;
 		const column = Math.min(columnCount - 1, Math.floor((displayFrame - window.startFrame) / framesPerColumn));

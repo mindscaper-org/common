@@ -65,7 +65,7 @@ export function nextTimelineAnnotation(
 	return navigateTimelineAnnotation(annotations, { ...options, direction: 'next' });
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()) {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
 	}

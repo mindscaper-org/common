@@ -11,19 +11,19 @@ const issued = new WeakSet<MotionCompositionLinkState>();
 function issue(accepted: MotionCompositionOffer, pending: MotionCompositionOffer | null, paused: boolean): MotionCompositionLinkState {
 	const state = freezeMotionValue({ accepted, pending, paused }); issued.add(state); return state;
 }
-function assertIssued(state: MotionCompositionLinkState): void {
+function assertIssued(state: MotionCompositionLinkState) {
 	if (!issued.has(state)) throw new TypeError('Motion composition link state must be issued by its transition helpers.');
 }
-function assertIdentity(state: MotionCompositionLinkState, offer: MotionCompositionOffer): void {
+function assertIdentity(state: MotionCompositionLinkState, offer: MotionCompositionOffer) {
 	if (offer.revision.projectId !== state.accepted.revision.projectId || offer.compositionId !== state.accepted.compositionId) throw new RangeError('Motion composition update changes its external identity.');
 	for (const known of [state.accepted, state.pending]) {
 		if (known && known.revision.revision === offer.revision.revision && known.revision.digest !== offer.revision.digest) throw new RangeError('Motion composition revision number conflicts with its known digest.');
 	}
 }
-function newest(state: MotionCompositionLinkState): MotionCompositionOffer {
+function newest(state: MotionCompositionLinkState) {
 	return state.pending && state.pending.revision.revision > state.accepted.revision.revision ? state.pending : state.accepted;
 }
-function compatible(first: MotionCompositionOffer, second: MotionCompositionOffer): boolean {
+function compatible(first: MotionCompositionOffer, second: MotionCompositionOffer) {
 	return JSON.stringify(first.output) === JSON.stringify(second.output) && first.revision.project.sampleRate === second.revision.project.sampleRate;
 }
 

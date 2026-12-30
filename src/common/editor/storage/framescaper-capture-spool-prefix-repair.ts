@@ -7,7 +7,7 @@ import { sameJsonRepresentation } from '../../foundation/json-representation.ts'
 function assertEncodedCaptureAcknowledgedPrefix(
 	current: EncodedCaptureSpoolRecord,
 	acknowledged: EncodedCaptureSpoolRecord,
-): void {
+) {
 	if (current.state !== 'capturing' || acknowledged.state !== 'capturing'
 		|| current.packetCount !== acknowledged.packetCount + 1
 		|| current.chunkCount <= acknowledged.chunkCount || current.byteLength <= acknowledged.byteLength

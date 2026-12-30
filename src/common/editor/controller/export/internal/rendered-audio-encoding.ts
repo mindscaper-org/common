@@ -147,7 +147,7 @@ export async function encodeRenderedAudio(
 		ffmpeg, resampleBuffer, setStatus, throwIfAborted,
 	} = runtime;
 	const { plan, rendered, settings, signal } = options;
-	const assertActive = (): void => {
+	const assertActive = () => {
 		throwIfAborted(signal);
 		options.assertCurrent?.();
 	};
@@ -215,7 +215,7 @@ export async function encodeRenderedAudio(
 	// long enough that a cancel during it deserves to be honoured before
 	// encoding starts. An ordinary export measures nothing and pays nothing.
 	if (normalized.decision) assertActive();
-	const withLoudness = (result: RenderedAudioEncodedOutput): RenderedAudioEncodedOutput => (
+	const withLoudness = (result: RenderedAudioEncodedOutput) => (
 		normalized.decision
 			? { ...result, loudnessNormalization: normalized.decision, deliveredLoudness: normalized.delivered }
 			: result

@@ -8,10 +8,10 @@ export function safeFfmpegWorkerFsName(value: unknown, fallback: string): string
 	return isWorkerFsFileName(normalizedFallback) ? normalizedFallback : 'file';
 }
 
-function normalizeWorkerFsName(value: unknown): string {
+function normalizeWorkerFsName(value: unknown) {
 	return String(value || '').replaceAll('\0', '-').replace(/[\\/]/gu, '-');
 }
 
-function isWorkerFsFileName(value: string): boolean {
+function isWorkerFsFileName(value: string) {
 	return value !== '' && value !== '.' && value !== '..';
 }

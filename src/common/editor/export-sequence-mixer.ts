@@ -50,7 +50,7 @@ function sequenceMixer(project: Data, trackIds: ReadonlySet<string>, strict: boo
 	}
 	for (const id of incoming.edgeIds) audibleEdges.add(id);
 	for (const strip of incoming.strips) if (!strip.startsWith('track:') || trackIds.has(strip.slice(6))) retained.add(strip);
-	const keepStrip = (strip: StripRef): boolean => retained.has(mixerEndpointKeyV21(strip));
+	const keepStrip = (strip: StripRef) => retained.has(mixerEndpointKeyV21(strip));
 	const edges = graph.edges.filter(edge => keepStrip(edge.source)
 		&& (edge.destination.kind === 'output' || keepStrip(edge.destination.kind === 'effect-sidechain' ? edge.destination.strip : edge.destination)))
 		.map(edge => audibleEdges.has(edge.id) ? edge : { ...edge, level: 0 });

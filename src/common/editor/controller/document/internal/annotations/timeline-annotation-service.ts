@@ -318,11 +318,11 @@ export function createTimelineAnnotationService(
 		return withFocus(nextFocus, () => dependencies.commit(createRemoveTimelineAnnotationsCommand(ids)));
 	}
 
-	function navigatePreviousAnnotation(sequenceId?: string): RuntimeTimelineAnnotationProjection | null {
+	function navigatePreviousAnnotation(sequenceId?: string) {
 		return navigate(-1, sequenceId);
 	}
 
-	function navigateNextAnnotation(sequenceId?: string): RuntimeTimelineAnnotationProjection | null {
+	function navigateNextAnnotation(sequenceId?: string) {
 		return navigate(1, sequenceId);
 	}
 
@@ -428,7 +428,7 @@ export function createTimelineAnnotationService(
 		}
 	}
 
-	function setFocus(annotationId: string | null, publish: boolean): void {
+	function setFocus(annotationId: string | null, publish: boolean) {
 		if (dependencies.state.selectedAnnotationId === annotationId) return;
 		dependencies.state.selectedAnnotationId = annotationId;
 		if (publish) dependencies.publishProjectState();
@@ -498,7 +498,7 @@ function requireAnnotation(
 function projectedAnnotation(
 	project: TimelineAnnotationControllerProject,
 	annotationId: string,
-): RuntimeTimelineAnnotationProjection {
+) {
 	return resolveRuntimeTimelineAnnotationProjection(project, requireAnnotation(project, annotationId));
 }
 
@@ -518,7 +518,7 @@ function targetAnnotationIds(
 	return ids;
 }
 
-function annotationSelectionIds(project: TimelineAnnotationControllerProject): readonly string[] {
+function annotationSelectionIds(project: TimelineAnnotationControllerProject) {
 	return selectionIds(project.selection?.annotationIds, 'selection.annotationIds');
 }
 
@@ -528,7 +528,7 @@ function selectionIds(value: readonly string[] | undefined, name: string): reado
 	return value.map((id) => canonicalId(id, name));
 }
 
-function requireSequenceId(project: TimelineAnnotationControllerProject, sequenceId: string): string {
+function requireSequenceId(project: TimelineAnnotationControllerProject, sequenceId: string) {
 	const id = canonicalId(sequenceId, 'Timeline annotation sequence');
 	if (!Array.isArray(project.sequences)) throw new TypeError('project.sequences must be an array.');
 	if (!project.sequences.some((sequence) => sequence?.id === id)) {
@@ -545,7 +545,7 @@ function beatAtFrame(project: TimelineAnnotationControllerProject, frame: number
 	return sampleFrameToBeat(frame, project.tempoMap, project.sampleRate);
 }
 
-function safeTimelineAdd(value: number, delta: number, name: string): number {
+function safeTimelineAdd(value: number, delta: number, name: string) {
 	const result = value + delta;
 	if (!Number.isSafeInteger(result) || result < 0) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
@@ -553,7 +553,7 @@ function safeTimelineAdd(value: number, delta: number, name: string): number {
 	return result;
 }
 
-function canonicalId(value: unknown, name: string): string {
+function canonicalId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()) {
 		throw new TypeError(`${name} ID must be a canonical non-empty string.`);
 	}

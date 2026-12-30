@@ -24,7 +24,7 @@ export function translateMotionAeScalarExpression(source: string, options: Motio
 	if (!['from-after-effects', 'to-after-effects'].includes(options.direction) || !Number.isFinite(options.scale) || options.scale < 1e-6 || options.scale > 1e6) throw new TypeError('Invalid scalar expression unit mapping.');
 	const importing = options.direction === 'from-after-effects', scale = String(options.scale);
 	const refuse = (message: string): never => { throw new UnsupportedExpression(message); };
-	const requireNumber = (value: Emission): Emission => value.type === 'number' ? value : refuse('Boolean-to-number coercion has no portable scalar mapping.');
+	const requireNumber = (value: Emission) => value.type === 'number' ? value : refuse('Boolean-to-number coercion has no portable scalar mapping.');
 	try {
 		if (typeof source !== 'string' || source.length > 16_384) refuse('Expression source exceeds its bounded length.');
 		const captured = importing ? source.trim().replace(/;\s*$/u, '') : source;

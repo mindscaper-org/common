@@ -258,7 +258,7 @@ function canonicalQuantizeOptions(value: AudioWarpQuantizeOptions): Readonly<Aud
 	});
 }
 
-function assertCurrentTrackWritable(project: AudioWarpAuthoringProject, clipId: string): void {
+function assertCurrentTrackWritable(project: AudioWarpAuthoringProject, clipId: string) {
 	const owners = project.tracks.filter((track) => (
 		Array.isArray(track.clipIds) && track.clipIds.includes(clipId)
 	));
@@ -266,16 +266,16 @@ function assertCurrentTrackWritable(project: AudioWarpAuthoringProject, clipId: 
 	assertTrackWritable(project, String(owners[0].id));
 }
 
-function assertTrackWritable(project: AudioWarpAuthoringProject, trackId: string): void {
+function assertTrackWritable(project: AudioWarpAuthoringProject, trackId: string) {
 	const track = project.tracks.find((candidate) => candidate.id === trackId);
 	if (!track) throw new ReferenceError(`Unknown audio warp track: ${trackId}.`);
 	if (track.locked === true) throw new RangeError(`Track ${trackId} is locked.`);
 }
 
-function authorityProject(project: AudioWarpAuthoringProject): AudioWarpAuthorityProject {
+function authorityProject(project: AudioWarpAuthoringProject) {
 	return project as AudioWarpAuthorityProject;
 }
 
-function commandObject(value: object): CommandObject {
+function commandObject(value: object) {
 	return value as CommandObject;
 }

@@ -14,7 +14,7 @@ export function readSoundcraftMidi(sequence: unknown, tempo: unknown, start: Rat
 		return { beat: dawInteger(entry.tick, 'SoundCraft tempo tick') / 960, bpm: dawNumber(entry.bpm, NaN) };
 	}));
 	const origin = clock.beatAt(start), input = dawRecord(sequence);
-	const frameAt = (tick: unknown): number => clock.frameAt(origin + dawInteger(tick, 'SoundCraft MIDI tick') / 960, sampleRate, start);
+	const frameAt = (tick: unknown) => clock.frameAt(origin + dawInteger(tick, 'SoundCraft MIDI tick') / 960, sampleRate, start);
 	const notes = dawArray(input.notes).map((value, index) => {
 		const note = dawRecord(value), tick = dawInteger(note.start, 'SoundCraft note tick'), length = dawInteger(note.length, 'SoundCraft note length', 1);
 		if (!Number.isSafeInteger(tick + length)) throw new RangeError('SoundCraft MIDI note end exceeds the tick range.');

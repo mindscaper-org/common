@@ -530,7 +530,7 @@ function decomposition(a: number, b: number, signedScaleY: number, negativeX: bo
 	});
 }
 
-function normalizeRadians(value: number): number {
+function normalizeRadians(value: number) {
 	let result = value;
 	while (result >= Math.PI) result -= Math.PI * 2;
 	while (result < -Math.PI) result += Math.PI * 2;

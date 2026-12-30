@@ -69,7 +69,7 @@ export async function runDesktopAudioStreamHelperJob(configuration: BundledAudio
 			{ loadPayload: async () => new Uint8Array(payload), loadWmaPayload: async () => new Uint8Array(payload) });
 			output = await open(outputPath, fsConstants.O_CREAT | fsConstants.O_EXCL | fsConstants.O_RDWR | fsConstants.O_NOFOLLOW, 0o600);
 			let outputBytes = 0;
-			const emit = async (bytes: Uint8Array): Promise<void> => {
+			const emit = async (bytes: Uint8Array) => {
 				if (!(bytes instanceof Uint8Array) || bytes.byteLength > DESKTOP_AUDIO_STREAM_MAXIMUM_PACKET_BYTES
 					|| bytes.byteLength > plan.maximumOutputBytes - outputBytes) throw new RangeError('Desktop streaming audio output exceeded its bound.');
 				await writeExact(output!, bytes, outputBytes); outputBytes += bytes.byteLength;
@@ -109,20 +109,20 @@ export async function closeDesktopAudioStreamHelperResources(resources: readonly
 	if (failures.length > 1) throw new AggregateError(failures, 'Desktop utility audio encoding and cleanup failed.', { cause: failures[0] });
 	if (failures.length) throw failures[0];
 }
-function safePath(value: unknown): string {
+function safePath(value: unknown) {
 	if (typeof value !== 'string' || !isAbsolute(value) || value.includes('\0') || value.length > 4096
 		|| value.split(/[\\/]/u).includes('..')) throw new TypeError('Invalid desktop streaming audio scratch path.');
 	return value;
 }
-function digest(value: Uint8Array): string { return createHash('sha256').update(value).digest('hex'); }
-async function readExact(handle: FileHandle, bytes: Uint8Array, length: number, position: number): Promise<void> {
+function digest(value: Uint8Array) { return createHash('sha256').update(value).digest('hex'); }
+async function readExact(handle: FileHandle, bytes: Uint8Array, length: number, position: number) {
 	let offset = 0;
 	while (offset < length) {
 		const result = await handle.read(bytes, offset, length - offset, position + offset);
 		if (result.bytesRead < 1) throw new Error('Desktop streaming audio PCM is truncated.'); offset += result.bytesRead;
 	}
 }
-async function writeExact(handle: FileHandle, bytes: Uint8Array, position: number): Promise<void> {
+async function writeExact(handle: FileHandle, bytes: Uint8Array, position: number) {
 	let offset = 0;
 	while (offset < bytes.byteLength) {
 		const result = await handle.write(bytes, offset, bytes.byteLength - offset, position + offset);
@@ -130,7 +130,7 @@ async function writeExact(handle: FileHandle, bytes: Uint8Array, position: numbe
 	}
 }
 
-async function assertStableInput(input: FileHandle, initial: Stats): Promise<void> {
+async function assertStableInput(input: FileHandle, initial: Stats) {
 	const last = await input.stat();
 	if (last.dev !== initial.dev || last.ino !== initial.ino || last.size !== initial.size
 		|| last.mtimeMs !== initial.mtimeMs || last.ctimeMs !== initial.ctimeMs) throw new Error('Desktop streaming audio input changed during execution.');

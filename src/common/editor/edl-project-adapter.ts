@@ -291,7 +291,7 @@ function clipIdsOf(track: ProjectTrack): readonly string[] {
 	return (Array.isArray(track.clipIds) ? track.clipIds : []).map((id) => String(id));
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < 0) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
@@ -299,7 +299,7 @@ function nonNegativeInteger(value: unknown, name: string): number {
 	return number;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number <= 0) {
 		throw new RangeError(`${name} must be a positive safe integer.`);

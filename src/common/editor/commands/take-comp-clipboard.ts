@@ -407,7 +407,7 @@ function pastedGroup(
 		throw new RangeError(`Target take sequence ${sequenceId} has no paste anchor.`);
 	}
 	const scaled = scaledTakeBoundaries(group, anchor, scale);
-	const at = (value: number): number => scaled.get(value)!;
+	const at = (value: number) => scaled.get(value)!;
 	return {
 		id: maps.takeGroupIds[group.key], sequenceId, trackId,
 		startSample: at(group.startOffsetFrame),
@@ -507,7 +507,7 @@ function stableId(value: unknown, name: string): string {
 	return value;
 }
 
-function nullRecord(): Record<string, string> {
+function nullRecord() {
 	return Object.create(null) as Record<string, string>;
 }
 

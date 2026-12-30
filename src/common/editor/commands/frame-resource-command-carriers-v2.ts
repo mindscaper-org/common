@@ -31,6 +31,6 @@ export function cloneFrameCommandEffectsV2(project: unknown, effects: unknown,
 		params: structuredClone(effect.params),
 	}));
 }
-function current(project: unknown): boolean {
+function current(project: unknown) {
 	return Boolean(project && typeof project === 'object' && CURRENT_COMMAND_PROJECTS.has(project));
 }

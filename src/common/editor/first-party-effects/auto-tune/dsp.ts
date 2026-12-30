@@ -27,7 +27,7 @@ export function createAutoTuneProcessor(options: {
 	let controlNotes: readonly AutoTuneControlNote[] = [];
 	let control = createAutoTuneControlLookup(controlNotes);
 	let clock = 0;
-	function assertActive(): void { if (disposed) throw new Error('Automatic pitch correction processor was disposed.'); }
+	function assertActive() { if (disposed) throw new Error('Automatic pitch correction processor was disposed.'); }
 	return {
 		latencyFrames: geometry.latencyFrames,
 		scheduleControlNotes(notes: readonly AutoTuneControlNote[], fromFrame: number, toFrame: number): void {

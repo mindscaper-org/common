@@ -80,7 +80,7 @@ export function configureReviewedEffectRealtimeNode(
 	});
 }
 
-async function ensureWorkletSource(context: BaseAudioContext): Promise<void> {
+async function ensureWorkletSource(context: BaseAudioContext) {
 	await realtimeWorklet.ensure(context);
 }
 

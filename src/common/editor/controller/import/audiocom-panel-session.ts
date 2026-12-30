@@ -155,7 +155,7 @@ export function audiocomPanelSession(owner: object, options: AudiocomPanelSessio
 	ownerSessions.set(owner, entry);
 	const lifecycle = owner as { getSnapshot?: () => unknown; subscribe?: (listener: () => void) => () => void };
 	if (typeof lifecycle.getSnapshot === 'function' && typeof lifecycle.subscribe === 'function') {
-		const check = (): void => {
+		const check = () => {
 			const value = lifecycle.getSnapshot?.();
 			if (!value || typeof value !== 'object') return;
 			const selected = selectedAudioComServerUrl('preferences' in value ? value.preferences : undefined);

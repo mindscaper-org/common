@@ -99,12 +99,12 @@ export function createVideoRetimeRuntimeMapper(clipValue: unknown): VideoRetimeR
 		sourceInFrame,
 		sourceOutFrame,
 		partitions,
-		mapOuterFrame: (outerFrame: VideoRetimeRuntimeQuery): ExactVideoRetimeRational =>
+		mapOuterFrame: (outerFrame: VideoRetimeRuntimeQuery) =>
 			evaluateVideoRetimeCurve(compiled, outerFrame),
 		invertSourceFrame: (
 			sourceFrame: VideoRetimeRuntimeQuery,
 			options: Readonly<VideoRetimeRuntimeInverseOptions>,
-		): readonly VideoRetimeInverseOccurrence[] => invertVideoRetimeCurve(compiled, sourceFrame, options),
+		) => invertVideoRetimeCurve(compiled, sourceFrame, options),
 	});
 }
 
@@ -144,7 +144,7 @@ function dataProperty(value: Record<string, unknown>, key: string, name: string)
 	return descriptor.value;
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return result;

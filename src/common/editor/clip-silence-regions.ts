@@ -73,7 +73,7 @@ export function findClipSilenceRegions(
 	if (!scan) return Object.freeze([]);
 	const regions: ClipSilenceRegion[] = [];
 	const clipEndFrame = clip.timelineStartFrame + clip.durationFrames;
-	const append = (start: number | null, end: number): void => {
+	const append = (start: number | null, end: number) => {
 		if (start == null || end - start < minimumSilenceFrames) return;
 		const timelineStart = Math.max(bounds?.startFrame ?? clip.timelineStartFrame,
 			clip.timelineStartFrame + Math.round(start * timelineFramesPerSourceFrame));

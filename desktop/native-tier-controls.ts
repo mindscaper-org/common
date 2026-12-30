@@ -168,7 +168,7 @@ function controlChannels(value: unknown): Readonly<{
 	});
 }
 
-function sameFields(value: Readonly<Record<string, unknown>>, expected: readonly string[]): boolean {
+function sameFields(value: Readonly<Record<string, unknown>>, expected: readonly string[]) {
 	const fields = Object.keys(value).sort();
 	return fields.length === expected.length
 		&& expected.every((field, index) => fields[index] === field);

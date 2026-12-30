@@ -39,7 +39,7 @@ function object(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function fields(value: Record<string, unknown>, allowed: readonly string[], label: string): void {
+function fields(value: Record<string, unknown>, allowed: readonly string[], label: string) {
 	for (const key of Object.keys(value)) if (!allowed.includes(key)) throw new TypeError(`Unknown ${label} field: ${key}.`);
 }
 
@@ -92,7 +92,7 @@ export function parseModulePolicy(value: unknown): ModulePolicy {
 	const modules = Object.freeze(row.modules.map(definition));
 	const ids = new Set(modules.map(module => module.id));
 	if (ids.size !== modules.length) throw new TypeError('Module policy declares a module twice.');
-	const assertIds = (values: readonly string[]): void => {
+	const assertIds = (values: readonly string[]) => {
 		for (const id of values) if (!ids.has(id)) throw new TypeError(`Module policy references unknown module ${id}.`);
 	};
 	for (const module of modules) assertIds(module.dependencies ?? []);

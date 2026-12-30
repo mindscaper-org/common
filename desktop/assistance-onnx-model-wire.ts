@@ -28,7 +28,7 @@ export function modelFields(bytes: Buffer): readonly Field[] {
 	}
 	return fields;
 
-	function readVarint(): number {
+	function readVarint() {
 		let value = 0;
 		for (let index = 0; index < 10 && cursor < bytes.length; index += 1) {
 			const byte = bytes[cursor++]!;

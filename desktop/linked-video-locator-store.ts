@@ -17,7 +17,6 @@ import {
 	type DesktopLinkedVideoLocatorRegistry,
 	type LinkedVideoFileStat,
 	type PersistedLinkedVideoFileIdentity,
-	type PersistedLinkedVideoLocator,
 } from './linked-video-locator-registry.ts';
 import {
 	absoluteLinkedOriginalPath,
@@ -491,7 +490,7 @@ function publicLocator(entry: LocatorEntry): Readonly<DesktopLinkedVideoLocator>
 	});
 }
 
-function persistedEntry(entry: LocatorEntry): Readonly<PersistedLinkedVideoLocator> {
+function persistedEntry(entry: LocatorEntry) {
 	return normalizePersistedLinkedVideoLocator(entry);
 }
 
@@ -499,7 +498,7 @@ function assertDescriptorMatches(
 	descriptor: DesktopLinkedVideoReadDescriptor,
 	entry: LocatorEntry,
 	expectedProfile: string,
-): void {
+) {
 	if (!descriptor || typeof descriptor !== 'object'
 		|| !/^[a-f0-9]{64}$/u.test(descriptor.id)
 		|| descriptor.readProfile !== expectedProfile

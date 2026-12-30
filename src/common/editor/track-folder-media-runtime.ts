@@ -215,7 +215,7 @@ function mediaProjectionLineage(project: DataRecord): string {
 	]);
 }
 
-function trackAudibilityFingerprint(tracks: readonly unknown[]): string {
+function trackAudibilityFingerprint(tracks: readonly unknown[]) {
 	return JSON.stringify(tracks.map((value, index) => {
 		const track = dataRecord(value, `track folder media cache.tracks[${index}]`);
 		return ['id', 'type', 'mute', 'solo', 'hidden', 'laneGroupId'].map((key) => {
@@ -234,7 +234,7 @@ function lineagePrimitive(value: unknown, name: string): string | number | boole
 	throw new TypeError(`${name} must be a canonical folder-lineage primitive.`);
 }
 
-function hasExactMarker(value: DataRecord): boolean {
+function hasExactMarker(value: DataRecord) {
 	const descriptor = ownDescriptor(value, TRACK_FOLDER_STATE_PROJECTION_MARKER);
 	return Boolean(descriptor?.enumerable
 		&& Object.hasOwn(descriptor, 'value')
@@ -292,7 +292,7 @@ function optionalOwnData(value: DataRecord, key: string, name: string): unknown 
 	return descriptor.value;
 }
 
-function ownDescriptor(value: DataRecord, key: string): PropertyDescriptor | undefined {
+function ownDescriptor(value: DataRecord, key: string) {
 	return Object.getOwnPropertyDescriptor(value, key);
 }
 

@@ -219,11 +219,11 @@ export default function ImageRepairSpotsEditorV1(props: ImageRepairSpotsEditorPr
 		</div>
 	</AudioEditorDialogShell>;
 }
-function fraction(value: string): number {
+function fraction(value: string) {
 	const number = value.trim() === '' ? NaN : Number(value);
 	if (!Number.isFinite(number) || Object.is(number, -0) || number < 0 || number > 1) throw new RangeError('Repair coordinates and amounts require canonical fractions.'); return number;
 }
-function spot(value: Form, id: string): Readonly<ImageDevelopRepairSpotV1> {
+function spot(value: Form, id: string) {
 	return normalizeImageDevelopRepairSpotsV1({ schemaVersion: 1, spots: [{ id, mode: value.mode, enabled: value.enabled,
 		target: { x: fraction(value.targetX), y: fraction(value.targetY) }, source: { x: fraction(value.sourceX), y: fraction(value.sourceY) },
 		radius: fraction(value.radius), feather: fraction(value.feather), opacity: fraction(value.opacity) }] }).spots[0];

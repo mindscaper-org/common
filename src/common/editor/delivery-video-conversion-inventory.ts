@@ -268,7 +268,7 @@ export function createVideoDeliveryReportForPlan(
  * other. Label tracks may legitimately overlap; a burned delivery cannot show
  * both, so the report says so rather than the picture quietly saying it.
  */
-function burnedCuesOverlap(value: unknown): boolean {
+function burnedCuesOverlap(value: unknown) {
 	const cues = Array.isArray(value) ? [...(value as Record<string, unknown>[])] : [];
 	cues.sort((left, right) => Number(left.startSeconds) - Number(right.startSeconds));
 	return cues.some((cue, index) => index > 0 && Number(cue.startSeconds) < Number(cues[index - 1].endSeconds));

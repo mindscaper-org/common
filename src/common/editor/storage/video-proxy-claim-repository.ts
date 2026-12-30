@@ -320,7 +320,7 @@ function assertRequestedClaim(
 	requestValue: VideoProxyPreservationPlanRequest,
 	bodyKind: VideoProxyClaimBodyKind,
 	key: string,
-): void {
+) {
 	if (claim.key !== key || claim.bodyKind !== bodyKind
 		|| claim.status !== 'verified'
 		|| claim.operationId !== requestValue.operationId
@@ -335,7 +335,7 @@ function assertClaimsLive(
 	proxy: Readonly<VideoProxyClaimRecord>,
 	timing: Readonly<VideoProxyClaimRecord>,
 	nowValue: unknown,
-): void {
+) {
 	const now = nonNegativeSafeInteger(nowValue, 'claim repository clock');
 	if (proxy.expiresAt <= now || timing.expiresAt <= now) {
 		throw new Error('An expired video proxy preservation claim cannot be consumed.');
@@ -390,7 +390,7 @@ function storageKey(value: unknown, bodyKind: VideoProxyClaimBodyKind): string {
 	return result;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (!isMediaContentSha256(value)) throw new TypeError(`A lowercase SHA-256 ${label} is required.`);
 	return value;
 }
@@ -406,7 +406,7 @@ function string(value: unknown, label: string): string {
 	return value;
 }
 
-function positiveSafeInteger(value: unknown, label: string): number {
+function positiveSafeInteger(value: unknown, label: string) {
 	const result = nonNegativeSafeInteger(value, label);
 	if (result === 0) throw new RangeError(`${label} must be positive.`);
 	return result;

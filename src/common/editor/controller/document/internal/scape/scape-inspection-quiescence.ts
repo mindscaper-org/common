@@ -179,7 +179,7 @@ export function createScapeInspectionQuiescence(
 			recordedOutcome: () => recordedOutcome,
 		});
 		active.add(inspection);
-		const settleIfReady = (): void => {
+		const settleIfReady = () => {
 			if (settled || !finished || retained !== 0 || !recordedOutcome) return;
 			settled = true;
 			active.delete(inspection);
@@ -199,7 +199,7 @@ export function createScapeInspectionQuiescence(
 			retain(settlement: PromiseLike<unknown>) {
 				if (finished) throw new Error('Cannot retain work after a Scape inspection has finished.');
 				retained += 1;
-				const release = (): void => {
+				const release = () => {
 					retained -= 1;
 					settleIfReady();
 				};
@@ -238,7 +238,7 @@ export function createScapeInspectionQuiescence(
 		});
 	}
 
-	function close(reason: unknown): void {
+	function close(reason: unknown) {
 		if (closed) return;
 		closed = true;
 		closedReason = reason;
@@ -248,11 +248,11 @@ export function createScapeInspectionQuiescence(
 		}
 	}
 
-	function drain(): Promise<void> {
+	function drain() {
 		return waitFor([...active]);
 	}
 
-	function assertAdmissionOpen(): void {
+	function assertAdmissionOpen() {
 		if (closed) throw closedReason;
 		if (!fences.size) return;
 		let reason: unknown;
@@ -302,7 +302,7 @@ export function createScapeInspectionQuiescence(
 	}
 }
 
-function unrefTimer(timer: unknown): void {
+function unrefTimer(timer: unknown) {
 	if (!timer || typeof timer !== 'object' || !('unref' in timer)) return;
 	const unref = (timer as { readonly unref?: unknown }).unref;
 	if (typeof unref === 'function') unref.call(timer);

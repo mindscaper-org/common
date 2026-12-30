@@ -16,11 +16,11 @@ export function createVideoPreviewHardEpochOwner(port: ExactRetirementPort, requ
 	let epoch: object = {}, readyEpoch = epoch, blocked = false, retired = false, drain = Promise.resolve(), retirement: Promise<void> | undefined;
 	let failure: Readonly<{ value: unknown }> | undefined;
 	const failures: unknown[] = [];
-	function record(error: unknown): void {
+	function record(error: unknown) {
 		if (!failures.some(value => Object.is(value, error))) failures.push(error);
 		failure = { value: failures.length === 1 ? failures[0] : new AggregateError([...failures], 'Exact preview retirement failed.') };
 	}
-	function check(): void { if (failure) throw failure.value; }
+	function check() { if (failure) throw failure.value; }
 	function start(method: ExactRetirementPort['supersede'], terminal: boolean): Promise<void> {
 		const ticket = {}, predecessor = drain; epoch = ticket; blocked = true;
 		let resolve!: () => void, reject!: (error: unknown) => void;
@@ -46,14 +46,14 @@ export function createVideoPreviewHardEpochOwner(port: ExactRetirementPort, requ
 		if (failure) return Promise.reject(failure.value);
 		return start(supersedePort, false);
 	}
-	function retire(): Promise<void> {
+	function retire() {
 		if (retirement) return retirement;
 		retired = true;
 		return start(retirePort, true);
 	}
 	/** Only the host that has joined and installed its replacement resumes it.
 	 * No synchronous redraw can cross the hard retirement promise itself. */
-	function resume(): boolean {
+	function resume() {
 		if (retired || failure || readyEpoch !== epoch) return false;
 		blocked = false;
 		try { requestLatest(); } catch (error) { record(error); throw error; }

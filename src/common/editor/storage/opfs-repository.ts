@@ -401,15 +401,15 @@ function sourceWithContainerGeometry(source: StorageRecord, index: OpfsPcmContai
 	return { ...source, channelCount: source.channelCount ?? index.channelCount, sampleRate: source.sampleRate ?? index.sampleRate };
 }
 
-function createId(prefix: string): string {
+function createId(prefix: string) {
 	if (globalThis.crypto?.randomUUID) return `${prefix}-${globalThis.crypto.randomUUID()}`;
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
-function unavailable(cause?: unknown): Error {
+function unavailable(cause?: unknown) {
 	return new Error('Origin-private media storage is unavailable.', { cause });
 }
 
-function missingPcmSource(): Error {
+function missingPcmSource() {
 	return new Error('The requested local audio source is missing.');
 }

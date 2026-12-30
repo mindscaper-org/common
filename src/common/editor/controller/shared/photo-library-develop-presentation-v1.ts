@@ -42,7 +42,7 @@ const RENDER = Object.freeze({ maximumSidePixels: 4096, maximumPixels: 8_388_608
 const CHECK = AbortSignal.prototype.throwIfAborted;
 const REASON = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
 const ABORTED = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'aborted')!.get!;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 
 /** One source read and scoped render consumer at a time; only histograms and
  * scalar extents survive it. Fixed proxy/full profiles bound individual frames;

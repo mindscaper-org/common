@@ -55,13 +55,13 @@ export default function WorkspaceOnboardingDialog({
 		isOption(activeId) ? `[data-workspace-onboarding-option="${activeId}"]` : '[data-workspace-onboarding-option]'
 	));
 	if (productId !== 'soundscaper') return null;
-	const finish = (workspaceId: string): void => {
+	const finish = (workspaceId: string) => {
 		activeChoiceRef.current = null;
 		setPending(false);
 		markFirstLaunchSetupComplete(productId, workspaceId, storage);
 		onClose();
 	};
-	const choose = (workspaceId: WorkspaceOnboardingOption): void => {
+	const choose = (workspaceId: WorkspaceOnboardingOption) => {
 		if (activeChoiceRef.current !== null) return;
 		const choiceId = Symbol('workspace-onboarding');
 		activeChoiceRef.current = choiceId;

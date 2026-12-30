@@ -164,6 +164,6 @@ function encodeTokenIds(
 	return Object.freeze(ids);
 }
 
-function appendTokens(target: IndexedToken[], ids: readonly number[], segmentIndex: number): void {
+function appendTokens(target: IndexedToken[], ids: readonly number[], segmentIndex: number) {
 	for (const id of ids) target.push(Object.freeze({ id, segmentIndex }));
 }

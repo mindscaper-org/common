@@ -18,7 +18,7 @@ export function readDawprojectMidiClipComment(comment: string | null, sampleRate
 	const originalRate = raw.sampleRate;
 	if (!isSafeIntegerInRange(originalRate, 1)) throw new RangeError('Invalid MIDI metadata sample rate.');
 	const data = normalizeMidiClipData(raw.data);
-	const scale = (frame: number): number => roundRational(BigInt(frame) * BigInt(sampleRate), BigInt(Number(originalRate)), 'point');
+	const scale = (frame: number) => roundRational(BigInt(frame) * BigInt(sampleRate), BigInt(Number(originalRate)), 'point');
 	return normalizeMidiClipData({ ...data, notes: data.notes.map(note => ({ ...note,
 		startFrame: scale(note.startFrame), durationFrames: Math.max(1, scale(note.startFrame + note.durationFrames) - scale(note.startFrame)),
 		...(!!note.onsetStop && { onsetStop: { ...note.onsetStop, frame: scale(note.onsetStop.frame),

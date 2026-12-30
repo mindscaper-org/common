@@ -116,7 +116,7 @@ function excludedSignature(bytes: Uint8Array): ExcludedImageFormat | null {
 	return null;
 }
 
-function validJpeg(bytes: Uint8Array): boolean {
+function validJpeg(bytes: Uint8Array) {
 	if (bytes.byteLength < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) return false;
 	let marker = 3;
 	while (bytes[marker] === 0xff) marker += 1;
@@ -156,7 +156,7 @@ function validDib(bytes: Uint8Array, offset: number): boolean {
 		&& validBitmapDepth(view.getUint16(14, true)) && compression <= 13;
 }
 
-function validBitmapDepth(value: number): boolean {
+function validBitmapDepth(value: number) {
 	return [1, 2, 4, 8, 16, 24, 32].includes(value);
 }
 
@@ -186,7 +186,7 @@ function isoBmffBrands(bytes: Uint8Array): readonly string[] | null {
 	return Object.freeze(brands);
 }
 
-function isHeifBrand(brand: string): boolean {
+function isHeifBrand(brand: string) {
 	return ['mif1', 'msf1', 'miaf', 'heic', 'heix', 'hevc', 'hevx', 'heis', 'heim'].includes(brand);
 }
 
@@ -225,7 +225,7 @@ function validTga(bytes: Uint8Array): boolean {
 		&& [8, 15, 16, 24, 32].includes(bytes[16]!);
 }
 
-function validPcx(bytes: Uint8Array): boolean {
+function validPcx(bytes: Uint8Array) {
 	if (bytes.byteLength < 128 || bytes[0] !== 0x0a || ![0, 2, 3, 4, 5].includes(bytes[1]!)
 		|| ![0, 1].includes(bytes[2]!) || ![1, 2, 4, 8].includes(bytes[3]!) || bytes[64] !== 0
 		|| bytes[65]! < 1 || bytes[65]! > 4) return false;
@@ -244,22 +244,22 @@ function validPhotoshop(bytes: Uint8Array, version: 1 | 2): boolean {
 		&& [1, 8, 16, 32].includes(view.getUint16(22)) && view.getUint16(24) <= 9;
 }
 
-function validOpenExr(bytes: Uint8Array): boolean {
+function validOpenExr(bytes: Uint8Array) {
 	return bytes.byteLength >= 8 && bytes[0] === 0x76 && bytes[1] === 0x2f
 		&& bytes[2] === 0x31 && bytes[3] === 0x01 && (bytes[4] === 1 || bytes[4] === 2);
 }
 
-function looksLikeSvg(bytes: Uint8Array): boolean {
+function looksLikeSvg(bytes: Uint8Array) {
 	const prefix = UTF8.decode(bytes.subarray(0, Math.min(bytes.byteLength, 1_024)))
 		.replace(/^\uFEFF/u, '').trimStart().toLowerCase();
 	return prefix.startsWith('<svg') || (prefix.startsWith('<?xml') && prefix.includes('<svg'));
 }
 
-function hasPrefix(bytes: Uint8Array, prefix: Uint8Array): boolean {
+function hasPrefix(bytes: Uint8Array, prefix: Uint8Array) {
 	return prefix.byteLength <= bytes.byteLength && prefix.every((value, index) => bytes[index] === value);
 }
 
-function hasSuffix(bytes: Uint8Array, suffix: Uint8Array): boolean {
+function hasSuffix(bytes: Uint8Array, suffix: Uint8Array) {
 	const offset = bytes.byteLength - suffix.byteLength;
 	return offset >= 0 && suffix.every((value, index) => bytes[offset + index] === value);
 }
@@ -272,7 +272,7 @@ function hasAscii(bytes: Uint8Array, offset: number, value: string): boolean {
 	return true;
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	let value = '';
 	for (let index = 0; index < length; index += 1) value += String.fromCharCode(bytes[offset + index]!);
 	return value;

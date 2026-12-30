@@ -192,7 +192,7 @@ function restateRoutes(
 	return { graph: normalizeMixerGraphV21({ ...staged, edges, vcas }), edgeCopies };
 }
 
-function sameChannelMap(left: readonly number[], right: readonly number[]): boolean {
+function sameChannelMap(left: readonly number[], right: readonly number[]) {
 	return left.length === right.length && left.every((channel, index) => channel === right[index]);
 }
 
@@ -249,7 +249,7 @@ function sidechainKey(edge: MixerEdgeV21): string | null {
 		destination.strip.kind, destination.strip.kind === 'master' ? null : destination.strip.id]);
 }
 
-function sameSidechainTerminals(left: MixerEdgeV21, right: MixerEdgeV21): boolean {
+function sameSidechainTerminals(left: MixerEdgeV21, right: MixerEdgeV21) {
 	return left.destination.kind === 'effect-sidechain' && right.destination.kind === 'effect-sidechain'
 		&& mixerEndpointKeyV21(left.source) === mixerEndpointKeyV21(right.source)
 		&& left.destination.effectId === right.destination.effectId

@@ -89,7 +89,7 @@ export function createMotionPreviewRenderSession(options: MotionPreviewSessionOp
 		dispose() { if (!disposed) { disposed = true; disposal.abort(); fontProviders?.dispose(); fontProviders = null; expressionAudio?.dispose(); expressionAudio = null; media?.dispose(); media = null; gpu?.dispose(); gpu = null; cache.clear(); cacheBytes = 0; project = null; evaluator = null; loadAsset = null; decodeFootage = undefined; } },
 	};
 
-	function assertActive(signal: AbortSignal): void { signal.throwIfAborted(); if (disposed) throw new Error('Motion preview renderer is disposed.'); }
+	function assertActive(signal: AbortSignal) { signal.throwIfAborted(); if (disposed) throw new Error('Motion preview renderer is disposed.'); }
 	async function bytesFor(asset: MotionAsset, signal?: AbortSignal): Promise<Uint8Array> {
 		signal?.throwIfAborted();
 		if (asset.byteLength > options.maximumAssetBytes) throw new RangeError(`Motion asset ${asset.name} exceeds the ${options.maximumAssetBytes}-byte preview decode budget.`);

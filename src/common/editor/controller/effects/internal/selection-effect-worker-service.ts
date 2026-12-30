@@ -152,7 +152,7 @@ export function createSelectionEffectWorkerService(runtime: SelectionEffectWorke
 			reviewedOwner?.abort(new WorkerRequestCancelledError());
 			const owner = new AbortController();
 			reviewedOwner = owner;
-			const onAbort = (): void => owner.abort(abortReason(options.signal));
+			const onAbort = () => owner.abort(abortReason(options.signal));
 			options.signal?.addEventListener('abort', onAbort, { once: true });
 			try {
 				const channels = await (
@@ -323,7 +323,7 @@ export function createSelectionEffectWorkerService(runtime: SelectionEffectWorke
 		return result.channels;
 	}
 
-	function cancelWorkers(reason: Error = new WorkerRequestCancelledError()): void {
+	function cancelWorkers(reason: Error = new WorkerRequestCancelledError()) {
 		selectionOwner?.cancel(reason);
 		spectralOwner?.cancel(reason);
 		reviewedOwner?.abort(reason);
@@ -383,7 +383,7 @@ function executeWorker<Result>(options: ExecuteWorkerOptions<Result>): Promise<R
 			options.releaseWorker(options.worker, success);
 			options.clearOwner(owner);
 		}
-		function settle(result: Result | null, error: Error | null): void {
+		function settle(result: Result | null, error: Error | null) {
 			if (settled) return;
 			settled = true;
 			cleanup(error === null);
@@ -510,29 +510,29 @@ function workerReportedError(data: Readonly<Record<string, unknown>>): Error {
 	return error;
 }
 
-function workerIsAvailable(runtime: SelectionEffectWorkerServiceRuntime): boolean {
+function workerIsAvailable(runtime: SelectionEffectWorkerServiceRuntime) {
 	return runtime.workerAvailable ? runtime.workerAvailable() : typeof Worker === 'function';
 }
 
-function createDefaultSelectionWorker(): EffectWorkerLike {
+function createDefaultSelectionWorker() {
 	return new Worker(new URL('../../../selection-effects-worker.js', import.meta.url), { type: 'module' }) as EffectWorkerLike;
 }
 
-function createDefaultSpectralWorker(): EffectWorkerLike {
+function createDefaultSpectralWorker() {
 	return new Worker(new URL('../../../spectral-edit-worker.js', import.meta.url), { type: 'module' }) as EffectWorkerLike;
 }
 
-function normalizeTimeout(value: number | undefined): number {
+function normalizeTimeout(value: number | undefined) {
 	const result = value ?? DEFAULT_EFFECT_WORKER_TIMEOUT_MS;
 	if (!Number.isSafeInteger(result) || result < 1) throw new RangeError('Effect worker timeout must be positive.');
 	return result;
 }
 
-function throwIfAborted(signal: AbortSignal | null | undefined): void {
+function throwIfAborted(signal: AbortSignal | null | undefined) {
 	if (signal?.aborted) throw abortReason(signal);
 }
 
-function abortReason(signal: AbortSignal | null | undefined): Error {
+function abortReason(signal: AbortSignal | null | undefined) {
 	return signal?.reason instanceof Error ? signal.reason : new WorkerRequestCancelledError();
 }
 
@@ -540,7 +540,7 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 	return isObjectValue(value);
 }
 
-function unrefTimer(timer: ReturnType<typeof globalThis.setTimeout>): void {
+function unrefTimer(timer: ReturnType<typeof globalThis.setTimeout>) {
 	const candidate: unknown = timer;
 	if (!candidate || typeof candidate !== 'object' || !('unref' in candidate)) return;
 	const unref = (candidate as { readonly unref?: unknown }).unref;

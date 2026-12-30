@@ -50,7 +50,7 @@ export function parseHeadlessMacroArguments(argv: readonly string[], cwd: string
 	return { kind: 'run', script, inputs, outputDirectory, format: format ?? 'wav' };
 }
 
-function requiredValue(value: string | undefined, label: string): string {
+function requiredValue(value: string | undefined, label: string) {
 	if (!value || value.startsWith('-') || value.includes('\0')) throw new TypeError(`${label} requires a value.`);
 	return value;
 }

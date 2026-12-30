@@ -270,7 +270,7 @@ function currentSelection(dependencies: LocalAssistanceVideoKeyingPublicationDep
 }
 
 function assertCurrent(dependencies: LocalAssistanceVideoKeyingPublicationDependencies,
-	state: RunState, signal?: AbortSignal): void {
+	state: RunState, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	dependencies.assertProject(state.token);
 	const current = currentSelection(dependencies);
@@ -315,7 +315,7 @@ function validateInspection(value: LocalAssistanceKeyedVideoInspection, run: Loc
 	return Object.freeze({ timing, characteristics });
 }
 
-function sourceLanded(value: unknown, run: LocalAssistanceVideoKeyingRun, sourceId: string): boolean {
+function sourceLanded(value: unknown, run: LocalAssistanceVideoKeyingRun, sourceId: string) {
 	if (!isNonArrayObject(value)) return false;
 	const project = value as Data;
 	return project.id === run.projectId && Array.isArray(project.sources) && Array.isArray(project.clips)
@@ -323,7 +323,7 @@ function sourceLanded(value: unknown, run: LocalAssistanceVideoKeyingRun, source
 		&& (project.clips as readonly Data[]).some((clip) => clip.id === run.clipId && clip.sourceId === sourceId);
 }
 
-function assertConstantRate(timing: VideoTimingIndex, frameRate: Rate, count: number): void {
+function assertConstantRate(timing: VideoTimingIndex, frameRate: Rate, count: number) {
 	if (timing.frameCount !== count) throw new RangeError('The keying source timing frame inventory changed.');
 	for (let ordinal = 0; ordinal <= count; ordinal += 1) {
 		const tick = ordinal === count ? timing.endTicks : timing.presentationTicks[ordinal];
@@ -340,10 +340,10 @@ function rate(value: unknown): Rate {
 	const row = record(value, 'Video keying frame rate');
 	return Object.freeze({ num: integer(row.num, 1, 'rate numerator'), den: integer(row.den, 1, 'rate denominator') });
 }
-function equalRate(left: Rate, right: Rate): boolean {
+function equalRate(left: Rate, right: Rate) {
 	return BigInt(left.num) * BigInt(right.den) === BigInt(right.num) * BigInt(left.den);
 }
-function abs(value: bigint): bigint { return value < 0n ? -value : value; }
+function abs(value: bigint) { return value < 0n ? -value : value; }
 function record(value: unknown, name: string): Data {
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} is unavailable.`);
 	return value as Data;
@@ -352,17 +352,17 @@ function records(value: unknown): readonly Data[] {
 	if (!Array.isArray(value)) throw new TypeError('Video keying requires a canonical project inventory.');
 	return value.map((row) => record(row, 'Video keying inventory row'));
 }
-function identifier(value: unknown): string {
+function identifier(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$/u.test(value)) {
 		throw new TypeError('Video keying requires a valid stable identity.');
 	}
 	return value;
 }
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Video keying content digest is invalid.');
 	return value;
 }
-function integer(value: unknown, minimum: number, name: string): number {
+function integer(value: unknown, minimum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) throw new RangeError(`Video keying ${name} is invalid.`);
 	return Number(value);
 }
@@ -373,7 +373,7 @@ function freeze<Value>(value: Value): Value {
 	}
 	return value;
 }
-function assertDependencies(value: LocalAssistanceVideoKeyingPublicationDependencies): void {
+function assertDependencies(value: LocalAssistanceVideoKeyingPublicationDependencies) {
 	const methods = ['getProject', 'getSelectedClipId', 'isReadOnly', 'captureProject', 'assertProject', 'createId',
 		'preflightStorage', 'publishContent', 'inspectOutput', 'commit', 'reloadSourceVisual'] as const;
 	if (!value || methods.some((method) => typeof value[method] !== 'function') || !value.store

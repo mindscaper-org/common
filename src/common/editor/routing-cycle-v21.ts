@@ -13,7 +13,7 @@ export function assertAcyclicRoutingV21(
 	const visiting = new Set<string>()
 	const visited = new Set<string>()
 	const pending: { readonly vertex: string; readonly next: Iterator<string> }[] = []
-	const enter = (vertex: string): void => {
+	const enter = (vertex: string) => {
 		if (visiting.has(vertex)) throw new TypeError(message)
 		if (visited.has(vertex)) return
 		visiting.add(vertex)

@@ -18,7 +18,7 @@ interface WebVcrResolutionChange {
 
 export async function changeFramescaperWebVcrResolution(options: WebVcrResolutionChange): Promise<void> {
 	const { previous, resolution, isCurrent, restorePreview } = options;
-	async function apply(value: WebVcrResolution): Promise<void> {
+	async function apply(value: WebVcrResolution) {
 		const result = await options.change(value);
 		if (result.kind !== 'snapshot') throw new Error('Web VCR command did not return a snapshot.');
 		if (isCurrent()) options.accept(result.snapshot);

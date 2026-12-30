@@ -373,7 +373,7 @@ function interpolateBox(
 function intersectionOverUnion(
 	left: AssistanceReframeNormalizedBoxV1,
 	right: AssistanceReframeNormalizedBoxV1,
-): number {
+) {
 	const intersectionWidth = Math.max(0,
 		Math.min(left.x + left.width, right.x + right.width) - Math.max(left.x, right.x));
 	const intersectionHeight = Math.max(0,
@@ -386,13 +386,13 @@ function intersectionOverUnion(
 function centerDistanceSquared(
 	left: AssistanceReframeNormalizedBoxV1,
 	right: AssistanceReframeNormalizedBoxV1,
-): number {
+) {
 	const x = left.x + left.width / 2 - right.x - right.width / 2;
 	const y = left.y + left.height / 2 - right.y - right.height / 2;
 	return canonical(x * x + y * y);
 }
 
-function compareDetection(left: NormalizedDetection, right: NormalizedDetection): number {
+function compareDetection(left: NormalizedDetection, right: NormalizedDetection) {
 	return compareText(left.associationKey, right.associationKey)
 		|| left.box.x - right.box.x
 		|| left.box.y - right.box.y
@@ -402,7 +402,7 @@ function compareDetection(left: NormalizedDetection, right: NormalizedDetection)
 		|| left.inputIndex - right.inputIndex;
 }
 
-function compareTrack(left: ActiveTrack, right: ActiveTrack): number {
+function compareTrack(left: ActiveTrack, right: ActiveTrack) {
 	return left.ordinal - right.ordinal;
 }
 
@@ -420,7 +420,7 @@ function normalizedBox(value: unknown, label: string): AssistanceReframeNormaliz
 	return box;
 }
 
-function canonicalTick(value: unknown, label: string): string {
+function canonicalTick(value: unknown, label: string) {
 	if (typeof value !== 'string' || !TICK.test(value) || BigInt(value) > MAXIMUM_PRESENTATION_TICK) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
@@ -453,7 +453,7 @@ function exactRecord<const Field extends string>(
 	return record;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
@@ -473,11 +473,11 @@ function positiveUnit(value: unknown, label: string): number {
 	return result;
 }
 
-function interpolate(left: number, right: number, weight: number): number {
+function interpolate(left: number, right: number, weight: number) {
 	return canonical(left + (right - left) * weight);
 }
 
-function canonical(value: number): number {
+function canonical(value: number) {
 	if (Math.abs(value) < 1e-15) return 0;
 	if (Math.abs(value - 1) < 1e-15) return 1;
 	return Math.round(value * 1e12) / 1e12;

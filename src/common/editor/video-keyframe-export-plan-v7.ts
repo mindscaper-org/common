@@ -428,7 +428,7 @@ function captureCanvas(
 	});
 }
 
-function assertEncoderDomain(width: number, height: number, frameCount: number): void {
+function assertEncoderDomain(width: number, height: number, frameCount: number) {
 	if (frameCount > VIDEO_KEYFRAME_ENCODER_MAXIMUM_FRAME_COUNT) {
 		throw new RangeError('Video keyframe export frame count exceeds the encoder ceiling.');
 	}

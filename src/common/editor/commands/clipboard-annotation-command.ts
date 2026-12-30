@@ -146,7 +146,7 @@ export function createAnnotationPasteGeometry(
 	return Object.freeze({ placementFrameBySequenceId, insertionSpanBySequenceId });
 }
 
-function sequenceIdForTrack(project: DataRecord, trackId: string, plannedSequenceId?: string | null): string {
+function sequenceIdForTrack(project: DataRecord, trackId: string, plannedSequenceId?: string | null) {
 	const tracks = Array.isArray(project.tracks) ? project.tracks : [];
 	if (!tracks.some((track) => track && typeof track === 'object' && (track as DataRecord).id === trackId)) {
 		return requiredId(plannedSequenceId ?? project.primarySequenceId, `target sequence for new track ${trackId}`);
@@ -181,7 +181,7 @@ function snapshotDataRecord(value: unknown, name: string): Readonly<Record<strin
 	return Object.freeze(Object.fromEntries(entries));
 }
 
-function nullPrototypeRecord<Value>(): Record<string, Value> {
+function nullPrototypeRecord<Value>() {
 	return Object.create(null) as Record<string, Value>;
 }
 
@@ -189,7 +189,7 @@ function serializableRecord<Value>(value: Readonly<Record<string, Value>>): Reco
 	return Object.fromEntries(Object.entries(value));
 }
 
-function requiredId(value: unknown, name: string): string {
+function requiredId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()) {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
 	}

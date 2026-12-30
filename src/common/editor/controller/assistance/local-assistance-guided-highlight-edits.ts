@@ -107,7 +107,7 @@ function assertTargetAspect(
 	value: AssistanceOwnedHighlightProposalsV1,
 	authority: LocalAssistanceSelectedVideoSourceTimeDescriptorV1,
 	crop: Crop,
-): void {
+) {
 	const width = (1 - crop.left - crop.right) * authority.sourceWidth;
 	const height = (1 - crop.top - crop.bottom) * authority.sourceHeight;
 	const target = value.targetAspect.width / value.targetAspect.height;
@@ -193,7 +193,7 @@ function mapSourceBoundary(
 	base: AssistanceOwnedHighlightProposalsV1['proposals'][number],
 	timelineFrame: number,
 	authority: LocalAssistanceSelectedVideoSourceTimeDescriptorV1,
-): number {
+) {
 	if (!Number.isSafeInteger(timelineFrame) || timelineFrame < base.startFrame
 		|| timelineFrame > base.endFrame) {
 		throw new RangeError('A Guided highlight trim boundary is outside its proposal.');
@@ -228,7 +228,7 @@ function cropAt(
 	return Object.freeze({ sourceFrame, authority: 'center', trackIds: Object.freeze([]), crop });
 }
 
-function interpolate(left: number, right: number, ratio: number): number {
+function interpolate(left: number, right: number, ratio: number) {
 	return Math.round((left + (right - left) * ratio) * 1_000_000_000_000) / 1_000_000_000_000;
 }
 

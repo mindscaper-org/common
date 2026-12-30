@@ -425,7 +425,7 @@ function emitCandidate(
 	}
 }
 
-function folderOwnsSelection(projectValue: unknown, graph: MixerGraphV21, selection: RoutingSelection): boolean {
+function folderOwnsSelection(projectValue: unknown, graph: MixerGraphV21, selection: RoutingSelection) {
 	if (selection.kind === 'node') {
 		return isSoundscaperFolderOwnedRoutingNode(projectValue, selection.collection, selection.id);
 	}
@@ -441,20 +441,20 @@ function audioTracks(projectValue: unknown): readonly { id: string; name: string
 	));
 }
 
-function edgeFormKey(edge: MixerEdgeV21): string {
+function edgeFormKey(edge: MixerEdgeV21) {
 	return JSON.stringify([edge.id, edge.source, edge.destination, edge.kind, edge.position, edge.level, edge.enabled, edge.channelMap]);
 }
 
-function collectionName(copy: SoundscaperRoutingGraphCopy, collection: 'groups' | 'sends' | 'cues'): string {
+function collectionName(copy: SoundscaperRoutingGraphCopy, collection: 'groups' | 'sends' | 'cues') {
 	return collection === 'groups' ? copy.group : collection === 'sends' ? copy.send : copy.cue;
 }
 
-function roleLabel(copy: SoundscaperRoutingGraphCopy, role: string): string {
+function roleLabel(copy: SoundscaperRoutingGraphCopy, role: string) {
 	return role === 'control-room' ? `${copy.controlRoom} ${copy.output}`
 		: `${role === 'main' ? copy.main : role === 'cue' ? copy.cue : copy.auxiliary} ${copy.output}`;
 }
 
-function dbLabel(value: number): string {
+function dbLabel(value: number) {
 	return value <= 0 ? '−∞ dB' : `${linearToDb(value)} dB`;
 }
 
@@ -484,7 +484,7 @@ function emitParameterGesture(
 	handler: SoundscaperRoutingParameterGestureHandler | undefined,
 	gesture: SoundscaperRoutingParameterGesture,
 	onError: (reason: unknown) => void,
-): void {
+) {
 	if (!handler) return;
 	try {
 		const result = handler(Object.freeze(gesture));
@@ -519,6 +519,6 @@ function records(value: unknown): DataRecord[] {
 	return Array.isArray(value) ? value.map(record).filter((entry): entry is DataRecord => entry !== null) : [];
 }
 
-function fill(template: string, values: Readonly<Record<string, string>>): string {
+function fill(template: string, values: Readonly<Record<string, string>>) {
 	return formatLocalizedTemplate(template, values);
 }

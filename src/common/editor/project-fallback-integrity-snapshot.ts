@@ -401,7 +401,7 @@ function optionalOwnDataValue(
 	return descriptor.value;
 }
 
-function defineData(record: Record<PropertyKey, unknown>, key: PropertyKey, value: unknown): void {
+function defineData(record: Record<PropertyKey, unknown>, key: PropertyKey, value: unknown) {
 	Object.defineProperty(record, key, {
 		value,
 		enumerable: true,
@@ -419,7 +419,7 @@ function fallbackTarget(claim: ScapeProjectFallbackClaim): string | null {
 function sameSource(
 	left: ProjectFallbackIntegritySource | undefined,
 	right: ProjectFallbackIntegritySource | undefined,
-): boolean {
+) {
 	return Boolean(left && right && left.id === right.id && left.kind === right.kind
 		&& left.storageKey === right.storageKey && left.frameCount === right.frameCount
 		&& left.contentSha256 === right.contentSha256

@@ -163,7 +163,7 @@ function geometry(
 	targetWidth: number,
 	targetHeight: number,
 	rgba: Uint8Array,
-): void {
+) {
 	if (![sourceWidth, sourceHeight, targetWidth, targetHeight].every((candidate) =>
 		isSafeIntegerInRange(candidate, 1, 4_096))
 		|| !(rgba instanceof Uint8Array)

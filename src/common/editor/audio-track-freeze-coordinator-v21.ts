@@ -388,7 +388,7 @@ async function rollbackOrAggregate<Project, Ticket, Body, Stage extends object>(
 	stage: Stage,
 	revokeAdmission: (() => void) | null,
 	primary: unknown,
-): Promise<void> {
+) {
 	const cleanupFailures: unknown[] = [];
 	try { revokeAdmission?.(); } catch (error) { cleanupFailures.push(error); }
 	try { await ports.rollbackStagedSource({ stage }); } catch (error) { cleanupFailures.push(error); }
@@ -435,7 +435,7 @@ function guardCurrent<Ticket>(
 	controller: AudioTrackFreezeControllerPortV21<unknown, Ticket>,
 	ticket: Ticket,
 	signal: AbortSignal | undefined,
-): void {
+) {
 	throwIfAborted(signal);
 	controller.assertCurrent(ticket);
 }
@@ -444,7 +444,7 @@ function validateRenderedGeometry<Body>(
 	value: AudioTrackFreezeRenderResultV21<Body>,
 	frameCount: number,
 	sampleRate: number,
-): number {
+) {
 	if (!value || typeof value !== 'object') throw new TypeError('Audio freeze renderer returned no result.');
 	if (value.frameCount !== frameCount || value.sampleRate !== sampleRate) {
 		throw new RangeError('Audio freeze render geometry changed from the admitted range.');
@@ -491,7 +491,7 @@ function stableId(value: unknown, name: string): string {
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError(`${name} must be a lowercase SHA-256 digest.`);
 	}
@@ -509,18 +509,18 @@ function signalOption(signal: AbortSignal | undefined): Readonly<{ signal?: Abor
 	return signal ? { signal } : {};
 }
 
-function throwIfAborted(signal: AbortSignal | undefined): void {
+function throwIfAborted(signal: AbortSignal | undefined) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('The audio freeze operation was aborted.', 'AbortError');
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a nonnegative safe integer.`);
 	}
 	return Number(value);
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}

@@ -81,7 +81,7 @@ async function planExportAssets(request: Readonly<ScapeProjectAssetExtensionExpo
 }
 
 async function validateExportBody(asset: PlannedScapeExportAsset, body: Blob,
-	signal?: AbortSignal): Promise<void> {
+	signal?: AbortSignal) {
 	throwIfScapeAborted(signal);
 	const group = plannedAuthority(asset);
 	if (!(body instanceof Blob) || body.size !== asset.size
@@ -201,7 +201,7 @@ function plannedAuthority(asset: PlannedScapeExportAsset): Readonly<BodyGroup> {
 }
 
 function assertDescriptor(value: ScapeAssetDescriptor | undefined,
-	body: Readonly<AssistanceTtsScriptBodyReferenceV1>): void {
+	body: Readonly<AssistanceTtsScriptBodyReferenceV1>) {
 	if (!value || value.sourceId !== body.storageKey
 		|| value.kind !== ASSISTANCE_TTS_SCRIPT_SCAPE_KIND_V1
 		|| value.entry !== `assistance-tts-script/${body.sha256}.json`
@@ -338,7 +338,7 @@ async function stageBody(material: Readonly<ScriptMaterial>,
 }
 
 async function verifyStoredBody(material: Readonly<ScriptMaterial>,
-	request: Readonly<ScapeProjectAssetExtensionImportRequest>): Promise<void> {
+	request: Readonly<ScapeProjectAssetExtensionImportRequest>) {
 	if (typeof request.store.loadMediaAsset !== 'function') {
 		throw new TypeError('TTS script import requires immutable media-body reads.');
 	}
@@ -353,7 +353,7 @@ async function verifyStoredBody(material: Readonly<ScriptMaterial>,
 	authenticateBody(new Uint8Array(await blob.arrayBuffer()), material.assets);
 }
 
-function assertStoredMetadata(value: unknown, reference: Readonly<AssistanceTtsScriptBodyReferenceV1>): void {
+function assertStoredMetadata(value: unknown, reference: Readonly<AssistanceTtsScriptBodyReferenceV1>) {
 	const row = record(value, `stored TTS script ${reference.storageKey} metadata`);
 	if (row.sourceId !== reference.storageKey || row.size !== reference.byteLength
 		|| row.sha256 !== reference.sha256 || row.mimeType !== reference.mimeType
@@ -374,7 +374,7 @@ function importValidation(value: unknown): ImportValidation {
 }
 
 function sameAssetCollection(left: readonly Readonly<AssistanceTtsScriptAssetReferenceV1>[],
-	right: readonly Readonly<AssistanceTtsScriptAssetReferenceV1>[]): boolean {
+	right: readonly Readonly<AssistanceTtsScriptAssetReferenceV1>[]) {
 	const byId = new Map(left.map((asset) => [asset.id, JSON.stringify(asset)]));
 	return left.length === right.length
 		&& right.every((asset) => byId.get(asset.id) === JSON.stringify(asset));
@@ -387,7 +387,7 @@ function createTtsReference(value: AssistanceTtsScriptAssetReferenceV1):
 	return result;
 }
 
-function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
+function sameBytes(left: Uint8Array, right: Uint8Array) {
 	return left.byteLength === right.byteLength && left.every((value, index) => value === right[index]);
 }
 

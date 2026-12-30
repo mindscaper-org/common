@@ -60,7 +60,7 @@ export function usesFrameCanonicalTimelineRateStretch(
 			|| linkedCameraAudio(input.session));
 }
 
-function linkedCameraAudio(session: TimelineRateStretchPointerSession): boolean {
+function linkedCameraAudio(session: TimelineRateStretchPointerSession) {
 	const link = session.original.avLinkId;
 	return session.original.kind === 'audio' && isNonEmptyString(link)
 		&& session.clipIds.some(id => session.originals?.[id]?.kind === 'video'

@@ -5,16 +5,16 @@ import type { MotionExpressionBudget, MotionExpressionContext } from './motion-e
 import { expressionNumber, mapExpressionNumbers, zipExpressionNumbers, type MotionExpressionValue } from './motion-expression-values.ts';
 
 /** Stateless integer mixing: every sample depends only on the pinned property seed and its explicit coordinates. */
-function hash(value: number): number { let bits = value | 0; bits = Math.imul(bits ^ (bits >>> 16), 0x7feb352d); bits = Math.imul(bits ^ (bits >>> 15), 0x846ca68b); return (bits ^ (bits >>> 16)) >>> 0; }
-function seedValue(value: number, span: MotionExpressionSpan): number {
+function hash(value: number) { let bits = value | 0; bits = Math.imul(bits ^ (bits >>> 16), 0x7feb352d); bits = Math.imul(bits ^ (bits >>> 15), 0x846ca68b); return (bits ^ (bits >>> 16)) >>> 0; }
+function seedValue(value: number, span: MotionExpressionSpan) {
 	if (!Number.isSafeInteger(value) || Math.abs(value) > 0x7fffffff) throw new MotionExpressionError('type', 'Expression seeds must be signed 32-bit integers.', span); return value | 0;
 }
-function contextSeed(context: MotionExpressionContext, budget: MotionExpressionBudget, span: MotionExpressionSpan): number {
+function contextSeed(context: MotionExpressionContext, budget: MotionExpressionBudget, span: MotionExpressionSpan) {
 	if (typeof context.seed === 'number') return seedValue(context.seed, span);
 	if (context.seed.length > 2048) throw new MotionExpressionError('budget', 'Expression property seed exceeds its identity budget.', span);
 	budget.consume(context.seed.length, span); let value = 0x811c9dc5; for (let index = 0; index < context.seed.length; index++) value = Math.imul(value ^ context.seed.charCodeAt(index), 0x01000193); return value;
 }
-function noise(coordinate: number, seed: number, span: MotionExpressionSpan): number {
+function noise(coordinate: number, seed: number, span: MotionExpressionSpan) {
 	if (!Number.isFinite(coordinate) || Math.abs(coordinate) > 2 ** 52) throw new MotionExpressionError('non-finite', 'Noise coordinates exceed the deterministic sample domain.', span);
 	const floor = Math.floor(coordinate); const t = coordinate - floor; const eased = t * t * t * (t * (t * 6 - 15) + 10);
 	const a = hash((floor | 0) ^ seed) / 0xffffffff * 2 - 1, b = hash(((floor + 1) | 0) ^ seed) / 0xffffffff * 2 - 1;

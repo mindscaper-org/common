@@ -177,13 +177,13 @@ export function createSoundscaperPersistentDeliveryUiService(
 		}
 	}
 
-	async function refreshAfterMutation(): Promise<void> {
+	async function refreshAfterMutation() {
 		invalidation++;
 		if (refreshInFlight) await refreshInFlight.catch(() => undefined);
 		await refresh();
 	}
 
-	async function mutate(operation: () => PromiseLike<unknown>): Promise<void> {
+	async function mutate(operation: () => PromiseLike<unknown>) {
 		await operation();
 		await refreshAfterMutation();
 	}
@@ -294,7 +294,7 @@ export function createSoundscaperPersistentDeliveryUiService(
 			}
 			return jobIds;
 		},
-		batchReport: (batchId: string): DeliveryReport | null => batchDeliveryReport(view.entries, batchId),
+		batchReport: (batchId: string) => batchDeliveryReport(view.entries, batchId),
 		async retryBatchFailures(batchId: string): Promise<readonly string[]> {
 			const report = batchDeliveryReport(view.entries, batchId);
 			if (report === null) throw new Error(`Persistent delivery batch ${batchId} is not queued.`);
@@ -327,7 +327,7 @@ export function createSoundscaperPersistentDeliveryUiService(
 		},
 	});
 
-	function rememberDestination(grant: string): void {
+	function rememberDestination(grant: string) {
 		if (destinationGrantId === grant) return;
 		destinationGrantId = grant;
 		runtime.publishDocumentSnapshot?.({ force: true });
@@ -423,7 +423,7 @@ function assertRuntime(runtime: SoundscaperPersistentDeliveryUiRuntime): void {
 function assertExactIdentity(
 	expected: SoundscaperDeliveryProjectIdentityV1,
 	actual: SoundscaperDeliveryProjectIdentityV1,
-): void {
+) {
 	if (expected.projectId !== actual.projectId
 		|| expected.projectRevision !== actual.projectRevision
 		|| expected.projectSha256 !== actual.projectSha256) {
@@ -434,7 +434,7 @@ function assertExactIdentity(
 function assertExactLocalProject(
 	runtime: Pick<SoundscaperPersistentDeliveryUiRuntime, 'getProject' | 'getSaveState'>,
 	expected: SoundscaperDeliveryProjectIdentityV1,
-): void {
+) {
 	const project = runtime.getProject();
 	if (!project || runtime.getSaveState() !== 'saved' || project.id !== expected.projectId
 		|| project.revision !== expected.projectRevision
@@ -478,35 +478,35 @@ function text(value: unknown, label: string): string {
 	return value;
 }
 
-function queueId(value: unknown): string {
+function queueId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{48}$/u.test(value)) {
 		throw new TypeError('The persistent delivery job id is invalid.');
 	}
 	return value;
 }
 
-function grantId(value: unknown): string {
+function grantId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{48}$/u.test(value)) {
 		throw new TypeError('The persistent delivery destination grant is invalid.');
 	}
 	return value;
 }
 
-function cursorValue(value: unknown): string {
+function cursorValue(value: unknown) {
 	if (typeof value !== 'string' || !/^\d+$/u.test(value)) {
 		throw new TypeError('The persistent delivery cursor is invalid.');
 	}
 	return value;
 }
 
-function integer(value: unknown, label: string): number {
+function integer(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new TypeError(`The persistent delivery ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError(`The persistent delivery ${label} is invalid.`);
 	}

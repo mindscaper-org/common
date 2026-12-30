@@ -9,7 +9,7 @@ export function portableFileStem(value: unknown, fallback = ''): string {
 	return normalizePortableFileStem(value) || normalizePortableFileStem(fallback);
 }
 
-function normalizePortableFileStem(value: unknown): string {
+function normalizePortableFileStem(value: unknown) {
 	return escapeReservedFileName(String(value ?? '')
 		.trim()
 		.replaceAll(/[^\w.-]+/gu, '-')

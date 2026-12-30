@@ -147,7 +147,7 @@ export async function openAsyncOpfsWriter(
 		} finally { await releaseAttempt?.(); }
 	}
 
-	async function reclaimPath(retry: boolean): Promise<void> {
+	async function reclaimPath(retry: boolean) {
 		try {
 			await removeOpfsFile(directory, path, {
 				exact, generation: retry || physicallyClosed ? generation : undefined, acceptSuperseded: retry,
@@ -164,7 +164,7 @@ export async function openAsyncOpfsWriter(
 	}
 }
 
-async function abandonWritable(stream: FileSystemWritableFileStream, mayClose: boolean): Promise<void> {
+async function abandonWritable(stream: FileSystemWritableFileStream, mayClose: boolean) {
 	if (typeof stream.abort === 'function') await stream.abort();
 	else if (mayClose) await stream.close();
 	else throw new Error('OPFS cannot abandon a replacement without its writable abort.');

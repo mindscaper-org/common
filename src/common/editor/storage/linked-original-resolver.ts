@@ -400,12 +400,12 @@ function sourceShape(source: LinkedOriginalSource): LinkedOriginalBinding['sourc
 		};
 }
 
-function foundationVideoSampleFrameCount(source: LinkedVideoOriginalSourceV2): number {
+function foundationVideoSampleFrameCount(source: LinkedVideoOriginalSourceV2) {
 	const value = (source as Readonly<Record<string, unknown>>).sampleFrameCount;
 	return typeof value === 'number' ? value : source.frameCount;
 }
 
-function foundationVideoFrameRate(source: LinkedVideoOriginalSourceV2): number {
+function foundationVideoFrameRate(source: LinkedVideoOriginalSourceV2) {
 	const value = (source as Readonly<Record<string, unknown>>).frameRate;
 	return isNonArrayObject(value)
 		? Number((value as Readonly<Record<string, unknown>>).num)
@@ -417,7 +417,7 @@ function assertSourceBinding(
 	binding: LinkedOriginalBinding,
 	projectId: string,
 	source: LinkedOriginalSource,
-): void {
+) {
 	const expected = bindingInput(projectId, source, {
 		locatorId: binding.locatorId,
 		locatorRevision: binding.locatorRevision,
@@ -492,7 +492,7 @@ function locatorReference(value: unknown): Readonly<LinkedOriginalLocatorReferen
 	});
 }
 
-function opaqueToken(value: unknown, label: string): string {
+function opaqueToken(value: unknown, label: string) {
 	if (typeof value !== 'string' || !OPAQUE_TOKEN_PATTERN.test(value)) {
 		throw new TypeError(`Linked original ${label} is invalid.`);
 	}

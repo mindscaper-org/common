@@ -149,7 +149,7 @@ export function videoTimingRegistryToken(): Readonly<object> {
 	return VIDEO_TIMING_REGISTRY_TOKEN;
 }
 
-function advanceVideoTimingRegistryToken(): void {
+function advanceVideoTimingRegistryToken() {
 	VIDEO_TIMING_REGISTRY_TOKEN = Object.freeze({});
 }
 
@@ -347,7 +347,7 @@ export function videoSourceCoordinateRate(clipValue: unknown, sourceValue: unkno
 		/ positiveSafeInteger(rate.den, 'source.frameRate.den');
 }
 
-function videoTimingKey(source: DataRecord): string {
+function videoTimingKey(source: DataRecord) {
 	if (typeof source.id !== 'string' || !source.id) throw new TypeError('A video timing source requires an ID.');
 	const contentSha256 = typeof source.contentSha256 === 'string' ? source.contentSha256 : '';
 	const asset = source.timingAsset;
@@ -447,7 +447,7 @@ function sourceTimeSecondsToFrame(sourceTimeSeconds: number, index: RuntimeVideo
 	return lower + boundedProgress((target - start) / (next - start));
 }
 
-function sourceFrameIndexAtTime(target: number | bigint, index: RuntimeVideoTimingIndex): number {
+function sourceFrameIndexAtTime(target: number | bigint, index: RuntimeVideoTimingIndex) {
 	let lower = 0;
 	let upper = index.frameCount;
 	while (lower + 1 < upper) {
@@ -459,11 +459,11 @@ function sourceFrameIndexAtTime(target: number | bigint, index: RuntimeVideoTimi
 	return lower;
 }
 
-function boundedProgress(value: number): number {
+function boundedProgress(value: number) {
 	return clampNumber(value, 0, 1);
 }
 
-function boundedPosition(value: number, minimum: number, maximum: number, clamp: boolean, name: string): number {
+function boundedPosition(value: number, minimum: number, maximum: number, clamp: boolean, name: string) {
 	if (value >= minimum && value <= maximum) return value;
 	if (clamp) return clampNumber(value, minimum, maximum);
 	throw new RangeError(`${name} must be inside the active clip range.`);
@@ -478,29 +478,29 @@ function optionalRecord(value: unknown, name: string): DataRecord | null {
 	return value == null ? null : record(value, name);
 }
 
-function optionalPositiveRate(value: unknown, name: string): number | null {
+function optionalPositiveRate(value: unknown, name: string) {
 	return value == null ? null : positiveFiniteNumber(value, name);
 }
 
-function finiteNumber(value: unknown, name: string): number {
+function finiteNumber(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new RangeError(`${name} must be finite.`);
 	return number;
 }
 
-function positiveFiniteNumber(value: unknown, name: string): number {
+function positiveFiniteNumber(value: unknown, name: string) {
 	const number = finiteNumber(value, name);
 	if (number <= 0) throw new RangeError(`${name} must be positive.`);
 	return number;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return number;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
 	return number;

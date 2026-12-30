@@ -359,7 +359,7 @@ function normalizeClipValue(value: CommandFactoryValue): CommandObject {
 	return createAudioClip(value);
 }
 
-function requireStableCommandId(value: string, name: string): string {
+function requireStableCommandId(value: string, name: string) {
 	if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${name} ID must be a non-empty string.`);
 	return value;
 }
@@ -373,7 +373,7 @@ function requireTimelineAnnotationIds(value: readonly string[]): readonly string
 	return ids;
 }
 
-function requireCanonicalCommandId(value: string, name: string): string {
+function requireCanonicalCommandId(value: string, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()) {
 		throw new TypeError(`${name} ID must be a canonical non-empty string.`);
 	}

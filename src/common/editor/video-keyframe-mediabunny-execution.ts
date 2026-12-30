@@ -112,13 +112,13 @@ export async function executeVideoKeyframeMediabunnyEncoder(
 	const operationController = new AbortController();
 	let muxer: VideoMediabunnyMuxer | null = null;
 	let cancellation: Promise<void> | null = null;
-	const cancelMuxer = (): Promise<void> => {
+	const cancelMuxer = () => {
 		const activeMuxer = muxer;
 		if (!activeMuxer) return Promise.resolve();
 		cancellation ??= Promise.resolve().then(() => activeMuxer.cancel());
 		return cancellation;
 	};
-	const relayAbort = (): void => {
+	const relayAbort = () => {
 		if (!operationController.signal.aborted) operationController.abort(request.signal?.reason);
 		void cancelMuxer().catch(() => undefined);
 	};
@@ -346,20 +346,20 @@ function ceilRationalFrames(
 	videoFrames: number,
 	sampleRate: number,
 	frameRate: Readonly<{ num: number; den: number }>,
-): number {
+) {
 	const numerator = BigInt(videoFrames) * BigInt(sampleRate) * BigInt(frameRate.den);
 	const result = (numerator + BigInt(frameRate.num) - 1n) / BigInt(frameRate.num);
 	if (result > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError('Mediabunny audio padding is too large.');
 	return Number(result);
 }
 
-function maximumSafeInteger(left: number, right: number): number {
+function maximumSafeInteger(left: number, right: number) {
 	const result = Math.max(left, right);
 	if (!Number.isSafeInteger(result)) throw new RangeError('Mediabunny audio frame count is unsafe.');
 	return result;
 }
 
-function boundedOutputBytes(value: number | undefined): number {
+function boundedOutputBytes(value: number | undefined) {
 	const bytes = value ?? DEFAULT_MAXIMUM_OUTPUT_BYTES;
 	if (!Number.isSafeInteger(bytes) || bytes < 1) {
 		throw new RangeError('Mediabunny maximum output bytes must be a positive safe integer.');
@@ -367,14 +367,14 @@ function boundedOutputBytes(value: number | undefined): number {
 	return bytes;
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
 		throw new RangeError(`Mediabunny ${label} must be a positive integer.`);
 	}
 	return value;
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	let value = '';
 	for (let index = 0; index < length; index += 1) value += String.fromCharCode(bytes[offset + index]);
 	return value;
@@ -386,7 +386,7 @@ function invalidWav(): never {
 
 function assertReady(
 	request: Pick<VideoKeyframeMediabunnyExecutionRequest, 'signal' | 'assertCurrent'>,
-): void {
+) {
 	if (request.signal?.aborted) throw request.signal.reason ?? createAbortError('The operation was aborted.');
 	request.assertCurrent?.();
 }

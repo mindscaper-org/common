@@ -65,4 +65,4 @@ export function throwPng16FailuresV1(errors: readonly unknown[]): void {
 	if (errors.length === 1) throw errors[0];
 	if (errors.length) throw new AggregateError(errors, 'PNG16 operation and physical retirement failed.', { cause: errors[0] });
 }
-function append(errors: unknown[], error: unknown): void { if (!errors.some(value => Object.is(value, error))) errors.push(error); }
+function append(errors: unknown[], error: unknown) { if (!errors.some(value => Object.is(value, error))) errors.push(error); }

@@ -32,7 +32,7 @@ export interface LocalAssistanceGuidedSettingsProps {
 export default function LocalAssistanceGuidedSettings({
 	copy, settings, models = [], disabled, onChange,
 }: LocalAssistanceGuidedSettingsProps) {
-	const commit = (next: AssistanceWorkflowSettingsV1): void => { void onChange(next); };
+	const commit = (next: AssistanceWorkflowSettingsV1) => { void onChange(next); };
 	const recognizers = assistanceTaskRecognizerChoices(models);
 	switch (settings.workflowId) {
 		case 'transcribe-captions': return <SettingsGroup copy={copy}>
@@ -220,12 +220,12 @@ function ModeSettings({ copy, name, legend, value, disabled, onChange }: Readonl
 
 function toggleEditorialField(
 	fields: readonly EditorialField[], field: EditorialField, checked: boolean,
-): readonly EditorialField[] {
+) {
 	return checked ? Object.freeze([...fields, field])
 		: Object.freeze(fields.filter((candidate) => candidate !== field));
 }
 
-function editorialLabel(copy: Copy, field: EditorialField): string {
+function editorialLabel(copy: Copy, field: EditorialField) {
 	const labels: Readonly<Record<EditorialField, string>> = {
 		title: text(copy, 'localAssistanceEditorialTitle', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceEditorialTitle),
 		hook: text(copy, 'localAssistanceEditorialHook', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceEditorialHook),
@@ -235,6 +235,6 @@ function editorialLabel(copy: Copy, field: EditorialField): string {
 	return labels[field];
 }
 
-function text(copy: Copy, key: string, fallback: string): string {
+function text(copy: Copy, key: string, fallback: string) {
 	return copy[`ui.localAssistance.${key}`] || copy[key] || fallback;
 }

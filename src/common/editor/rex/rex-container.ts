@@ -148,7 +148,7 @@ function checkPackedRexSlices(app: Uint8Array, frameCount: number): void {
 	if (playable === 0) throw invalidRex('has no playable legacy slices');
 }
 
-function tag(bytes: Uint8Array, offset: number): string {
+function tag(bytes: Uint8Array, offset: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + 4));
 }
 

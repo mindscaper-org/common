@@ -96,7 +96,7 @@ export function AttributionTab({ copy, report, onExportCsv, errorMessage }: Attr
 	);
 }
 
-function sequenceLabel(name?: string, id?: string): string {
+function sequenceLabel(name?: string, id?: string) {
 	if (!id) return name ?? '';
 	return name && name !== id ? `${name} (${id})` : id;
 }

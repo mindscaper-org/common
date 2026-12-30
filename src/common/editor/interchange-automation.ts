@@ -51,7 +51,7 @@ export function interchangeAutomationPoints(points: readonly InterchangeAutomati
 	}
 	return output;
 
-	function appendRamp(left: InterchangeAutomationPoint, right: InterchangeAutomationPoint, startFrame: number): void {
+	function appendRamp(left: InterchangeAutomationPoint, right: InterchangeAutomationPoint, startFrame: number) {
 		const startValue = convert(left.value), endValue = convert(right.value);
 		const interpolate = (frame: number, a: number, b: number) => a + (b - a) * (frame - left.frame) / (right.frame - left.frame);
 		// A finite ramp keeps its source unit. Only a segment touching exact silence ramps in the converted unit.
@@ -62,7 +62,7 @@ export function interchangeAutomationPoints(points: readonly InterchangeAutomati
 		append(startFrame, first, 'linear');
 		subdivide(startFrame, right.frame, first, endValue, valueAt);
 	}
-	function append(frame: number, value: number, interpolation: 'hold' | 'linear'): void {
+	function append(frame: number, value: number, interpolation: 'hold' | 'linear') {
 		if (!Number.isFinite(value)) throw new RangeError('Converted automation must be finite.');
 		if (output.length >= AUTOMATION_LANE_MAXIMUM_CAPTURE_POINTS_V21) throw new AutomationLaneCapacityError('Imported automation exceeds its point budget.');
 		output.push({ frame, value, interpolation });

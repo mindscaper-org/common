@@ -105,6 +105,6 @@ export async function withManagedSdrPixelFrameV1<T>(
 	} finally { wipe(buffer); }
 }
 
-function wipe(buffer: ArrayBuffer): void {
+function wipe(buffer: ArrayBuffer) {
 	if (BUFFER_SIZE && Number(Reflect.apply(BUFFER_SIZE, buffer, [])) > 0) new Uint8Array(buffer).fill(0);
 }

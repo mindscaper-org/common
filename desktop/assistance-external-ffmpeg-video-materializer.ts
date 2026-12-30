@@ -196,7 +196,7 @@ function inspectAdmission(admission: ExternalFfmpegRuntimeAdmission | null): Rea
 		? Object.freeze({ admission, pair }) : null;
 }
 
-function hasCapabilities(value: ExternalFfmpegRuntimeAdmission['capabilities']): boolean {
+function hasCapabilities(value: ExternalFfmpegRuntimeAdmission['capabilities']) {
 	return Array.isArray(value?.muxers) && value.muxers.includes('rawvideo')
 		&& Array.isArray(value.filters)
 		&& REQUIRED_FILTERS.every((filter) => value.filters.includes(filter));
@@ -216,7 +216,7 @@ function rasterGeometry(width: number, height: number): Readonly<{ width: number
 		height: Math.max(1, Math.floor(height * scale)) });
 }
 
-function admittedSourcePath(value: unknown): string {
+function admittedSourcePath(value: unknown) {
 	if (typeof value !== 'string' || !isAbsolute(value) || value.length > 4_096
 		|| value.includes('\0')) throw new TypeError('Frame sampling requires one staged absolute source path.');
 	const result = normalize(value);
@@ -321,13 +321,13 @@ async function sha256File(path: string): Promise<string> {
 	} finally { await handle.close(); }
 }
 
-function safeProduct(...values: number[]): number {
+function safeProduct(...values: number[]) {
 	const result = values.reduce((product, value) => product * value, 1);
 	if (!isSafeIntegerInRange(result, 1)) throw new RangeError('RGBA geometry overflowed.');
 	return result;
 }
 
-function validateOptions(value: AssistanceExternalFfmpegVideoMaterializerOptionsV1): void {
+function validateOptions(value: AssistanceExternalFfmpegVideoMaterializerOptionsV1) {
 	if (!value?.preferences || typeof value.preferences.admission !== 'function'
 		|| typeof value.preferences.invalidateAdmission !== 'function'
 		|| value.digestExecutable !== undefined && typeof value.digestExecutable !== 'function'

@@ -41,7 +41,7 @@ export function createAudioImportDerivativeScheduler(options: AudioImportDerivat
 
 	function schedule(request: AudioImportDerivativeRequest): void {
 		const task = options.lifetime.startTask(`audio-import-derivatives:${request.source.id}`, { scope: 'project' });
-		const assertCurrent = (): void => {
+		const assertCurrent = () => {
 			task.assertCurrent();
 			options.assertProject(request.projectToken);
 			const source = options.getProject()?.sources?.find(value => value.id === request.source.id);

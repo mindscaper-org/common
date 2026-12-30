@@ -63,11 +63,11 @@ export function collectCubeLutProjectResourcesForProfileV1(profile: 'legacy2' | 
 		return ledger.finish();
 	}
 	return Object.freeze({ luts: Object.freeze([...references.values()]), brushes: Object.freeze([...brushes.values()]) });
-	function add(reference: Readonly<VideoCubeLutReferenceV1>): void {
+	function add(reference: Readonly<VideoCubeLutReferenceV1>) {
 		identity(reference); references.set(reference.storageKey, reference);
 		if (references.size > MAXIMUM_REFERENCES) throw new RangeError('Cube LUT project reference bound was exceeded.');
 	}
-	function identity(reference: Readonly<VideoCubeLutReferenceV1 | BrushMaskResourceReferenceV1>): void {
+	function identity(reference: Readonly<VideoCubeLutReferenceV1 | BrushMaskResourceReferenceV1>) {
 		const value = JSON.stringify(reference), previous = identities.get(reference.storageKey);
 		if (previous !== undefined && previous !== value) throw new RangeError('Current project resources have conflicting identity.');
 		identities.set(reference.storageKey, value);

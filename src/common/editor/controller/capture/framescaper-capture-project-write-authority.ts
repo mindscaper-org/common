@@ -128,7 +128,7 @@ function createOwnedLease(
 function assertAdmissionWritable(
 	options: FramescaperCaptureProjectWriteAuthorityOptions,
 	projectId: string,
-): void {
+) {
 	const admission = options.getProjectAdmission(projectId);
 	if (!admission) {
 		throw new Error(`Framescaper capture requires a writable open project ${projectId}.`);
@@ -138,16 +138,16 @@ function assertAdmissionWritable(
 	}
 }
 
-async function releaseLock(lock: FramescaperCaptureProjectLock): Promise<void> {
+async function releaseLock(lock: FramescaperCaptureProjectLock) {
 	try { lock.release(); }
 	finally { await Promise.resolve(lock.finished).catch(() => undefined); }
 }
 
-function authorityChanged(projectId: string): Error {
+function authorityChanged(projectId: string) {
 	return new Error(`Framescaper capture project write authority changed for ${projectId}.`);
 }
 
-function requireWriteFence(lock: FramescaperCaptureProjectLock, projectId: string): string {
+function requireWriteFence(lock: FramescaperCaptureProjectLock, projectId: string) {
 	if (typeof lock.writeFence !== 'string' || !lock.writeFence) throw authorityChanged(projectId);
 	return lock.writeFence;
 }
@@ -160,7 +160,7 @@ function stableId(value: unknown): string {
 	return value;
 }
 
-function assertOptions(options: FramescaperCaptureProjectWriteAuthorityOptions): void {
+function assertOptions(options: FramescaperCaptureProjectWriteAuthorityOptions) {
 	if (!options || typeof options !== 'object'
 		|| typeof options.getProjectAdmission !== 'function'
 		|| typeof options.getActiveProjectId !== 'function'

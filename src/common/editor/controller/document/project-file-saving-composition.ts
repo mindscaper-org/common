@@ -161,7 +161,7 @@ export async function pruneTemporaryProjects(d: Readonly<{
 	return changed;
 }
 
-function matchesTemporaryProject(value: unknown, row: TemporaryProjectRow): boolean {
+function matchesTemporaryProject(value: unknown, row: TemporaryProjectRow) {
 	if (sameProjectSnapshot(value, row)) return true;
 	if (!value || typeof value !== 'object' || 'tracks' in row || typeof row.revision !== 'number') return false;
 	const project = value as Partial<TemporaryProjectRow>;
@@ -216,12 +216,12 @@ export function createControllerFileSavingRuntime<Project extends NativeProjectD
 		const tab = findTab(snapshot, id);
 		return tab && !tab.readOnly ? projectView(viewsFor(snapshot), tab).project : null;
 	};
-	const isProjectWritable = (id: string): boolean => {
+	const isProjectWritable = (id: string) => {
 		const tab = findTab(d.session.getSnapshot(), id);
 		return Boolean(tab && !tab.readOnly);
 	};
 	const getOpenProjectIds = () => d.session.getSnapshot().tabs.map(tab => tab.projectId);
-	const isOpen = (id: string): boolean => Boolean(findTab(d.session.getSnapshot(), id));
+	const isOpen = (id: string) => Boolean(findTab(d.session.getSnapshot(), id));
 	return {
 		associationSettings: d.store.settingsRepository, recordAssociationFailure: d.recordAssociationFailure,
 		getProjects, getOpenProjectIds, getWritableProject, isProjectWritable, isReady: d.ready, getPreferences: () => d.preferences().saving, getRetentionKey: () => JSON.stringify(d.preferences().temporaryData), subscribe: d.subscribe, signal: d.signal, handleError: d.handleError,

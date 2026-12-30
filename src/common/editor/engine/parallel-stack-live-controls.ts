@@ -60,6 +60,6 @@ export function registerParallelStackLiveControls(
 	if (effectIndex !== mailbox.effectCount) throw new Error('Parallel effect mailbox does not match the graph.');
 }
 
-function effectKey(tap: ParallelStackTap, effectId: string): string {
+function effectKey(tap: ParallelStackTap, effectId: string) {
 	return effectGraphKey(tap.scope, tap.ref.kind === 'master' ? null : tap.ref.id, effectId);
 }

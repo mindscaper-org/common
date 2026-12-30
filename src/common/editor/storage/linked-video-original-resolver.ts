@@ -365,7 +365,7 @@ function assertSourceBinding(
 	binding: LinkedVideoOriginalBinding,
 	projectId: string,
 	source: CompatibleLinkedVideoOriginalSource,
-): void {
+) {
 	const expected = bindingInput(projectId, source, {
 		locatorId: binding.locatorId,
 		locatorRevision: binding.locatorRevision,

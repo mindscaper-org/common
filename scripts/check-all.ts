@@ -47,12 +47,12 @@ async function checkAll(): Promise<void> {
 	let sessionEnv = process.env;
 	const logs = resolve(root, 'test-results/check-all/logs');
 	let exitCode = 0;
-	const cancel = (code: number): void => {
+	const cancel = (code: number) => {
 		exitCode = code;
 		controller.abort();
 		for (const child of processes) void child.stop().catch(error => display.failure('cleanup', String(error)));
 	};
-	const abort = (): void => {
+	const abort = () => {
 		output.write(`check-all: interrupted; partial results: ${resolve(logs, '../run.log')}\n`);
 		cancel(130);
 	};
@@ -129,7 +129,7 @@ async function checkAll(): Promise<void> {
 		const log = openLog(file);
 		let tail = '';
 		let reported = false;
-		const output = (chunk: Buffer, stderr: boolean): void => {
+		const output = (chunk: Buffer, stderr: boolean) => {
 			tail = (tail + chunk.toString()).slice(-16_384);
 			(stderr ? errReader : reader).write(chunk);
 		};
@@ -158,7 +158,7 @@ async function checkAll(): Promise<void> {
 		}
 	}
 
-	async function startServers(): Promise<void> {
+	async function startServers() {
 		await new Promise<void>((resolveReady, rejectReady) => {
 			let ready = false;
 			const reader = createCheckOutputReader(event => {

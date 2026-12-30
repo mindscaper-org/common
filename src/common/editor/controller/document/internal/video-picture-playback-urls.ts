@@ -38,7 +38,7 @@ export function createVideoPicturePlaybackUrls(urls: ObjectUrlPort) {
 		}
 	}
 
-	function revoke(url: string): void {
+	function revoke(url: string) {
 		urls.revokeObjectURL(url);
 		const retained = retainedByUrl.get(url);
 		if (retained !== undefined) {

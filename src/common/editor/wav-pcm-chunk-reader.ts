@@ -377,7 +377,7 @@ function deinterleaveIntegerSamples(
 	channels: readonly Float32Array[],
 	scale: number,
 	bias = 0,
-): void {
+) {
 	for (let channel = 0; channel < channels.length; channel += 1) {
 		const output = channels[channel];
 		let offset = channel;
@@ -387,7 +387,7 @@ function deinterleaveIntegerSamples(
 	}
 }
 
-function deinterleaveFloatSamples(samples: Float32Array | Float64Array, channels: readonly Float32Array[]): void {
+function deinterleaveFloatSamples(samples: Float32Array | Float64Array, channels: readonly Float32Array[]) {
 	for (let channel = 0; channel < channels.length; channel += 1) {
 		const output = channels[channel];
 		let offset = channel;
@@ -397,12 +397,12 @@ function deinterleaveFloatSamples(samples: Float32Array | Float64Array, channels
 	}
 }
 
-function finiteFloatSample(value: number): number {
+function finiteFloatSample(value: number) {
 	const sample = Math.fround(value);
 	return Number.isFinite(sample) ? sample : 0;
 }
 
-function validateBextMetadata(value: unknown): void {
+function validateBextMetadata(value: unknown) {
 	if (value == null) return;
 	try {
 		const input = value as BextMetadataInput;
@@ -428,7 +428,7 @@ function assertWavBlobPcmSource(value: unknown): asserts value is WavBlobPcmSour
 	}
 }
 
-function positiveIntegerInRange(value: number, minimum: number, maximum: number, name: string): number {
+function positiveIntegerInRange(value: number, minimum: number, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} must be an integer from ${minimum} to ${maximum}.`);
 	}

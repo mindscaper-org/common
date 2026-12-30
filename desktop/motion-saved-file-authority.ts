@@ -20,7 +20,7 @@ export function createMotionSavedFileAuthority(options: Readonly<{ chooseFile: (
 	const active = () => { if (closed) throw new Error('Motion saved file authority is closed.'); };
 	function watching(id: string): WatchEntry { active(); const entry = watches.get(id); if (!entry || entry.closed) throw new Error('Unknown Motion saved file watch.'); return entry; }
 	function reading(token: string): Snapshot { active(); const entry = snapshots.get(token); if (!entry || entry.closed) throw new Error('Unknown Motion saved file snapshot.'); return entry; }
-	function renewWatcher(entry: WatchEntry): void {
+	function renewWatcher(entry: WatchEntry) {
 		if (entry.closed || entry.watcher) return;
 		try {
 			// Discovery polls stat even if an OS watch coalesces or drops a notification.
@@ -29,7 +29,7 @@ export function createMotionSavedFileAuthority(options: Readonly<{ chooseFile: (
 			watcher.on('close', () => { if (entry.watcher === watcher) entry.watcher = null; });
 		} catch { /* Polling still discovers replacements on filesystems without watch support. */ }
 	}
-	async function release(token: string): Promise<void> {
+	async function release(token: string) {
 		const entry = snapshots.get(token); if (!entry) throw new Error('Unknown Motion saved file snapshot.');
 		if (entry.closing) return entry.closing; entry.closed = true;
 		entry.closing = (async () => { if (entry.reading) await Promise.allSettled([entry.reading]); await closeFile(entry.file); snapshots.delete(token); })();
@@ -115,10 +115,10 @@ export function createMotionSavedFileAuthority(options: Readonly<{ chooseFile: (
 	};
 }
 function fingerprintOf(stat: BigIntStats): Fingerprint { return { ...motionSaveFingerprint(stat), nlink: stat.nlink }; }
-function sameFingerprint(first: Fingerprint | null | undefined, second: Fingerprint | null): boolean {
+function sameFingerprint(first: Fingerprint | null | undefined, second: Fingerprint | null) {
 	return !!first && !!second && first.dev === second.dev && first.ino === second.ino && first.size === second.size && first.mtimeMs === second.mtimeMs && first.ctimeMs === second.ctimeMs;
 }
-function assertPinned(expected: Fingerprint, actual: Fingerprint): void {
+function assertPinned(expected: Fingerprint, actual: Fingerprint) {
 	// Atomic replacement unlinks the old inode; its open descriptor still owns those immutable bytes.
 	if (expected.dev !== actual.dev || expected.ino !== actual.ino || expected.size !== actual.size || expected.mtimeMs !== actual.mtimeMs
 		|| expected.ctimeMs !== actual.ctimeMs && actual.nlink !== 0n) throw new Error('Pinned Motion saved file changed during read.');
@@ -136,4 +136,4 @@ async function selectedParent(path: string, required: boolean): Promise<MotionSa
 	try { const stat = await lstat(dirname(path), { bigint: true }); if (!stat.isDirectory() || stat.isSymbolicLink()) { if (!required) return null; throw new Error('Choose a Motion file in a regular directory.'); } return nativeChildFileIdentityFromStat(stat); }
 	catch (error) { if (!required && (error as NodeJS.ErrnoException).code === 'ENOENT') return null; throw error; }
 }
-function integer(value: number): void { if (!isSafeIntegerInRange(value, 0)) throw new TypeError('Motion file count must be a nonnegative safe integer.'); }
+function integer(value: number) { if (!isSafeIntegerInRange(value, 0)) throw new TypeError('Motion file count must be a nonnegative safe integer.'); }

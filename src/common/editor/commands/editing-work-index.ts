@@ -79,7 +79,7 @@ export function createRelatedClipReader<Clip extends RelatedClip>(clips: readonl
 	};
 }
 
-function appendRelationship<Clip>(index: Map<string, Clip[]>, value: unknown, clip: Clip): void {
+function appendRelationship<Clip>(index: Map<string, Clip[]>, value: unknown, clip: Clip) {
 	if (typeof value !== 'string' || !value) return;
 	const existing = index.get(value);
 	if (existing) existing.push(clip);

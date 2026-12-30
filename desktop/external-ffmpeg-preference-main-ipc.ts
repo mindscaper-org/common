@@ -75,7 +75,7 @@ export function registerExternalFfmpegPreferenceMainIpc(
 	});
 }
 
-function validateOptions(options: ExternalFfmpegPreferenceMainIpcOptions): void {
+function validateOptions(options: ExternalFfmpegPreferenceMainIpcOptions) {
 	if (!options || typeof options !== 'object' || typeof options.handle !== 'function'
 		|| typeof options.removeHandler !== 'function' || !options.service
 		|| CHANNEL_FIELDS.some((field) => typeof options.service[actionFor(field)] !== 'function')) {

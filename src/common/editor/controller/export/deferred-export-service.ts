@@ -87,10 +87,10 @@ export function createDeferredEditorExportService<Runtime extends DeferredEditor
 					renderSnapshot: async (project, range, signal) => await exportSnapshotRenderer.renderSnapshot(project, range, undefined, signal) as RenderedAudio,
 				}, request);
 			},
-			persistentAudioDeliveryAvailable: ((): boolean => (
+			persistentAudioDeliveryAvailable: (() => (
 				loadedService ? loadedService.persistentAudioDeliveryAvailable() : servicePromise === null
 			)) satisfies EditorExportService['persistentAudioDeliveryAvailable'],
-			whenPersistentAudioDeliveryAvailable: (async (): Promise<void> => {
+			whenPersistentAudioDeliveryAvailable: (async () => {
 				if (!servicePromise) return;
 				await (await loadService()).whenPersistentAudioDeliveryAvailable();
 			}) satisfies EditorExportService['whenPersistentAudioDeliveryAvailable'],

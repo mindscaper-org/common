@@ -37,11 +37,11 @@ export function aepNamed(entries: readonly AepNamedNode[], name: string): AepChu
 	if (found.length > 1) throw new TypeError(`AEP has duplicate property identity ${name}.`); return found[0]?.chunk;
 }
 export function aepFinite(value: number): number { if (!Number.isFinite(value) || Math.abs(value) > 1e12) throw new RangeError('AEP numeric value is outside its finite range.'); return value; }
-function ratio(view: DataView, at: number, signed = true): number {
+function ratio(view: DataView, at: number, signed = true) {
 	const denominator = view.getUint32(at + 4); if (!denominator) throw new RangeError('AEP time has a zero denominator.');
 	return aepFinite((signed ? view.getInt32(at) : view.getUint32(at)) / denominator);
 }
-function label(chunk: AepChunk, fallback: string): string { return aepText(aepChild(chunk, 'Utf8')?.data ?? new Uint8Array()) || fallback; }
+function label(chunk: AepChunk, fallback: string) { return aepText(aepChild(chunk, 'Utf8')?.data ?? new Uint8Array()) || fallback; }
 function readFootage(item: AepChunk, id: number): AepFootage {
 	const pin = aepChild(item, 'Pin '), source = pin && aepChild(pin, 'sspc'), options = pin && aepChild(pin, 'opti');
 	if (!source || !options) throw new TypeError('AEP footage source records are missing.');
@@ -101,7 +101,7 @@ export function readNativeAep(input: Uint8Array, signal?: AbortSignal): NativeAe
 	const roots = chunks.filter(chunk => chunk.type === 'Fold'), root = roots[0];
 	if (roots.length !== 1 || !root?.children) throw new TypeError('AEP project item tree is missing, duplicated or unreadable.');
 	const compositions: AepComposition[] = [], footage: AepFootage[] = [], ids = new Set<number>(); let count = 0, layers = 0;
-	function folder(container: AepChunk): void {
+	function folder(container: AepChunk) {
 		for (const item of container.children ?? []) {
 			signal?.throwIfAborted(); if (item.type !== 'Item') continue;
 			if (++count > AEP_LIMITS.items) throw new RangeError('AEP project item budget exceeded.');

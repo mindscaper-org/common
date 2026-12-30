@@ -39,7 +39,7 @@ export function parseCubeLutV1(value: string): ParsedCubeLutV1 {
 	let domainMax: RgbTripletV1 = Object.freeze([1, 1, 1]);
 	const values: number[] = [];
 	const keywords = new Set<string>();
-	const declare = (keyword: string): void => {
+	const declare = (keyword: string) => {
 		if (values.length > 0) throw new TypeError('A cube LUT keyword must appear before table data.');
 		if (keywords.has(keyword)) throw new TypeError(`The cube LUT keyword ${keyword} appears more than once.`);
 		keywords.add(keyword);
@@ -93,7 +93,7 @@ export function parseCubeLutV1(value: string): ParsedCubeLutV1 {
 	return parsed;
 }
 
-function cubeLutLine(rawLine: string): string {
+function cubeLutLine(rawLine: string) {
 	let quoted = false;
 	for (let index = 0; index < rawLine.length; index += 1) {
 		const character = rawLine[index];
@@ -146,7 +146,7 @@ export function sampleCubeLut(lut: ParsedCubeLutV1, input: readonly number[]): n
 	return output;
 }
 
-function axisPosition(lut: ParsedCubeLutV1, channel: number, index: number): number {
+function axisPosition(lut: ParsedCubeLutV1, channel: number, index: number) {
 	return clampUnit((channel - lut.domainMin[index]!) / (lut.domainMax[index]! - lut.domainMin[index]!)) * (lut.size - 1);
 }
 
@@ -162,11 +162,11 @@ function lutValue(
 	green: number,
 	blue: number,
 	channel: number,
-): number {
+) {
 	return lut.values[((blue * lut.size + green) * lut.size + red) * 3 + channel]!;
 }
 
-function mix(left: number, right: number, amount: number): number {
+function mix(left: number, right: number, amount: number) {
 	return left + (right - left) * amount;
 }
 
@@ -177,14 +177,14 @@ function numericLine(line: string, directive: string | null, name: string): RgbT
 	return Object.freeze(parts.map((part, index) => cubeNumber(part, `${name}[${index}]`)) as [number, number, number]);
 }
 
-function token(line: string, directive: string): string {
+function token(line: string, directive: string) {
 	const parts = line.slice(directive.length).trim().split(/\s+/u);
 	if (parts.length !== 1) throw new TypeError(`${directive} requires exactly one value.`);
 	return parts[0]!;
 }
 
 /** Adobe Cube 1.0 §5.4 states decimal numbers within the ±1e37 range. */
-function cubeNumber(token: string, name: string): number {
+function cubeNumber(token: string, name: string) {
 	if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/u.test(token)) {
 		throw new TypeError(`${name} must use decimal CUBE number syntax.`);
 	}
@@ -195,7 +195,7 @@ function cubeNumber(token: string, name: string): number {
 	return value === 0 ? 0 : value;
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, name: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, name: string) {
 	const number = typeof value === 'string' && /^\d+$/u.test(value) ? Number(value) : value;
 	if (!Number.isSafeInteger(number) || Number(number) < minimum || Number(number) > maximum) {
 		throw new RangeError(`${name} is outside its integer bound.`);
@@ -203,6 +203,6 @@ function boundedInteger(value: unknown, minimum: number, maximum: number, name: 
 	return Number(number);
 }
 
-function clampUnit(value: number): number {
+function clampUnit(value: number) {
 	return clampNumber(value, 0, 1);
 }

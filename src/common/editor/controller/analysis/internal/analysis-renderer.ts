@@ -64,7 +64,7 @@ function isolateMixer(mixer: AnalysisRenderMixer): AnalysisRenderMixer {
 export function createAnalysisRenderer<Project extends AnalysisRenderProject, Buffers>(
 	dependencies: AnalysisRenderDependencies<Project, Buffers>,
 ) {
-	const assertSourcesAvailable = (inventory?: AnalysisSourceInventory): void => {
+	const assertSourcesAvailable = (inventory?: AnalysisSourceInventory) => {
 		if (dependencies.hasMissingTimelineSources(inventory)) throw createLocalizedError(Error, dependencies.copy, 'localSourcesMissing');
 	};
 	return async (

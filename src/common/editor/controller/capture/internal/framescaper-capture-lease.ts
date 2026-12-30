@@ -16,7 +16,7 @@ export function createIdempotentCaptureLease(
 	let disposalPromise: Promise<void> | null = null;
 	let disposed = false;
 
-	function dispose(): Promise<void> {
+	function dispose() {
 		if (disposalPromise !== null) return disposalPromise;
 		try {
 			disposalPromise = Promise.resolve(disposeOnce()).then(() => {

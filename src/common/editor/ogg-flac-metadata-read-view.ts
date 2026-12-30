@@ -61,4 +61,4 @@ export async function oggFlacMetadataReadView(file: Blob, header: Uint8Array, si
 	return new Blob(parts, { type: 'audio/flac' });
 }
 
-function ascii(bytes: Uint8Array): string { return String.fromCharCode(...bytes); }
+function ascii(bytes: Uint8Array) { return String.fromCharCode(...bytes); }

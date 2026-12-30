@@ -112,14 +112,14 @@ export function createDesktopVampAnalysisAction(options: Readonly<{
 			let sessionId: string | null = null;
 			let finished = false;
 			let cancellation: Promise<void> | null = null;
-			const scheduleCancellation = (reason: string): void => {
+			const scheduleCancellation = (reason: string) => {
 				if (sessionId === null || finished || cancellation !== null) return;
 				const activeSessionId = sessionId;
 				cancellation = Promise.resolve().then(async () => {
 					await bridge.cancelNativeVampAnalyzer({ sessionId: activeSessionId, reason });
 				}).catch(() => undefined);
 			};
-			const abortListener = (): void => { scheduleCancellation('renderer-aborted'); };
+			const abortListener = () => { scheduleCancellation('renderer-aborted'); };
 			try {
 				const started = record(await bridge.startNativeVampAnalyzer({
 					analyzerId: request.analyzerId, stableId: request.stableId,
@@ -369,7 +369,7 @@ function admitInput(value: unknown): Readonly<DesktopVampAnalysisInput> {
 	return input as Readonly<DesktopVampAnalysisInput>;
 }
 
-function assertProject(value: unknown, projectId: string, revision: number): void {
+function assertProject(value: unknown, projectId: string, revision: number) {
 	const project = value as Partial<VampActionProject> | null;
 	if (!isObjectValue(project)
 		|| project.id !== projectId || project.revision !== revision) {
@@ -377,7 +377,7 @@ function assertProject(value: unknown, projectId: string, revision: number): voi
 	}
 }
 
-function catalogKey(value: Readonly<{ analyzerId: string; stableId: string; binarySha256: string }>): string {
+function catalogKey(value: Readonly<{ analyzerId: string; stableId: string; binarySha256: string }>) {
 	return `${value.analyzerId}\0${value.stableId}\0${value.binarySha256}`;
 }
 
@@ -405,7 +405,7 @@ function array(value: unknown, label: string): unknown[] {
 	return value;
 }
 
-function appendNativeFeatures(target: unknown[], value: unknown, label: string): void {
+function appendNativeFeatures(target: unknown[], value: unknown, label: string) {
 	const features = array(value, label);
 	if (target.length > VAMP_ANALYSIS_MAXIMUM_FEATURES - features.length) {
 		throw new RangeError('Vamp analysis exceeds its renderer feature limit.');
@@ -413,7 +413,7 @@ function appendNativeFeatures(target: unknown[], value: unknown, label: string):
 	for (const feature of features) target.push(feature);
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`Invalid ${label}.`);
 	}
@@ -425,14 +425,14 @@ function finite(value: unknown, label: string): number {
 	return value;
 }
 
-function text(value: unknown, label: string): string {
+function text(value: unknown, label: string) {
 	if (typeof value !== 'string' || value.length > 4_096 || value.includes('\0')) {
 		throw new TypeError(`Invalid ${label}.`);
 	}
 	return value;
 }
 
-function runtimeId(value: unknown, label: string): string {
+function runtimeId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value)) {
 		throw new TypeError(`Invalid ${label}.`);
 	}

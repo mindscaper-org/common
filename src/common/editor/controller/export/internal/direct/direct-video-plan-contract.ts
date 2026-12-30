@@ -142,7 +142,7 @@ function canonicalVideoInputs(
 			&& filterAudio?.strategy === 'none';
 }
 
-function canonicalFileName(fileName: string, extension: string): boolean {
+function canonicalFileName(fileName: string, extension: string) {
 	return typeof fileName === 'string'
 		&& fileName.length > extension.length + 1
 		&& fileName.toLowerCase().endsWith(`.${extension}`)
@@ -151,18 +151,18 @@ function canonicalFileName(fileName: string, extension: string): boolean {
 		&& !fileName.includes('\\');
 }
 
-function positiveEvenInteger(value: unknown): boolean {
+function positiveEvenInteger(value: unknown) {
 	return isSafeIntegerInRange(value, 2) && Number(value) % 2 === 0;
 }
 
-function positiveSafeInteger(value: unknown): boolean {
+function positiveSafeInteger(value: unknown) {
 	return isSafeIntegerInRange(value, 1);
 }
 
-function nonNegativeSafeInteger(value: unknown): boolean {
+function nonNegativeSafeInteger(value: unknown) {
 	return isSafeIntegerInRange(value, 0);
 }
 
-function positiveNumber(value: unknown): boolean {
+function positiveNumber(value: unknown) {
 	return isFiniteNumber(value) && value > 0;
 }

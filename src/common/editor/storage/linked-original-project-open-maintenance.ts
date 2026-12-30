@@ -160,7 +160,7 @@ function projectSourceReferences(
 	return references;
 }
 
-function referenceKey(reference: LinkedOriginalProjectSourceReference): string {
+function referenceKey(reference: LinkedOriginalProjectSourceReference) {
 	return JSON.stringify([reference.kind, reference.sourceId]);
 }
 

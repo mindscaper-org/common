@@ -80,7 +80,7 @@ function foldToStereo(channels: readonly Float32Array[]): [Float32Array, Float32
 	return [left, right];
 }
 
-function mixInto(output: Float32Array, input: Float32Array, gain: number): void {
+function mixInto(output: Float32Array, input: Float32Array, gain: number) {
 	for (let frame = 0; frame < output.length; frame += 1) {
 		output[frame] += input[frame] * gain;
 	}

@@ -74,17 +74,17 @@ export function createBrowserTimecodeSyncIo(resources?: TimecodeBrowserResources
 			let closed = false;
 			let anchor: (TimecodeTransportPosition & { time: number }) | null = null;
 			const decoder = new MtcDecoder();
-			const message = (event: MIDIMessageEvent): void => {
+			const message = (event: MIDIMessageEvent) => {
 				if (!closed && event.data) for (const reading of decoder.push(event.data, event.timeStamp)) receive(reading, event.timeStamp);
 			};
-			const midiPortDisconnected = (): boolean => input?.state === 'disconnected' || output?.state === 'disconnected';
-			const disconnect = (): void => {
+			const midiPortDisconnected = () => input?.state === 'disconnected' || output?.state === 'disconnected';
+			const disconnect = () => {
 				if (!closed && midiPortDisconnected()) fail(new Error('The timecode MIDI port disconnected.'));
 			};
-			const inputLost = (): void => { if (!closed) fail(new Error('The LTC audio input disconnected.')); };
-			const contextLost = (): void => { if (!closed && context?.state !== 'running') fail(new Error('The LTC audio clock stopped.')); };
-			const assertCurrent = (): void => { if (closed || signal?.aborted) throw new DOMException('Timecode connection canceled.', 'AbortError'); };
-			const abort = (): void => { void close().catch(() => {}); };
+			const inputLost = () => { if (!closed) fail(new Error('The LTC audio input disconnected.')); };
+			const contextLost = () => { if (!closed && context?.state !== 'running') fail(new Error('The LTC audio clock stopped.')); };
+			const assertCurrent = () => { if (closed || signal?.aborted) throw new DOMException('Timecode connection canceled.', 'AbortError'); };
+			const abort = () => { void close().catch(() => {}); };
 			async function acquirePort(port: MIDIPort): Promise<void> {
 				const releasing = releasingPorts.get(port);
 				if (releasing) await releasing.catch(() => {});

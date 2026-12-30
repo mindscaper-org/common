@@ -34,12 +34,12 @@ export class SourceWriteLifecycleCoordinator {
 		let commitOperation: Promise<unknown> | null = null;
 		let abortOperation: Promise<void> | null = null;
 		let abortStarted = false;
-		const release = (): void => {
+		const release = () => {
 			if (released) return;
 			released = true;
 			this.#active.delete(key);
 		};
-		const abortWriter = (): Promise<void> => {
+		const abortWriter = () => {
 			if (abortOperation) return abortOperation;
 			const owned = writer;
 			if (!owned || released) return Promise.resolve();
@@ -56,12 +56,12 @@ export class SourceWriteLifecycleCoordinator {
 				throw error;
 			});
 		};
-		const abortForMaintenance = async (): Promise<void> => {
+		const abortForMaintenance = async () => {
 			maintenanceReason ??= createAbortError('PCM source storage maintenance cancelled the writer.');
 			writer ??= await beginSettled;
 			await abortWriter();
 		};
-		const assertWritable = (): void => {
+		const assertWritable = () => {
 			if (maintenanceReason) throw maintenanceReason;
 			if (abortStarted) throw new Error('The source writer is closed.');
 		};
@@ -146,7 +146,7 @@ export class SourceWriteLifecycleCoordinator {
 	}
 }
 
-async function settleSourceOperations(active: readonly ActiveSourceOperation[]): Promise<void> {
+async function settleSourceOperations(active: readonly ActiveSourceOperation[]) {
 	const results = await Promise.allSettled(active.map(({ settleForMaintenance }) => settleForMaintenance()));
 	const errors = results
 		.filter((result): result is PromiseRejectedResult => result.status === 'rejected')

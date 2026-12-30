@@ -137,7 +137,7 @@ function sourceItemCount(
 	project: RuntimeClipProject & DataRecord,
 	source: RiffMarkerExportSource,
 	options: RiffAnnotationExportOptions,
-): number {
+) {
 	return source === 'timeline-annotations'
 		? recordArray(project.timelineAnnotations).length
 		: selectedLabels(project, options).length;
@@ -444,14 +444,14 @@ function selectedLabels(project: DataRecord, options: RiffAnnotationExportOption
 	return recordArray(track?.labels);
 }
 
-function allocateCueId(annotationId: string, used: Set<number>): number {
+function allocateCueId(annotationId: string, used: Set<number>) {
 	let id = fnv1a32(annotationId) || 1;
 	while (used.has(id)) id = id === UINT32_MAX ? 1 : id + 1;
 	used.add(id);
 	return id;
 }
 
-function fnv1a32(value: string): number {
+function fnv1a32(value: string) {
 	let hash = 0x811c9dc5;
 	for (let index = 0; index < value.length; index += 1) {
 		hash ^= value.charCodeAt(index);
@@ -460,17 +460,17 @@ function fnv1a32(value: string): number {
 	return hash >>> 0;
 }
 
-function riffNote(annotation: RuntimeTimelineAnnotationProjection): string {
+function riffNote(annotation: RuntimeTimelineAnnotationProjection) {
 	const cue = recordOrNull(annotation.opaqueExtensions.riffCue);
 	return typeof cue?.note === 'string' ? cue.note : '';
 }
 
-function labelNote(label: DataRecord): string {
+function labelNote(label: DataRecord) {
 	const extensions = recordOrNull(label.opaqueExtensions);
 	return typeof extensions?.note === 'string' ? extensions.note : '';
 }
 
-function canonicalAnnotationName(value: string): string {
+function canonicalAnnotationName(value: string) {
 	return value.replace(INVALID_ANNOTATION_NAME_TEXT, ' ').trim()
 		.slice(0, AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumNameCodeUnits)
 		.replace(/[\ud800-\udbff]$/u, '')
@@ -493,7 +493,7 @@ function addItem(
 	annotationId: string | null,
 	message: string,
 	data: Readonly<Record<string, unknown>>,
-): void {
+) {
 	addTimelineAnnotationInterchangeItem(report, { code, disposition, annotationId, message, data });
 }
 
@@ -526,34 +526,34 @@ function exportRange(value: RiffAnnotationExportOptions['range']): Readonly<{ st
 	return Object.freeze({ startFrame, endFrame });
 }
 
-function recordArray(value: unknown): DataRecord[] {
+function recordArray(value: unknown) {
 	return Array.isArray(value)
 		? value.filter((candidate): candidate is DataRecord => Boolean(candidate) && typeof candidate === 'object' && !Array.isArray(candidate))
 		: [];
 }
 
-function recordOrNull(value: unknown): DataRecord | null {
+function recordOrNull(value: unknown) {
 	return value && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : null;
 }
 
-function canonicalId(value: unknown, name: string): string {
+function canonicalId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value || value !== value.trim()) throw new TypeError(`${name} must be a canonical ID.`);
 	return value;
 }
 
-function text(value: unknown, name: string): string {
+function text(value: unknown, name: string) {
 	if (typeof value !== 'string') throw new TypeError(`${name} must be a string.`);
 	return value;
 }
 
-function uint32(value: unknown, name: string): number {
+function uint32(value: unknown, name: string) {
 	if (!Number.isInteger(value) || Number(value) < 0 || Number(value) > UINT32_MAX) {
 		throw new RangeError(`${name} must be an unsigned 32-bit integer.`);
 	}
 	return Number(value);
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	if (!Number.isSafeInteger(left) || !Number.isSafeInteger(right) || right > Number.MAX_SAFE_INTEGER - left) {
 		throw new RangeError(`${name} exceeds the safe integer range.`);
 	}

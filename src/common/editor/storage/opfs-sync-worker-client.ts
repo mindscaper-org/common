@@ -247,9 +247,9 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		let closing: Promise<void> | undefined;
 		let handoff: Promise<void> | undefined;
 		let discarding: Promise<void> | undefined;
-		const releaseOwner = (): Promise<void> => handoff ??= this.#finishWriter({ type: 'release-writer', path, writerId })
+		const releaseOwner = () => handoff ??= this.#finishWriter({ type: 'release-writer', path, writerId })
 			.then(() => undefined, (error: unknown) => { handoff = undefined; throw error; });
-		const abort = (): Promise<void> => {
+		const abort = () => {
 			if (aborting) return aborting;
 			if (state === 'closed') return releaseOwner();
 			const retry = state === 'aborted';
@@ -283,7 +283,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 		};
 		return Object.freeze({
 			get abortRemovesPath(): true | undefined { return state === 'closed' ? undefined : true; },
-			write: async (bytes: Uint8Array, writeSignal?: AbortSignal): Promise<void> => {
+			write: async (bytes: Uint8Array, writeSignal?: AbortSignal) => {
 				if (state !== 'open' || closing) throw closedWriterError();
 				throwIfAborted(writeSignal);
 				const payload = copiedBuffer(bytes);
@@ -291,7 +291,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 			},
 			close,
 			abort,
-			discard: (): Promise<void> => discarding ??= Promise.resolve().then(async () => {
+			discard: () => discarding ??= Promise.resolve().then(async () => {
 				if (state !== 'closed') return abort();
 				await releaseOwner();
 				await this.#finishWriter({ type: 'remove', path, exact: true, generation: writerId });
@@ -505,7 +505,7 @@ function copiedBuffer(bytes: Uint8Array): ArrayBuffer {
 	return copyUint8ArrayToArrayBuffer(bytes);
 }
 
-function closedWriterError(): Error {
+function closedWriterError() {
 	return new Error('The OPFS synchronous writer is closed.');
 }
 
@@ -516,7 +516,7 @@ function abortError(signal?: AbortSignal): Error {
 	return error;
 }
 
-function writerReclamationFailure(reason: unknown, failure: unknown): AggregateError {
+function writerReclamationFailure(reason: unknown, failure: unknown) {
 	return new AggregateError([reason, failure], 'Interrupted OPFS writer reclamation failed.', { cause: reason });
 }
 
@@ -525,7 +525,7 @@ function openedWriterId(value: unknown): string | null {
 	return isNonEmptyString(id) ? id : null;
 }
 
-function postBestEffort(worker: OpfsWorkerLike, message: Record<string, unknown>): void {
+function postBestEffort(worker: OpfsWorkerLike, message: Record<string, unknown>) {
 	try { worker.postMessage(message); }
 	catch { /* The owning worker may have retired. */ }
 }

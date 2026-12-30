@@ -100,7 +100,7 @@ async function validateExportBody(
 	asset: PlannedScapeExportAsset,
 	bodyValue: Blob,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	throwIfScapeAborted(signal);
 	const { references, sampleRate } = plannedAuthority(asset);
 	if (!(bodyValue instanceof Blob) || bodyValue.size !== asset.size
@@ -486,7 +486,7 @@ function reboundAsset(
 function sameReferenceApartFromRebind(
 	left: Readonly<AssistanceTranscriptAssetReferenceV1>,
 	right: Readonly<AssistanceTranscriptAssetReferenceV1>,
-): boolean {
+) {
 	return left.id === right.id && left.kind === right.kind
 		&& left.sourceSha256 === right.sourceSha256
 		&& left.sourceStartFrame === right.sourceStartFrame
@@ -498,7 +498,7 @@ function sameReferenceApartFromRebind(
 
 // Body grouping reorders equal-body references, so identity is compared by ID.
 function sameAssetCollection(left: readonly Readonly<AssistanceTranscriptAssetReferenceV1>[],
-	right: readonly Readonly<AssistanceTranscriptAssetReferenceV1>[]): boolean {
+	right: readonly Readonly<AssistanceTranscriptAssetReferenceV1>[]) {
 	const byId = new Map(left.map((asset) => [asset.id, JSON.stringify(asset)]));
 	return left.length === right.length && right.every((asset) => byId.get(asset.id) === JSON.stringify(asset));
 }
@@ -506,7 +506,7 @@ function sameAssetCollection(left: readonly Readonly<AssistanceTranscriptAssetRe
 function assertStoredMetadata(
 	value: unknown,
 	reference: Readonly<AssistanceTranscriptBodyReferenceV1>,
-): void {
+) {
 	const metadata = dataRecord(value, `stored transcript ${reference.storageKey} metadata`);
 	if (metadata.sourceId !== reference.storageKey
 		|| metadata.size !== reference.byteLength
@@ -547,7 +547,7 @@ function importValidation(value: unknown): AssistanceTranscriptScapeValidationV1
 }
 
 function sameBodyReference(left: Readonly<AssistanceTranscriptBodyReferenceV1>,
-	right: Readonly<AssistanceTranscriptBodyReferenceV1>): boolean {
+	right: Readonly<AssistanceTranscriptBodyReferenceV1>) {
 	return left.storageKey === right.storageKey && left.mimeType === right.mimeType
 		&& left.byteLength === right.byteLength && left.sha256 === right.sha256;
 }

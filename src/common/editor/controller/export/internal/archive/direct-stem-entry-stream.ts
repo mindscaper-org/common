@@ -24,7 +24,7 @@ export async function streamDirectStemEntries<Entry, Encoded extends Output>(por
 	}
 }
 
-async function consumeOwnedStemOutput(encoded: Output, consume: () => Promise<void>): Promise<void> {
+async function consumeOwnedStemOutput(encoded: Output, consume: () => Promise<void>) {
 	let primary: unknown; let failed = false;
 	try { await consume(); } catch (error) { primary = error; failed = true; }
 	try { await encoded.cleanup?.(); } catch (cleanup) {
@@ -33,4 +33,4 @@ async function consumeOwnedStemOutput(encoded: Output, consume: () => Promise<vo
 	}
 	if (failed) throw primary;
 }
-function normalizeError(error: unknown): Error { return error instanceof Error ? error : new Error(String(error)); }
+function normalizeError(error: unknown) { return error instanceof Error ? error : new Error(String(error)); }

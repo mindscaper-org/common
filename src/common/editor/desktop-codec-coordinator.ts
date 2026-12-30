@@ -370,7 +370,7 @@ function validateDigests(value: unknown, label: string): readonly string[] {
 	return Object.freeze(value.map((entry) => digest(entry, label)));
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`Desktop codec ${label} digest is invalid.`);
 	return value;
 }
@@ -379,18 +379,18 @@ function validateToken(value: unknown, label: string): asserts value is string {
 	if (typeof value !== 'string' || !TOKEN.test(value)) throw new TypeError(`Desktop codec ${label} is invalid.`);
 }
 
-function nullableInteger(value: unknown, minimum: number, maximum: number, label: string): number | null {
+function nullableInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	return value === null ? null : integer(value, minimum, maximum, label);
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
 		throw new RangeError(`Desktop codec ${label} is invalid.`);
 	}
 	return value as number;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason instanceof Error) throw signal.reason;
 	throw new DOMException('The desktop codec operation was cancelled.', 'AbortError');

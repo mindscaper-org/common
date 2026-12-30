@@ -22,7 +22,7 @@ export function applyLinearColorGradeChannels(linear: readonly number[], grade: 
 		luminance + (green - luminance) * grade.saturation,
 		luminance + (blue - luminance) * grade.saturation];
 }
-function gradeChannel(channel: number, index: number, exposure: number, grade: LinearColorGrade): number {
+function gradeChannel(channel: number, index: number, exposure: number, grade: LinearColorGrade) {
 	const contrasted = (channel * exposure - grade.pivot) * grade.contrast + grade.pivot;
 	const lifted = Math.max(0, contrasted + grade.lift[index]!);
 	return Math.pow(lifted * grade.gain[index]!, 1 / grade.gamma[index]!);

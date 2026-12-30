@@ -161,7 +161,7 @@ function assertIntentEnvelope(
 	intent: VideoRetimeExportIntentV6,
 	context: UnifiedRetimePlanContext,
 	clip: UnifiedRetimeClipAuthority,
-): void {
+) {
 	if (intent.sampleStart !== context.sampleStart || intent.sampleDuration !== context.sampleDuration
 		|| intent.sampleRate !== context.sampleRate || intent.sequenceBinding.id !== context.sequenceId
 		|| !sameRate(intent.sequenceBinding.rate, context.sequenceRate)
@@ -289,7 +289,7 @@ function assertExactRow(
 	expected: VideoRetimeExportIntersectionV6,
 	clip: UnifiedRetimeClipAuthority,
 	index: number,
-): void {
+) {
 	if (canonicalizeNativeMediaSummaryValue(actual) !== canonicalizeNativeMediaSummaryValue(expected)) {
 		throw new RangeError(`Unified retime intersection ${index} is not its exact ordinal authority for ${clip.clipId}.`);
 	}
@@ -308,7 +308,7 @@ function drawableFrame(
 	outerCell: number,
 	mode: VideoRetimeCurveSegment['mode'],
 	clip: UnifiedRetimeClipAuthority,
-): number {
+) {
 	const position = evaluateVideoRetimeCurve(curve, outerCell);
 	const reverse = mode === 'constant-reverse' || mode === 'ramp-reverse';
 	const owned = reverse ? ceiling(position) - 1n : floor(position);
@@ -358,15 +358,15 @@ function ceiling(value: ExactVideoRetimeRational): bigint {
 function sameRate(
 	left: Readonly<{ readonly num: number; readonly den: number }>,
 	right: Readonly<{ readonly num: number; readonly den: number }>,
-): boolean { return left.num === right.num && left.den === right.den; }
+) { return left.num === right.num && left.den === right.den; }
 
-function safeAdd(left: number, right: number): number {
+function safeAdd(left: number, right: number) {
 	const result = BigInt(left) + BigInt(right);
 	if (result > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError('Unified retime range overflows.');
 	return Number(result);
 }
 
-function required(value: number | null): number {
+function required(value: number | null) {
 	if (value === null) throw new RangeError('Unified retime cadence escaped its clip authority.');
 	return value;
 }

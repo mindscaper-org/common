@@ -130,10 +130,10 @@ function capturePlacement(value: unknown, width: number, height: number): Readon
 		marginPixels: integer(field(input, 'marginPixels', 'graphic watermark placement'), 0, Math.floor((Math.min(width, height) - 1) / 2), 'Graphic watermark margin') });
 }
 
-function position(anchor: string, side: number, graphic: number, margin: number): number {
+function position(anchor: string, side: number, graphic: number, margin: number) {
 	return anchor === 'top' || anchor === 'left' ? margin : anchor === 'bottom' || anchor === 'right' ? side - margin - graphic : Math.floor((side - graphic) / 2);
 }
-function integer(value: unknown, minimum: number, maximum: number, name: string): number {
+function integer(value: unknown, minimum: number, maximum: number, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) throw new RangeError(`${name} is outside its integer domain.`);
 	return value;
 }

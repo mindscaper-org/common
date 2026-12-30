@@ -46,7 +46,7 @@ function reconcileCollection(targets: DataRecord[], sources: DataRecord[], scope
 	}
 }
 
-function placementChanged(source: DataRecord, target: DataRecord): boolean {
+function placementChanged(source: DataRecord, target: DataRecord) {
 	return source.sequenceStartFrame !== target.sequenceStartFrame
 		|| source.sequenceFrameCount !== target.sequenceFrameCount
 		|| source.sourceInFrame !== target.sourceInFrame
@@ -83,7 +83,7 @@ function projectedClip(clip: DataRecord): DataRecord {
 	};
 }
 
-function hasCarrier(value: DataRecord): boolean {
+function hasCarrier(value: DataRecord) {
 	return Object.getOwnPropertyDescriptor(value, 'videoKeyframes') !== undefined;
 }
 

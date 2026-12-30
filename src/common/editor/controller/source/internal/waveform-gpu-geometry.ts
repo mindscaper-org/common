@@ -53,7 +53,7 @@ export function prepareWaveformGpuGeometry(plan: WaveformGpuPlan, options: Wavef
 	return data;
 }
 
-function finiteSample(value: unknown): number {
+function finiteSample(value: unknown) {
 	const number = Number(value);
 	return finiteNumberOr(number, 0);
 }

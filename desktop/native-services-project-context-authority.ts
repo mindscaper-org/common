@@ -95,13 +95,13 @@ export class FramescaperNativeProjectContextAuthority {
 
 function openFxBodies(
 	bodies: readonly Readonly<FramescaperNativeProjectMediaBody>[],
-): readonly Readonly<NativeProjectMediaBody>[] {
+) {
 	return Object.freeze(bodies.filter((body): body is Readonly<NativeProjectMediaBody> => (
 		body.kind === 'video-original' || body.kind === 'video-proxy' || body.kind === 'video-timing'
 	)));
 }
 
-function assertProjectIdentity(value: unknown, label: string): void {
+function assertProjectIdentity(value: unknown, label: string) {
 	const identity = readProjectSchemaIdentity(value);
 	if (identity.schemaFamily !== 'framescaper' || identity.schemaVersion !== 1) {
 		throw new TypeError(`The native ${label} requires the exact Framescaper v1 identity.`);

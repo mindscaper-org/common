@@ -143,7 +143,7 @@ function inspectRawAdts(bytes: Uint8Array, maximumPcmBytes: number): DecodePlan 
 		leadingFrames: 0, decodedFrames: frameCount, frameCount };
 }
 
-function adtsHeaderLength(flags: number): number {
+function adtsHeaderLength(flags: number) {
 	return ADTS_HEADER_BYTES + ((flags & 1) === 0 ? 2 : 0);
 }
 

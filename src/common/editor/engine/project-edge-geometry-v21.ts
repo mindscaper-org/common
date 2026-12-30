@@ -34,7 +34,7 @@ export function prepareProjectEdgeGeometryV21(
 	for (const output of graph.outputs) {
 		if (!outputs.has(output.id)) outputs.set(output.id, Object.freeze({ channelCount: output.channelCount }));
 	}
-	const mixerWidth = (id: string): number => {
+	const mixerWidth = (id: string) => {
 		if (!mixerWidths.has(id)) throw new TypeError(`Unknown V21 mixer node: ${id}.`);
 		return mixerWidths.get(id)!;
 	};

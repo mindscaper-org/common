@@ -57,7 +57,7 @@ export interface AudacityShortcutCommandOptions {
 }
 
 const manifest = AUDACITY_ACTION_MANIFEST as Readonly<Record<string, AudacityShortcutActionDefinition>>;
-const definitionFor = (id: string): AudacityShortcutActionDefinition | null => (
+const definitionFor = (id: string) => (
 	audacityActionDefinition(id) as AudacityShortcutActionDefinition | null
 );
 const localizedLabel = localizedAudacityParityLabel as (label: string, localization: unknown) => string;

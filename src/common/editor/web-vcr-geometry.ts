@@ -426,11 +426,11 @@ function manualSelection(reason: WebVcrManualFallbackReason): WebVcrTargetSelect
 	return Object.freeze({ kind: 'manual', reason });
 }
 
-function nearlyEqualArea(left: number, right: number): boolean {
+function nearlyEqualArea(left: number, right: number) {
 	return Math.abs(left - right) <= Math.max(1, left, right) * 1e-9;
 }
 
-function aspectRatio(aspect: Exclude<WebVcrAspect, 'free'>): number {
+function aspectRatio(aspect: Exclude<WebVcrAspect, 'free'>) {
 	switch (aspect) {
 		case '16:9': return 16 / 9;
 		case '9:16': return 9 / 16;
@@ -438,26 +438,26 @@ function aspectRatio(aspect: Exclude<WebVcrAspect, 'free'>): number {
 	}
 }
 
-function clampEvenStart(value: number, maximum: number): number {
+function clampEvenStart(value: number, maximum: number) {
 	return clampUpperFirst(Math.floor((value + 1e-9) / 2) * 2, 0, maximum - 2);
 }
 
-function clampEvenEnd(value: number, maximum: number): number {
+function clampEvenEnd(value: number, maximum: number) {
 	return clampUpperFirst(Math.ceil((value - 1e-9) / 2) * 2, 2, maximum);
 }
 
-function clamp(value: number, minimum: number, maximum: number): number {
+function clamp(value: number, minimum: number, maximum: number) {
 	return clampNumber(value, minimum, maximum);
 }
 
-function finiteNumber(value: unknown, name: string): number {
+function finiteNumber(value: unknown, name: string) {
 	if (!isFiniteNumber(value)) {
 		throw new RangeError(`${name} must be a finite number.`);
 	}
 	return canonicalNumber(value);
 }
 
-function positiveFiniteNumber(value: unknown, name: string): number {
+function positiveFiniteNumber(value: unknown, name: string) {
 	const number = finiteNumber(value, name);
 	if (number <= 0) throw new RangeError(`${name} must be positive.`);
 	return number;
@@ -472,7 +472,7 @@ function enumValue<const Values extends readonly string[]>(
 	return value;
 }
 
-function canonicalNumber(value: number): number {
+function canonicalNumber(value: number) {
 	if (Object.is(value, -0) || Math.abs(value) < 1e-12) return 0;
 	const nearestInteger = Math.round(value);
 	if (Math.abs(value - nearestInteger) <= Math.max(1, Math.abs(value)) * 1e-12) {
@@ -481,6 +481,6 @@ function canonicalNumber(value: number): number {
 	return value;
 }
 
-function canonicalUnitArithmetic(value: number): number {
+function canonicalUnitArithmetic(value: number) {
 	return canonicalNumber(Number(value.toFixed(15)));
 }

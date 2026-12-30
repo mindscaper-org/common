@@ -394,7 +394,7 @@ function InstalledNotices({ copy, notices }: Readonly<{
 function maintenanceOperationLabel(
 	copy: Copy,
 	operation: NonNullable<LocalModelManagerSnapshot['maintenanceOperation']>,
-): string {
+) {
 	const labels = {
 		reconcile: text(copy, 'localModelsReconciling', 'Reconciling pre-seeded files…'),
 		'garbage-collect': text(copy, 'localModelsGarbageCollecting', 'Collecting unused files…'),
@@ -404,7 +404,7 @@ function maintenanceOperationLabel(
 	return labels[operation];
 }
 
-function availabilityLabel(copy: Copy, availability: LocalModelAvailability): string {
+function availabilityLabel(copy: Copy, availability: LocalModelAvailability) {
 	const labels: Record<LocalModelAvailability, string> = {
 		installed: text(copy, 'localModelsInstalled', 'Installed'),
 		installable: text(copy, 'localModelsInstallable', 'Installable'),
@@ -415,11 +415,11 @@ function availabilityLabel(copy: Copy, availability: LocalModelAvailability): st
 	return labels[availability];
 }
 
-function formatBytes(value: number | null, locale: string, unavailable: string): string {
+function formatBytes(value: number | null, locale: string, unavailable: string) {
 	return formatLocalModelBytes(value, locale) ?? unavailable;
 }
 
-function modelPurpose(copy: Copy, value: string): string {
+function modelPurpose(copy: Copy, value: string) {
 	if (value === 'text-to-speech' && copy['ui.textToSpeech.modelPurpose']) {
 		return copy['ui.textToSpeech.modelPurpose'];
 	}
@@ -427,11 +427,11 @@ function modelPurpose(copy: Copy, value: string): string {
 	return value.replaceAll('-', ' ').replace(/^./u, (first) => first.toLocaleUpperCase());
 }
 
-function text(copy: Copy, key: string, fallback: string): string {
+function text(copy: Copy, key: string, fallback: string) {
 	return copy[key] || fallback;
 }
 
-function template(value: string, variables: Readonly<Record<string, string>>): string {
+function template(value: string, variables: Readonly<Record<string, string>>) {
 	return Object.entries(variables).reduce(
 		(result, [key, replacement]) => result.replaceAll(`{${key}}`, replacement),
 		value,

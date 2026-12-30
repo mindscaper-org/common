@@ -301,6 +301,6 @@ function readVariableInteger(
 	return { value, length };
 }
 
-function unknownSizeValue(length: number): bigint {
+function unknownSizeValue(length: number) {
 	return (1n << BigInt(length * 7)) - 1n;
 }

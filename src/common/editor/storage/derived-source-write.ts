@@ -224,6 +224,6 @@ async function sourceDependencies(
 	return dependencies;
 }
 
-function existingSourceError(sourceId: string): Error {
+function existingSourceError(sourceId: string) {
 	return new Error(`Immutable source ${sourceId} already exists.`);
 }

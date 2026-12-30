@@ -117,7 +117,7 @@ async function downsample(source: Uint8Array<ArrayBuffer>, before: Size, size: S
 	}
 	return target;
 }
-function median(pixels: Uint8Array<ArrayBuffer>): number {
+function median(pixels: Uint8Array<ArrayBuffer>) {
 	const histogram = new Uint32Array(256); for (const value of pixels) histogram[value] = histogram[value] + 1;
 	let sum = 0, result = 255;
 	for (let index = 0; index < 256; index++) { sum += histogram[index]; if (sum >= pixels.length / 2) { result = index; break; } }
@@ -138,7 +138,7 @@ async function score(a: Uint8Array<ArrayBuffer>, b: Uint8Array<ArrayBuffer>, siz
 	if (support < Math.max(32, full * .05)) return undefined;
 	return { x: dx, y: dy, error: mismatch / support, support };
 }
-function compare(a: Score, b: Score): number { return a.error - b.error || Math.abs(a.x) + Math.abs(a.y) - Math.abs(b.x) - Math.abs(b.y) || a.y - b.y || a.x - b.x; }
+function compare(a: Score, b: Score) { return a.error - b.error || Math.abs(a.x) + Math.abs(a.y) - Math.abs(b.x) - Math.abs(b.y) || a.y - b.y || a.x - b.x; }
 
 function captureGuide(value: unknown) {
 	const input = record(value, 'HDR alignment guide', ['width', 'height', 'pixels']);
@@ -153,5 +153,5 @@ function captureGuide(value: unknown) {
 	const captured = new NativeBytes(backing, Reflect.apply(OFFSET, pixels, []) as number, width * height);
 	return { width, height, backing, size, pixels: captured, check() { if (Reflect.apply(SIZE, backing, []) !== size) throw new TypeError('HDR guide backing detached.'); } };
 }
-function decoded(value: number): number { return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4; }
+function decoded(value: number) { return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4; }
 function task(): Promise<void> { return new Promise(resolve => { setTimeout(resolve, 0); }); }

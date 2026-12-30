@@ -153,7 +153,7 @@ export function clipPitchInUnit(cents: unknown, unit: ClipPitchUnit): string {
  * meets cents nowhere in the dialog. Cents remain the clip service's own
  * wording, because that guard reads the stored value rather than the typed one.
  */
-function clipPitchRangeMessage(copy: InspectorCopy, unit: ClipPitchUnit): string {
+function clipPitchRangeMessage(copy: InspectorCopy, unit: ClipPitchUnit) {
 	return unit === 'percent' ? copy.clipPitchRange : copy.clipPitchRangeSemitones;
 }
 

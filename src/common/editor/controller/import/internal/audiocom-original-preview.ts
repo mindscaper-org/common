@@ -97,7 +97,7 @@ async function boundedOriginal(response: Response, signal: AbortSignal): Promise
 	}
 	if (!response.body) throw new Error('The audio.com original is empty.');
 	const reader = response.body.getReader();
-	const abort = (): void => { void reader.cancel(signal.reason).catch(() => undefined); };
+	const abort = () => { void reader.cancel(signal.reason).catch(() => undefined); };
 	signal.addEventListener('abort', abort, { once: true });
 	const parts: BlobPart[] = [];
 	let size = 0;

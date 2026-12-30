@@ -90,7 +90,7 @@ export function createAssistanceJobHost(options: AssistanceJobHostOptions) {
 			: optionsValue ?? Object.freeze({});
 		const controller = new AbortController();
 		const externalSignal = options.signal;
-		const forwardAbort = (): void => controller.abort(externalSignal?.reason);
+		const forwardAbort = () => controller.abort(externalSignal?.reason);
 		if (externalSignal?.aborted) forwardAbort();
 		else externalSignal?.addEventListener('abort', forwardAbort, { once: true });
 		const job = Object.freeze({ controller });
@@ -152,7 +152,7 @@ export function createAssistanceJobHost(options: AssistanceJobHostOptions) {
 	});
 }
 
-function maximumSpeechJobRss(grant: AssistanceJobRequest['grant']): number {
+function maximumSpeechJobRss(grant: AssistanceJobRequest['grant']) {
 	if (grant.operation === 'recognize') return HELPER_SPEECH_RECOGNITION_MAXIMUM_RSS_BYTES;
 	// ORT retains every profiling event until the native streaming sessions close.
 	if (grant.operation === 'enhance-speech' && (grant.modelId === 'voxlock' || grant.modelId === 'dpdfnet2-48khz')
@@ -173,7 +173,7 @@ function translateError(jobId: string, error: unknown, aborted = false): Assista
 	return new AssistanceJobError(jobId, thrownValueMessage(error), 'helper-error');
 }
 
-function isAbortError(error: unknown): boolean {
+function isAbortError(error: unknown) {
 	return error instanceof Error && error.name === 'AbortError';
 }
 

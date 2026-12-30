@@ -320,7 +320,7 @@ export function createCryptographicJobToken(): string {
 	return [...bytes].map((value) => value.toString(16).padStart(2, '0')).join('');
 }
 
-function boundedMaximum(value: unknown, hardMaximum: number, name: string): number {
+function boundedMaximum(value: unknown, hardMaximum: number, name: string) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > hardMaximum) {
 		throw new RangeError(
 			`Video keyframe video encoder ${name} must be positive and cannot exceed ${hardMaximum}.`,

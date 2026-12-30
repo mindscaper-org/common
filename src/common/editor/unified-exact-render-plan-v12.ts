@@ -77,7 +77,7 @@ const OFX_ATTACHMENT_KINDS: Readonly<Record<
 	general: new Set<UnifiedExactRenderIdentityKind>(['source', 'generator-source', 'clip', 'visual-model']),
 });
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} must be a canonical stable ID.`);
 	return value;
 }

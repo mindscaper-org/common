@@ -43,7 +43,7 @@ export function createFramescaperCaptureActiveTimeClock(
 	let pauseSpans: readonly Readonly<CapturePauseSpan>[] = Object.freeze([]);
 	let completedPausedTimeMs = 0;
 
-	function observe(value: number, action: string): number {
+	function observe(value: number, action: string) {
 		const observedAtMs = finiteNonNegativeTime(value, `Capture clock ${action} time`);
 		if (observedAtMs < lastObservedAtMs) {
 			throw new RangeError('Capture clock time cannot move backwards.');
@@ -52,7 +52,7 @@ export function createFramescaperCaptureActiveTimeClock(
 		return observedAtMs;
 	}
 
-	function assertRunning(): void {
+	function assertRunning() {
 		if (stoppedAtMs !== null) throw new Error('Capture clock is already stopped.');
 	}
 
@@ -78,7 +78,7 @@ export function createFramescaperCaptureActiveTimeClock(
 		});
 	}
 
-	function activeTimeUsAt(receivedAtMs: number): number {
+	function activeTimeUsAt(receivedAtMs: number) {
 		const received = finiteNonNegativeTime(receivedAtMs, 'Capture receipt time');
 		const at = clamp(stoppedAtMs ?? received, normalizedStart, received);
 		const completedMs = at >= (pauseSpans.at(-1)?.endedAtMs ?? normalizedStart)
@@ -88,7 +88,7 @@ export function createFramescaperCaptureActiveTimeClock(
 		return millisecondsToSafeMicroseconds(at - normalizedStart - pausedMs);
 	}
 
-	function snapshot(observedAtMs: number): Readonly<CaptureActiveTimeSnapshot> {
+	function snapshot(observedAtMs: number) {
 		return createSnapshot(observe(observedAtMs, 'observation'));
 	}
 
@@ -118,7 +118,7 @@ export function createFramescaperCaptureActiveTimeClock(
 		return createSnapshot(normalizedStop);
 	}
 
-	function closePause(startedAtMs: number, endedAtMs: number): void {
+	function closePause(startedAtMs: number, endedAtMs: number) {
 		const durationMs = endedAtMs - startedAtMs;
 		pauseSpans = Object.freeze([...pauseSpans, Object.freeze({ startedAtMs, endedAtMs, durationMs })]);
 		completedPausedTimeMs += durationMs;
@@ -128,14 +128,14 @@ export function createFramescaperCaptureActiveTimeClock(
 	return Object.freeze({ snapshot, activeTimeUsAt, pause, resume, stop });
 }
 
-function finiteNonNegativeTime(value: number, name: string): number {
+function finiteNonNegativeTime(value: number, name: string) {
 	if (!Number.isFinite(value) || value < 0) {
 		throw new RangeError(`${name} must be a finite non-negative number.`);
 	}
 	return value;
 }
 
-function millisecondsToSafeMicroseconds(milliseconds: number): number {
+function millisecondsToSafeMicroseconds(milliseconds: number) {
 	const microseconds = Math.round(milliseconds * 1_000);
 	if (!Number.isSafeInteger(microseconds) || microseconds < 0) {
 		throw new RangeError('Capture active time exceeds the safe microsecond range.');

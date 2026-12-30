@@ -228,14 +228,14 @@ function aspectRatio(aspect: WebVcrAspect): number | null {
 	}
 }
 
-function positiveDimension(value: number): number {
+function positiveDimension(value: number) {
 	return Math.max(2, Math.round(finite(value)));
 }
 
-function finite(value: number): number {
+function finite(value: number) {
 	return finiteNumberOr(value, 0);
 }
 
-function clamp(value: number, minimum: number, maximum: number): number {
+function clamp(value: number, minimum: number, maximum: number) {
 	return clampUpperFirst(maximum, minimum, clampNumber(minimum, value, maximum));
 }

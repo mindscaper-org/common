@@ -7,9 +7,7 @@ import type {
 	EffectAudioEffect,
 	EffectAudioProject,
 	EffectAudioServiceRuntime,
-	EffectAudioTrack,
 	MutableEffectAudioProject,
-	MutableEffectAudioTrack,
 	EffectAudioBuffer,
 	RackNoiseProfileScope,
 } from './effect-audio-service-types.ts';
@@ -319,7 +317,7 @@ export function createEffectAudioService<Buffer = EffectAudioBuffer>(runtime: Ef
 			throw createLocalizedError(RangeError, runtime.copy, 'spectralGainInvalid');
 		}
 		const ownership = beginOwnership(runtime, SPECTRAL_EFFECT_TASK);
-		const assertTarget = (): void => {
+		const assertTarget = () => {
 			assertOwnership(runtime, ownership);
 			if (runtime.getProject() !== project) throw new DOMException('The project changed while the spectral edit was being prepared.', 'AbortError');
 		};
@@ -422,45 +420,45 @@ function beginOwnership<Buffer>(runtime: EffectAudioServiceRuntime<Buffer>, task
 	return { task: runtime.lifetime.startTask(taskName), project: runtime.captureProject() };
 }
 
-function assertOwnership<Buffer>(runtime: EffectAudioServiceRuntime<Buffer>, ownership: ProcessingOwnership): void {
+function assertOwnership<Buffer>(runtime: EffectAudioServiceRuntime<Buffer>, ownership: ProcessingOwnership) {
 	ownership.task.assertCurrent();
 	runtime.assertProject(ownership.project);
 }
 
-function beginProcessing<Buffer>(runtime: EffectAudioServiceRuntime<Buffer>, status: keyof EffectAudioServiceRuntime<Buffer>['copy']): void {
+function beginProcessing<Buffer>(runtime: EffectAudioServiceRuntime<Buffer>, status: keyof EffectAudioServiceRuntime<Buffer>['copy']) {
 	runtime.state.audacityEffectProcessing = true;
 	setLocalizedStatus(runtime.setStatus, runtime.copy, status);
 	runtime.publishDocumentSnapshot();
 }
 
-function finishProcessing<Buffer>(runtime: EffectAudioServiceRuntime<Buffer>, ownership: ProcessingOwnership): void {
+function finishProcessing<Buffer>(runtime: EffectAudioServiceRuntime<Buffer>, ownership: ProcessingOwnership) {
 	const taskCurrent = taskIsCurrent(ownership.task);
 	if (taskCurrent) runtime.state.audacityEffectProcessing = false;
 	if (taskCurrent && projectIsCurrent(runtime, ownership.project)) runtime.publishDocumentSnapshot();
 	ownership.task.finish();
 }
 
-function taskIsCurrent(task: EditorTaskScope): boolean {
+function taskIsCurrent(task: EditorTaskScope) {
 	return isCurrentAssertion(() => task.assertCurrent());
 }
 
-function projectIsCurrent<Buffer>(runtime: EffectAudioServiceRuntime<Buffer>, token: EditorProjectToken): boolean {
+function projectIsCurrent<Buffer>(runtime: EffectAudioServiceRuntime<Buffer>, token: EditorProjectToken) {
 	return isCurrentAssertion(() => runtime.assertProject(token));
 }
 
-function findTrack(project: EffectAudioProject, trackId: string | null | undefined): EffectAudioTrack | null {
+function findTrack(project: EffectAudioProject, trackId: string | null | undefined) {
 	return project.tracks.find((track) => track.id === trackId) ?? null;
 }
 
 function findMutableTrack(
 	project: MutableEffectAudioProject,
 	trackId: string | null | undefined,
-): MutableEffectAudioTrack | null {
+) {
 	return project.tracks.find((track) => track.id === trackId) ?? null;
 }
 
 
-function requireTrackId(trackId: string | null): string {
+function requireTrackId(trackId: string | null) {
 	if (!trackId) throw new TypeError('A track id is required.');
 	return trackId;
 }

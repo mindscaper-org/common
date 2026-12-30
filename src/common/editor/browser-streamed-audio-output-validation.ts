@@ -64,7 +64,7 @@ async function validateAmr(reader: BoundedReader, format: AmrFormat, expected: O
 	}
 }
 
-async function validateAc3(reader: BoundedReader, expected: OutputExpectation): Promise<void> {
+async function validateAc3(reader: BoundedReader, expected: OutputExpectation) {
 	let count = 0;
 	for (let offset = 0; offset < reader.blob.size;) {
 		const frame = readAc3Syncframe(await reader.read(offset, 7));
@@ -99,7 +99,7 @@ class BoundedReader {
 	}
 }
 
-async function validateMpeg(reader: BoundedReader, expected: OutputExpectation): Promise<void> {
+async function validateMpeg(reader: BoundedReader, expected: OutputExpectation) {
 	let offset = 0;
 	let count = 0;
 	let gapless: ReturnType<typeof inspectXing> = null;
@@ -189,8 +189,8 @@ async function validateDemuxedFile(blob: Blob, expected: OutputExpectation): Pro
 	const { BlobSource, EncodedPacketSink, FLAC, Input, MP4 } = await import('mediabunny');
 	const format = expected.format === 'flac' ? FLAC : MP4;
 	const input = new Input({ source: new BlobSource(blob, { maxCacheSize: CACHE_BYTES, useStreamReader: false }), formats: [format] });
-	const assertCurrent = (): void => { if (expected.signal?.aborted) throw expected.signal.reason ?? new DOMException('Audio validation was cancelled.', 'AbortError'); };
-	const onAbort = (): void => input.dispose();
+	const assertCurrent = () => { if (expected.signal?.aborted) throw expected.signal.reason ?? new DOMException('Audio validation was cancelled.', 'AbortError'); };
+	const onAbort = () => input.dispose();
 	expected.signal?.addEventListener('abort', onAbort, { once: true });
 	try {
 		assertCurrent();
@@ -252,12 +252,12 @@ const FLAC_CRC_TABLE = Uint16Array.from({ length: 256 }, (_, value) => {
 	for (let bit = 0; bit < 8; bit++) crc = ((crc << 1) ^ (crc & 0x8000 ? 0x8005 : 0)) & 0xffff;
 	return crc;
 });
-function flacCrc(bytes: Uint8Array): number {
+function flacCrc(bytes: Uint8Array) {
 	let crc = 0;
 	for (const byte of bytes) crc = ((crc << 8) ^ FLAC_CRC_TABLE[((crc >>> 8) ^ byte) & 255]) & 0xffff;
 	return crc;
 }
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + length));
 }
 function fail(message: string): never { throw new Error(message); }

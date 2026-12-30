@@ -111,7 +111,7 @@ function createCommandMutator(
 	const handlers = (resourceV2 ? createEditorCommandRuntimeV2 : createEditorCommandRuntime)((
 		project: EditorCommandProject,
 		command: AudioEditorCommand,
-	): void => {
+	) => {
 		mutateCommand(projectRecord(project, 'command project'), command, handlers, admission, resourceV2);
 	});
 	return (project, command) => mutateCommand(project, command, handlers, admission, resourceV2);
@@ -155,7 +155,7 @@ function mutateCommand(
 }
 
 function dispatchMutationCommand(handlers: Readonly<EditorCommandHandlerRegistry>, project: DataRecord,
-	command: CurrentAudioEditorMutationCommandV2, resourceV2: boolean): void {
+	command: CurrentAudioEditorMutationCommandV2, resourceV2: boolean) {
 	if (isCurrentClipboardPasteCommandV2(command)) {
 		if (!resourceV2) throw new TypeError('Resource clipboard V7 requires the current Frame mutation owner.');
 		pasteClipboardV7(project, command);
@@ -166,7 +166,7 @@ function dispatchMutationCommand(handlers: Readonly<EditorCommandHandlerRegistry
 	dispatchEditorCommand(handlers, project, command);
 }
 
-function commandTimingSignature(clip: DataRecord): string {
+function commandTimingSignature(clip: DataRecord) {
 	return [
 		clip.timelineStartFrame,
 		clip.durationFrames,

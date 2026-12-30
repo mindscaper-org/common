@@ -13,7 +13,7 @@ export function startCpuProfiling<Timer>(options: {
 	const release = retainCpuProfileInstrumentation();
 	let disposed = false;
 	let timer: Timer | undefined;
-	const capture = async (): Promise<void> => {
+	const capture = async () => {
 		try {
 			const reading = await options.bridge.capture();
 			if (disposed) return;

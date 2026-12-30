@@ -23,7 +23,7 @@ interface PreparedSelection {
 /** Canonical controller ownership is opt-in; a consumed entry never retains transferred PCM. */
 export function createPreparedSelectionPcmCache(runtime: PreparationCacheRuntime) {
 	let prepared: PreparedSelection | null = null;
-	function clear(): void {
+	function clear() {
 		prepared?.task.finish();
 		prepared = null;
 	}

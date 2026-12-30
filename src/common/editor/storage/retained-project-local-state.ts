@@ -50,6 +50,6 @@ export async function clearRetainedProjectLocalState(
 	});
 }
 
-function matchesPrefix(key: IDBValidKey, prefixes: readonly string[]): boolean {
+function matchesPrefix(key: IDBValidKey, prefixes: readonly string[]) {
 	return typeof key === 'string' && prefixes.some(prefix => key.startsWith(prefix));
 }

@@ -216,7 +216,7 @@ function trimSegment(segment: Segment, start: Rational, duration: Rational): Seg
 	}) })) };
 }
 
-function schema(value: RecordValue): string { return String(value.OTIO_SCHEMA ?? '').split('.')[0]; }
+function schema(value: RecordValue) { return String(value.OTIO_SCHEMA ?? '').split('.')[0]; }
 function record(value: unknown): RecordValue { return isNonArrayObject(value) ? value as RecordValue : {}; }
 function time(value: RecordValue): Rational {
 	const amount = Number(value.value), rate = Number(value.rate);

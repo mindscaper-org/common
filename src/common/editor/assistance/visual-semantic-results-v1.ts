@@ -364,25 +364,25 @@ function boundedArray(value: unknown, maximum: number, label: string): readonly 
 	return value;
 }
 
-function boundedText(value: unknown, maximum: number, label: string): string {
+function boundedText(value: unknown, maximum: number, label: string) {
 	if (typeof value !== 'string' || !NON_WHITESPACE.test(value) || value.length > maximum
 		|| CONTROL.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
 
-function stableId(value: unknown, label: string): string {
+function stableId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
 
-function tick(value: unknown, label: string): string {
+function tick(value: unknown, label: string) {
 	if (typeof value !== 'string' || !TICK.test(value) || BigInt(value) > MAXIMUM_TICK) {
 		throw new RangeError(`The ${label} is noncanonical.`);
 	}
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}

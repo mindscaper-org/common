@@ -147,7 +147,7 @@ function metadataField(key: string, value: unknown): AttributionMetadataPresenta
 function presentMetadata(
 	metadata: SourceMetadataV1,
 	prefix = '',
-): AttributionMetadataPresentation[] {
+) {
 	return [
 		...flattenMetadata(metadata.normalized, `${prefix}normalized`),
 		...flattenMetadata(metadata.raw, `${prefix}raw`),
@@ -185,7 +185,7 @@ function warningFields(
 	}));
 }
 
-function safeFileSegment(value: unknown): string {
+function safeFileSegment(value: unknown) {
 	const safe = String(value ?? '')
 		.trim()
 		.replaceAll(/[=+\-@\t\r\n]+/gu, '')

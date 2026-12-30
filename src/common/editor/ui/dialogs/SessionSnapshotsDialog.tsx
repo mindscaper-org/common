@@ -37,14 +37,14 @@ export default function SessionSnapshotsDialog({ controller, snapshot, copy, onC
 		|| busy || sessionKey !== openedSession;
 	const selected = snapshots.find(entry => entry.id === selectedId);
 	const validName = Boolean(name.trim()) && name.trim().length <= SESSION_SNAPSHOT_NAME_LIMIT;
-	function perform(operation: () => unknown | PromiseLike<unknown>): void {
+	function perform(operation: () => unknown | PromiseLike<unknown>) {
 		if (blocked || pending.current) return;
 		pending.current = true; setBusy(true); setError('');
 		void Promise.resolve().then(operation).catch((cause: unknown) => {
 			if (mounted.current) setError(feedbackFailure(cause));
 		}).finally(() => { pending.current = false; if (mounted.current) setBusy(false); });
 	}
-	const close = (): void => { if (!pending.current) onClose(); };
+	const close = () => { if (!pending.current) onClose(); };
 	return <AudioEditorDialogShell title={text.title} onClose={close} closeOnEscape={!busy} width={560}
 		footer={<DialogFooter className="audio-editor-dialog-footer" rightContent={
 			<Button variant="secondary" disabled={busy} onClick={close}>{text.close}</Button>

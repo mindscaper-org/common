@@ -28,7 +28,7 @@ export function createDesktopAudioStreamJobRunner(options: Readonly<{
 		let timer: ReturnType<typeof setTimeout> | null = null;
 		let failJob: (reason: unknown) => void = () => undefined;
 		const execution = new Promise<number>((resolve, reject) => {
-			const fail = (error: unknown): void => {
+			const fail = (error: unknown) => {
 				if (terminal || stopping) return; stopping = true; failure = error;
 				try { child.kill(); } catch (killError) { failure = new AggregateError([error, killError], 'The desktop encoder could not stop.', { cause: killError }); }
 			};
@@ -70,7 +70,7 @@ export function createDesktopAudioStreamJobRunner(options: Readonly<{
 			timer = setTimeout(() => fail(new Error('The desktop streaming encoder exceeded its one-hour execution deadline.')), 3600_000);
 			timer.unref();
 		});
-		const abort = (): void => { failJob(signal.reason); };
+		const abort = () => { failJob(signal.reason); };
 		signal.addEventListener('abort', abort, { once: true });
 		if (signal.aborted) abort();
 		try { return await execution; }

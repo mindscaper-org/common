@@ -189,7 +189,7 @@ export function walkTrack(track: DawprojectTrack, parentFolderId: string | null,
 	build.parentFolderIds.set(built.id, parentFolderId);
 }
 
-function topLevelFolder(folderId: string, build: Build): string {
+function topLevelFolder(folderId: string, build: Build) {
 	let current = folderId;
 	for (;;) {
 		const parent = build.parentFolderIds.get(current) ?? null;
@@ -233,7 +233,7 @@ function strip(id: string, name: string, channel: DawprojectChannel, build: Buil
 	};
 }
 
-function importedMute(inactive: boolean, mute: boolean | null | undefined, build: Build, scope: DataRecord): boolean {
+function importedMute(inactive: boolean, mute: boolean | null | undefined, build: Build, scope: DataRecord) {
 	if (inactive) addDeliveryReportItem(build.draft, {
 		code: 'dawproject.inactive-track-converted', disposition: 'converted', severity: 'warning', scope,
 		data: { loaded: false, mute: true },
@@ -242,7 +242,7 @@ function importedMute(inactive: boolean, mute: boolean | null | undefined, build
 	return inactive || mute === true;
 }
 
-function registerParameters(channel: DawprojectChannel, target: Readonly<{ kind: ParameterTarget['kind']; id: string | null; inactive?: boolean }>, build: Build): void {
+function registerParameters(channel: DawprojectChannel, target: Readonly<{ kind: ParameterTarget['kind']; id: string | null; inactive?: boolean }>, build: Build) {
 	if (channel.volume?.id) build.parameters.set(channel.volume.id, { ...target, parameter: 'volume', unit: channel.volume.unit });
 	if (channel.pan?.id) build.parameters.set(channel.pan.id, { ...target, parameter: 'pan', unit: channel.pan.unit });
 	if (channel.mute?.id) build.parameters.set(channel.mute.id, { ...target, parameter: 'mute', unit: null });
@@ -351,7 +351,7 @@ export function stripRecord(value: StripBuild): DataRecord {
 	return { id: value.id, name: value.name, gain: value.gain, pan: value.pan, mute: value.mute, solo: value.solo, envelope: value.envelope, effects: value.effects ?? [] };
 }
 
-function panOf(parameter: Readonly<{ value: number | null; unit: string | null }> | null | undefined): number {
+function panOf(parameter: Readonly<{ value: number | null; unit: string | null }> | null | undefined) {
 	if (!parameter || parameter.value === null) return 0;
 	return parameterToPan(parameter.value, parameter.unit) ?? 0;
 }

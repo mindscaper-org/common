@@ -116,7 +116,7 @@ function normalizeTransfer(value: unknown): VideoKeyframeCurveTransfer {
 	});
 }
 
-function assertExactCurveWire(value: unknown): void {
+function assertExactCurveWire(value: unknown) {
 	const curve = readClosedDomainRecord(value, 'video keyframe curve transfer.curve', ['anchors', 'segments']);
 	const anchors = readClosedDomainArray(
 		field(curve, 'anchors'), 'video keyframe curve transfer.curve.anchors', 2, 4_096,
@@ -131,7 +131,7 @@ function assertExactCurveWire(value: unknown): void {
 	for (const [index, value] of segments.entries()) assertSegment(value, `segments[${index}]`);
 }
 
-function assertAnchor(value: unknown, name: string): void {
+function assertAnchor(value: unknown, name: string) {
 	const anchor = readClosedDomainRecord(value, `video keyframe curve transfer.${name}`, ['position', 'value']);
 	const position = readClosedDomainRecord(field(anchor, 'position'), `${name}.position`, ['num', 'den']);
 	for (const key of ['num', 'den'] as const) {
@@ -140,7 +140,7 @@ function assertAnchor(value: unknown, name: string): void {
 	if (Object.is(field(anchor, 'value'), -0)) throw new RangeError('Video keyframe curve transfer cannot contain negative zero.');
 }
 
-function assertSegment(value: unknown, name: string): void {
+function assertSegment(value: unknown, name: string) {
 	const base = readClosedDomainRecord(value, `video keyframe curve transfer.${name}`, [
 		'kind', 'control1', 'control2',
 	], ['kind']);
@@ -171,7 +171,7 @@ function targetWire(target: VideoKeyframeTarget) {
 		: { kind: target.kind, effectId: target.effectId, parameterId: target.parameterId };
 }
 
-function targetKey(target: VideoKeyframeTarget): string {
+function targetKey(target: VideoKeyframeTarget) {
 	return target.kind === 'composition'
 		? JSON.stringify([target.kind, target.parameterId])
 		: JSON.stringify([target.kind, target.effectId, target.parameterId]);

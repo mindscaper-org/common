@@ -194,7 +194,7 @@ function appendUse(
 	sourceId: string,
 	source: DataRecord,
 	use: InternalUse,
-): void {
+) {
 	const report = reports.get(sourceId) ?? createMutableSourceReport(source);
 	report.uses.push(use);
 	reports.set(sourceId, report);
@@ -446,12 +446,12 @@ function optionalString(value: unknown): string | null {
 	return isNonEmptyString(value) ? value : null;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new RangeError(name + ' must be a positive safe integer.');
 	return Number(value);
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(name + ' must be a non-negative safe integer.');
 	}

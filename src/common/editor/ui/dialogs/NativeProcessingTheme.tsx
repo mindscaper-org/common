@@ -13,7 +13,7 @@ export default function NativeProcessingTheme({ children }: { readonly children:
 	</ThemeProvider>;
 }
 
-function readAppearance(): string {
+function readAppearance() {
 	if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return 'light:default';
 	const editor = document.querySelector<HTMLElement>('[data-audio-editor]');
 	return `${document.documentElement.dataset.theme ?? 'light'}:${editor?.dataset.editorSkin ?? document.body.dataset.editorSkin ?? 'default'}`;

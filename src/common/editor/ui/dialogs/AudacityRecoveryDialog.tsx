@@ -31,7 +31,7 @@ export default function AudacityRecoveryDialog({ fileService, open, copy, run, o
 		const current = selectionRef.current; selectionRef.current = null;
 		if (current) void current.dispose().catch(() => undefined);
 	}, []);
-	const perform = (operation: () => Promise<unknown>): void => {
+	const perform = (operation: () => Promise<unknown>) => {
 		if (admission.current) return;
 		admission.current = true;
 		setPending(true);
@@ -40,9 +40,9 @@ export default function AudacityRecoveryDialog({ fileService, open, copy, run, o
 			.catch((failure: unknown) => setError(feedbackFailure(failure)))
 			.finally(() => { admission.current = false; setPending(false); });
 	};
-	const inspect = async (): Promise<void> => { setInspection(null); setInspection(await selection().inspect()); };
-	const choose = (): void => perform(async () => { const selected = await selection().choose(); if (selected) { setName(selected); await inspect(); } });
-	const setFile = (file: File): void => perform(async () => { setName(await selection().setFile(file)); await inspect(); });
+	const inspect = async () => { setInspection(null); setInspection(await selection().inspect()); };
+	const choose = () => perform(async () => { const selected = await selection().choose(); if (selected) { setName(selected); await inspect(); } });
+	const setFile = (file: File) => perform(async () => { setName(await selection().setFile(file)); await inspect(); });
 	const canSaveNative = inspection?.canRepair || inspection?.walTailOmitted && inspection.nativeCopyVerified;
 	return <AudioEditorDialogShell title={copy.recoverAudacityProjectTitle} onClose={pending ? undefined : onClose}
 		ariaDescribedBy="audacity-recovery-description" width={560}

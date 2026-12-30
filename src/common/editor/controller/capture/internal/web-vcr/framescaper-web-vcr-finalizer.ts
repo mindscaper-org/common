@@ -79,7 +79,7 @@ export async function recoverFramescaperWebVcrStartFailure(
 	throw finalizationFailure(failures)!;
 }
 
-function captureSettled(phase: CapturePhase): boolean {
+function captureSettled(phase: CapturePhase) {
 	return phase !== 'recovery' && !ACTIVE_CAPTURE_PHASES.has(phase);
 }
 

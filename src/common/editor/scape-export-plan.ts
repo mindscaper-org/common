@@ -379,7 +379,7 @@ function expandedBytes(
 	projectBytes: number,
 	assets: readonly PlannedScapeExportAsset[],
 	manifestBytes: number,
-): number {
+) {
 	let total = BigInt(projectBytes) + BigInt(manifestBytes);
 	for (const asset of assets) total += BigInt(asset.size);
 	if (total > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError('The Scape expanded archive exceeds the supported byte count.');
@@ -506,14 +506,14 @@ function nonEmptyString(value: unknown, field: string): string {
 	return value;
 }
 
-function nonNegativeSafeInteger(value: unknown, field: string): number {
+function nonNegativeSafeInteger(value: unknown, field: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`${field} must be a safe non-negative integer.`);
 	}
 	return Number(value);
 }
 
-function sha256Digest(value: unknown, field: string): string {
+function sha256Digest(value: unknown, field: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError(`${field} must be a lowercase SHA-256 digest.`);
 	}
@@ -523,7 +523,7 @@ function sha256Digest(value: unknown, field: string): string {
 function sameTimingReference(
 	left: Readonly<VideoTimingAssetReference> | undefined,
 	right: Readonly<VideoTimingAssetReference>,
-): boolean {
+) {
 	return Boolean(left
 		&& left.encoding === right.encoding
 		&& left.storageKey === right.storageKey

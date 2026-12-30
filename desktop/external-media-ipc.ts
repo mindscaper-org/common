@@ -112,9 +112,9 @@ async function readText(entries: readonly ScapeArchiveEntry[], name: string, max
 	return parts.join('');
 }
 
-function readId(value: unknown): string {
+function readId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('A desktop read capability is required.');
 	return value;
 }
 
-function sha256(value: string): string { return createHash('sha256').update(value).digest('hex'); }
+function sha256(value: string) { return createHash('sha256').update(value).digest('hex'); }

@@ -51,7 +51,7 @@ function isSingleFullFrameClip(plan: UnifiedExactRenderPlan): boolean {
 		&& identityFinishing(plan, finishing[0]!);
 }
 
-function simpleTrack(plan: UnifiedExactRenderPlan, clip: UnifiedExactRenderClipNode): boolean {
+function simpleTrack(plan: UnifiedExactRenderPlan, clip: UnifiedExactRenderClipNode) {
 	const track = plan.tracks[0]!;
 	return clip.trackId === track.trackId && !track.mute && !track.hidden
 		&& clip.sequenceStartFrame === 0
@@ -59,7 +59,7 @@ function simpleTrack(plan: UnifiedExactRenderPlan, clip: UnifiedExactRenderClipN
 		&& clip.sourceFrameCount === plan.output.frameCount;
 }
 
-function simpleSource(plan: UnifiedExactRenderPlan, clip: UnifiedExactRenderClipNode): boolean {
+function simpleSource(plan: UnifiedExactRenderPlan, clip: UnifiedExactRenderClipNode) {
 	const source = plan.sources[0]!;
 	const mapping = clip.sourceTimeMapping;
 	return source.nodeId === clip.sourceNodeId && source.timing.kind === 'cfr'
@@ -68,7 +68,7 @@ function simpleSource(plan: UnifiedExactRenderPlan, clip: UnifiedExactRenderClip
 		&& mapping.intent.intersections.every((row) => row.mapping === 'uniform-wall-clock');
 }
 
-function identityPicture(clip: UnifiedExactRenderClipNode): boolean {
+function identityPicture(clip: UnifiedExactRenderClipNode) {
 	const { composition, videoEffects, videoKeyframes } = clip.pictureState;
 	const { crop, transform } = composition;
 	return crop.left === 0 && crop.top === 0 && crop.right === 0 && crop.bottom === 0
@@ -84,7 +84,7 @@ function identityPicture(clip: UnifiedExactRenderClipNode): boolean {
 function identityProfessional(
 	plan: UnifiedExactRenderPlan,
 	node: UnifiedExactRenderProfessionalMediaNode,
-): boolean {
+) {
 	return node.sourceNodeId === plan.sources[0]!.nodeId && node.imageSequence === null
 		&& node.exportAuthority === 'original'
 		&& !videoSourceCharacteristicsV25AreReported(node.characteristics);
@@ -93,7 +93,7 @@ function identityProfessional(
 function identityFinishing(
 	plan: UnifiedExactRenderPlan,
 	node: UnifiedExactRenderFinishingNode,
-): boolean {
+) {
 	return node.sequenceId === plan.timebase.sequenceId
 		&& node.sourceInterpretations.length === 1
 		&& node.sourceInterpretations[0]?.sourceId === plan.sources[0]!.sourceId
@@ -107,6 +107,6 @@ function identityFinishing(
 function sameRate(
 	left: Readonly<{ readonly num: number; readonly den: number }>,
 	right: Readonly<{ readonly num: number; readonly den: number }>,
-): boolean {
+) {
 	return BigInt(left.num) * BigInt(right.den) === BigInt(right.num) * BigInt(left.den);
 }

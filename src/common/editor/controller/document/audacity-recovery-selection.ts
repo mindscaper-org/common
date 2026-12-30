@@ -23,8 +23,8 @@ export function createAudacityRecoverySelection(files: AudacityRecoveryFiles, cl
 	let selection: File | Descriptor | null = null, disposed = false;
 	const cancellation = new AbortController();
 	const projectId = `recovery-${crypto.randomUUID()}`;
-	const assertActive = (): void => { cancellation.signal.throwIfAborted(); };
-	const release = async (): Promise<void> => {
+	const assertActive = () => { cancellation.signal.throwIfAborted(); };
+	const release = async () => {
 		const previous = selection; selection = null;
 		if (previous && !(previous instanceof Blob)) await files.releaseRead(previous.id);
 	};
@@ -38,7 +38,7 @@ export function createAudacityRecoverySelection(files: AudacityRecoveryFiles, cl
 			return consume(selected[0]);
 		});
 	}
-	async function withClient<T>(consume: (client: Client, project: unknown, file: File) => Promise<T>): Promise<T> {
+	async function withClient<T>(consume: (client: Client, project: unknown, file: File) => Promise<T>) {
 		return withFile(async file => {
 			const client = await clientFactory();
 			let opened = false;

@@ -86,6 +86,6 @@ function ordinaryFileProvenance(value: unknown): boolean {
 	return isRecord(metadata) && ['normalized', 'raw', 'namespaces'].every(key => emptyExtensions(metadata[key]));
 }
 
-function emptyExtensions(value: unknown): boolean {
+function emptyExtensions(value: unknown) {
 	return value == null || (isRecord(value) && Object.keys(value).length === 0);
 }

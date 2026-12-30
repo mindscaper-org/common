@@ -64,13 +64,13 @@ export interface ShotBoundaryOptions {
 	readonly minimumShotFrames?: number;
 }
 
-function assertFrame(value: number, label: string): void {
+function assertFrame(value: number, label: string) {
 	if (!Number.isInteger(value)) {
 		throw new TypeError(`${label} must be an integer sample frame, not ${value}`);
 	}
 }
 
-function assertScore(value: number, label: string): void {
+function assertScore(value: number, label: string) {
 	if (!Number.isFinite(value) || value < 0 || value > 1) {
 		throw new RangeError(`${label} must be a confidence in the unit interval`);
 	}

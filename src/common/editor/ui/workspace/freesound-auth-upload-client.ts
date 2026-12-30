@@ -240,7 +240,7 @@ export function createFreesoundApiClient(
 function resolveFreesoundApiUrl(
 	path: string,
 	location: Readonly<Pick<Location, 'origin' | 'protocol'>> | undefined,
-): string {
+) {
 	if (!path.startsWith(API_PREFIX) || path.includes('\\') || path.includes('#')) {
 		throw new TypeError('A valid Freesound API path is required.');
 	}
@@ -327,11 +327,11 @@ function validOAuthRedirectUri(
 		&& redirect.origin === application.origin;
 }
 
-function openerNull(opened: Window): void {
+function openerNull(opened: Window) {
 	try { opened.opener = null; } catch { /* Cross-origin windows may reject the assignment. */ }
 }
 
-function encodeHeaderFilename(value: string): string {
+function encodeHeaderFilename(value: string) {
 	assertBoundedText(value, 'file name', 1024);
 	return encodeURIComponent(value);
 }
@@ -353,7 +353,7 @@ async function responseData(response: Response): Promise<unknown> {
 	return envelope.data;
 }
 
-async function assertSuccessful(response: Response): Promise<void> {
+async function assertSuccessful(response: Response) {
 	if (response.ok) return;
 	let message = `Freesound request failed (${response.status}).`;
 	let code = 'request_failed';
@@ -434,7 +434,7 @@ function normalizePendingUploads(value: Readonly<Record<string, unknown>>): read
 	return Object.freeze(rows);
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new Error(`Freesound returned an invalid ${label}.`);
 	return Number(value);
 }
@@ -452,7 +452,7 @@ function normalizedLicenses(value: unknown): readonly FreesoundPublishLicense[] 
 	return licenses as readonly FreesoundPublishLicense[];
 }
 
-function requiredText(value: unknown, label: string, maximum: number): string {
+function requiredText(value: unknown, label: string, maximum: number) {
 	assertBoundedText(value, label, maximum);
 	return value.trim();
 }
@@ -469,7 +469,7 @@ function record(value: unknown): Readonly<Record<string, unknown>> {
 	return result;
 }
 
-function recordOrNull(value: unknown): Record<string, unknown> | null {
+function recordOrNull(value: unknown) {
 	return value && typeof value === 'object' && !Array.isArray(value)
 		? value as Record<string, unknown>
 		: null;

@@ -347,4 +347,4 @@ function unavailable(
 	return Object.freeze({ contractVersion: 1, status: 'unavailable', reason });
 }
 
-function sha256(value: Uint8Array): string { return createHash('sha256').update(value).digest('hex'); }
+function sha256(value: Uint8Array) { return createHash('sha256').update(value).digest('hex'); }

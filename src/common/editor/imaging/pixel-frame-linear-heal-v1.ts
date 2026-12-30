@@ -99,7 +99,7 @@ export async function writeLinearRepairHealV1(original: Float32Array<ArrayBuffer
 	}
 	budget.check();
 
-	function cellAt(x: number, y: number): number {
+	function cellAt(x: number, y: number) {
 		return x < halo!.x || y < halo!.y || x >= halo!.x + halo!.width || y >= halo!.y + halo!.height
 			? -1 : (y - halo!.y) * halo!.width + x - halo!.x;
 	}

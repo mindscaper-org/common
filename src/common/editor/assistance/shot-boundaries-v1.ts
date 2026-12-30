@@ -81,7 +81,7 @@ export function reviewAssistanceShotBoundariesV1(value: unknown): AssistanceShot
 	});
 }
 
-function tick(value: unknown, label: string): string {
+function tick(value: unknown, label: string) {
 	if (typeof value !== 'string' || !CANONICAL_TICK.test(value)
 		|| BigInt(value) > MAXIMUM_TICK) {
 		throw new RangeError(`The ${label} presentation tick is invalid.`);
@@ -89,7 +89,7 @@ function tick(value: unknown, label: string): string {
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}

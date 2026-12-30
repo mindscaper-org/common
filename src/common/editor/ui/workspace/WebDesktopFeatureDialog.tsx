@@ -19,7 +19,7 @@ interface Props {
 
 export default function WebDesktopFeatureDialog({ copy, productId, onClose }: Props) {
 	const descriptionId = useId();
-	const download = (): void => {
+	const download = () => {
 		const opened = globalThis.open?.(desktopDownloadUrl(productId), '_blank', 'noopener,noreferrer');
 		if (opened) opened.opener = null;
 		onClose();

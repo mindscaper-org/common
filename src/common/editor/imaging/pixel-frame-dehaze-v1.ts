@@ -58,4 +58,4 @@ export async function withDehazePixelFrameV1<Result>(value: unknown,
 	} finally { wipe(sourceBuffer); if (outputBuffer) wipe(outputBuffer); }
 }
 
-function wipe(buffer: ArrayBuffer): void { if (Number(Reflect.apply(BUFFER_SIZE,buffer,[])) > 0) new Uint8Array(buffer).fill(0); }
+function wipe(buffer: ArrayBuffer) { if (Number(Reflect.apply(BUFFER_SIZE,buffer,[])) > 0) new Uint8Array(buffer).fill(0); }

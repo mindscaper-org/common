@@ -345,7 +345,7 @@ export function audioBoundaryTime(frameValue: number, sampleRateValue: unknown):
 	return fraction(BigInt(frame), BigInt(sampleRate));
 }
 
-function timingFrameCount(view: VideoSourceTimingView): number {
+function timingFrameCount(view: VideoSourceTimingView) {
 	return view.kind === 'cfr'
 		? positiveSafeInteger(view.frameCount, 'CFR timing frameCount')
 		: positiveSafeInteger(view.index.frameCount, 'VFR timing frameCount');
@@ -414,7 +414,7 @@ function snapshotVideoTimingView(value: unknown, sourceId: string): VideoSourceT
 	});
 }
 
-function snapshotTimingReference(value: unknown, name: string): Readonly<VideoTimingAssetReference> {
+function snapshotTimingReference(value: unknown, name: string) {
 	return normalizeVideoTimingAssetReference(snapshotData(value, [
 		'encoding', 'storageKey', 'sha256', 'sourceSha256', 'byteLength',
 		'frameCount', 'timescale', 'finalFrameDurationTicks',
@@ -541,15 +541,15 @@ function checkedAdd(left: bigint, right: bigint): bigint {
 	return result;
 }
 
-function assertExactBigInt(value: bigint): void {
+function assertExactBigInt(value: bigint) {
 	if (bitLength(value) > MAXIMUM_EXACT_BITS) throw exactComplexityError();
 }
 
-function exactComplexityError(): RangeError {
+function exactComplexityError() {
 	return new RangeError(`Exact source-time complexity exceeds ${MAXIMUM_EXACT_BITS} bits.`);
 }
 
-function bitLength(value: bigint): number {
+function bitLength(value: bigint) {
 	return absoluteBigInt(value).toString(2).length;
 }
 
@@ -562,7 +562,7 @@ function greatestCommonDivisor(left: bigint, right: bigint): bigint {
 	return left || 1n;
 }
 
-function absoluteBigInt(value: bigint): bigint {
+function absoluteBigInt(value: bigint) {
 	return value < 0n ? -value : value;
 }
 

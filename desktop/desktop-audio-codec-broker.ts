@@ -404,13 +404,13 @@ function validateRuntimes(value: unknown): DesktopAudioCodecProviderRuntimeTuple
 	return Object.freeze([...value]) as DesktopAudioCodecProviderRuntimeTuple;
 }
 
-function runtimeOrderError(): TypeError {
+function runtimeOrderError() {
 	return new TypeError(
 		'Three desktop audio codec provider runtimes ordered bundled, operating-system, external-ffmpeg are required.',
 	);
 }
 
-function validateExecutionOptions(value: unknown): void {
+function validateExecutionOptions(value: unknown) {
 	if (!isNonArrayObject(value)
 		|| !plainRecord(value)
 		|| Reflect.ownKeys(value).some((key) => key !== 'signal')
@@ -478,15 +478,15 @@ function providerError(
 	provider: DesktopCodecProvider,
 	reason: DesktopAudioCodecProviderFailureReason,
 	detail: string,
-): DesktopAudioCodecProviderError {
+) {
 	return new DesktopAudioCodecProviderError({ provider, reason, detail });
 }
 
-function sha256(value: Uint8Array): string {
+function sha256(value: Uint8Array) {
 	return createHash('sha256').update(value).digest('hex');
 }
 
-function isAbortError(error: unknown): boolean {
+function isAbortError(error: unknown) {
 	return Boolean(error && typeof error === 'object' && 'name' in error && error.name === 'AbortError');
 }
 

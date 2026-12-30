@@ -36,7 +36,7 @@ export async function cleanupStaleMediaChunks(
 	});
 }
 
-function isStale(value: unknown, retainedTokens: ReadonlySet<string>, cutoff: number): boolean {
+function isStale(value: unknown, retainedTokens: ReadonlySet<string>, cutoff: number) {
 	if (!value || typeof value !== 'object') return true;
 	const { mediaChunkToken, createdAt } = value as { mediaChunkToken?: unknown; createdAt?: unknown };
 	if (!isNonEmptyString(mediaChunkToken)) return true;

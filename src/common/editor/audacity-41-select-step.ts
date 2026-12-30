@@ -36,7 +36,7 @@ function trackRange(first: unknown, count: unknown, mode: unknown, projectTrackC
 	return { track: clampUpperFirst(projectTrackCount - 1, 0, start - 1), trackCount: positiveTrackNumber(count ?? 1), mode };
 }
 
-function positiveTrackNumber(value: unknown): number {
+function positiveTrackNumber(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1, 0x7fff_ffff)) {
 		throw new RangeError('Audacity Select needs positive track numbers and counts.');
 	}

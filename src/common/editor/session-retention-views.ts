@@ -27,7 +27,7 @@ export function collectHistoryLinkedOriginalSourceReferences(
 	histories: readonly unknown[],
 ): readonly ProjectLinkedOriginalSourceReference[] {
 	const references = new Map<string, ProjectLinkedOriginalSourceReference>();
-	const add = (kind: 'audio' | 'video' | null, sourceId: unknown): void => {
+	const add = (kind: 'audio' | 'video' | null, sourceId: unknown) => {
 		if (!kind || typeof sourceId !== 'string' || !sourceId) return;
 		const reference = Object.freeze({ kind, sourceId });
 		references.set(`${kind}:${sourceId}`, reference);
@@ -79,7 +79,7 @@ export function collectSessionClipboardStorageKeys(
 	clipboard: Pick<AudioEditorSessionClipboard, 'sources'> | null,
 ): Set<string> {
 	const keys = new Set<string>();
-	const retainBody = (value: unknown): void => {
+	const retainBody = (value: unknown) => {
 		const key = record(value)?.storageKey;
 		if (typeof key === 'string' && key) keys.add(key);
 	};

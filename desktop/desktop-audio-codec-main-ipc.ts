@@ -67,7 +67,7 @@ export function registerDesktopAudioCodecMainIpc<Owner extends object>(
 	let disposed = false;
 	let disposal: Promise<void> | null = null;
 	const registered: string[] = [];
-	const bind = (channel: string, listener: (event: unknown, ...arguments_: unknown[]) => unknown): void => {
+	const bind = (channel: string, listener: (event: unknown, ...arguments_: unknown[]) => unknown) => {
 		options.handle(channel, listener);
 		registered.push(channel);
 	};
@@ -153,11 +153,11 @@ function ipcLimits<Owner extends object>(
 	});
 }
 
-function validLowerLimit(value: number | undefined, maximum: number): boolean {
+function validLowerLimit(value: number | undefined, maximum: number) {
 	return value === undefined || isSafeIntegerInRange(value, 1) && value <= maximum;
 }
 
-function requiredRequestId(value: unknown): string {
+function requiredRequestId(value: unknown) {
 	if (typeof value !== 'string' || !REQUEST_ID.test(value)) {
 		throw new TypeError('A desktop audio codec request ID is required.');
 	}

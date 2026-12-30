@@ -222,12 +222,12 @@ export function createSherpaRecognizerFactory(
 		async create(request) {
 			const executor = createSherpaNativeExecutorV1(options);
 			let recognizer: InstanceType<SherpaRuntimeModule['OfflineRecognizer']> | null = null;
-			const dispose = (): void => {
+			const dispose = () => {
 				const owned = recognizer;
 				recognizer = null;
 				if (owned) disposeSherpaNativeV1(owned);
 			};
-			const construct = (provider: SherpaExecutionProvider): void => {
+			const construct = (provider: SherpaExecutionProvider) => {
 					const config = transducerConfig(request.model, options, provider, request.modelId ?? 'speech-model');
 				recognizer = callSherpaNativeV1(() => new module.OfflineRecognizer(config));
 			};

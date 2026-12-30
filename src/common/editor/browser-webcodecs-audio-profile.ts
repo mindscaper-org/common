@@ -65,7 +65,7 @@ export async function probeBrowserWebCodecsAudioEncoding(
 	}
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`Browser WebCodecs audio ${label} must be a positive integer.`);
 	}

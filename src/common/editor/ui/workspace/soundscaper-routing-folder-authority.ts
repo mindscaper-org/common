@@ -123,7 +123,7 @@ function walkFolders(
 	start: string | null,
 	parents: ReadonlyMap<string, string | null>,
 	result: Set<string>,
-): void {
+) {
 	let folderId = start;
 	while (folderId !== null && !result.has(folderId)) {
 		result.add(folderId);
@@ -134,7 +134,7 @@ function walkFolders(
 function assignmentId(
 	source: Readonly<{ kind: 'track' | 'mixer-node'; id: string }>,
 	destination: Readonly<{ kind: 'master' } | { kind: 'mixer-node'; id: string }>,
-): string {
+) {
 	const destinationId = destination.kind === 'master' ? 'master' : `mixer-node:${destination.id}`;
 	return `assignment:${source.kind}:${source.id}:${destinationId}`;
 }

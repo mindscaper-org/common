@@ -81,21 +81,21 @@ export async function writeNativePluginRuntimeParameter(
 	return pluginParameterAnswer(answer, admittedIndex);
 }
 
-function pluginParameterIndex(value: unknown): number {
+function pluginParameterIndex(value: unknown) {
 	if (!isSafeIntegerInRange(value, 0, 4_095)) {
 		throw new RangeError('The native plug-in parameter index is invalid.');
 	}
 	return Number(value);
 }
 
-function normalizedPluginParameter(value: unknown): number {
+function normalizedPluginParameter(value: unknown) {
 	if (!Number.isFinite(value) || Number(value) < 0 || Number(value) > 1) {
 		throw new RangeError('A normalized native plug-in parameter value is required.');
 	}
 	return Number(value);
 }
 
-function pluginParameterAnswer(value: unknown, index: number): number {
+function pluginParameterAnswer(value: unknown, index: number) {
 	const answer = record(value);
 	if (answer.index !== index) throw new Error('The native plug-in returned a mismatched parameter index.');
 	return normalizedPluginParameter(answer.value);
@@ -134,7 +134,7 @@ function pluginParameterText(value: unknown, allowEmpty: boolean): value is stri
 		&& value.length <= 512 && !value.includes('\0');
 }
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Record<string, unknown> : {};
 }

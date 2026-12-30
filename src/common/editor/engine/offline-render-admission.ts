@@ -208,7 +208,7 @@ export function assertOfflineRenderOutputBufferGeometry(
 	}
 }
 
-function normalizeMaximumUsefulBinaryBytes(value: unknown): number {
+function normalizeMaximumUsefulBinaryBytes(value: unknown) {
 	const normalized = value === undefined
 		? MAXIMUM_OFFLINE_RENDER_OUTPUT_USEFUL_BINARY_BYTES
 		: value;
@@ -229,7 +229,7 @@ function safeIntegerRange(
 	minimum: number,
 	maximum: number,
 	field: string,
-): number {
+) {
 	if (typeof value !== 'number'
 		|| !Number.isSafeInteger(value)
 		|| value < minimum
@@ -239,7 +239,7 @@ function safeIntegerRange(
 	return value;
 }
 
-function safeByteNumber(value: bigint, field: string): number {
+function safeByteNumber(value: bigint, field: string) {
 	if (value < 0n || value > MAXIMUM_SAFE_BYTES) {
 		throw new RangeError(`${field} exceeds the supported safe integer range.`);
 	}

@@ -21,7 +21,7 @@ export function remapProcessedSourceEnvelope(clip: Clip, durationFrames: number,
 	const points = clip.envelope ?? [];
 	const retained = new Map<number, Point>();
 	const affine = clip.warpMap != null || readClipLoop(clip) !== null;
-	const mapLocal = (frame: number): number => {
+	const mapLocal = (frame: number) => {
 		if (affine) return frame * durationFrames / clip.durationFrames;
 		const offset = frame * clip.sourceDurationFrames / clip.durationFrames;
 		const source = clip.reversed ? clip.sourceStartFrame + clip.sourceDurationFrames - offset

@@ -233,7 +233,7 @@ function upsertAttribute(
 	node: Aup3XmlNode,
 	attribute: Aup3XmlAttribute,
 	afterName?: string,
-): void {
+) {
 	const existing = node.content.findIndex((entry) => (
 		entry.kind === 'attribute' && entry.name === attribute.name
 	));
@@ -267,7 +267,7 @@ function cutLineOmissions(project: unknown): Aup3XmlOmission[] {
 	});
 }
 
-function recordValue(value: unknown): Record<string, unknown> | null {
+function recordValue(value: unknown) {
 	return value && typeof value === 'object' ? value as Record<string, unknown> : null;
 }
 
@@ -384,7 +384,7 @@ function rewriteNode(
 	return { name: node.name, content };
 }
 
-function shouldOmitAttribute(nodeName: string, entry: Aup3XmlAttribute): boolean {
+function shouldOmitAttribute(nodeName: string, entry: Aup3XmlAttribute) {
 	if (nodeName === 'project') return ROOT_OMISSIONS.has(entry.name);
 	if (nodeName === 'wavetrack') {
 		return WAVE_TRACK_OMISSIONS.has(entry.name) || (entry.name === 'gain' && entry.type === 'int');
@@ -440,7 +440,7 @@ function cloneAttribute(entry: Aup3XmlAttribute): Aup3XmlAttribute {
 	};
 }
 
-function rootSnapEnabled(node: Aup3XmlNode): boolean {
+function rootSnapEnabled(node: Aup3XmlNode) {
 	const enabled = node.content.find((entry): entry is Aup3XmlAttribute => (
 		entry.kind === 'attribute' && entry.name === 'snap_enabled'
 	));
@@ -504,14 +504,14 @@ function aup3WaveClipTiming(node: Aup3XmlNode, projectTempo: number): Aup3WaveCl
 	};
 }
 
-function documentProjectTempo(document: Aup3ProjectDocument): number {
+function documentProjectTempo(document: Aup3ProjectDocument) {
 	const root = document.roots.find((entry): entry is Aup3XmlNodeEntry => (
 		entry.kind === 'node' && entry.node.name === 'project'
 	));
 	return positiveNumber(root && attributeValue(root.node, 'time_signature_tempo'), 120);
 }
 
-function positiveNumber(value: unknown, fallback: number): number {
+function positiveNumber(value: unknown, fallback: number) {
 	const number = Number(value);
 	return Number.isFinite(number) && number > 0 ? number : fallback;
 }

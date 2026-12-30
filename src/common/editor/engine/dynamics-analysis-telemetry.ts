@@ -37,7 +37,7 @@ export function attachDynamicsAnalysisTelemetry(node: AudioNode): void {
 	if (!worklet.port || registrations.has(worklet)) return;
 	const registration: TelemetryRegistration = {
 		latest: null,
-		handler: ({ data }: MessageEvent<unknown>): void => {
+		handler: ({ data }: MessageEvent<unknown>) => {
 			const window = dynamicsAnalysisWindow(data);
 			if (window) registration.latest = window;
 		},

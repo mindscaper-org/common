@@ -195,7 +195,7 @@ function musicalAnnotationCoordinates(kind: 'marker' | 'region', interval: Music
 		: { startBeat: interval.startBeat, endBeat: interval.endBeat };
 }
 
-function markerIncludesEnd(options: RegularIntervalAnnotationOptions): boolean {
+function markerIncludesEnd(options: RegularIntervalAnnotationOptions) {
 	if (options.includeEnd != null && typeof options.includeEnd !== 'boolean') {
 		throw new TypeError('The regular interval includeEnd option must be boolean.');
 	}
@@ -205,7 +205,7 @@ function markerIncludesEnd(options: RegularIntervalAnnotationOptions): boolean {
 	return options.kind === 'marker' && options.includeEnd === true;
 }
 
-function assertProject(project: RegularIntervalProject): void {
+function assertProject(project: RegularIntervalProject) {
 	if (!project || typeof project !== 'object'
 		|| !isTimelineAnnotationProjectSchema(project)) {
 		throw new RangeError('Regular interval annotations require schema 11 or 12.');
@@ -264,23 +264,23 @@ function nextUniqueId(
 	return id;
 }
 
-function intervalName(prefix: string, index: number): string {
+function intervalName(prefix: string, index: number) {
 	return prefix ? `${prefix} ${index}` : String(index);
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
 		throw failure(new RangeError(`${name} must be a non-negative safe integer.`), 'labels', 'regular-coordinate', 'annotationCoordinate', { field: { key: name.includes('start') ? 'regularIntervalStartFrame' : name.includes('end') ? 'regularIntervalEndFrame' : 'regularIntervalFrames', fallback: name } });
 	}
 	return Number(value);
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = nonNegativeSafeInteger(value, name);
 	if (result < 1) throw failure(new RangeError(`${name} must be positive.`), 'labels', 'regular-interval', 'annotationInterval');
 	return result;
 }
 
-function capacityError(): RangeError {
+function capacityError() {
 	return failure(new RangeError(`Regular interval annotations exceed the ${AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations} item capacity.`), 'labels', 'regular-capacity', 'annotationCapacity', { maximum: AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumAnnotations });
 }

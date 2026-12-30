@@ -50,7 +50,7 @@ export function createSourceChunkProviderRegistration<
 	 * how the previous provider's exclusive OPFS access handle is released, and
 	 * holding it made a later read of the same payload fail as a missing source.
 	 */
-	function createStoredChunkProviderCandidate(source: Source, metadata: Metadata): Provider | null {
+	function createStoredChunkProviderCandidate(source: Source, metadata: Metadata) {
 		return buildStoredChunkProviderCandidate(source, metadata);
 	}
 
@@ -69,7 +69,7 @@ export function createSourceChunkProviderRegistration<
 		engine.setChunkSources?.(sourceChunkProviders);
 	}
 
-	async function retireSourceChunkProvider(sourceId: string): Promise<void> {
+	async function retireSourceChunkProvider(sourceId: string) {
 		const failures: unknown[] = [];
 		try { forgetChunkProvider(sourceId); }
 		catch (error) { failures.push(error); }

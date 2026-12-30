@@ -217,7 +217,7 @@ function resolveTarget(
 	};
 }
 
-function requiredId(target: DeliveryBatchTarget, noun: string): string {
+function requiredId(target: DeliveryBatchTarget, noun: string) {
 	if (typeof target.id !== 'string' || target.id === '') {
 		throw new DeliveryBatchError(`A delivery batch ${noun} target requires its id.`);
 	}

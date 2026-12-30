@@ -193,7 +193,7 @@ function SemanticReview({ copy, review }: Readonly<{
 }
 
 function tempoSummary(copy: Copy, value: Extract<LocalAssistanceOutputReview,
-{ readonly kind: 'beat-grid' }>['tempoProposal']): string {
+{ readonly kind: 'beat-grid' }>['tempoProposal']) {
 	if (!value) return '';
 	if (value.kind === 'constant') return template(text(copy, 'localAssistanceConstantTempoProposal',
 		LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceConstantTempoProposal), { bpm: formatTempo(value.bpm) });
@@ -219,23 +219,23 @@ function SampleRange({ copy, range, sampleRate }: Readonly<{
 	})}</small>;
 }
 
-function text(copy: Copy, key: string, fallback: string): string {
+function text(copy: Copy, key: string, fallback: string) {
 	return copy[`ui.localAssistance.${key}`] || copy[key] || fallback;
 }
 
-function template(value: string, variables: Readonly<Record<string, string>>): string {
+function template(value: string, variables: Readonly<Record<string, string>>) {
 	return Object.entries(variables).reduce((result, [key, replacement]) =>
 		result.replaceAll(`{${key}}`, replacement), value);
 }
 
-function formatSeconds(value: number): string {
+function formatSeconds(value: number) {
 	return value.toFixed(3).replace(/(?:\.0+|(\.\d*?)0+)$/u, '$1');
 }
 
-function formatPercent(value: number): string {
+function formatPercent(value: number) {
 	return (value * 100).toFixed(1).replace(/\.0$/u, '');
 }
 
-function formatTempo(value: number): string {
+function formatTempo(value: number) {
 	return value.toFixed(3).replace(/(?:\.0+|(\.\d*?)0+)$/u, '$1');
 }

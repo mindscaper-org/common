@@ -92,6 +92,6 @@ export async function openBrowserSndfileImport(file: Blob, mimeType: string, sig
 	}
 }
 
-function workerError(response: SndfileImportResponse | undefined): Error {
+function workerError(response: SndfileImportResponse | undefined) {
 	return new Error(response?.type === 'error' ? response.message : 'The libsndfile import worker returned an invalid packet.');
 }

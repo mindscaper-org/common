@@ -32,7 +32,7 @@ function createSourceFrameTimeCodeClock(source: Readonly<Record<string, unknown>
 	const views = resolveVideoSourceTimingViews({ sources: [source] });
 	if (!views.has(String(source.id))) return null;
 	const timing = videoSourceTimingView(views, source);
-	const secondsAt = (ordinal: number): number => {
+	const secondsAt = (ordinal: number) => {
 		const boundary = videoBoundaryTime(timing, ordinal);
 		return Number(boundary.numerator) / Number(boundary.denominator);
 	};

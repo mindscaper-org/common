@@ -357,7 +357,7 @@ function assertRequiredClaims(
 	claims: readonly AssistanceWorkflowClaimV1[],
 	direction: 'input' | 'output',
 	selected: ReadonlyMap<string, AssistanceWorkflowStageSpec>,
-): void {
+) {
 	const present = new Set(claims.map(({ stageId, slotId }) => `${stageId}\0${slotId}`));
 	for (const stageSpec of selected.values()) {
 		const slots = direction === 'input' ? stageSpec.inputSlots : stageSpec.outputSlots;
@@ -436,7 +436,7 @@ function validateModels(
 function assertRequiredModels(
 	models: readonly AssistanceWorkflowModelBindingV1[],
 	selected: ReadonlyMap<string, AssistanceWorkflowStageSpec>,
-): void {
+) {
 	const present = new Set(models.map(({ stageId, slotId }) => `${stageId}\0${slotId}`));
 	for (const stageSpec of selected.values()) {
 		for (const slot of stageSpec.modelSlots) {
@@ -482,7 +482,7 @@ function progressUnits(completedValue: unknown, totalValue: unknown): readonly [
 function assertProgressUnitsAdvance(
 	previous: AssistanceWorkflowProgressV1,
 	next: AssistanceWorkflowProgressV1,
-): void {
+) {
 	if (previous.completed !== null && next.completed === null) {
 		throw new TypeError('Assistance workflow progress cannot discard determinate units within a phase.');
 	}
@@ -522,56 +522,56 @@ function enumValue<const Values extends readonly string[]>(
 	return value;
 }
 
-function jobIdValue(value: unknown): string {
+function jobIdValue(value: unknown) {
 	if (typeof value !== 'string' || !OPAQUE_JOB_ID.test(value)) {
 		throw new TypeError('An assistance workflow job ID must be 40 lowercase hexadecimal characters.');
 	}
 	return value;
 }
 
-function opaqueClaimId(value: unknown): string {
+function opaqueClaimId(value: unknown) {
 	if (typeof value !== 'string' || !OPAQUE_JOB_ID.test(value)) {
 		throw new TypeError('An assistance workflow claim ID must be 40 lowercase hexadecimal characters.');
 	}
 	return value;
 }
 
-function slotId(value: unknown, label: string): string {
+function slotId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SLOT_ID.test(value)) {
 		throw new TypeError(`The assistance ${label} is invalid.`);
 	}
 	return value;
 }
 
-function modelId(value: unknown): string {
+function modelId(value: unknown) {
 	if (typeof value !== 'string' || !MODEL_ID.test(value)) {
 		throw new TypeError('The assistance workflow model ID is invalid.');
 	}
 	return value;
 }
 
-function boundedVersion(value: unknown): string {
+function boundedVersion(value: unknown) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 128 || value !== value.trim()) {
 		throw new TypeError('The assistance workflow model version is invalid.');
 	}
 	return value;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError(`The assistance workflow ${label} needs a lowercase SHA-256 digest.`);
 	}
 	return value;
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) {
 		throw new RangeError(`The assistance ${label} is out of range.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, label: string): number {
+function nonNegativeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`The assistance ${label} is out of range.`);
 	}

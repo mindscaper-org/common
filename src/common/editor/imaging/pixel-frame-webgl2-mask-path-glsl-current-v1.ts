@@ -3,7 +3,7 @@
 /** Each texel holds a.xy/b.xy in CPU path/point order. First and continuation
  * variants differ deliberately: initial does not declare uPrevious, so one
  * scratch texture is enough for <=256 edges without sampler/FBO feedback. */
-function pathSum(initial: boolean): string {
+function pathSum(initial: boolean) {
 	return `#version 300 es
 precision highp float;
 precision highp int;

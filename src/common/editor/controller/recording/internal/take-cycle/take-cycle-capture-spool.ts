@@ -224,7 +224,7 @@ export function createTakeCycleCaptureSourceSpool(
 		return normalizeStoredDraft(metadata);
 	}
 
-	async function list(projectIdValue: string): Promise<readonly TakeCycleCaptureDraft[]> {
+	async function list(projectIdValue: string) {
 		return (await inspect(projectIdValue)).drafts;
 	}
 
@@ -405,23 +405,23 @@ function denseArray(value: unknown, maximum: number): readonly unknown[] {
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	return boundedPositiveInteger(value, Number.MAX_SAFE_INTEGER, name);
 }
 
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveInteger(value: unknown, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
 		throw new RangeError(`${name} must be a supported positive safe integer.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	throw signal.reason instanceof Error ? signal.reason : new DOMException('Take cycle capture aborted.', 'AbortError');
 }

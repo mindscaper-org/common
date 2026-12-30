@@ -79,7 +79,7 @@ function jsonBytes(value: unknown, seen: Set<object>): number {
 	return bytes;
 }
 
-function assertDenseDataArray(value: readonly unknown[]): void {
+function assertDenseDataArray(value: readonly unknown[]) {
 	if (Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError('Video retime export intent arrays must have the standard prototype.');
 	}
@@ -95,16 +95,16 @@ function assertDenseDataArray(value: readonly unknown[]): void {
 	}
 }
 
-function checkedAdd(left: number, right: number): number {
+function checkedAdd(left: number, right: number) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError('Video retime export JSON byte count is unsafe.');
 	return result;
 }
 
-function isHighSurrogate(value: number): boolean {
+function isHighSurrogate(value: number) {
 	return value >= 0xd800 && value <= 0xdbff;
 }
 
-function isLowSurrogate(value: number): boolean {
+function isLowSurrogate(value: number) {
 	return value >= 0xdc00 && value <= 0xdfff;
 }

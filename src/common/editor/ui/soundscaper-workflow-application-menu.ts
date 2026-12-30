@@ -167,7 +167,7 @@ function workflowCopy(value?: Readonly<Record<string, unknown>>): WorkflowCopy {
 	return resolveEditorCopyScope('soundscaperWorkflow', SOUNDSCAPER_WORKFLOW_COPY, value);
 }
 
-function freezeLabel(copy: WorkflowCopy, status: SoundscaperFreezeStatus): string {
+function freezeLabel(copy: WorkflowCopy, status: SoundscaperFreezeStatus) {
 	return {
 		none: copy.freeze,
 		fresh: copy.freezeFresh,
@@ -210,7 +210,7 @@ function own(record: DataRecord | null, key: string): unknown {
 		: undefined;
 }
 
-function hasOwnData(record: DataRecord | null, key: string): boolean {
+function hasOwnData(record: DataRecord | null, key: string) {
 	return own(record, key) !== undefined;
 }
 

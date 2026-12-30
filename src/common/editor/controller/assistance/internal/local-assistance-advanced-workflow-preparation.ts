@@ -208,12 +208,12 @@ function assertHandle(
 	jobId: string,
 	stageId: string,
 	slotId: string,
-): AssistanceWorkflowClaimV1 {
+) {
 	return assertSlottedCustodyClaim(handle, direction, jobId, stageId, slotId,
 		'Advanced custody returned an uncorrelated slotted claim.');
 }
 
-function safeSum(total: number, value: number): number {
+function safeSum(total: number, value: number) {
 	const result = total + value;
 	if (!Number.isSafeInteger(result)) throw new RangeError('Advanced output reservations exceed safe storage.');
 	return result;
@@ -226,7 +226,7 @@ function dataRecord(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function assertDependencies(value: LocalAssistanceAdvancedWorkflowPreparationDependencies): void {
+function assertDependencies(value: LocalAssistanceAdvancedWorkflowPreparationDependencies) {
 	if (!value || typeof value !== 'object' || typeof value.getProject !== 'function'
 		|| typeof value.captureProject !== 'function' || typeof value.assertProject !== 'function'
 		|| typeof value.preflightStorage !== 'function' || !value.selected

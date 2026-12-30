@@ -282,7 +282,7 @@ function assertReferences(
 	styles: readonly VideoCaptionStyleV1[],
 	regions: readonly VideoCaptionRegionV1[],
 	speakers: readonly VideoCaptionSpeakerV1[],
-): void {
+) {
 	const styleIds = new Set(styles.map((style) => style.id));
 	const regionIds = new Set(regions.map((region) => region.id));
 	const speakerIds = new Set(speakers.map((speaker) => speaker.id));
@@ -328,23 +328,23 @@ function oneOf<const Values extends readonly string[]>(value: unknown, values: V
 	return value;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} must be a stable ID.`);
 	return value;
 }
 
-function optionalId(value: unknown, name: string): string | null {
+function optionalId(value: unknown, name: string) {
 	return value === null ? null : stableId(value, name);
 }
 
-function language(value: unknown): string {
+function language(value: unknown) {
 	if (typeof value !== 'string' || ![LANGUAGE, PRIVATE_LANGUAGE, GRANDFATHERED_LANGUAGE].some(pattern => pattern.test(value))) {
 		throw new TypeError('Caption track language must be a bounded BCP 47 language tag.');
 	}
 	return value;
 }
 
-function color(value: unknown, name: string): string {
+function color(value: unknown, name: string) {
 	if (typeof value !== 'string' || !COLOR.test(value)) throw new TypeError(`${name} must be #rrggbbaa.`);
 	return value;
 }
@@ -356,7 +356,7 @@ function bounded(value: unknown, minimum: number, maximum: number, name: string)
 	return value === 0 ? 0 : value;
 }
 
-function safeText(value: unknown, name: string, maximum: number, empty: boolean): string {
+function safeText(value: unknown, name: string, maximum: number, empty: boolean) {
 	if (typeof value !== 'string') throw new TypeError(`${name} must be text.`);
 	const normalized = value.replace(/\r\n?/gu, '\n');
 	if ((!empty && normalized.length === 0) || normalized.length > maximum

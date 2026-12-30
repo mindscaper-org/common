@@ -18,7 +18,7 @@ export function readArdourMidiTrack(root: XmlElement, route: XmlElement, playlis
 	else if (playlistId) issues.push(timelineImportIssue('ardour', 'midi-playlist-unavailable',
 		'An Ardour MIDI track retains its mixer settings with an empty playlist because its selected playlist is missing.', 'omitted', { trackId: id, playlistId }));
 	const clips: TimelineInterchangeClip[] = [];
-	const control = (owner: XmlElement, key: string, fallback: number): number => {
+	const control = (owner: XmlElement, key: string, fallback: number) => {
 		const value = childElements(owner, 'Controllable').find(node => node.attributes.name === key)?.attributes.value;
 		return value === undefined ? fallback : finite(value);
 	};
@@ -66,12 +66,12 @@ export function readArdourMidiTrack(root: XmlElement, route: XmlElement, playlis
 	return track;
 }
 
-function required(node: XmlElement, key: string): string {
+function required(node: XmlElement, key: string) {
 	const value = node.attributes[key];
 	if (!value) throw new SyntaxError(`Ardour MIDI ${node.name} requires ${key}.`);
 	return value;
 }
-function finite(value: string): number {
+function finite(value: string) {
 	if (!value.trim() || !Number.isFinite(Number(value))) throw new RangeError('Invalid Ardour MIDI number.');
 	return Number(value);
 }

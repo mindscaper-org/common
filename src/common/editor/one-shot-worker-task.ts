@@ -41,9 +41,9 @@ export function runOneShotWorkerTask<Result>(
 			else worker.terminate();
 			action();
 		};
-		const abort = (): void => settle(() => reject(client.signal?.reason));
-		const unreadable = (): void => settle(() => reject(transportError(new Error('Unreadable worker response.'))));
-		const failure = (event: WorkerEvent): void => settle(() => reject(
+		const abort = () => settle(() => reject(client.signal?.reason));
+		const unreadable = () => settle(() => reject(transportError(new Error('Unreadable worker response.'))));
+		const failure = (event: WorkerEvent) => settle(() => reject(
 			transportError(event.error instanceof Error ? event.error : new Error(event.message || 'Worker task failed.')),
 		));
 		const message = (event: WorkerEvent): void => {

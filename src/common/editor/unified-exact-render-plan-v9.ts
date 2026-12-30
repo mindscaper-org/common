@@ -321,7 +321,7 @@ function normalizeTiming(value: unknown, sourceSha256: string, name: string): Un
 	throw new RangeError('Unified source timing kind is unsupported.');
 }
 
-function compareTransitions(left: UnifiedExactRenderTransitionNode, right: UnifiedExactRenderTransitionNode): number {
+function compareTransitions(left: UnifiedExactRenderTransitionNode, right: UnifiedExactRenderTransitionNode) {
 	const leftStart = videoTransitionGeometryV1(left.transition, left.edges).overlapStartFrame;
 	const rightStart = videoTransitionGeometryV1(right.transition, right.edges).overlapStartFrame;
 	return leftStart - rightStart
@@ -338,18 +338,18 @@ function rate(value: unknown, name: string): RationalRate {
 	return Object.freeze({ num, den });
 }
 
-function sameRate(left: RationalRate, right: RationalRate): boolean {
+function sameRate(left: RationalRate, right: RationalRate) {
 	return left.num === right.num && left.den === right.den;
 }
 
-function integer(value: unknown, name: string, minimum: number): number {
+function integer(value: unknown, name: string, minimum: number) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`${name} must be a safe integer of at least ${minimum}.`);
 	}
 	return Number(value);
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} must be a canonical stable ID.`);
 	return value;
 }
@@ -366,12 +366,12 @@ function booleanValue(value: unknown, name: string): boolean {
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} must be lowercase SHA-256.`);
 	return value;
 }
 
-function gcd(left: number, right: number): number {
+function gcd(left: number, right: number) {
 	while (right !== 0) [left, right] = [right, left % right];
 	return left;
 }

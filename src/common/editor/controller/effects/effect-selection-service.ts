@@ -250,7 +250,7 @@ export function createEffectSelectionService(runtime: EffectSelectionServiceRunt
 		range: Pick<EffectSelection, 'startFrame' | 'endFrame'>,
 		selectedTrackIds: ReadonlySet<string> | null,
 		options: EffectTargetOptions,
-	): EffectTarget[] {
+	) {
 		return project.tracks.map((track): EffectTarget | null => {
 			if (track.type !== 'audio' || (selectedTrackIds && !selectedTrackIds.has(track.id))) return null;
 			const channelCount = runtime.audacitySelectionChannelCount(
@@ -384,41 +384,41 @@ export function createEffectSelectionService(runtime: EffectSelectionServiceRunt
 	});
 }
 
-function safeNonNegativeInteger(value: unknown, name: string): number {
+function safeNonNegativeInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!isSafeIntegerInRange(number, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return number;
 }
 
-function safePositiveInteger(value: unknown, name: string): number {
+function safePositiveInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return number;
 }
 
-function finitePositive(value: unknown, name: string): number {
+function finitePositive(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new TypeError(`${name} must be finite.`);
 	if (!(number > 0)) throw new RangeError(`${name} must be positive.`);
 	return number;
 }
 
-function finiteInRange(value: unknown, minimum: number, maximum: number, name: string): number {
+function finiteInRange(value: unknown, minimum: number, maximum: number, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new TypeError(`${name} must be finite.`);
 	if (number < minimum || number > maximum) throw new RangeError(`${name} must be between ${minimum} and ${maximum}.`);
 	return number;
 }
 
-function findTrack(project: EffectSelectionProject, trackId: string | null | undefined): EffectSelectionTrack | null {
+function findTrack(project: EffectSelectionProject, trackId: string | null | undefined) {
 	return project.tracks.find((track) => track.id === trackId) ?? null;
 }
 
-function findClip(project: EffectSelectionProject, clipId: string | null | undefined): EffectSelectionClip | null {
+function findClip(project: EffectSelectionProject, clipId: string | null | undefined) {
 	return project.clips.find((clip) => clip.id === clipId) ?? null;
 }
 
-function findClipTrack(project: EffectSelectionProject, clipId: string): EffectSelectionTrack | null {
+function findClipTrack(project: EffectSelectionProject, clipId: string) {
 	return project.tracks.find((track) => track.clipIds?.includes(clipId)) ?? null;
 }
 

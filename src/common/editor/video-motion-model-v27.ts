@@ -281,12 +281,12 @@ function exact<const Value extends string | number>(value: unknown, expected: Va
 	return expected;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} must be a stable ID.`);
 	return value;
 }
 
-function sha(value: unknown, name: string): string {
+function sha(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} must be lowercase SHA-256.`);
 	return value;
 }
@@ -299,13 +299,13 @@ function bounded(value: unknown, minimum: number, maximum: number, name: string)
 	return value;
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, name: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`${name} is outside its integer bound.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	return boundedInteger(value, 0, Number.MAX_SAFE_INTEGER, name);
 }

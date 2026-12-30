@@ -57,7 +57,7 @@ export async function openDesktopWmaImport(
 	const active = (command: DesktopAudioStreamCommand) => raceAbortableRead(() => send(command), activeSignal);
 	let disposed = false, started = false;
 	let cleaning: Promise<unknown> | undefined;
-	const dispose = (): void => {
+	const dispose = () => {
 		if (disposed) return;
 		disposed = true;
 		signal?.removeEventListener('abort', dispose);

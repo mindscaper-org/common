@@ -65,14 +65,14 @@ export function createFramescaperCaptureDurablePortBinding(
 		return loaded;
 	}
 
-	async function retireCommitted(session: FramescaperCaptureDurableSession): Promise<void> {
+	async function retireCommitted(session: FramescaperCaptureDurableSession) {
 		await coordinatorSession(session).retireCommitted();
 	}
 
 	async function settle(
 		session: FramescaperCaptureDurableSession,
 		operation: (ownedSession: CoordinatorSession) => Promise<unknown>,
-	): Promise<void> {
+	) {
 		try { await operation(coordinatorSession(session)); }
 		finally {
 			const release = live.get(session);

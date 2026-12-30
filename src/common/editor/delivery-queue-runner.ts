@@ -52,7 +52,7 @@ export interface DeliveryQueueRunnerRuntime {
 	readonly awaitCancellationOutcome?: boolean;
 }
 
-function defaultIsAbortError(error: unknown): boolean {
+function defaultIsAbortError(error: unknown) {
 	return Boolean(error && typeof error === 'object' && (error as { name?: unknown }).name === 'AbortError');
 }
 
@@ -67,7 +67,7 @@ export function createDeliveryQueueRunner(runtime: DeliveryQueueRunnerRuntime) {
 	let activeJobId: string | null = null;
 	let activeAbort: AbortController | null = null;
 
-	function publish(next: DeliveryQueue): void {
+	function publish(next: DeliveryQueue) {
 		queue = next;
 		runtime.onChange?.(queue);
 	}
@@ -100,7 +100,7 @@ export function createDeliveryQueueRunner(runtime: DeliveryQueueRunnerRuntime) {
 		}
 	}
 
-	function currentEntry(jobId: string): DeliveryQueueEntry | null {
+	function currentEntry(jobId: string) {
 		return queue.entries.find((entry) => entry.jobId === jobId) ?? null;
 	}
 
@@ -115,7 +115,7 @@ export function createDeliveryQueueRunner(runtime: DeliveryQueueRunnerRuntime) {
 	 * sit still with runnable jobs in it. The request is recorded instead and the
 	 * outer loop drains again.
 	 */
-	function run(): Promise<void> {
+	function run() {
 		if (draining) {
 			rerun = true;
 			return draining;
@@ -130,9 +130,9 @@ export function createDeliveryQueueRunner(runtime: DeliveryQueueRunnerRuntime) {
 	}
 
 	return Object.freeze({
-		getQueue: (): DeliveryQueue => queue,
+		getQueue: () => queue,
 		/** The job currently being run, so a caller can tell whose cancel is whose. */
-		activeJobId: (): string | null => activeJobId,
+		activeJobId: () => activeJobId,
 		/**
 		 * Admit a job and start draining. This deliberately does not return the
 		 * drain promise: awaiting it would mean awaiting the whole queue, so a
@@ -169,7 +169,7 @@ export function createDeliveryQueueRunner(runtime: DeliveryQueueRunnerRuntime) {
 			publish(recoverDeliveryQueueAfterRestart(queue));
 		},
 		/** Resolves once the current drain settles, so callers need no polling. */
-		settled: (): Promise<void> => draining ?? Promise.resolve(),
+		settled: () => draining ?? Promise.resolve(),
 	});
 }
 

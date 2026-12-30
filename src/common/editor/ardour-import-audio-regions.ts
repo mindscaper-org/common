@@ -44,13 +44,13 @@ export function readArdourAudioRegion(region: XmlElement, regionId: string, time
 		envelope, fadeIn, fadeOut };
 }
 
-function requiredTime(region: XmlElement, field: string): string {
+function requiredTime(region: XmlElement, field: string) {
 	const value = region.attributes[field];
 	if (!value) throw new SyntaxError(`Ardour ${region.name} requires ${field}.`);
 	return value;
 }
 
-function regionGain(value: string | undefined): number {
+function regionGain(value: string | undefined) {
 	if (value === undefined) return 1;
 	if (!value.trim() || !Number.isFinite(Number(value))) throw new RangeError('Ardour region gain must be finite.');
 	return Number(value);

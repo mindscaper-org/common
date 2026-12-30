@@ -10,7 +10,7 @@ export function createCutPreviewMetronome() {
 	let signature: string | null = null;
 	let cursor = 0;
 	return Object.freeze({ reset, plan });
-	function reset(): boolean {
+	function reset() {
 		const changed = signature !== null;
 		signature = null; cursor = 0;
 		return changed;

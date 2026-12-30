@@ -202,7 +202,7 @@ function commandEvent(event: TempoEvent, mode: NormalizedTempoMap['mode']): Temp
 		: { id: event.id, beat: event.beat, bpm: event.bpm };
 }
 
-function sameTempoValues(left: NormalizedTempoMap, right: NormalizedTempoMap): boolean {
+function sameTempoValues(left: NormalizedTempoMap, right: NormalizedTempoMap) {
 	return left.mode === right.mode && left.events.length === right.events.length
 		&& left.events.every((event, index) => {
 			const candidate = right.events[index];
@@ -234,13 +234,13 @@ function stableId(value: unknown, label: string): string {
 	return value;
 }
 
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	return integer(value, 1, label);
 }

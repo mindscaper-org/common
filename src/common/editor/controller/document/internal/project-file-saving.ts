@@ -57,13 +57,13 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 	const clear = d.clear ?? (timer => globalThis.clearTimeout(timer));
 	return Object.freeze({ opened, saved, save, observe, hasChanges, hasCurrentScapeFile, prepareClose, releaseCopyTarget, drain: () => tail, dispose });
 
-	async function releaseCopyTarget(result: unknown): Promise<void> {
+	async function releaseCopyTarget(result: unknown) {
 		const original = (result as ProjectFileTarget).originalFile;
 		if (!original || [...entries.values()].some(entry => entry.originalFile?.id === original.id)) return;
 		try { await d.release?.(original); } catch (error) { d.handleError(error); }
 	}
 
-	async function load(project: Project): Promise<void> {
+	async function load(project: Project) {
 		if (entries.has(project.id)) return;
 		let operation = loading.get(project.id);
 		if (!operation) {
@@ -80,7 +80,7 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 		}
 		try { await operation; } finally { loading.delete(project.id); }
 	}
-	async function opened(project: Project, target: ProjectFileTarget): Promise<void> {
+	async function opened(project: Project, target: ProjectFileTarget) {
 		const previous = entries.get(project.id);
 		entries.set(project.id, { ...target, baseline: fingerprint(project) });
 		await remember(project.id);
@@ -215,7 +215,7 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 		void load(project).catch(d.handleError);
 		if (autoSaving) scheduleFileSave(project.id);
 	}
-	function scheduleFileSave(id: string): void {
+	function scheduleFileSave(id: string) {
 		const existing = timers.get(id);
 		if (existing !== undefined) clear(existing);
 		timers.set(id, schedule(() => {
@@ -299,7 +299,7 @@ export function createProjectFileSaving<Project extends FileSavingProject>(d: De
 			}
 		}
 	}
-	async function dispose(): Promise<void> {
+	async function dispose() {
 		disposed = true; for (const timer of timers.values()) clear(timer); timers.clear();
 		await tail.catch(() => undefined);
 		await Promise.all([...entries.values()].map(async entry => { if (entry.originalFile) await d.release?.(entry.originalFile); }));
@@ -312,7 +312,7 @@ export async function releaseProjectFileWriteLease(lease: ProjectFileWriteLease)
 	finally { await Promise.resolve(lease.finished).catch(() => undefined); }
 }
 
-function initialEmptyProject(project: FileSavingProject): boolean {
+function initialEmptyProject(project: FileSavingProject) {
 	const value = project as FileSavingProject & {
 		revision?: number;
 		tracks?: readonly { type?: unknown; labels?: readonly unknown[] }[];
@@ -324,7 +324,7 @@ function initialEmptyProject(project: FileSavingProject): boolean {
 		&& (value.tracks?.length ?? 0) <= 1 && !value.tracks?.some(track => track.labels?.length || track.type === 'label' || track.type === 'video')
 		&& !authoredTiming(project);
 }
-function authoredTiming(project: FileSavingProject): boolean {
+function authoredTiming(project: FileSavingProject) {
 	const value = project as FileSavingProject & {
 		tempo?: { bpm?: number; timeSignature?: { numerator?: number; denominator?: number } };
 		tempoMap?: { events?: readonly unknown[] };

@@ -154,7 +154,7 @@ export function assertAudacitySelectionExport(command: string, params: Readonly<
 	}
 }
 
-function partialTimeSelection(command: string, params: Readonly<Record<string, unknown>>): boolean {
+function partialTimeSelection(command: string, params: Readonly<Record<string, unknown>>) {
 	return (command === 'SelectTime' || command === 'Select') && Object.hasOwn(params, 'start') !== Object.hasOwn(params, 'end');
 }
 

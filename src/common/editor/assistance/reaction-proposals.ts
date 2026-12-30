@@ -100,7 +100,7 @@ function reactionThreshold(value: unknown): number {
 	return value;
 }
 
-function safeAdd(left: number, right: number): number {
+function safeAdd(left: number, right: number) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) {
 		throw new RangeError('A reaction window exceeds safe sample timing.');

@@ -35,7 +35,7 @@ export async function generateAudioEditorSignalStream(
 		else { current.reject(restoreGeneratorFailure(data.error)); close(); }
 	};
 	const onError: Parameters<OneShotWorkerPort['addEventListener']>[1] = event => close(new Error(event.message || 'Generator stream failed.'));
-	const onAbort = (): void => close(client.signal?.reason);
+	const onAbort = () => close(client.signal?.reason);
 	worker.addEventListener('message', onMessage);
 	worker.addEventListener('error', onError);
 	worker.addEventListener('messageerror', onError);
@@ -92,6 +92,6 @@ export async function generateAudioEditorSignalStream(
 	} catch (error) { close(); throw error; }
 }
 
-function defaultWorkerFactory(): OneShotWorkerPort {
+function defaultWorkerFactory() {
 	return new Worker(new URL('./signal-generator-stream-entry.ts', import.meta.url), { type: 'module', name: 'soundscaper-generator-stream' }) as OneShotWorkerPort;
 }

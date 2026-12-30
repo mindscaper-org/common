@@ -28,11 +28,11 @@ export function midiDocumentFromProject(project: MidiExportProject,
 	const signatures = new Map(timing.signatures.map(signature => [signature.frame, signature]));
 	let preservedRootSignature: MidiFileSignature | undefined;
 	let eventCount = tempos.size + signatures.size;
-	const reserveEvents = (count: number): void => {
+	const reserveEvents = (count: number) => {
 		eventCount += count;
 		if (eventCount > MIDI_FILE_MAX_EVENTS) throw new RangeError('MIDI export contains too many events.');
 	};
-	const addTiming = <Value extends Readonly<{ frame: number }>>(target: Map<number, Value>, values: readonly Value[]): void => {
+	const addTiming = <Value extends Readonly<{ frame: number }>>(target: Map<number, Value>, values: readonly Value[]) => {
 		for (const value of values) {
 			if (!target.has(value.frame)) reserveEvents(1);
 			target.set(value.frame, value);
@@ -130,7 +130,7 @@ export function midiDocumentFromProject(project: MidiExportProject,
 	return document;
 }
 
-function byFrame(a: Readonly<{ frame: number }>, b: Readonly<{ frame: number }>): number { return a.frame - b.frame; }
+function byFrame(a: Readonly<{ frame: number }>, b: Readonly<{ frame: number }>) { return a.frame - b.frame; }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 	return isNonArrayObject(value);

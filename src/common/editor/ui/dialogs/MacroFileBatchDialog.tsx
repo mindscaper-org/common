@@ -56,11 +56,11 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 	const macro = choices.find(choice => choice.id === selected && choice.enabled)?.macro;
 	const nativeFormats = macro ? previewNativeFormats(macro, format, snapshot.macros?.library ?? []) : [];
 	const available = fileService.isDesktop && typeof controller.actions.macros.applyToFiles === 'function';
-	const release = useCallback(async (inputs: readonly Input[]): Promise<void> => {
+	const release = useCallback(async (inputs: readonly Input[]) => {
 		await Promise.allSettled(inputs.flatMap(input => [Promise.resolve().then(() => fileService.releaseRead(input.id)),
 			...(input.originalFile ? [Promise.resolve().then(() => fileService.releaseOriginalFile(input.originalFile!.id))] : [])]));
 	}, [fileService]);
-	const releaseDirectory = useCallback(async (folder: Directory | null): Promise<void> => {
+	const releaseDirectory = useCallback(async (folder: Directory | null) => {
 		if (folder) await fileService.releaseBatchSaveDirectory(folder.id);
 	}, [fileService]);
 	useEffect(() => {
@@ -71,14 +71,14 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 			retained.current = []; destination.current = null;
 		};
 	}, [release, releaseDirectory]);
-	const perform = (task: (signal: AbortSignal) => Promise<void>): void => {
+	const perform = (task: (signal: AbortSignal) => Promise<void>) => {
 		if (!available || operation.current) return;
 		const cancellation = new AbortController(); operation.current = cancellation; setBusy(true); setError('');
 		void task(cancellation.signal)
 			.catch((cause: unknown) => { if (alive.current && !cancellation.signal.aborted) setError(thrownValueMessage(cause)); })
 			.finally(() => { if (operation.current === cancellation) { operation.current = null; if (alive.current) { setBusy(false); setCurrent(null); } } });
 	};
-	const choose = (): void => perform(async signal => {
+	const choose = () => perform(async signal => {
 		const chosen = (await fileService.chooseFiles({ purpose: 'audio', multiple: true })).filter(isInput);
 		let adopted = false;
 		try {
@@ -89,7 +89,7 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 			await release(previous);
 		} finally { if (!adopted) await release(chosen); }
 	});
-	const chooseDirectory = (): void => perform(async signal => {
+	const chooseDirectory = () => perform(async signal => {
 		const chosen = directoryResult(await fileService.chooseBatchSaveDirectory());
 		let adopted = false;
 		try {
@@ -121,7 +121,7 @@ export default function MacroFileBatchDialog({ controller, fileService, snapshot
 			if (alive.current) setRows(result);
 		});
 	};
-	const close = (): void => { operation.current?.abort(); onClose(); };
+	const close = () => { operation.current?.abort(); onClose(); };
 	const statuses = { completed: copy.macroBatchCompleted, failed: copy.macroBatchFailed, cancelled: copy.macroBatchCancelled, skipped: copy.macroBatchSkipped };
 	const formatLabels = { wav: copy.macroBatchWav, flac: copy.macroBatchFlac, mp3: copy.macroBatchMp3, 'ogg-vorbis': copy.macroBatchOggVorbis };
 	return <AudioEditorDialogShell title={copy.macroApplyToFiles} onClose={close} width={620}

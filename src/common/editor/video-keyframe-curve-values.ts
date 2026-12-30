@@ -19,13 +19,13 @@ export function normalizeCurve(value: unknown, name: string): CompiledInterpolat
 	return compileInterpolationCurve(record);
 }
 
-function inspectAnchor(value: unknown, name: string): void {
+function inspectAnchor(value: unknown, name: string) {
 	const anchor = readClosedDomainRecord(value, name, ['position', 'value']);
 	inspectPersistedRational(field(anchor, 'position', name), `${name}.position`);
 	if (Object.is(field(anchor, 'value', name), -0)) throw new RangeError(`${name}.value must not be negative zero.`);
 }
 
-function inspectSegment(value: unknown, name: string): void {
+function inspectSegment(value: unknown, name: string) {
 	const base = readClosedDomainRecord(value, name, ['kind', 'control1', 'control2'], ['kind']);
 	if (field(base, 'kind', name) !== 'bezier') return;
 	const bezier = readClosedDomainRecord(value, name, ['kind', 'control1', 'control2']);
@@ -42,7 +42,7 @@ export function validateCurveDomain(curve: CompiledInterpolationCurve, duration:
 	}
 }
 
-function assertInAuthoredDomain(value: Rational, duration: Rational, name: string): void {
+function assertInAuthoredDomain(value: Rational, duration: Rational, name: string) {
 	if (compareRationals(value, 0) < 0 || compareRationals(value, duration) > 0) {
 		throw new RangeError(`${name} is outside the authored clip domain.`);
 	}
@@ -60,7 +60,7 @@ export function validateCurveValues(curve: CompiledInterpolationCurve, owned: Nu
 	}
 }
 
-function validateParameterValue(value: number, owned: NumericParameterDescriptor, name: string): void {
+function validateParameterValue(value: number, owned: NumericParameterDescriptor, name: string) {
 	if (value < owned.minimum || value > owned.maximum) throw new RangeError(`${name} is outside its target range.`);
 	if (owned.integer && !Number.isSafeInteger(value)) throw new RangeError(`${name} must be an integer.`);
 }
@@ -82,7 +82,7 @@ function inspectPersistedRational(value: unknown, name: string): void {
 	}
 }
 
-function inspectRationalNegativeZero(value: unknown, name: string): void {
+function inspectRationalNegativeZero(value: unknown, name: string) {
 	if (typeof value === 'number') {
 		if (Object.is(value, -0)) throw new RangeError(`${name} must not be negative zero.`);
 		return;

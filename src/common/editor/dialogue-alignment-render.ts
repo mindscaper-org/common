@@ -13,7 +13,7 @@ export function renderAlignedDialogue(channels: readonly Float32Array[], sampleR
 	if (alignment.inputFrames === alignment.outputFrames && alignment.points.every(point => point.sourceFrame === point.outputFrame)) return channels.map(channel => channel.slice());
 	const output = channels.map(() => new Float32Array(alignment.outputFrames));
 	const session = runtime.createSession(sampleRate, channels.length, true);
-	const timeRatioAt = (frame: number): number => {
+	const timeRatioAt = (frame: number) => {
 		const start = Math.max(0, frame - sampleRate * .01), end = Math.min(alignment.outputFrames, frame + sampleRate * .01);
 		const source = dialogueSourceAtOutput(alignment, end) - dialogueSourceAtOutput(alignment, start);
 		return clampNumber((end - start) / source, .5, 2);

@@ -129,7 +129,7 @@ export function createAssistanceAsyncSearchCoordinator(options: Readonly<{
 	let controller: AbortController | null = null;
 	let disposed = false;
 
-	const cancel = (): void => {
+	const cancel = () => {
 		revision += 1;
 		controller?.abort(new DOMException('Assistance search was superseded.', 'AbortError'));
 		controller = null;
@@ -228,7 +228,7 @@ function exactRecord(value: unknown, fields: readonly string[], label: string): 
 	return row;
 }
 
-function stableId(value: unknown, label: string): string {
+function stableId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !STABLE_ID.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
@@ -239,13 +239,13 @@ function boundedText(value: unknown, maximum: number, label: string): string {
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function epoch(value: unknown, label: string): number {
+function epoch(value: unknown, label: string) {
 	return integer(value, 0, 8_640_000_000_000_000, label);
 }

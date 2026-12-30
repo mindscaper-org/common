@@ -74,7 +74,7 @@ function isExactFullSourceClip(
 	clip: Readonly<Record<string, unknown>>,
 	sourceId: unknown,
 	frameCount: number,
-): boolean {
+) {
 	return typeof clip.id === 'string'
 		&& clip.sourceId === sourceId
 		&& clip.timelineStartFrame === 0
@@ -150,11 +150,11 @@ function isNeutralV21MixerGraph(
 	return remainingTrackIds.size === 0 && mainOutputEdges === 1;
 }
 
-function emptyArray(value: unknown): boolean {
+function emptyArray(value: unknown) {
 	return Array.isArray(value) && value.length === 0;
 }
 
-function identityChannelMap(value: unknown, channelCount: number): boolean {
+function identityChannelMap(value: unknown, channelCount: number) {
 	return Array.isArray(value)
 		&& value.length === channelCount
 		&& value.every((sourceChannel, destinationChannel) => sourceChannel === destinationChannel);
@@ -173,7 +173,7 @@ function isAudioRecord(value: Readonly<Record<string, unknown>> | null): value i
 	return value?.kind === 'audio';
 }
 
-function sameArray(value: unknown, expected: readonly unknown[]): boolean {
+function sameArray(value: unknown, expected: readonly unknown[]) {
 	return Array.isArray(value)
 		&& value.length === expected.length
 		&& value.every((item, index) => item === expected[index]);

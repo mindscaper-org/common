@@ -38,7 +38,7 @@ export function validateTempoInverseRationalClosure(tempoMap: HoldTempoMap, samp
 	return true;
 }
 
-function validateEventInverseClosure(beat: ExactRational, beatsPerSample: ExactRational, index: number): void {
+function validateEventInverseClosure(beat: ExactRational, beatsPerSample: ExactRational, index: number) {
 	const commonDenominator = beat.denominator
 		/ gcdBigInt(beat.denominator, beatsPerSample.denominator)
 		* beatsPerSample.denominator;
@@ -166,17 +166,17 @@ export function sampleFrameRangeToBeats(
 	return [start!, end!];
 }
 
-function validateInverseFrame(frame: number): void {
+function validateInverseFrame(frame: number) {
 	if (!isSafeIntegerInRange(frame, 0)) throw new RangeError('frame must be a non-negative safe integer.');
 }
 
-function validateInverseTempoMap(tempoMap: HoldTempoMap, sampleRate: number): void {
+function validateInverseTempoMap(tempoMap: HoldTempoMap, sampleRate: number) {
 	if (!isSafeIntegerInRange(sampleRate, 1)) throw new RangeError('sampleRate must be positive.');
 	if (!Array.isArray(tempoMap?.events) || !tempoMap.events.length) throw new TypeError('A hold tempo map is required.');
 	assertTempoEventBound(tempoMap.events.length);
 }
 
-function assertTempoEventBound(count: number): void {
+function assertTempoEventBound(count: number) {
 	if (count > HOLD_TEMPO_MAXIMUM_EVENTS) throw new RangeError('A tempo map requires a bounded non-empty event list.');
 }
 
@@ -250,7 +250,7 @@ function visitTempoEventFrames(
 	map: HoldTempoMap,
 	samplesPerMinute: bigint,
 	visit: (frame: number, beat: ExactRational, bpm: ExactRational) => void,
-): void {
+) {
 	visitTempoEventPositions(map, samplesPerMinute, (position, beat, bpm) => {
 		const frame = typeof position === 'number' ? position : roundRational(position.numerator, position.denominator, 'point');
 		visit(frame, beat, bpm);
@@ -285,6 +285,6 @@ export function orderedBeatRange(start: Rational, end: Rational): true {
 	return true;
 }
 
-function exactBeatsPerSample(bpm: ExactRational, samplesPerMinute: bigint): ExactRational {
+function exactBeatsPerSample(bpm: ExactRational, samplesPerMinute: bigint) {
 	return normalizeBigFraction(bpm.numerator, bpm.denominator * samplesPerMinute);
 }

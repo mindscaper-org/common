@@ -266,7 +266,7 @@ function optionalField(record: ClosedDomainRecord, key: string): unknown {
 		: undefined;
 }
 
-function numberValue(value: unknown, name: string): number {
+function numberValue(value: unknown, name: string) {
 	if (typeof value !== 'number') throw new TypeError(`${name} must be a number.`);
 	return value;
 }

@@ -114,7 +114,7 @@ function bounds(stamp: Stamp, width: number, height: number) {
 	return { radius, left: Math.max(0, Math.ceil(stamp.x - radius - 0.5)), right: Math.min(width - 1, Math.floor(stamp.x + radius - 0.5)),
 		top: Math.max(0, Math.ceil(stamp.y - radius - 0.5)), bottom: Math.min(height - 1, Math.floor(stamp.y + radius - 0.5)) };
 }
-function admitWork(history: Readonly<BrushMaskHistoryV1>, width: number, height: number): void {
+function admitWork(history: Readonly<BrushMaskHistoryV1>, width: number, height: number) {
 	let count = 0, visits = 0;
 	for (const stamp of stamps(history, width, height)) {
 		if (++count > BRUSH_MASK_PLANE_LIMITS_V1.maximumStamps) throw new RangeError('Brush replay exceeds its stamp work budget.');
@@ -142,7 +142,7 @@ function fraction(value: unknown): number {
 	if (!isFiniteNumber(value) || Object.is(value, -0) || value < 0 || value > 1) throw new RangeError('Brush fractions require canonical finite values from 0 through 1.');
 	return value;
 }
-function dimension(value: unknown): number {
+function dimension(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > BRUSH_MASK_RESOURCE_LIMITS_V1.maximumSide) throw new RangeError('Brush dimensions require integers from 1 through 1024.');
 	return value;
 }
@@ -156,7 +156,7 @@ function captureSignal(input: Readonly<Record<string, unknown>>): AbortSignal | 
 	}
 	return value as AbortSignal;
 }
-function check(signal: AbortSignal | undefined): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal | undefined) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 function copyAlpha(value: unknown, length: number): Alpha {
 	if (Reflect.apply(TAG, value, []) !== 'Uint8Array') throw new TypeError('Brush alpha requires native Uint8Array bytes.');
 	for (const key of ['buffer', 'byteLength', 'byteOffset', 'length']) if (Object.hasOwn(value as object, key)) throw new TypeError('Brush alpha geometry may not be shadowed.');

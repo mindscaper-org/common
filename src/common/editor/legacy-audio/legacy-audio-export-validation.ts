@@ -86,7 +86,7 @@ async function validateMp2Lsf(byteLength: number, expected: LegacyAudioOutputExp
 	check(frames === Math.ceil((expected.frameCount + 481) / 1152));
 }
 
-async function validateG711Wave(format: 'g711-alaw' | 'g711-mulaw', byteLength: number, frames: number, read: ReadHeader): Promise<void> {
+async function validateG711Wave(format: 'g711-alaw' | 'g711-mulaw', byteLength: number, frames: number, read: ReadHeader) {
 	const bytes = await read(0, 58);
 	const view = dataViewOf(bytes);
 	const tag = format === 'g711-alaw' ? 6 : 7;
@@ -117,7 +117,7 @@ async function validateAdts(byteLength: number, expected: LegacyAudioOutputExpec
 	check(frames === Math.ceil(expected.frameCount / 1024) + 1);
 }
 
-function eac3PacketLength(input: Uint8Array, rate: number, channels: number, bitrateKbps: number): number {
+function eac3PacketLength(input: Uint8Array, rate: number, channels: number, bitrateKbps: number) {
 	const length = (((input[2] & 7) << 8) | input[3]) * 2 + 2;
 	const profile = input[4];
 	const channelMode = channels === 1 ? 2 : channels === 2 ? 4 : 15;
@@ -173,7 +173,7 @@ async function validateLossless(format: 'mlp' | 'truehd', byteLength: number, ex
 	check(count === packetCount && offset === byteLength);
 }
 
-function validateLosslessMajorSync(format: 'mlp' | 'truehd', sync: number, stream: number, expected: LegacyAudioOutputExpectation): void {
+function validateLosslessMajorSync(format: 'mlp' | 'truehd', sync: number, stream: number, expected: LegacyAudioOutputExpectation) {
 	const { sampleRate, channelCount } = expected;
 	const rateCode = format === 'mlp' ? (stream >>> 20) & 15 : stream >>> 28;
 	const channelCode = format === 'mlp' ? stream & 31 : (stream >>> 15) & 31;

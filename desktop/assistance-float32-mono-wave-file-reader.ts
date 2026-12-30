@@ -46,7 +46,7 @@ export async function openAssistanceFloat32MonoWaveFileV1(
 	const handle = await open(path, 'r');
 	let maximumObservedFileReadBytes = 0;
 	let closed = false;
-	const readInto = async (position: number, bytes: Uint8Array): Promise<void> => {
+	const readInto = async (position: number, bytes: Uint8Array) => {
 		if (closed) throw new Error('The assistance WAV file source is closed.');
 		if (!isSafeIntegerInRange(position, 0) || bytes.length < 1
 			|| position + bytes.length > expectedByteLength) {
@@ -132,7 +132,7 @@ async function validateWaveSamples(
 	signal?.throwIfAborted();
 }
 
-function finiteSample(values: DataView, offset: number): number {
+function finiteSample(values: DataView, offset: number) {
 	const sample = values.getFloat32(offset, true);
 	if (!Number.isFinite(sample)) throw new RangeError('Every assistance WAV sample must be finite.');
 	return sample;
@@ -204,7 +204,7 @@ function assertFormat(bytes: Uint8Array, sampleRate: number): void {
 	}
 }
 
-function ascii(value: Uint8Array, offset: number, length: number): string {
+function ascii(value: Uint8Array, offset: number, length: number) {
 	let result = '';
 	for (let index = 0; index < length; index += 1) {
 		result += String.fromCharCode(value[offset + index]!);

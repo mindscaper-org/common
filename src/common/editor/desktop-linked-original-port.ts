@@ -294,7 +294,7 @@ export function createDesktopLinkedOriginalAccess(
 function ownedReleaseRead(bridge: DesktopLinkedOriginalBridge): DesktopReadRelease | null {
 	const operation = bridge.releaseRead;
 	return typeof operation === 'function'
-		? (id: string): Promise<unknown> => readSourceWithRecovery(() => Reflect.apply(operation, bridge, [id]) as unknown, { maximumAttempts: 1 })
+		? (id: string) => readSourceWithRecovery(() => Reflect.apply(operation, bridge, [id]) as unknown, { maximumAttempts: 1 })
 		: null;
 }
 
@@ -384,7 +384,7 @@ function linkedOriginalReferences(value: unknown): readonly LinkedOriginalRefere
 function assertChoiceSnapshot(
 	choice: Omit<DesktopLinkedAudioOriginalChoice, 'file'>,
 	snapshot: LinkedOriginalSnapshot,
-): void {
+) {
 	if (snapshot.locatorRevision !== choice.locatorRevision
 		|| snapshot.blob.size !== choice.size
 		|| snapshot.blob.type !== choice.mimeType
@@ -472,7 +472,7 @@ function linkedOriginalKind(value: unknown): LinkedOriginalKind {
 	return value;
 }
 
-function locatorToken(value: unknown, label: string): string {
+function locatorToken(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError(`Linked-original ${label} is invalid.`);
 	}
@@ -495,7 +495,7 @@ function audioMimeType(value: unknown, name: string): LinkedPcmMimeType {
 	throw new TypeError('Linked-audio PCM MIME type is invalid.');
 }
 
-function positiveMaterializedSize(value: unknown, label: string): number {
+function positiveMaterializedSize(value: unknown, label: string) {
 	const size = nonnegativeSafeInteger(value, label);
 	if (size < 1) {
 		throw new RangeError(`${label} exceeds its materialized read limit.`);
@@ -503,7 +503,7 @@ function positiveMaterializedSize(value: unknown, label: string): number {
 	return size;
 }
 
-function nonnegativeSafeInteger(value: unknown, label: string): number {
+function nonnegativeSafeInteger(value: unknown, label: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${label} is invalid.`);
 	return Number(value);
 }
@@ -513,7 +513,7 @@ function requiredString(value: unknown, label: string): string {
 	return value;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	if (typeof DOMException === 'function') throw new DOMException('Linked-original access was cancelled.', 'AbortError');

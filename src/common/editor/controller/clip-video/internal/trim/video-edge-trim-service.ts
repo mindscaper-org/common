@@ -74,7 +74,7 @@ export function createVideoEdgeTrimService(
 	function plan(
 		project: unknown,
 		request: FrameCanonicalEdgeTrimRequest,
-	): FrameCanonicalEdgeTrimPlan {
+	) {
 		return planFrameCanonicalEdgeTrim(project, persistedLockRequest(project, request));
 	}
 

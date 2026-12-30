@@ -23,7 +23,7 @@ function isDropIntent(intent: string): intent is WorkspacePanelDropIntent {
 	return intent === 'before' || intent === 'tab' || intent === 'after' || intent === 'left' || intent === 'right';
 }
 
-function hasUsableBounds(bounds: WorkspacePanelDropBounds): boolean {
+function hasUsableBounds(bounds: WorkspacePanelDropBounds) {
 	return Number.isFinite(bounds.left)
 		&& Number.isFinite(bounds.top)
 		&& Number.isFinite(bounds.width)
@@ -35,7 +35,7 @@ function hasUsableBounds(bounds: WorkspacePanelDropBounds): boolean {
 function isPointInsideBounds(
 	point: WorkspacePanelDropPoint,
 	bounds: WorkspacePanelDropBounds,
-): boolean {
+) {
 	return Number.isFinite(point.x)
 		&& Number.isFinite(point.y)
 		&& point.x >= bounds.left

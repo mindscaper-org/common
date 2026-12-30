@@ -45,8 +45,8 @@ export interface SequenceTimingService {
 export function createSequenceTimingService(
 	dependencies: SequenceTimingServiceDependencies,
 ): Readonly<SequenceTimingService> {
-	const project = (): SequenceTimingProject => dependencies.getProject() as SequenceTimingProject;
-	const sampleRate = (): number => {
+	const project = () => dependencies.getProject() as SequenceTimingProject;
+	const sampleRate = () => {
 		const rate = Number(project().sampleRate);
 		if (!isSafeIntegerInRange(rate, 1)) throw new RangeError('A project sample rate is required.');
 		return rate;

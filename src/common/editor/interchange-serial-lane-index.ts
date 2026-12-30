@@ -32,7 +32,7 @@ export function createSerialLaneAllocator(initialLanes = 0): (start: number, end
 		return lane;
 	};
 
-	function rebuild(): void {
+	function rebuild() {
 		for (let node = capacity - 1; node > 0; node--) minimum[node] = Math.min(minimum[node * 2], minimum[node * 2 + 1]);
 	}
 }

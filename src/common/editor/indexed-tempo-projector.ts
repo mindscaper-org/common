@@ -112,7 +112,7 @@ function indexTempoEvents(tempoMap: HoldTempoMap, sampleRate: number): Readonly<
 	return { events: Object.freeze(result), samplesPerMinute };
 }
 
-function activeEventIndex(events: readonly IndexedTempoEvent[], target: BigFraction): number {
+function activeEventIndex(events: readonly IndexedTempoEvent[], target: BigFraction) {
 	let lower = 1;
 	let upper = events.length;
 	while (lower < upper) {

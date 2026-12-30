@@ -291,7 +291,7 @@ function metadataTags(provenance: SourceProvenanceV1): string[] {
 	return result;
 }
 
-function collectTags(value: SourceMetadataValue, key: string, tags: string[]): void {
+function collectTags(value: SourceMetadataValue, key: string, tags: string[]) {
 	if (key.toLocaleLowerCase('en-US') === 'tags' && Array.isArray(value)) {
 		for (const tag of value) {
 			if (typeof tag !== 'string') continue;
@@ -361,13 +361,13 @@ function licenseLabel(family: FreesoundLicenseFamily, fallback: string): string 
 		'sampling-plus': 'Sampling+' })[family] || fallback;
 }
 
-function sensitiveMetadataKey(value: string): boolean {
+function sensitiveMetadataKey(value: string) {
 	const words = value.replace(/([\p{Ll}\p{N}])([\p{Lu}])/gu, '$1-$2').toLocaleLowerCase('en-US');
 	return /(?:^|[-_])(id|identifier|uuid|hash|digest|checksum|token|secret|key|password|credential|path|directory|url|uri|href)(?:$|[-_])/u.test(words)
 		|| /(?:private|internal|binary|picture|artwork)/u.test(words);
 }
 
-function sensitiveMetadataValue(value: string): boolean {
+function sensitiveMetadataValue(value: string) {
 	return /(?:https?|file|data):\/\//iu.test(value)
 		|| /^(?:\.{0,2}[\\/]|[A-Za-z]:[\\/])/u.test(value)
 		|| /^[\da-f]{32,}$/iu.test(value);
@@ -386,7 +386,7 @@ export function normalizeFreesoundUploadTag(value: string): string {
 	return /^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u.test(bounded) ? bounded : '';
 }
 
-function metadataLabel(value: string): string {
+function metadataLabel(value: string) {
 	const labels: Readonly<Record<string, string>> = Object.freeze({ artist: 'Artist', title: 'Title', album: 'Album', comment: 'Comment',
 		description: 'Description', genre: 'Genre', date: 'Date', copyright: 'Copyright',
 		IART: 'Artist', INAM: 'Title', ICMT: 'Comment', IGNR: 'Genre', ICRD: 'Date' });
@@ -416,7 +416,7 @@ function requiredString(value: unknown, name: string, maximum: number): string {
 	return value;
 }
 
-function boundedTitle(value: unknown): string {
+function boundedTitle(value: unknown) {
 	if (typeof value !== 'string') return '';
 	let title = '';
 	for (const character of singleLine(value)) {
@@ -426,19 +426,19 @@ function boundedTitle(value: unknown): string {
 	return title;
 }
 
-function fileStem(value: string): string {
+function fileStem(value: string) {
 	const name = value.replace(/\\/gu, '/').split('/').at(-1) ?? '';
 	return name.replace(/\.[^.]+$/u, '');
 }
 
-function singleLine(value: string): string {
+function singleLine(value: string) {
 	return Array.from(value, (character) => {
 		const code = character.codePointAt(0)!;
 		return code < 32 || code === 127 ? ' ' : character;
 	}).join('').replace(/\s+/gu, ' ').trim();
 }
 
-function positiveInteger(value: unknown): number | null {
+function positiveInteger(value: unknown) {
 	return Number.isSafeInteger(value) && Number(value) > 0 ? Number(value) : null;
 }
 

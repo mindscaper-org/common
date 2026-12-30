@@ -33,7 +33,7 @@ function sourceMetadata(value: unknown) {
 		{ profiles: PROFILES, limits: PHOTO_DEVELOP_LINEAR_LIMITS_V1.source });
 	return { input, plan };
 }
-function physicalBytes(frame: Readonly<PixelFrameV1>): number {
+function physicalBytes(frame: Readonly<PixelFrameV1>) {
 	return Number(Reflect.apply(SIZE, Reflect.apply(BUFFER, frame.pixels, []), []));
 }
 

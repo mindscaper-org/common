@@ -210,7 +210,7 @@ export class ImageBrushMaskAuthoringV1<Receipt extends ImageBrushMaskResourceAck
 	}
 }
 
-function dimension(value: unknown): number {
+function dimension(value: unknown) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || Object.is(value, -0) || value < 1 || value > BRUSH_MASK_RESOURCE_LIMITS_V1.maximumSide) {
 		throw new RangeError('Brush dimensions require canonical integers from 1 through 1024.');
 	}
@@ -232,12 +232,12 @@ function captureSignal(value: unknown): AbortSignal | undefined {
 	}
 	return value as AbortSignal;
 }
-function admitWorkingBytes(width: number, height: number): void {
+function admitWorkingBytes(width: number, height: number) {
 	// Conservative component overlap: base/replay/encoder alpha plus RGBA display,
 	// five encoded read/auth/install spans and SHA. This is not a browser heap cap.
 	const pixels = BigInt(width) * BigInt(height), peak = pixels * 8n + (pixels + 16n) * 5n + 64n;
 	if (peak > 67_108_864n) throw new RangeError('Brush authoring exceeds its working byte budget.');
 }
-function wipe(alpha: Alpha, backing: ArrayBuffer): void {
+function wipe(alpha: Alpha, backing: ArrayBuffer) {
 	if (Reflect.apply(SIZE, backing, []) !== 0) Reflect.apply(FILL, new NativeBytes(backing), [0]);
 }

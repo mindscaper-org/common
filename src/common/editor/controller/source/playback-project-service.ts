@@ -338,6 +338,6 @@ export async function applyCanonicalProjectToPlaybackEngine<Project extends obje
 	}
 }
 
-function throwIfPlaybackProjectApplyAborted(signal?: AbortSignal): void {
+function throwIfPlaybackProjectApplyAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason;
 }

@@ -57,7 +57,7 @@ export function materializeSnapshotValue<Value>(
 
 function defineSnapshotProperty(
 	target: object, key: string, value: unknown, seen: WeakMap<object, object>, strict: boolean,
-): void {
+) {
 	if (strict && ((value instanceof Uint8Array && Object.getPrototypeOf(value) === Uint8Array.prototype)
 		|| (value instanceof ArrayBuffer && Object.getPrototypeOf(value) === ArrayBuffer.prototype))) {
 		definePublishedBinaryProperty(target, key, value);

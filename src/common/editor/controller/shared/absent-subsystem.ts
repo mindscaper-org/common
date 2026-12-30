@@ -25,5 +25,5 @@ export function createAbsentSubsystemRefusal(context: AbsentSubsystemContext, do
 
 /** Build an asynchronous refusal while preserving the unavailable service's call shape. */
 export function createAsyncAbsentSubsystemRefusal(context: AbsentSubsystemContext, domain: string) {
-	return async (..._args: readonly unknown[]): Promise<never> => refuseAbsentSubsystem(context, domain);
+	return async (..._args: readonly unknown[]) => refuseAbsentSubsystem(context, domain);
 }

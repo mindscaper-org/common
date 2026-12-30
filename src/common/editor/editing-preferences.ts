@@ -127,13 +127,13 @@ function enumPreference<const Values extends readonly string[]>(
 	return value as Values[number];
 }
 
-function booleanPreference(value: unknown, fallback: boolean, name: string): boolean {
+function booleanPreference(value: unknown, fallback: boolean, name: string) {
 	if (value === undefined) return fallback;
 	if (typeof value !== 'boolean') throw new TypeError(`${name} must be boolean.`);
 	return value;
 }
 
-function zoomPrecisionPreference(value: unknown): number {
+function zoomPrecisionPreference(value: unknown) {
 	if (value === undefined) return AUDIO_EDITOR_DEFAULT_ZOOM_PRECISION;
 	if (typeof value !== 'number') {
 		throw new TypeError('editing.zoomPrecision must be a number.');
@@ -265,12 +265,12 @@ export interface AudioEditorZoomToggleResolution {
 	readonly pixelsPerSecond: number;
 }
 
-function positiveFinite(value: number, name: string): number {
+function positiveFinite(value: number, name: string) {
 	if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${name} must be a positive finite number.`);
 	return value;
 }
 
-function nonNegativeFinite(value: number, name: string): number {
+function nonNegativeFinite(value: number, name: string) {
 	if (!Number.isFinite(value) || value < 0) throw new RangeError(`${name} must be a non-negative finite number.`);
 	return value;
 }
@@ -292,7 +292,7 @@ function validatedZoomContext(context: AudioEditorZoomToggleContext): AudioEdito
 	return context;
 }
 
-function pixelsPerProjectSpan(frameCount: number, context: AudioEditorZoomToggleContext): number {
+function pixelsPerProjectSpan(frameCount: number, context: AudioEditorZoomToggleContext) {
 	return frameCount > 0
 		? context.viewportWidth * context.sampleRate / frameCount
 		: context.currentPixelsPerSecond;

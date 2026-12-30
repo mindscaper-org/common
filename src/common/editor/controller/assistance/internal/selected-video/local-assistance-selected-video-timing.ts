@@ -461,7 +461,7 @@ function exactTick(value: ExactSourceTime, timescale: number): bigint {
 	return numerator / value.denominator;
 }
 
-function midpointSeconds(start: ExactSourceTime, end: ExactSourceTime): number {
+function midpointSeconds(start: ExactSourceTime, end: ExactSourceTime) {
 	return exactVideoMidpointSeconds(start, end,
 		'Selected-video frame midpoint exceeds browser decode timing.');
 }
@@ -491,11 +491,11 @@ function rational(value: unknown, label: string): Readonly<{ num: number; den: n
 function sameRational(
 	left: Readonly<{ num: number; den: number }>,
 	right: Readonly<{ num: number; den: number }>,
-): boolean {
+) {
 	return BigInt(left.num) * BigInt(right.den) === BigInt(right.num) * BigInt(left.den);
 }
 
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The selected ${label} is invalid.`);
 	}
@@ -509,12 +509,12 @@ function identifier(value: unknown, label: string): string {
 	return value;
 }
 
-function safeAdd(left: number, right: number, label: string): number {
+function safeAdd(left: number, right: number, label: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The selected ${label} is invalid.`);
 	return result;
 }
 
-function absolute(value: bigint): bigint {
+function absolute(value: bigint) {
 	return value < 0n ? -value : value;
 }

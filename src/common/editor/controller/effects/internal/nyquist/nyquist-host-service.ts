@@ -241,7 +241,7 @@ export function createNyquistHostService(runtime: NyquistHostServiceRuntime) {
 		index: number,
 		channels: readonly Float32Array[],
 		request: NyquistHostRequest,
-	): NyquistHostProperties {
+	) {
 		return prepareNyquistHostProperties(targets)(target, targets, index, channels, request);
 	}
 
@@ -310,21 +310,21 @@ export function createNyquistHostService(runtime: NyquistHostServiceRuntime) {
 	});
 }
 
-function assertCurrent(runtime: NyquistHostServiceRuntime, projectToken: EditorProjectToken, signal: AbortSignal | null): void {
+function assertCurrent(runtime: NyquistHostServiceRuntime, projectToken: EditorProjectToken, signal: AbortSignal | null) {
 	throwIfAborted(signal);
 	runtime.assertProject(projectToken);
 }
 
-function projectIsCurrent(runtime: NyquistHostServiceRuntime, token: EditorProjectToken): boolean {
+function projectIsCurrent(runtime: NyquistHostServiceRuntime, token: EditorProjectToken) {
 	return isCurrentAssertion(() => runtime.assertProject(token));
 }
 
-function throwIfAborted(signal: AbortSignal | null): void {
+function throwIfAborted(signal: AbortSignal | null) {
 	if (!signal?.aborted) return;
 	throw signal.reason instanceof Error ? signal.reason : new DOMException('The operation was cancelled.', 'AbortError');
 }
 
-function projectTempo(project: Pick<NyquistHostProject, 'tempo' | 'tempoMap'>, frame: number, sampleRate: number): number {
+function projectTempo(project: Pick<NyquistHostProject, 'tempo' | 'tempoMap'>, frame: number, sampleRate: number) {
 	if (project.tempoMap?.events.length) {
 		const evaluationBeat = sampleFrameToBeat(frame, project.tempoMap, sampleRate);
 		let active = project.tempoMap.events[0];

@@ -13,7 +13,7 @@ export async function resolveMediaImportVideoRoute(
 	signal?.throwIfAborted();
 	assertCurrent?.();
 	const input = new Input({ source: new BlobSource(file), formats: [MP4, QTFF, MATROSKA, WEBM] });
-	const onAbort = (): void => { input.dispose(); };
+	const onAbort = () => { input.dispose(); };
 	signal?.addEventListener('abort', onAbort, { once: true });
 	try {
 		const tracks = await input.getTracks();

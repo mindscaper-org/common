@@ -92,18 +92,18 @@ export function normalizeUnifiedExactRenderProfessionalNode(
 	});
 }
 
-function timingFrameCount(source: UnifiedExactRenderPlanSource): number {
+function timingFrameCount(source: UnifiedExactRenderPlanSource) {
 	return source.timing.kind === 'cfr' ? source.timing.frameCount : source.timing.reference.frameCount;
 }
 
 function sameRate(
 	left: Readonly<{ readonly num: number; readonly den: number }>,
 	right: Readonly<{ readonly num: number; readonly den: number }>,
-): boolean {
+) {
 	return left.num === right.num && left.den === right.den;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} must be a canonical stable ID.`);
 	return value;
 }

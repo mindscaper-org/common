@@ -213,7 +213,7 @@ function validateChannels(value: unknown, frameCount: number | null): readonly F
 }
 
 /** Planar channels may be packed into one buffer, but never over each other. */
-function sharesSamples(first: Float32Array, second: Float32Array): boolean {
+function sharesSamples(first: Float32Array, second: Float32Array) {
 	return first.buffer === second.buffer
 		&& first.byteOffset < second.byteOffset + second.byteLength
 		&& second.byteOffset < first.byteOffset + first.byteLength;

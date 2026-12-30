@@ -155,14 +155,14 @@ function toUint8Array(input: Uint8Array | ArrayBuffer | ArrayBufferView): Uint8A
 	return new Uint8Array(input);
 }
 
-function addSafeByteLengths(left: number, right: number): number {
+function addSafeByteLengths(left: number, right: number) {
 	if (!Number.isSafeInteger(right) || right < 0 || left > Number.MAX_SAFE_INTEGER - right) {
 		throw new RangeError('Temporary export size exceeds JavaScript\'s safe-integer range.');
 	}
 	return left + right;
 }
 
-function validateWriteRange(position: number, byteLength: number, availableByteLength: number): void {
+function validateWriteRange(position: number, byteLength: number, availableByteLength: number) {
 	if (!Number.isSafeInteger(position) || position < 0
 		|| position > availableByteLength
 		|| byteLength > availableByteLength - position) {
@@ -170,7 +170,7 @@ function validateWriteRange(position: number, byteLength: number, availableByteL
 	}
 }
 
-function patchChunks(chunks: readonly Uint8Array[], position: number, bytes: Uint8Array): void {
+function patchChunks(chunks: readonly Uint8Array[], position: number, bytes: Uint8Array) {
 	let chunkStart = 0;
 	let sourceOffset = 0;
 	for (const chunk of chunks) {

@@ -56,7 +56,7 @@ export function preferReviewedMpegLayerIIImportDecoder(config: AudioDecoderConfi
 	return config.codec === 'mp3' && preferReviewedAudioImportDecoder('mp3', config);
 }
 
-function registerReviewedDecoder(): void {
+function registerReviewedDecoder() {
 	if (!registered) { registerDecoder(ReviewedAudioImportDecoder); registered = true; }
 }
 

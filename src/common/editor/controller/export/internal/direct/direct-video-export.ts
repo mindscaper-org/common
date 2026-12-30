@@ -318,14 +318,14 @@ function assertPreparedPlan(
 	return expected;
 }
 
-function assertSamePlan(contract: DirectVideoContract, plan: DirectVideoPlan): void {
+function assertSamePlan(contract: DirectVideoContract, plan: DirectVideoPlan) {
 	const current = captureDirectVideoContract(plan, contract.fileName);
 	if (!current || !sameContract(contract, current)) {
 		throw new Error('The direct video export plan changed after its destination was selected.');
 	}
 }
 
-function sameContract(left: DirectVideoContract, right: DirectVideoContract): boolean {
+function sameContract(left: DirectVideoContract, right: DirectVideoContract) {
 	return left.fileName === right.fileName
 		&& left.fingerprint === right.fingerprint
 		&& left.descriptor.id === right.descriptor.id
@@ -333,7 +333,7 @@ function sameContract(left: DirectVideoContract, right: DirectVideoContract): bo
 		&& left.descriptor.extension === right.descriptor.extension;
 }
 
-function assertPreparedStream(value: PreparedVideoStream): void {
+function assertPreparedStream(value: PreparedVideoStream) {
 	for (const method of ['createWritable', 'bytesWritten', 'commit', 'abort'] as const) {
 		if (typeof value[method] !== 'function') {
 			throw new TypeError(`The prepared video destination lacks ${method}.`);
@@ -341,14 +341,14 @@ function assertPreparedStream(value: PreparedVideoStream): void {
 	}
 }
 
-function assertExactCounts(prepared: PreparedVideoStream, emitted: number, exact: number): void {
+function assertExactCounts(prepared: PreparedVideoStream, emitted: number, exact: number) {
 	if (emitted !== exact) throw new Error('Direct video emitted byte count does not match its exact FFmpeg stat.');
 	if (prepared.bytesWritten() !== exact) {
 		throw new Error('Direct video prepared byte count does not match its exact FFmpeg stat.');
 	}
 }
 
-function safeByteLength(value: unknown, field: string): number {
+function safeByteLength(value: unknown, field: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`${field} byte length must be a non-negative safe integer.`);
 	}

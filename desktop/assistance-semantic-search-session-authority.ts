@@ -188,21 +188,21 @@ function exactRecord(
 	return row;
 }
 
-function projectIdValue(value: unknown): string {
+function projectIdValue(value: unknown) {
 	if (typeof value !== 'string' || !PROJECT_ID.test(value)) {
 		throw new TypeError('The semantic-search project ID is invalid.');
 	}
 	return value;
 }
 
-function revision(value: unknown): number {
+function revision(value: unknown) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('The semantic-search project revision is invalid.');
 	}
 	return Number(value);
 }
 
-function lifetime(value: unknown): number {
+function lifetime(value: unknown) {
 	if (!isSafeIntegerInRange(value, 1)
 		|| Number(value) > ASSISTANCE_SEMANTIC_SEARCH_MAXIMUM_SESSION_LIFETIME_MS) {
 		throw new RangeError('The semantic-search session lifetime exceeds its short-lived bound.');
@@ -210,7 +210,7 @@ function lifetime(value: unknown): number {
 	return Number(value);
 }
 
-function timestamp(value: unknown): number {
+function timestamp(value: unknown) {
 	if (!isSafeIntegerInRange(value, 0, 8_640_000_000_000_000)) {
 		throw new RangeError('The semantic-search authority clock is invalid.');
 	}

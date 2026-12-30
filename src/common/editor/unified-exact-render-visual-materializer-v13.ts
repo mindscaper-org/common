@@ -191,7 +191,7 @@ function strokeOverFill(
 	const lowerAlpha = lower[3] * (1 - upper[3]);
 	const alpha = upper[3] + lowerAlpha;
 	if (alpha === 0) return [0, 0, 0, 0];
-	const channel = (index: 0 | 1 | 2): number => (upper[index] * upper[3] + lower[index] * lowerAlpha) / alpha;
+	const channel = (index: 0 | 1 | 2) => (upper[index] * upper[3] + lower[index] * lowerAlpha) / alpha;
 	const output = encodeManagedSdrLinearPixelV1([channel(0), channel(1), channel(2), alpha], 'srgb');
 	return [Math.round(output[0] * 255), Math.round(output[1] * 255), Math.round(output[2] * 255), Math.round(output[3] * 255)];
 }
@@ -236,7 +236,7 @@ function drawGlyph(
 	pixels: Uint8Array<ArrayBuffer>, width: number, height: number,
 	left: number, top: number, glyphWidth: number, cell: number, codePoint: number,
 	rgba: readonly [number, number, number, number], family: string,
-): void {
+) {
 	if (codePoint === 32) return;
 	let seed = (codePoint ^ hashText(family) ^ 0x9e3779b9) >>> 0;
 	for (let row = 0; row < 7; row += 1) {
@@ -285,7 +285,7 @@ function fillRect(
 	pixels: Uint8Array<ArrayBuffer>, width: number, height: number,
 	left: number, top: number, rectangleWidth: number, rectangleHeight: number,
 	rgba: readonly [number, number, number, number],
-): void {
+) {
 	const startX = Math.max(0, Math.floor(left));
 	const startY = Math.max(0, Math.floor(top));
 	const endX = Math.min(width, Math.ceil(left + rectangleWidth));
@@ -298,7 +298,7 @@ function fillRect(
 function writePixel(
 	pixels: Uint8Array<ArrayBuffer>, width: number, x: number, y: number,
 	rgba: readonly [number, number, number, number],
-): void {
+) {
 	const offset = (y * width + x) * 4;
 	pixels[offset] = rgba[0];
 	pixels[offset + 1] = rgba[1];
@@ -306,19 +306,19 @@ function writePixel(
 	pixels[offset + 3] = rgba[3];
 }
 
-function hashText(value: string): number {
+function hashText(value: string) {
 	let hash = 2_166_136_261;
 	for (const character of value) hash = Math.imul(hash ^ (character.codePointAt(0) ?? 0), 16_777_619);
 	return hash >>> 0;
 }
 
-function dimension(value: unknown, name: string): number {
+function dimension(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1, 65_536)) {
 		throw new RangeError(`${name} must be a positive bounded dimension.`);
 	}
 	return Number(value);
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('The visual render was aborted.', 'AbortError');
 }

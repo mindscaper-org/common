@@ -139,7 +139,7 @@ function TranscriptEditingSurface({ controller, snapshot, copy, locale, fileServ
 		selection?.removeAllRanges(); selection?.addRange(range);
 	}, [document, loading, removing, words]);
 
-	function jump(word: TranscriptEditingWord): void {
+	function jump(word: TranscriptEditingWord) {
 		if (disabled) return;
 		controller.actions.timeline.setExactSelection(word.startFrame, word.startFrame,
 			{ trackIds: [word.trackId], clipIds: [word.clipId], frequencyRange: null });

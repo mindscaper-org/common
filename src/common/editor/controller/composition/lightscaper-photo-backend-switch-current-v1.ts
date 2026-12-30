@@ -38,7 +38,7 @@ export class LightscaperPhotoBackendSwitchCurrentV1 {
 		this.#snapshot = Object.freeze({ backend: 'web', epoch: 0, nativeAvailable: this.#nativeAvailable,
 			ready: false, busy: false, failed: false, safety: 'busy', target: null });
 	}
-	readonly snapshot = (): Readonly<LightscaperPhotoBackendSnapshotCurrentV1> => this.#snapshot;
+	readonly snapshot = () => this.#snapshot;
 	readonly subscribe = (listener: () => void): (() => void) => { this.#listeners.add(listener); return () => { this.#listeners.delete(listener); }; };
 	register(value: LightscaperPhotoBackendWorkspaceCurrentV1): () => void {
 		if (this.#closed || this.#failed) return () => undefined;

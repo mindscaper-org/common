@@ -34,13 +34,13 @@ export async function waitForWorkspaceFileAdmission(controller: WorkspaceFileAdm
 	const subscribe = controller.subscribe.bind(controller);
 	await new Promise<void>((resolve, reject) => {
 		let unsubscribe: (() => void) | undefined;
-		const settle = (): void => {
+		const settle = () => {
 			unsubscribe?.();
 			unsubscribe = undefined;
 			signal.removeEventListener('abort', abort);
 		};
-		const abort = (): void => { settle(); reject(signal.reason); };
-		const check = (): void => {
+		const abort = () => { settle(); reject(signal.reason); };
+		const check = () => {
 			if (selectAudioEditorBusyBlock(snapshot()).blocked) return;
 			settle();
 			resolve();

@@ -81,7 +81,7 @@ export default function VideoKeyframeCurveEditor({
 		}
 	}, [curveResetKey, subjectKey]);
 
-	const selectAnchor = (index: number): void => {
+	const selectAnchor = (index: number) => {
 		setAnchorIndex(index);
 		const next = curve?.curve.anchors[index];
 		const visible = next ? visiblePositionForVideoKeyframeAnchor(model, next.position) : null;
@@ -116,7 +116,7 @@ export default function VideoKeyframeCurveEditor({
 			setControl2Position(second ? rationalText(second) : ''); setControl2Value(String(nextSegment.control2.value));
 		}
 	};
-	const updateAnchor = (event: FormEvent<HTMLFormElement>): void => {
+	const updateAnchor = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		if (!curve) return;
 		try {
@@ -128,7 +128,7 @@ export default function VideoKeyframeCurveEditor({
 			}));
 		} catch { reportInvalid(); }
 	};
-	const updateSegment = (): void => {
+	const updateSegment = () => {
 		if (!curve) return;
 		try {
 			commit(setVideoKeyframeSegment(model, {
@@ -232,7 +232,7 @@ function ControlField({ hook, label: fieldLabel, value, onChange }: Readonly<{
 	return <label className="audio-editor-field"><EditorControlLabel>{fieldLabel}</EditorControlLabel><input type="text" data-video-keyframe-field={hook} value={value} onChange={(event) => onChange(event.currentTarget.value)} /></label>;
 }
 
-function rationalText(value: Rational): string { return value.den === 1 ? String(value.num) : `${value.num}/${value.den}`; }
-function optionalRationalText(value: Rational | null): string { return value ? rationalText(value) : ''; }
-function titleCase(value: string): string { return `${value[0]?.toUpperCase() ?? ''}${value.slice(1)}`; }
-function label(copy: Readonly<Record<string, string>>, key: string, fallback: string): string { return copy[key] || fallback; }
+function rationalText(value: Rational) { return value.den === 1 ? String(value.num) : `${value.num}/${value.den}`; }
+function optionalRationalText(value: Rational | null) { return value ? rationalText(value) : ''; }
+function titleCase(value: string) { return `${value[0]?.toUpperCase() ?? ''}${value.slice(1)}`; }
+function label(copy: Readonly<Record<string, string>>, key: string, fallback: string) { return copy[key] || fallback; }

@@ -404,13 +404,13 @@ function satisfiedRequirements(
 function selectedImplementation(
 	tuple: DesktopAudioFfmpegCapabilityTuple,
 	capabilities: DesktopAudioFfmpegCapabilitySets,
-): string {
+) {
 	return tuple.direction === 'encode'
 		? selected(tuple.encoderAnyOf, capabilities.encoders)
 		: selected(tuple.decoderAnyOf, capabilities.decoders);
 }
 
-function selected(candidates: readonly string[], available: readonly string[]): string {
+function selected(candidates: readonly string[], available: readonly string[]) {
 	const entries = new Set(available);
 	const selectedEntry = candidates.find((candidate) => entries.has(candidate));
 	if (selectedEntry === undefined) throw new TypeError('The external FFmpeg tuple is incomplete.');
@@ -473,7 +473,7 @@ function adaptedArguments(
 	return Object.freeze(substituted);
 }
 
-function sameArguments(left: readonly string[], right: readonly string[]): boolean {
+function sameArguments(left: readonly string[], right: readonly string[]) {
 	return left.length === right.length && left.every((entry, index) => entry === right[index]);
 }
 
@@ -524,13 +524,13 @@ function failed(
 	return Object.freeze({ status: 'failed', reason, detail });
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason instanceof Error) throw signal.reason;
 	throw new DOMException('The desktop audio codec operation was cancelled.', 'AbortError');
 }
 
-function validateOptions(options: DesktopAudioCodecRuntimeCompositionOptions): void {
+function validateOptions(options: DesktopAudioCodecRuntimeCompositionOptions) {
 	if (!options || typeof options !== 'object' || !TARGETS.has(options.target)
 		|| typeof options.scratchRoot !== 'string'
 		|| !(posix.isAbsolute(options.scratchRoot) || win32.isAbsolute(options.scratchRoot))

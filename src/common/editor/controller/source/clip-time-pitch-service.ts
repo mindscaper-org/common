@@ -170,7 +170,7 @@ export function createClipTimePitchCacheService<
 
 	function projectHasTimePitchClips(
 		snapshot: ProjectVisualProject | null | undefined,
-	): boolean {
+	) {
 		return projectTimePitchPairs(snapshot).length > 0;
 	}
 
@@ -201,7 +201,7 @@ export function createClipTimePitchCacheService<
 		return renderEngine;
 	}
 
-	async function disposeRenderEngines(): Promise<void> {
+	async function disposeRenderEngines() {
 		const results = await Promise.allSettled(
 			Array.from(renderEngines, async (renderEngine) => {
 				await renderEngine.dispose();
@@ -357,7 +357,7 @@ export function createClipTimePitchCacheService<
 		}
 	}
 
-	function cancelPlaybackCachePreparation(): boolean {
+	function cancelPlaybackCachePreparation() {
 		dependencies.playbackCacheState.playbackCacheGeneration += 1;
 		const active = dependencies.playbackCacheState.playbackCacheAbort
 			?? dependencies.playbackCacheState.playbackCacheRefreshAbort;
@@ -367,15 +367,15 @@ export function createClipTimePitchCacheService<
 		return active !== null;
 	}
 
-	function isPlaybackCachePreparationPending(): boolean {
+	function isPlaybackCachePreparationPending() {
 		return dependencies.playbackCacheState.playbackCacheAbort !== null;
 	}
 
-	function hasPlaybackCachePreparation(): boolean {
+	function hasPlaybackCachePreparation() {
 		return isPlaybackCachePreparationPending() || dependencies.playbackCacheState.playbackCacheRefreshAbort !== null;
 	}
 
-	function assertOwned(projectToken: EditorProjectToken, signal: AbortSignal | null): void {
+	function assertOwned(projectToken: EditorProjectToken, signal: AbortSignal | null) {
 		throwIfAborted(signal);
 		dependencies.lifetime.assertActive();
 		dependencies.assertProject(projectToken);
@@ -386,7 +386,7 @@ export function createClipTimePitchCacheService<
 		projectToken: EditorProjectToken,
 		generation: number,
 		signal: AbortSignal,
-	): void {
+	) {
 		assertOwned(projectToken, signal);
 		if (generation !== dependencies.playbackCacheState.playbackCacheGeneration
 			|| dependencies.getProject() !== snapshot) {
@@ -394,15 +394,15 @@ export function createClipTimePitchCacheService<
 		}
 	}
 
-	function handlePlaybackCacheError(error: unknown): void {
+	function handlePlaybackCacheError(error: unknown) {
 		if (!isAbortError(error)) dependencies.handleError(error);
 	}
 }
 
-function clipNeedsTimePitchRender(clip: ProjectVisualClip): boolean {
+function clipNeedsTimePitchRender(clip: ProjectVisualClip) {
 	return (legacyClipNeedsTimePitchRender as (clip: ProjectVisualClip) => boolean)(clip);
 }
 
-function isAbortError(error: unknown): boolean {
+function isAbortError(error: unknown) {
 	return isObjectValue(error) && 'name' in error && error.name === 'AbortError';
 }

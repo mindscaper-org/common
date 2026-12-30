@@ -74,15 +74,15 @@ export function prepareLinearColorEffectsV1(value: unknown): readonly Readonly<P
 	return Object.freeze(result);
 }
 
-function encoded(value: number): number {
+function encoded(value: number) {
 	const magnitude = Math.abs(value);
 	return Math.sign(value) * (magnitude <= 0.0031308 ? magnitude * 12.92 : 1.055 * magnitude ** (1 / 2.4) - 0.055);
 }
-function linear(value: number): number {
+function linear(value: number) {
 	const magnitude = Math.abs(value);
 	return Math.sign(value) * (magnitude <= 0.04045 ? magnitude / 12.92 : ((magnitude + 0.055) / 1.055) ** 2.4);
 }
-function wheel(value: number, grade: ReturnType<typeof colorWheelsGradeV1>, channel: 0 | 1 | 2): number {
+function wheel(value: number, grade: ReturnType<typeof colorWheelsGradeV1>, channel: 0 | 1 | 2) {
 	const gained = (value + grade.lift[channel]) * grade.gain[channel];
 	return grade.gamma[channel] === 1 ? gained : Math.sign(gained) * Math.abs(gained) ** (1 / grade.gamma[channel]);
 }

@@ -198,7 +198,7 @@ export function createNativeRealtimeClient(options: NativeRealtimeClientOptions)
 
 	// A refused port is closed here and never stored: parking it would leave the
 	// helper writing into a stream nothing will ever drain.
-	const discard = (port: unknown): void => {
+	const discard = (port: unknown) => {
 		if (!isNativeRealtimeTransferredPort(port) || closed.has(port)) return;
 		closed.add(port);
 		try {
@@ -309,7 +309,7 @@ function refusedByClient(refusal: NativeRealtimeClientRefusal, message: string):
  * admits has a ten-character legal value: quoting the rest of a 20 KB near-miss
  * back at both processes would put helper-controlled bulk in a control message.
  */
-function describeBounded(value: unknown): string {
+function describeBounded(value: unknown) {
 	const described = describe(value);
 	return described.length <= 96 ? described : `${described.slice(0, 96)}…`;
 }

@@ -82,11 +82,11 @@ export function createMidiActionGroup(scope: EditorActionRuntime) {
 		const project = scope.getProject();
 		const containsMidi = Boolean(project?.clips.some(clip => readMidiClip(clip)))
 			|| Boolean(project?.projectBin?.clips.some(clip => readMidiClip(clip)));
-		const incomingMidi = (value: AudioEditorCommand): boolean => value.type === 'batch' ? value.commands.some(incomingMidi)
+		const incomingMidi = (value: AudioEditorCommand) => value.type === 'batch' ? value.commands.some(incomingMidi)
 			: value.type === 'clip/add' ? Boolean(readMidiClip(value.clip))
 				: value.type === 'clipboard/paste' ? value.clipboard.tracks.some(track => track.clips.some(clip => Boolean(readMidiClip(clip)))) : false;
 		if (!containsMidi && !incomingMidi(command)) return scope.commit(command, selection, options);
-		const transfers = (value: AudioEditorCommand): boolean => value.type === 'batch' ? value.commands.some(transfers)
+		const transfers = (value: AudioEditorCommand) => value.type === 'batch' ? value.commands.some(transfers)
 			: ['clip/move', 'clip/transform-many', 'clip/add', 'clipboard/paste', 'project-bin/place'].includes(value.type);
 		if (!transfers(command)) return scope.commit(command, selection, options);
 		const after = preview(command);
@@ -115,9 +115,9 @@ export function createMidiActionGroup(scope: EditorActionRuntime) {
 		if (!changedOwner && !hasPendingEdits()) return scope.commit(command, selection, options);
 		return edit(service => service.commitTransfer(command, preview, selection, options));
 	};
-	function hasPendingEdits(): boolean { return pendingCalls.size > 0 || Boolean(owner?.hasPendingEdits()); }
+	function hasPendingEdits() { return pendingCalls.size > 0 || Boolean(owner?.hasPendingEdits()); }
 	const importer = createMidiImportFiles(scope, service);
-	function followSelection(before: MidiProject, after: MidiProject): void {
+	function followSelection(before: MidiProject, after: MidiProject) {
 		for (const context of awaitingService) if (context.project === before) context.project = after;
 		owner?.followSelection(before, after);
 		importer.followSelection(before, after);

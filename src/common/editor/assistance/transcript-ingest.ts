@@ -80,7 +80,7 @@ interface ConformState {
 	conformed: number;
 }
 
-function clampFrame(frame: number, low: number, high: number | null, state: ConformState): number {
+function clampFrame(frame: number, low: number, high: number | null, state: ConformState) {
 	let value = frame;
 	if (value < low) {
 		value = low;

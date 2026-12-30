@@ -81,7 +81,7 @@ async function routeWorkspaceProjectFile(
 	const project = controller.project;
 	if (project && project.id !== id) throw new DOMException('The project changed before the file could be imported.', 'AbortError');
 	const session = editorProjectEditSessionKey(controller, id);
-	const retireUnusedProject = async (): Promise<void> => {
+	const retireUnusedProject = async () => {
 		if (project && controller.project === project && editorProjectEditSessionKey(controller, id) === session) {
 			await controller.actions.project.remove?.(id, { project, restoreProjectId });
 		}

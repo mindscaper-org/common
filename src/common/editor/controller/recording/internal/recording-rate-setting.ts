@@ -18,7 +18,7 @@ export function createRecordingRateSetting({ state, engine, lifetime, persist, p
 		const normalized = normalizeRecordingSampleRate(sampleRate);
 		if (normalized !== sampleRate) throw new RangeError('Recording sample rate must be an integer between 8000 and 768000 Hz.');
 		const request = ++generation;
-		const assertCurrent = (): void => {
+		const assertCurrent = () => {
 			if (request !== generation) throw superseded();
 			lifetime.signal.throwIfAborted();
 		};
@@ -47,6 +47,6 @@ export function createRecordingRateSetting({ state, engine, lifetime, persist, p
 	};
 }
 
-function superseded(): DOMException {
+function superseded() {
 	return new DOMException('The recording sample rate change was superseded.', 'AbortError');
 }

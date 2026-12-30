@@ -58,7 +58,7 @@ export function resolveScapeBlobMaximumBytes(value: unknown): number {
 	return maximum;
 }
 
-function nonNegativeSafeInteger(value: unknown, field: string): number {
+function nonNegativeSafeInteger(value: unknown, field: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`${field} must be a safe non-negative integer.`);
 	}

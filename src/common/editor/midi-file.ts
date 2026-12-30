@@ -65,7 +65,7 @@ export function parseMidiFile(input: Uint8Array | ArrayBuffer, options: MidiFile
 		const hasPorts = track.events.some(event => event.metaType === 0x21 && event.data.length === 1);
 		let port = 0;
 		const finish = (start: TickEvent, endTick: number, releaseVelocity = 0, allSoundOff = false,
-			allNotesOff?: Readonly<{ id: string; soundEndTick: number | null }>): void => {
+			allNotesOff?: Readonly<{ id: string; soundEndTick: number | null }>) => {
 			const startFrame = tickToFrame(start.tick);
 			const endFrame = tickToFrame(endTick);
 			const stop = allNotesOff ? { kind: 'all-notes-off' as const, frame: startFrame, channel: start.status & 15,
@@ -111,7 +111,7 @@ export function parseMidiFile(input: Uint8Array | ArrayBuffer, options: MidiFile
 	return document;
 }
 
-function smpteFrame(tick: number, division: number, sampleRate: number): number {
+function smpteFrame(tick: number, division: number, sampleRate: number) {
 	const code = 256 - (division >> 8);
 	const ticksPerFrame = division & 255;
 	if (![24, 25, 29, 30].includes(code) || !ticksPerFrame) throw new RangeError('Invalid MIDI SMPTE time division.');
@@ -124,7 +124,7 @@ function writeTrack(events: readonly TickEvent[], endTick: number | undefined, p
 	const result: MidiEvent[] = [];
 	let previous = 0;
 	let multipartSysex = false;
-	const delta = (tick: number): number => {
+	const delta = (tick: number) => {
 		midiFileInteger(tick, 0, Number.MAX_SAFE_INTEGER, 'event tick');
 		while (tick - previous > 0x0fffffff) {
 			if (paddingBudget.remaining-- <= 0) throw new RangeError('MIDI export exceeds the reader event limit.');
@@ -152,14 +152,14 @@ function writeTrack(events: readonly TickEvent[], endTick: number | undefined, p
 	return result;
 }
 
-function eventOrder(event: TickEvent): number {
+function eventOrder(event: TickEvent) {
 	if (event.order !== undefined) return event.order;
 	const type = event.status & 240;
 	// Match the frame renderer: apply setup first, release old keys, then retrigger.
 	return type === 128 ? 1 : type === 144 ? 2 : 0;
 }
 
-function uint32Bytes(value: number): number[] { return [value >>> 24, value >>> 16 & 255, value >>> 8 & 255, value & 255]; }
+function uint32Bytes(value: number) { return [value >>> 24, value >>> 16 & 255, value >>> 8 & 255, value & 255]; }
 
 export function writeMidiFile(document: MidiFileDocument): Uint8Array<ArrayBuffer> {
 	validateMidiFileDocument(document);
@@ -230,7 +230,7 @@ export function writeMidiFile(document: MidiFileDocument): Uint8Array<ArrayBuffe
 	}, { running: false, maxBytes: MIDI_FILE_MAX_BYTES }));
 }
 
-function writtenAuxiliaryEvent(event: MidiFileEvent): boolean {
+function writtenAuxiliaryEvent(event: MidiFileEvent) {
 	return !(event.status === 255 && ([3, 47, 81, 88].includes(event.metaType!) || event.metaType === 0x54 && event.conductor === true));
 }
 

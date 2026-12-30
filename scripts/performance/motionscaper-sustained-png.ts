@@ -6,7 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { decodeMotionPngPixels } from '../../tests/browser/helpers/motion-png-pixels.ts';
 import { MOTION_SUSTAINED_PLAN } from './motionscaper-sustained-plan.ts';
 
-function sameFile(left: BigIntStats, right: BigIntStats): boolean {
+function sameFile(left: BigIntStats, right: BigIntStats) {
 	return left.isFile() && right.isFile() && left.dev === right.dev && left.ino === right.ino
 		&& left.size === right.size && left.ctimeNs === right.ctimeNs && left.mtimeNs === right.mtimeNs;
 }

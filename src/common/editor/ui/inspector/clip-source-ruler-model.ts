@@ -109,5 +109,5 @@ function projectBeat(frame: number, options: ClipSourceRulerTickOptions): Ration
 	if (!first) throw new RangeError('A source ruler requires a project tempo.');
 	return divideRationals(multiplyRationals(Math.round(frame), first.bpm), 60 * options.sampleRate);
 }
-function ceiling(value: Rational): number { return roundRational(value.num, value.den, 'directional', 'next'); }
-function numberOf(value: Rational): number { return value.num / value.den; }
+function ceiling(value: Rational) { return roundRational(value.num, value.den, 'directional', 'next'); }
+function numberOf(value: Rational) { return value.num / value.den; }

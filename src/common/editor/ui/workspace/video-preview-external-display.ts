@@ -157,14 +157,14 @@ function projectIdentity(value: unknown): ExternalDisplayProjectIdentity {
 	return Object.freeze({ id: project.id, revision: Number(project.revision), primarySequenceId: project.primarySequenceId });
 }
 
-function frame(value: unknown): number {
+function frame(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('External display publication requires an exact timeline frame.');
 	}
 	return value;
 }
 
-function dimension(value: unknown, name: string): number {
+function dimension(value: unknown, name: string) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1, 32_768)) {
 		throw new RangeError(`The evaluated preview ${name} is invalid.`);
 	}

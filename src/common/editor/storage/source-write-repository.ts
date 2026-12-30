@@ -142,7 +142,7 @@ export class SourceWriteRepository {
 		let activeWrite: Promise<void> | null = null;
 		let abortPromise: Promise<void> | null = null;
 		const options = this.#options;
-		const assertWriteOpen = (signal?: AbortSignal): void => {
+		const assertWriteOpen = (signal?: AbortSignal) => {
 			throwIfAborted(signal);
 			if (state !== 'open') throw new Error('The source writer was closed during an active write.');
 		};
@@ -450,7 +450,7 @@ export function normalizeAudioSourceStageReceipt(value: unknown): AudioSourceSta
 	});
 }
 
-function canonicalReceiptText(value: unknown, name: string): string {
+function canonicalReceiptText(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()
 		|| value !== value.normalize('NFC') || value.length > 1_024
 		|| /[\u0000-\u001f\u007f]/u.test(value)) {
@@ -459,7 +459,7 @@ function canonicalReceiptText(value: unknown, name: string): string {
 	return value;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason instanceof Error) throw signal.reason;
 	throw new DOMException('The source write was cancelled.', 'AbortError');

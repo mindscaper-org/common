@@ -118,7 +118,7 @@ function stableKeys(value: object): readonly PropertyKey[] {
 	return first;
 }
 
-function enter(value: object, childCount: number, budget: SnapshotBudget): void {
+function enter(value: object, childCount: number, budget: SnapshotBudget) {
 	if (budget.active.has(value)) throw new TypeError('Cyclic video proxy project values are not supported.');
 	if (childCount > SCAPE_PROJECT_BINARY_HARD_LIMITS.maximumTraversalNodes - budget.nodes) {
 		throw new RangeError('The video proxy project exceeds its traversal node limit.');
@@ -126,7 +126,7 @@ function enter(value: object, childCount: number, budget: SnapshotBudget): void 
 	budget.active.add(value);
 }
 
-function admitNode(depth: number, budget: SnapshotBudget): void {
+function admitNode(depth: number, budget: SnapshotBudget) {
 	if (depth > SCAPE_PROJECT_BINARY_HARD_LIMITS.maximumTraversalDepth) {
 		throw new RangeError('The video proxy project exceeds its traversal depth limit.');
 	}
@@ -136,7 +136,7 @@ function admitNode(depth: number, budget: SnapshotBudget): void {
 	}
 }
 
-function admitBinary(byteLength: number, budget: SnapshotBudget): void {
+function admitBinary(byteLength: number, budget: SnapshotBudget) {
 	if (byteLength > SCAPE_PROJECT_BINARY_HARD_LIMITS.maximumPayloadBytes) {
 		throw new RangeError('A video proxy project binary payload exceeds its byte limit.');
 	}
@@ -148,7 +148,7 @@ function admitBinary(byteLength: number, budget: SnapshotBudget): void {
 	}
 }
 
-function arrayIndex(key: string, length: number): boolean {
+function arrayIndex(key: string, length: number) {
 	const index = Number(key);
 	return Number.isInteger(index) && index >= 0 && index < length && String(index) === key;
 }
@@ -159,7 +159,7 @@ function getter(target: object, key: string): (this: unknown) => unknown {
 	return value;
 }
 
-function intrinsicByteLength(getByteLength: (this: unknown) => unknown, value: object): number {
+function intrinsicByteLength(getByteLength: (this: unknown) => unknown, value: object) {
 	const result = Reflect.apply(getByteLength, value, []) as unknown;
 	if (!isSafeIntegerInRange(result, 0)) throw new TypeError('Binary byte length is invalid.');
 	return Number(result);

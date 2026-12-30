@@ -77,7 +77,7 @@ export function writeImageOutputColorPixelV1(plan: Readonly<PreparedImageOutputC
 	target[0] = quantize(target[0], maximum); target[1] = quantize(target[1], maximum); target[2] = quantize(target[2], maximum);
 }
 
-function forward(profile: ImageOutputColorProfileV1, red: number, green: number, blue: number, target: Float64Array<ArrayBuffer>): void {
+function forward(profile: ImageOutputColorProfileV1, red: number, green: number, blue: number, target: Float64Array<ArrayBuffer>) {
 	// Neutral axes are exact, including signed zero. sRGB selection is an exact
 	// identity; it must not accumulate an unnecessary matrix roundtrip.
 	if (profile === 'srgb' || red === green && green === blue) { target[0] = red; target[1] = green; target[2] = blue; return; }
@@ -85,21 +85,21 @@ function forward(profile: ImageOutputColorProfileV1, red: number, green: number,
 		red * .033194198850961615 + green * .9668058011490384,
 		red * .01708263072112004 + green * .07239744066396311 + blue * .9105199286149168);
 }
-function write(target: Float64Array<ArrayBuffer>, red: number, green: number, blue: number): void {
+function write(target: Float64Array<ArrayBuffer>, red: number, green: number, blue: number) {
 	channels(red, green, blue); target[0] = red; target[1] = green; target[2] = blue;
 }
-function channels(red: number, green: number, blue: number): void {
+function channels(red: number, green: number, blue: number) {
 	if (!Number.isFinite(red) || !Number.isFinite(green) || !Number.isFinite(blue)) throw new RangeError('Image output RGB samples must remain finite.');
 }
-function storage(target: Float64Array<ArrayBuffer>, count: number): void {
+function storage(target: Float64Array<ArrayBuffer>, count: number) {
 	if (Object.getPrototypeOf(target) !== Float64Array.prototype) throw new TypeError('Image output requires native Float64 scratch.');
 	const backing = Reflect.apply(BUFFER, target, []) as ArrayBuffer;
 	if (Object.getPrototypeOf(backing) !== ArrayBuffer.prototype || RESIZABLE && Reflect.apply(RESIZABLE, backing, []) === true
 		|| Number(Reflect.apply(LENGTH, target, [])) < count * 8) throw new TypeError('Image output scratch must remain fixed and large enough.');
 }
-function decoded(value: number): number { return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4; }
-function byte(value: number): boolean { return Number.isInteger(value) && value >= 0 && value <= 255; }
-function quantize(value: number, maximum: number): number {
+function decoded(value: number) { return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4; }
+function byte(value: number) { return Number.isInteger(value) && value >= 0 && value <= 255; }
+function quantize(value: number, maximum: number) {
 	const bounded = clampNumber(value, 0, 1);
 	return Math.round(maximum * (bounded <= .0031308 ? bounded * 12.92 : 1.055 * bounded ** (1 / 2.4) - .055));
 }

@@ -64,7 +64,7 @@ export async function confirmFileSizeWarning(
 	return byteLength;
 }
 
-function assertReady(options: FileSizeWarningOptions): void {
+function assertReady(options: FileSizeWarningOptions) {
 	options.signal?.throwIfAborted();
 	options.assertCurrent?.();
 }

@@ -36,7 +36,7 @@ function numericMap(properties: readonly MotionAeProperty[], groupName: string):
 function required(values: Map<string, Numeric>, name: string, size: number): Numeric {
 	const value = values.get(name); if (!value || value.value.length !== size) throw new Error(`Captured ${name} requires ${size} dimensions.`); return value;
 }
-function fixed(value: Numeric, expected?: readonly number[]): boolean {
+function fixed(value: Numeric, expected?: readonly number[]) {
 	return !value.keys.length && !value.samples && !value.expression?.enabled && (!expected || value.value.length === expected.length && value.value.every((number, axis) => number === expected[axis]));
 }
 function scalar(source: Numeric, rate: Rational, scale: number, minimum: number, maximum: number): MotionScalarProperty {
@@ -86,7 +86,7 @@ export function convertMotionAeSceneLayer(layer: MotionAeLayer, rate: Rational, 
 			{ scopeId: layer.id, propertyPath: '', status: 'unsupported', code: 'scene-renderer-differences', message: differences }); return result;
 	} catch (error) { return issue(report, layer.id, thrownValueMessage(error)); }
 }
-function fixedMotion(property: MotionScalarProperty, expected: number): boolean { return property.value === expected && !property.curve && !property.expression?.enabled; }
+function fixedMotion(property: MotionScalarProperty, expected: number) { return property.value === expected && !property.curve && !property.expression?.enabled; }
 export function exportMotionAeSceneLayer(layer: MotionLayer, rate: Rational, options: MotionAeSceneReview, report: MotionAeReportEntry[]): MotionAeSceneExport | null {
 	try {
 		const colorSpace = review(options);

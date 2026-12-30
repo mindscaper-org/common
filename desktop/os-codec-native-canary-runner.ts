@@ -130,7 +130,7 @@ function assertFrameworkTuple(
 	target: DesktopCodecTarget,
 	implementation: OperatingSystemCodecImplementation,
 	mediaKind: DesktopCodecCapability['mediaKind'],
-): void {
+) {
 	if (target.startsWith('win-')) {
 		if (implementation !== 'windows-media-foundation') {
 			throw new TypeError('A Windows OS codec native canary requires the Media Foundation framework.');
@@ -296,16 +296,16 @@ function requiredSignal(value: unknown): AbortSignal {
 	return value;
 }
 
-function nullableToken(value: unknown, label: string): string | null {
+function nullableToken(value: unknown, label: string) {
 	return value === null ? null : token(value, label);
 }
 
-function token(value: unknown, label: string): string {
+function token(value: unknown, label: string) {
 	if (typeof value !== 'string' || !TOKEN.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
@@ -316,6 +316,6 @@ function abortReason(signal: AbortSignal): unknown {
 	return signal.reason ?? new DOMException('OS codec native canary was cancelled.', 'AbortError');
 }
 
-function sha256(value: string): string {
+function sha256(value: string) {
 	return createHash('sha256').update(value, 'utf8').digest('hex');
 }

@@ -42,7 +42,7 @@ export async function validateOrdinaryRecordingRecoveryPrefix(journal: Recording
 	}
 	return Object.freeze({ journal: Object.freeze({ ...journal, lanes: Object.freeze(lanes) }), lostCheckpointCount });
 }
-function isFinalCheckpointCorruption(error: unknown): boolean {
+function isFinalCheckpointCorruption(error: unknown) {
 	if (!(error instanceof Error) || error instanceof AggregateError) return false;
 	return error.name === 'RecordingCheckpointUnavailableError' || isStoredPcmReadDamage(error);
 }

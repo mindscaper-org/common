@@ -6,4 +6,4 @@ const scope = globalThis as {
 	onmessage: ((event: Readonly<{ data: unknown }>) => void) | null;
 	postMessage(message: unknown): void;
 };
-scope.onmessage = (event): void => { scope.postMessage(executeAudioAnalysisReportRequest(event.data)); };
+scope.onmessage = (event) => { scope.postMessage(executeAudioAnalysisReportRequest(event.data)); };

@@ -41,7 +41,7 @@ export function validateDesktopRuntimeTestArtifact(options: ArtifactOptions, ide
 
 /** Conservative input closure: source, recipes, configuration, payloads and actual compiler bytes. */
 export function desktopRuntimeFixtureSourceIdentity(repositoryRoot: string): string {
-	const git = (arguments_: readonly string[]): string => {
+	const git = (arguments_: readonly string[]) => {
 		const result = spawnSync('git', arguments_, { cwd: repositoryRoot, encoding: 'utf8' });
 		if (result.status !== 0) throw new Error('Desktop artifact requires authenticated Git source inputs.');
 		return result.stdout;

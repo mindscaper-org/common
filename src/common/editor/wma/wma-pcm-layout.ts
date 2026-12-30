@@ -25,4 +25,4 @@ export function writeWmaPcmHeader(sampleRate: number, channelCount: number, fram
 	return bytes;
 }
 
-function invalidHeader(): Error { return new Error('The staged WMA PCM has invalid geometry.'); }
+function invalidHeader() { return new Error('The staged WMA PCM has invalid geometry.'); }

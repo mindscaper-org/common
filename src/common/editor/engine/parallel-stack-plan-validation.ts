@@ -4,7 +4,7 @@ import { PARALLEL_STACK_EFFECT_MAILBOX_BYTES_PER_EFFECT } from './parallel-stack
 import type { ParallelStackPlan, ParallelStackTask } from './parallel-stack-types.ts';
 
 export const PARALLEL_STACK_MEMORY_LIMIT = 128 * 1024 ** 2;
-function bounded(value: number, minimum: number, maximum: number): boolean {
+function bounded(value: number, minimum: number, maximum: number) {
 	return Number.isSafeInteger(value) && value >= minimum && value <= maximum;
 }
 
@@ -34,7 +34,7 @@ export function validateParallelStackPlan(plan: ParallelStackPlan): void {
 	const owned = new Set<number>();
 	let edgeCount = 0;
 	let effectCount = 0;
-	const checkPlanes = (planes: readonly number[], claim: boolean): void => {
+	const checkPlanes = (planes: readonly number[], claim: boolean) => {
 		if (planes.length > 32) throw new Error('Invalid parallel plane width.');
 		for (const index of planes) {
 			if (!bounded(index, 0, plan.planeCount - 1) || (claim && owned.has(index))) throw new Error('Invalid parallel plane ownership.');

@@ -108,7 +108,7 @@ function intervalCandidates(
 	lane: AutomationLaneV21,
 	indexes: readonly number[],
 	metric: ErrorMetric,
-): IntervalCandidate[] {
+) {
 	return indexes.slice(0, -1).flatMap((left, offset) => {
 		const candidate = intervalCandidate(lane, left, indexes[offset + 1], metric);
 		return candidate ? [candidate] : [];
@@ -171,13 +171,13 @@ function curveAnchor(point: Readonly<AutomationLanePointV21>, timebase: Automati
 	return Object.freeze({ position: authoredPosition(point.position, timebase), value: point.value });
 }
 
-function authoredPosition(position: AutomationLanePositionV21, timebase: AutomationLaneTimebaseV21): Rational {
+function authoredPosition(position: AutomationLanePositionV21, timebase: AutomationLaneTimebaseV21) {
 	return timebase === 'absolute-samples'
 		? Object.freeze({ num: position as number, den: 1 })
 		: position as Rational;
 }
 
-function bestCandidateOffset(candidates: readonly IntervalCandidate[]): number {
+function bestCandidateOffset(candidates: readonly IntervalCandidate[]) {
 	let selected = 0;
 	for (let index = 1; index < candidates.length; index += 1) {
 		const candidate = candidates[index];
@@ -188,7 +188,7 @@ function bestCandidateOffset(candidates: readonly IntervalCandidate[]): number {
 	return selected;
 }
 
-function boundedMaximum(value: unknown): number {
+function boundedMaximum(value: unknown) {
 	const maximum = value === undefined ? AUTOMATION_LANE_MAXIMUM_POINTS_V21 : value;
 	if (!isSafeIntegerInRange(maximum, 1)
 		|| Number(maximum) > AUTOMATION_LANE_MAXIMUM_POINTS_V21) {
@@ -231,10 +231,10 @@ function nonNegativeFinite(value: unknown, name: string): number {
 	return result;
 }
 
-function identity(value: number): number {
+function identity(value: number) {
 	return value;
 }
 
-function numberOrder(left: number, right: number): number {
+function numberOrder(left: number, right: number) {
 	return left - right;
 }

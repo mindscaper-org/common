@@ -17,7 +17,7 @@ export function discoverPasteCommandTree(command: AudioEditorCommand): Discovere
 	visit(command);
 	return { pastes, sourceAdds };
 
-	function visit(candidate: AudioEditorCommand): void {
+	function visit(candidate: AudioEditorCommand) {
 		if (candidate.type === 'clipboard/paste') pastes.push(candidate);
 		if (candidate.type === 'source/add') sourceAdds.push(candidate);
 		if (candidate.type === 'batch') candidate.commands.forEach(visit);

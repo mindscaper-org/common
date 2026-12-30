@@ -37,7 +37,7 @@ export function midiProjectTiming(project: TimingProject) {
 	return { tempoMap, tempos, signatures, signatureMap, hasTempoChanges: tempos.length > 1, hasSignatureChanges: signatures.length > 1 };
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : {};
 }
 
@@ -49,7 +49,7 @@ function rational(value: unknown): Rational {
 	return normalizeRational({ num: candidate.num, den: candidate.den }, options);
 }
 
-function integer(value: unknown): number {
+function integer(value: unknown) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError('Invalid MIDI project timing position or signature.');
 	return Number(value);
 }

@@ -48,7 +48,7 @@ export default function AssistanceModelGate({
 	const ready = snapshot !== null && (modelsReady
 		? modelsReady(snapshot.models.filter(model => model.availability === 'installed'))
 		: snapshot.models.some(model => modelFilter(model) && model.availability === 'installed'));
-	const onModelsMissing = useCallback((): void => {
+	const onModelsMissing = useCallback(() => {
 		missingModelIds.current.clear();
 		setAdmitted(false);
 		setChecked(false);
@@ -78,7 +78,7 @@ export default function AssistanceModelGate({
 			&& missingModelIds.current.has(model.modelId))) setRecovering(false);
 	}, [checked, modelFilter, ready, recovering, snapshot]);
 	useEffect(() => () => downloads.current?.abort(), []);
-	const close = (): void => { downloads.current?.abort(); onClose(); };
+	const close = () => { downloads.current?.abort(); onClose(); };
 	const loading = <AssistanceLoadingDialog title={title} copy={copy} onClose={close} />;
 	const processing = <Suspense fallback={loading}>{typeof children === 'function'
 		? children(onModelsMissing, snapshot?.models.filter(model => model.availability === 'installed') ?? [])
@@ -96,7 +96,7 @@ export default function AssistanceModelGate({
 	const available = models.filter(({ availability }) => availability === 'installable'
 		|| recovering && availability === 'installed');
 	const downloadProgress = new Map(snapshot.progress.map(item => [item.modelId, item]));
-	const downloadAll = async (): Promise<void> => {
+	const downloadAll = async () => {
 		if (downloading) return;
 		const controller = new AbortController();
 		downloads.current = controller;

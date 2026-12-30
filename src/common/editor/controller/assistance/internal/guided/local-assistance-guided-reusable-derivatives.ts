@@ -218,7 +218,7 @@ async function assertCurrentFence(
 	resolve: LocalAssistanceGuidedReusableDerivativeRequest['resolveCurrentFence'],
 	workflow: AssistanceWorkflowV1,
 	signal: AbortSignal,
-): Promise<void> {
+) {
 	signal.throwIfAborted();
 	const current = validateAssistanceWorkflowFenceV1(await resolve(workflow, signal));
 	signal.throwIfAborted();

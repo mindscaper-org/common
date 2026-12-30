@@ -318,11 +318,11 @@ function createOwnershipAssertion(
 function findTrack(
 	project: NyquistGeneratedAudioProject,
 	trackId: string | null | undefined,
-): NyquistGeneratedTrack | null {
+) {
 	return project.tracks.find((track) => track.id === trackId) ?? null;
 }
 
-function requireId(value: string | null, name: string): string {
+function requireId(value: string | null, name: string) {
 	if (!value) throw new TypeError(`A ${name} id is required.`);
 	return value;
 }

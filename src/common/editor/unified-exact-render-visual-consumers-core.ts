@@ -215,7 +215,7 @@ function resolveFrame(
 	});
 }
 
-function availablePresetIds(index: Pick<ConsumerIndex, 'visuals'>): readonly string[] {
+function availablePresetIds(index: Pick<ConsumerIndex, 'visuals'>) {
 	return Object.freeze(index.visuals.filter((node) => node.modelKind === 'preset').flatMap((preset) => {
 		if (!('authoredStateSha256' in preset.authoredState)) return [];
 		const presetState = preset.authoredState;
@@ -314,7 +314,7 @@ function activeVideoSourceIds(index: ConsumerIndex, position: Rational): Set<str
 	return result;
 }
 
-function trackRenders(index: ConsumerIndex, trackId: string): boolean {
+function trackRenders(index: ConsumerIndex, trackId: string) {
 	if (index.staticFrame) {
 		const renders = index.staticFrame.renderingTracks.get(trackId);
 		if (renders === undefined) throw new ReferenceError(`V13 visual track ${trackId} is unavailable.`);
@@ -377,7 +377,7 @@ export function resolveUnifiedExactRenderVisualPresentationV13(
 	});
 }
 
-function maskNodeId(index: ConsumerIndex, modelId: string, requested: Set<string>): string {
+function maskNodeId(index: ConsumerIndex, modelId: string, requested: Set<string>) {
 	const nodeId = index.staticFrame
 		? index.staticFrame.maskNodeIds.get(modelId)
 		: index.visuals.find((candidate) => candidate.modelKind === 'mask-matte' && candidate.modelId === modelId)?.nodeId;
@@ -403,12 +403,12 @@ function isPlacedVisual(node: UnifiedExactRenderVisualNode): node is UnifiedExac
 function rangeContains(
 	value: Readonly<{ sequenceStartFrame: number; sequenceFrameCount: number }>,
 	position: Rational,
-): boolean {
+) {
 	return compareRationals(position, value.sequenceStartFrame) >= 0
 		&& compareRationals(position, value.sequenceStartFrame + value.sequenceFrameCount) < 0;
 }
 
-function transitionContains(node: UnifiedExactRenderTransitionNode, position: Rational): boolean {
+function transitionContains(node: UnifiedExactRenderTransitionNode, position: Rational) {
 	const start = node.edges.incoming.sequenceStartFrame;
 	const end = node.edges.outgoing.sequenceStartFrame + node.edges.outgoing.sequenceFrameCount;
 	return compareRationals(position, start) >= 0 && compareRationals(position, end) < 0;
@@ -424,7 +424,7 @@ function exactPosition(value: RationalInput): Rational {
 	return Object.freeze({ num: value.num, den: value.den });
 }
 
-function requiredTrackOrder(index: ConsumerIndex, trackId: string): number {
+function requiredTrackOrder(index: ConsumerIndex, trackId: string) {
 	const order = index.orderByTrackId.get(trackId);
 	if (order === undefined) throw new ReferenceError(`V13 visual track ${trackId} is unavailable.`);
 	return order;

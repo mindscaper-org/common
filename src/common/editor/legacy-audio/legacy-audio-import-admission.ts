@@ -109,7 +109,7 @@ export async function inspectLegacyAudioImportFormat(file: Blob, options: Readon
 	return frame.format;
 }
 
-function inspectEac3Frame(bytes: Uint8Array, fileBytes: number): boolean {
+function inspectEac3Frame(bytes: Uint8Array, fileBytes: number) {
 	const streamType = bytes[2] >>> 6;
 	const byteLength = 2 * ((((bytes[2] & 7) << 8) | bytes[3]) + 1);
 	return streamType < 3 && (bytes[4] >>> 4) !== 15 && byteLength >= 7 && byteLength <= fileBytes;
@@ -212,6 +212,6 @@ async function readHeader(file: Blob, offset: number, length: number, signal?: A
 	return new Uint8Array(bytes);
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + length));
 }

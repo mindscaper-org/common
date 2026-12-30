@@ -269,7 +269,7 @@ function plainRecord(value: unknown): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function cancellationReason(value: unknown): string {
+function cancellationReason(value: unknown) {
 	return typeof value === 'string' && /^[a-z][a-z-]{0,63}$/u.test(value) ? value : 'user-cancelled';
 }
 
@@ -277,16 +277,16 @@ function messageData(value: unknown): unknown {
 	return value && typeof value === 'object' && 'data' in value ? (value as { data: unknown }).data : value;
 }
 
-function add(port: NativeMainMessagePort, listener: (event: unknown) => void): void {
+function add(port: NativeMainMessagePort, listener: (event: unknown) => void) {
 	if (port.on) port.on('message', listener);
 	else port.onmessage = (event) => listener(event);
 }
 
-function remove(port: NativeMainMessagePort, listener: (event: unknown) => void): void {
+function remove(port: NativeMainMessagePort, listener: (event: unknown) => void) {
 	if (port.off) port.off('message', listener);
 	else port.onmessage = null;
 }
 
-function closePort(port: NativeMainMessagePort): void {
+function closePort(port: NativeMainMessagePort) {
 	try { port.close(); } catch { /* already transferred or closed */ }
 }

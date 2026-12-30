@@ -97,7 +97,7 @@ export function captureVideoVisualSourceFence(
 	};
 }
 
-function matchesSource(source: ProjectVisualSource, snapshot: ReturnType<typeof captureVideoVisualSource>): boolean {
+function matchesSource(source: ProjectVisualSource, snapshot: ReturnType<typeof captureVideoVisualSource>) {
 	return source.id === snapshot.id && source.kind === snapshot.kind
 		&& videoVisualMediaIdentity(source) === snapshot.mediaIdentity
 		&& videoVisualPreviewMetadataIdentity(source) === snapshot.previewMetadataIdentity;

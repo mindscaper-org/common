@@ -59,7 +59,7 @@ export function normalizeFramescaperEditableImageSourceForProfileV1<Mode extends
 	return Object.freeze({ ...base, schemaVersion: version, develop, developed: Object.freeze({ width, height }), provenance }) as Readonly<FramescaperEditableImageSourceForProfileV1<Mode>>;
 }
 
-function dimension(value: unknown): number {
+function dimension(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > LIMITS.maximumDimension) throw new RangeError('Editable image dimension exceeds its limit.');
 	return value;
 }

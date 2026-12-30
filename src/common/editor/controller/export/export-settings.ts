@@ -181,7 +181,7 @@ function isExportFormat(value: unknown): value is EditorExportFormat {
 	return typeof value === 'string' && (EDITOR_EXPORT_FORMATS as readonly string[]).includes(value);
 }
 
-function numberOrDefault(value: unknown, fallback: number): number {
+function numberOrDefault(value: unknown, fallback: number) {
 	const number = Number(value);
 	return finiteNumberOr(number, fallback);
 }

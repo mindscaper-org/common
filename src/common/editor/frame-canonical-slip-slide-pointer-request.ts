@@ -225,7 +225,7 @@ function slipSlideMode(value: unknown): FrameCanonicalSlipSlideMode {
 	return value;
 }
 
-function saturatingSafeInteger(value: bigint): number {
+function saturatingSafeInteger(value: bigint) {
 	const maximum = BigInt(Number.MAX_SAFE_INTEGER);
 	const minimum = BigInt(Number.MIN_SAFE_INTEGER);
 	if (value > maximum) return Number.MAX_SAFE_INTEGER;
@@ -233,7 +233,7 @@ function saturatingSafeInteger(value: bigint): number {
 	return Number(value);
 }
 
-function saturatingPointRound(numerator: bigint, denominator: bigint): number {
+function saturatingPointRound(numerator: bigint, denominator: bigint) {
 	if (denominator <= 0n) throw new RangeError('A pointer timing denominator must be positive.');
 	const quotient = numerator / denominator;
 	const remainder = numerator % denominator;
@@ -243,6 +243,6 @@ function saturatingPointRound(numerator: bigint, denominator: bigint): number {
 	return saturatingSafeInteger(rounded);
 }
 
-function absoluteBigInt(value: bigint): bigint {
+function absoluteBigInt(value: bigint) {
 	return value < 0n ? -value : value;
 }

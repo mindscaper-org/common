@@ -211,7 +211,7 @@ function claimOffer(value: unknown, jobId: string): ClaimOffer {
 	});
 }
 
-function isUnavailable(value: unknown): boolean {
+function isUnavailable(value: unknown) {
 	if (!value || typeof value !== 'object') return false;
 	const row = value as Readonly<{ protocolVersion?: unknown; type?: unknown }>;
 	if (row.protocolVersion !== PROTOCOL_VERSION) return false;
@@ -245,7 +245,7 @@ function writeDeclaration(value: unknown): Readonly<Record<string, unknown>> {
 	});
 }
 
-function receiveAfter(port: RendererMessagePort, send: () => void): Promise<unknown> {
+function receiveAfter(port: RendererMessagePort, send: () => void) {
 	return new Promise((resolve, reject) => {
 		const message = (event: unknown) => { cleanup(); resolve(messageData(event)); };
 		const close = () => { cleanup(); reject(new Error('Persistent delivery claim port closed unexpectedly.')); };
@@ -260,13 +260,13 @@ function receiveAfter(port: RendererMessagePort, send: () => void): Promise<unkn
 	});
 }
 
-function add(port: RendererMessagePort, type: 'message' | 'close', listener: (event: unknown) => void): void {
+function add(port: RendererMessagePort, type: 'message' | 'close', listener: (event: unknown) => void) {
 	if (typeof port.addEventListener === 'function') port.addEventListener(type, listener);
 	else if (typeof port.on === 'function') port.on(type, listener);
 	else throw new TypeError('Persistent delivery requires an evented MessagePort.');
 }
 
-function remove(port: RendererMessagePort, type: 'message' | 'close', listener: (event: unknown) => void): void {
+function remove(port: RendererMessagePort, type: 'message' | 'close', listener: (event: unknown) => void) {
 	if (typeof port.removeEventListener === 'function') port.removeEventListener(type, listener);
 	else port.removeListener?.(type, listener);
 }
@@ -284,7 +284,7 @@ function assertPort(value: unknown): asserts value is RendererMessagePort {
 	}
 }
 
-function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, fields: readonly string[], label: string) {
 	return allowedRecord(value, fields, label, fields);
 }
 
@@ -305,7 +305,7 @@ function allowedRecord(
 	return value as Record<string, unknown>;
 }
 
-function safeClone<Value>(value: Value): Value {
+function safeClone<Value>(value: Value) {
 	return structuredClone(value);
 }
 
@@ -318,28 +318,28 @@ function copiedChunk(value: unknown, maximum: number): Uint8Array<ArrayBuffer> {
 	return copy;
 }
 
-function opaqueId(value: unknown, label: string): string {
+function opaqueId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{48}$/u.test(value)) {
 		throw new TypeError(`Persistent delivery ${label} id is invalid.`);
 	}
 	return value;
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError('Persistent delivery digest is invalid.');
 	}
 	return value;
 }
 
-function projectId(value: unknown): string {
+function projectId(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value)) {
 		throw new TypeError('Persistent delivery project id is invalid.');
 	}
 	return value;
 }
 
-function safeInteger(value: unknown, label: string): number {
+function safeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`Persistent delivery ${label} is invalid.`);
 	}
@@ -361,7 +361,7 @@ function leaf(value: unknown): string {
 	return value;
 }
 
-function safeFailureCode(value: unknown): string {
+function safeFailureCode(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value)) {
 		throw new TypeError('Persistent delivery failure code is invalid.');
 	}
@@ -374,6 +374,6 @@ function defaultScope(): RendererScope {
 	return scope;
 }
 
-function defaultMessageChannel(): RendererMessageChannel {
+function defaultMessageChannel() {
 	return new MessageChannel() as RendererMessageChannel;
 }

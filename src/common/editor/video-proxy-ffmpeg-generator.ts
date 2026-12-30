@@ -131,7 +131,7 @@ export function createFfmpegVideoProxyGenerator(
 	});
 }
 
-function assertMaintainedRecipe(recipe: VideoProxyCandidateRecipe): void {
+function assertMaintainedRecipe(recipe: VideoProxyCandidateRecipe) {
 	if (recipe?.id !== VIDEO_PROXY_GENERATION_RECIPE.id
 		|| recipe?.version !== VIDEO_PROXY_GENERATION_RECIPE.version) {
 		throw new RangeError(
@@ -142,7 +142,7 @@ function assertMaintainedRecipe(recipe: VideoProxyCandidateRecipe): void {
 	}
 }
 
-async function forget(lease: FfmpegMediaFileLease, path: string): Promise<void> {
+async function forget(lease: FfmpegMediaFileLease, path: string) {
 	// A path FFmpeg never created is not an error worth losing the real one over.
 	try { await lease.deletePath(path); } catch { /* nothing was written there */ }
 }
@@ -151,6 +151,6 @@ function signalOptions(signal: AbortSignal | undefined) {
 	return signal ? { signal } : undefined;
 }
 
-function throwIfAborted(signal: AbortSignal | undefined): void {
+function throwIfAborted(signal: AbortSignal | undefined) {
 	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 }

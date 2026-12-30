@@ -8,7 +8,7 @@ export const ASF_AUDIO_MEDIA = '409e69f84d5bcf11a8fd00805f5c442b';
 
 interface AsfObject { readonly kind: string; readonly offset: number; readonly size: number }
 
-function guid(view: DataView, offset: number): string {
+function guid(view: DataView, offset: number) {
 	let result = '';
 	for (let i = 0; i < 16; i++) result += view.getUint8(offset + i).toString(16).padStart(2, '0');
 	return result;

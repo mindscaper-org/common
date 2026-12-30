@@ -126,6 +126,6 @@ function capturePlacement(value: unknown, width: number, height: number): Readon
 	return Object.freeze({ anchor: anchor as GraphicWatermarkPlacementV1['anchor'], widthFraction, opacity, marginPixels });
 }
 
-function position(anchor: string, side: number, graphic: number, margin: number): number {
+function position(anchor: string, side: number, graphic: number, margin: number) {
 	return anchor === 'top' || anchor === 'left' ? margin : anchor === 'bottom' || anchor === 'right' ? side - margin - graphic : Math.floor((side - graphic) / 2);
 }

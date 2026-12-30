@@ -90,12 +90,12 @@ function isUnsafeWidthTransform(
 	effect: EngineEffect,
 	scope: UnsafeAdmRenderEffect['scope'],
 	channelCount: number,
-): boolean {
+) {
 	const type = normalizedEffectType(effect);
 	if (channelCount > 2) return STEREO_LIMITED_EFFECT_TYPES.has(type);
 	return scope !== 'master' && channelCount === 1 && STEREO_EXPANDING_EFFECT_TYPES.has(type);
 }
 
-function normalizedEffectType(effect: EngineEffect): string {
+function normalizedEffectType(effect: EngineEffect) {
 	return String(effect.type || effect.kind || '').toLowerCase();
 }

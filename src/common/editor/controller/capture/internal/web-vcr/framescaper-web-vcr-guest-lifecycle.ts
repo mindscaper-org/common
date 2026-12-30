@@ -19,7 +19,7 @@ export function createFramescaperWebVcrGuestLifecycle() {
 		try { void action().then(resolve, reject); } catch (error) { reject(error); }
 		return operation;
 	}
-	function begin(kind: 'activate' | 'replace', action: (isCurrent: () => boolean) => Promise<void>): Promise<void> {
+	function begin(kind: 'activate' | 'replace', action: (isCurrent: () => boolean) => Promise<void>) {
 		if (pendingKind === kind && pending) return pending;
 		const reservation = ++generation;
 		const isCurrent = () => generation === reservation;

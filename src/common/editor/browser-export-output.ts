@@ -142,7 +142,7 @@ export async function readBoundedFfmpegOutputFile(
 	return output;
 }
 
-function normalizeMaximumBytes(value: unknown): number {
+function normalizeMaximumBytes(value: unknown) {
 	const normalized = value === undefined ? BROWSER_EXPORT_BLOB_MAXIMUM_BYTES : value;
 	if (
 		typeof normalized !== 'number'
@@ -155,7 +155,7 @@ function normalizeMaximumBytes(value: unknown): number {
 	return normalized;
 }
 
-function statByteLength(stat: unknown, label: string): number {
+function statByteLength(stat: unknown, label: string) {
 	if (!stat || typeof stat !== 'object') {
 		throw new TypeError(`${label} FFmpeg output stat must be an object with an own size.`);
 	}
@@ -166,19 +166,19 @@ function statByteLength(stat: unknown, label: string): number {
 	return assertBrowserExportOutputSize(descriptor.value, label, Number.MAX_SAFE_INTEGER);
 }
 
-function validateSource(source: FfmpegWholeFileSource): void {
+function validateSource(source: FfmpegWholeFileSource) {
 	if (!source || typeof source.statFile !== 'function' || typeof source.readFile !== 'function') {
 		throw new TypeError('Expected an FFmpeg output source with statFile and readFile methods.');
 	}
 }
 
-function validatePath(path: string): void {
+function validatePath(path: string) {
 	if (!isNonEmptyString(path) || path.includes('\u0000')) {
 		throw new TypeError('Expected a non-empty FFmpeg output path without NUL bytes.');
 	}
 }
 
-function assertReady(options: BoundedFfmpegOutputOptions): void {
+function assertReady(options: BoundedFfmpegOutputOptions) {
 	if (options.signal?.aborted) throw options.signal.reason ?? createAbortError('The operation was aborted.');
 	options.assertCurrent?.();
 }

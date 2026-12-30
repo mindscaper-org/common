@@ -57,7 +57,7 @@ export default function SpectrumResult({ report, copy, inspector = false, live =
 	</section>;
 }
 
-function peakDescription(peak: SpectrumGraphCurve['peak'], copy: Copy): string {
+function peakDescription(peak: SpectrumGraphCurve['peak'], copy: Copy) {
 	return peak ? formatLocalizedTemplate(copy.spectrumPeakDetail, {
 		label: copy.spectrumPeak, frequency: peak.frequency.toFixed(1), level: formatDb(peak.db, 'dB'),
 	}) : copy.spectrumNoPeak;

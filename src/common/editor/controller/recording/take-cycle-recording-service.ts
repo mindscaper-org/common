@@ -111,7 +111,7 @@ export function createTakeCycleRecordingService(
 
 	function cancel(
 		reason: unknown = new DOMException('Take cycle recording cancelled.', 'AbortError'),
-	): void {
+	) {
 		dependencies.lifetime.cancelTask(TAKE_CYCLE_RECORDING_TASK, reason);
 	}
 
@@ -448,7 +448,7 @@ function snapshotSpans(value: readonly TakeCycleCaptureSpan[]): readonly TakeCyc
 	})));
 }
 
-function validateRecoveryRequest(request: TakeCycleRecoveryRequest): void {
+function validateRecoveryRequest(request: TakeCycleRecoveryRequest) {
 	positiveSafeInteger(request.currentGeneration, 'take cycle recovery currentGeneration');
 	if (request.decision !== 'recover' && request.decision !== 'discard') {
 		throw new RangeError('Take cycle recovery decision must be recover or discard.');
@@ -475,7 +475,7 @@ function registerIdentity(
 	identity: string,
 	kind: string,
 	allowRepeatedKind = false,
-): void {
+) {
 	const previous = kinds.get(identity);
 	if (previous === undefined) {
 		kinds.set(identity, kind);
@@ -502,7 +502,7 @@ function denseSnapshot<Value>(value: readonly Value[], name: string): readonly V
 	return Object.freeze([...value]);
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (!signal.aborted) return;
 	throw signal.reason instanceof Error
 		? signal.reason

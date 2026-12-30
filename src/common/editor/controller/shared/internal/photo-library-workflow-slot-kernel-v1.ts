@@ -15,9 +15,9 @@ export interface PhotoLibraryWorkflowSlotKernelV1<Session extends SelectedSessio
 	proxyPending: Promise<Readonly<Runtime>> | null;
 	closeOwner: (() => Promise<void>) | null;
 }
-function admit(profile: Profile): void { if (profile !== 'legacy2' && profile !== 'current3') throw new TypeError('Unknown selected photo profile.'); }
+function admit(profile: Profile) { if (profile !== 'legacy2' && profile !== 'current3') throw new TypeError('Unknown selected photo profile.'); }
 const nativeCheck = AbortSignal.prototype.throwIfAborted;
-function check(current: Pick<PhotoLibraryWorkflowSlotV1, 'lifetime'>): void { Reflect.apply(nativeCheck, current.lifetime.signal, []); }
+function check(current: Pick<PhotoLibraryWorkflowSlotV1, 'lifetime'>) { Reflect.apply(nativeCheck, current.lifetime.signal, []); }
 
 /** Register ownership before calling a lazy factory and pin the native owner's close receiver. */
 export function acquirePhotoLibraryWorkflowSlotForProfileV1<Session extends SelectedSession, Runtime>(profile: Profile, current: PhotoLibraryWorkflowSlotKernelV1<Session, Runtime>): Promise<Session> {

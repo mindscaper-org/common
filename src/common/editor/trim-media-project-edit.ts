@@ -179,14 +179,14 @@ function rewriteChanges(
 }
 
 /** A reference's in-point, in the domain its own source is measured in. */
-function referenceStart(clip: Readonly<Record<string, unknown>>, video: boolean): number {
+function referenceStart(clip: Readonly<Record<string, unknown>>, video: boolean) {
 	const value = video ? clip.sourceInFrame ?? clip.sourceStartFrame : clip.sourceStartFrame;
 	const frame = Number(value ?? 0);
 	if (!isSafeIntegerInRange(frame, 0)) throw new RangeError('A reference in-point must be a frame index.');
 	return frame;
 }
 
-function referenceDuration(clip: Readonly<Record<string, unknown>>, video: boolean): number {
+function referenceDuration(clip: Readonly<Record<string, unknown>>, video: boolean) {
 	const explicit = Number(video ? clip.sourceFrameCount ?? clip.sourceDurationFrames : clip.sourceDurationFrames);
 	if (isSafeIntegerInRange(explicit, 1)) return explicit;
 	const duration = Number(clip.durationFrames);

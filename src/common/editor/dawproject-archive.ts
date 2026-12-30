@@ -224,15 +224,15 @@ async function readDawprojectArchiveInput(
 		const metadataXml = await readText(DAWPROJECT_METADATA_ENTRY, false, options.onMetadataIssue);
 		let closed = false;
 		const temporaryNames = new Map<string, Set<string>>();
-		const assertReadable = (): void => {
+		const assertReadable = () => {
 			throwIfAborted(signal);
 			if (closed) throw new Error('The DAWproject archive is closed.');
 		};
-		const rememberTemporary = (key: string, name: string): void => {
+		const rememberTemporary = (key: string, name: string) => {
 			if (!temporaryNames.has(key)) temporaryNames.set(key, new Set());
 			temporaryNames.get(key)!.add(name);
 		};
-		const removeTemporary = async (path: string): Promise<void> => {
+		const removeTemporary = async (path: string) => {
 			const key = normalizeEntryPath(find(path)?.filename ?? path);
 			const names = temporaryNames.get(key);
 			if (!names || !temporaryDirectory) return;
@@ -343,7 +343,7 @@ async function inflateToTemporaryWriter(
 	writable: WritableStream<Uint8Array>,
 	inflate: (destination: WritableStream<Uint8Array>) => Promise<unknown>,
 	temporaryIo: <Value>(action: () => Promise<Value>) => Promise<Value>,
-): Promise<void> {
+) {
 	const writer = writable.getWriter();
 	try {
 		await inflate(new WritableStream({
@@ -359,12 +359,12 @@ async function inflateToTemporaryWriter(
 	}
 }
 
-function isMissingTemporaryFile(error: unknown): boolean {
+function isMissingTemporaryFile(error: unknown) {
 	return error instanceof DOMException && error.name === 'NotFoundError';
 }
 
-async function removeTemporaryFile(directory: FileSystemDirectoryHandle, name: string): Promise<void> {
-	const remove = async (): Promise<void> => {
+async function removeTemporaryFile(directory: FileSystemDirectoryHandle, name: string) {
+	const remove = async () => {
 		try { await directory.removeEntry(name); }
 		catch (error) { if (!isMissingTemporaryFile(error)) throw error; }
 	};
@@ -375,11 +375,11 @@ async function removeTemporaryFile(directory: FileSystemDirectoryHandle, name: s
 	}
 }
 
-function stripByteOrderMark(text: string): string {
+function stripByteOrderMark(text: string) {
 	return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
 }
 
-function throwIfAborted(signal: AbortSignal | undefined): void {
+function throwIfAborted(signal: AbortSignal | undefined) {
 	if (signal?.aborted) {
 		throw signal.reason instanceof Error ? signal.reason : new DOMException('The DAWproject operation was aborted.', 'AbortError');
 	}

@@ -154,7 +154,7 @@ export class MotionRenderQueue {
 		if (this.#pending.length >= this.#maximumQueuedJobs) throw new Error('Motion render queue is full; finish or cancel an existing job.');
 		const plan = normalizeMotionRenderPlan(request.plan);
 		const controller = new AbortController();
-		const cancelFromParent = (): void => { controller.abort(request.signal?.reason); };
+		const cancelFromParent = () => { controller.abort(request.signal?.reason); };
 		if (request.signal?.aborted) cancelFromParent();
 		else request.signal?.addEventListener('abort', cancelFromParent, { once: true });
 		const completion = new Promise<MotionRenderReceipt<Result>>((resolve, reject) => {

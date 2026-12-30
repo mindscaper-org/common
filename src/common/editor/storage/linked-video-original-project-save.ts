@@ -56,6 +56,6 @@ export async function saveProjectWithLinkedVideoOriginalReachability(
 	);
 }
 
-function frozenUnion(left: readonly string[], right: readonly string[]): readonly string[] {
+function frozenUnion(left: readonly string[], right: readonly string[]) {
 	return Object.freeze([...new Set([...left, ...right])].sort());
 }

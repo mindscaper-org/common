@@ -188,7 +188,7 @@ export async function verifyProjectFallbackIntegrity(
 		throwIfScapeAborted(signal);
 		if (plan.claim.kind === 'audio') {
 			if (audioSelector) {
-				const assertFullCurrent = (): void => {
+				const assertFullCurrent = () => {
 					options.assertCurrent?.();
 					assertAdmissionCurrent(admissionState, project, audioSelector, videoSelector);
 				};
@@ -287,7 +287,7 @@ async function verifyVideoFallback(
 	return blob;
 }
 
-function assertDigest(claim: ScapeProjectFallbackClaim, digest: string): void {
+function assertDigest(claim: ScapeProjectFallbackClaim, digest: string) {
 	if (digest !== claim.sha256) {
 		throw new Error(`Rendered fallback source ${claim.sourceId} failed SHA-256 verification.`);
 	}
@@ -296,7 +296,7 @@ function assertDigest(claim: ScapeProjectFallbackClaim, digest: string): void {
 function sameFallbackClaim(
 	left: ScapeProjectFallbackClaim,
 	right: ScapeProjectFallbackClaim,
-): boolean {
+) {
 	return left.role === right.role && left.kind === right.kind
 		&& left.sourceId === right.sourceId && left.sha256 === right.sha256
 		&& fallbackClaimTarget(left) === fallbackClaimTarget(right);
@@ -308,7 +308,7 @@ function fallbackClaimTarget(claim: ScapeProjectFallbackClaim): string | null {
 	return null;
 }
 
-function sourceStorageKey(source: ProjectFallbackSource): string {
+function sourceStorageKey(source: ProjectFallbackSource) {
 	if (source.storageKey === undefined) return source.id;
 	if (typeof source.storageKey !== 'string' || !source.storageKey.trim()) {
 		throw new TypeError(`Rendered fallback source ${source.id} has an invalid storage key.`);
@@ -316,7 +316,7 @@ function sourceStorageKey(source: ProjectFallbackSource): string {
 	return source.storageKey;
 }
 
-function mediaAssetSize(metadata: unknown, sourceId: string): number {
+function mediaAssetSize(metadata: unknown, sourceId: string) {
 	const record = objectRecord(metadata, `Stored media metadata for ${sourceId}`);
 	const size = ownDataValue(record, 'size', `Stored media metadata for ${sourceId}`);
 	if (!Number.isSafeInteger(size) || Number(size) < 0) {
@@ -423,7 +423,7 @@ function assertAdmissionCurrent(
 	}
 }
 
-function admissionChangedError(): DOMException {
+function admissionChangedError() {
 	return new DOMException(
 		'The rendered fallback integrity admission changed before activation.',
 		'AbortError',

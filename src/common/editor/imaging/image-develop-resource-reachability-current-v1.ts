@@ -66,7 +66,7 @@ export function createImageDevelopResourceReachabilityCurrentV1(): Readonly<Imag
 	} });
 	states.set(collector, state); return collector;
 
-	function open(): void { if (state.sealed !== null) throw new Error('The Current resource collector is sealed.'); }
+	function open() { if (state.sealed !== null) throw new Error('The Current resource collector is sealed.'); }
 	function mergeMaps(luts: ReadonlyMap<string, Readonly<VideoCubeLutReferenceV1>>, brushes: ReadonlyMap<string, Readonly<BrushMaskResourceReferenceV1>>): void {
 		const incomingLuts = new Map<string, Readonly<VideoCubeLutReferenceV1>>(), incomingBrushes = new Map<string, Readonly<BrushMaskResourceReferenceV1>>();
 		let charge = 0;
@@ -89,9 +89,9 @@ export function createImageDevelopResourceReachabilityCurrentV1(): Readonly<Imag
 		state.identityBytes += charge;
 	}
 }
-function insert<Reference extends { readonly sha256: string }>(map: Map<string, Reference>, reference: Reference, kind: string): void {
+function insert<Reference extends { readonly sha256: string }>(map: Map<string, Reference>, reference: Reference, kind: string) {
 	const previous = map.get(reference.sha256); if (previous) same(previous, reference, kind); else map.set(reference.sha256, reference);
 }
-function same(left: unknown, right: unknown, kind: string): void {
+function same(left: unknown, right: unknown, kind: string) {
 	if (!sameJsonRepresentation(left, right)) throw new TypeError(`Conflicting ${kind} geometry or body identity for one SHA-256.`);
 }

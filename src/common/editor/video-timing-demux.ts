@@ -127,7 +127,7 @@ async function demuxContainer(
 	return null;
 }
 
-function isIsobmffHeader(head: Uint8Array): boolean {
+function isIsobmffHeader(head: Uint8Array) {
 	return head.byteLength >= 8 && ISOBMFF_BRANDS.has(String.fromCharCode(head[4], head[5], head[6], head[7]));
 }
 

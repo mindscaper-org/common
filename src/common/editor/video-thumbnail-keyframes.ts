@@ -41,8 +41,8 @@ export function createVideoThumbnailKeyframeSelector(file: Blob,
 		if (disposed || unavailable) { release(); throw new DOMException('Thumbnail index retired.', 'AbortError'); }
 		return index;
 	}
-	function release(): void { const previous = index; index = null; previous?.dispose(); }
-	function dispose(): void {
+	function release() { const previous = index; index = null; previous?.dispose(); }
+	function dispose() {
 		if (disposed) return;
 		disposed = true;
 		lifetime.abort();

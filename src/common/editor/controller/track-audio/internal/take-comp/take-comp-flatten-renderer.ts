@@ -147,6 +147,6 @@ function requireTake(
 	return take;
 }
 
-function commandObject(value: object): CommandObject {
+function commandObject(value: object) {
 	return value as CommandObject;
 }

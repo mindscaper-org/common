@@ -27,7 +27,7 @@ export interface VideoBurnInFontSubset {
 	readonly ranges: readonly (readonly [number, number])[];
 }
 
-const range = (from: number, to: number = from): readonly [number, number] => Object.freeze([from, to] as const);
+const range = (from: number, to: number = from) => Object.freeze([from, to] as const);
 
 /**
  * The subsets, in the order a tie is broken.
@@ -119,7 +119,7 @@ export function resolveVideoBurnInFontChoice(text: unknown): VideoBurnInFontChoi
 	return Object.freeze({ subsetId: best.id, undrawable: Object.freeze(undrawable) });
 }
 
-function subsetCovers(subset: VideoBurnInFontSubset, character: string): boolean {
+function subsetCovers(subset: VideoBurnInFontSubset, character: string) {
 	const code = character.codePointAt(0) ?? -1;
 	return subset.ranges.some(([from, to]) => code >= from && code <= to);
 }

@@ -66,7 +66,7 @@ function assertCanonicalPlacementWithoutTrim(
 	source: DataRecord,
 	result: DataRecord,
 	name: string,
-): void {
+) {
 	if (hasOwnCarrier(source) && (source.sourceStartFrame !== result.sourceStartFrame
 		|| source.sourceDurationFrames !== result.sourceDurationFrames)) {
 		throw new RangeError(`${name} source-changing canonical placement requires an exact sequence trim range.`);
@@ -135,7 +135,7 @@ export function transformVideoKeyframeCarrierForOverwrite<Result extends DataRec
 	}, changes, name);
 }
 
-function hasOwnCarrier(value: unknown): boolean {
+function hasOwnCarrier(value: unknown) {
 	return Boolean(isNonArrayObject(value)
 		&& Object.getOwnPropertyDescriptor(value, 'videoKeyframes'));
 }
@@ -165,7 +165,7 @@ function normalizeSequenceTrimRange(
 	return Object.freeze({ startFrame, endFrame });
 }
 
-function rangeField(value: Record<string, unknown>, key: string, name: string): number {
+function rangeField(value: Record<string, unknown>, key: string, name: string) {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name} sequence trim range fields must be enumerable data properties.`);
@@ -174,7 +174,7 @@ function rangeField(value: Record<string, unknown>, key: string, name: string): 
 }
 
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return result;

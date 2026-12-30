@@ -363,7 +363,7 @@ function readCue(tag: SaxesTagNS, timing: Readonly<{ startFrame: number; endFram
 }
 
 /** Allocate missing IDs after every authored XML identity has been registered. */
-function fillAnonymousCueIdentities(state: ParseState): void {
+function fillAnonymousCueIdentities(state: ParseState) {
 	let next = 0;
 	for (const cue of state.cues) {
 		if (cue.id !== null) continue;
@@ -392,7 +392,7 @@ function readTiming(
 	return { timing: { startFrame: startFrame.frame, endFrame: endFrame.frame }, start };
 }
 
-function exportStyle(style: VideoCaptionStyleV1, identities: ImscXmlIdentitiesV1): string {
+function exportStyle(style: VideoCaptionStyleV1, identities: ImscXmlIdentitiesV1) {
 	return `<style xml:id="${xml(mapped(identities.styles, style.id))}" tts:fontFamily="${FONT_TO_TTML[style.fontFamily]}"`
 		+ ` tts:fontSize="${imscPercentage(style.fontSizePercent * 15)}" tts:color="${style.foregroundColor}"`
 		+ ` tts:backgroundColor="${style.backgroundColor}" tts:fontWeight="${style.fontWeight}"`
@@ -409,7 +409,7 @@ function exportCue(
 	cue: VideoCaptionCueV1,
 	identities: ImscXmlIdentitiesV1,
 	losses: VideoCaptionInterchangeLossV1[],
-): string {
+) {
 	const references = `${cue.styleId === null ? '' : ` style="${xml(mapped(identities.styles, cue.styleId))}"`}`
 		+ `${cue.regionId === null ? '' : ` region="${xml(mapped(identities.regions, cue.regionId))}"`}`
 		+ `${cue.speakerId === null ? '' : ` ttm:agent="${xml(mapped(identities.speakers, cue.speakerId))}"`}`;
@@ -417,7 +417,7 @@ function exportCue(
 		+ `${exportCueText(cue, losses)}</p>`;
 }
 
-function exportCueText(cue: VideoCaptionCueV1, losses: VideoCaptionInterchangeLossV1[]): string {
+function exportCueText(cue: VideoCaptionCueV1, losses: VideoCaptionInterchangeLossV1[]) {
 	if (cue.words.length === 0) return xml(cue.text);
 	let cursor = 0;
 	let result = '';
@@ -434,11 +434,11 @@ function exportCueText(cue: VideoCaptionCueV1, losses: VideoCaptionInterchangeLo
 	return result + xml(cue.text.slice(cursor));
 }
 
-function attribute(tag: SaxesTagNS, uri: string, local: string): string | null {
+function attribute(tag: SaxesTagNS, uri: string, local: string) {
 	return Object.values(tag.attributes).find((candidate) => candidate.uri === uri && candidate.local === local)?.value ?? null;
 }
 
-function registerXmlIdentity(tag: SaxesTagNS, state: ParseState): void {
+function registerXmlIdentity(tag: SaxesTagNS, state: ParseState) {
 	const id = attribute(tag, XML, 'id');
 	if (id === null) return;
 	if (!IMSC_XML_ID_V1.test(id) || state.xmlIds.has(id)) {
@@ -447,13 +447,13 @@ function registerXmlIdentity(tag: SaxesTagNS, state: ParseState): void {
 	state.xmlIds.add(id);
 }
 
-function mapped(identities: ReadonlyMap<string, string>, source: string): string {
+function mapped(identities: ReadonlyMap<string, string>, source: string) {
 	const identity = identities.get(source);
 	if (identity === undefined) throw interchangeError('IMSC identity mapping is incomplete.', 'INVALID_CAPTION');
 	return identity;
 }
 
-function requiredAttribute(tag: SaxesTagNS, uri: string, local: string, name: string): string {
+function requiredAttribute(tag: SaxesTagNS, uri: string, local: string, name: string) {
 	const value = attribute(tag, uri, local);
 	if (value === null || value.length === 0) throw interchangeError(`${name} is required.`, 'INVALID_CAPTION');
 	return value;
@@ -465,13 +465,13 @@ function pair(value: string, name: string): readonly [number, number] {
 	return [Number(match[1]), Number(match[2])];
 }
 
-function percent(value: string, name: string): number {
+function percent(value: string, name: string) {
 	const match = value.match(/^(\+?(?:\d+(?:\.\d+)?|\.\d+))%$/u);
 	if (!match) throw interchangeError(`${name} must be a percentage.`, 'UNSUPPORTED_STYLE');
 	return Number(match[1]);
 }
 
-function color(value: string, name: string): string {
+function color(value: string, name: string) {
 	const normalized = /^#[a-f0-9]{6}$/iu.test(value) ? `${value}ff`.toLowerCase() : value.toLowerCase();
 	if (!/^#[a-f0-9]{8}$/u.test(normalized)) throw interchangeError(`${name} must be #rrggbb or #rrggbbaa.`, 'UNSUPPORTED_STYLE');
 	return normalized;
@@ -482,17 +482,17 @@ function choice<const Values extends readonly string[]>(value: string, values: V
 	return value;
 }
 
-function positiveInteger(value: string | null, name: string, maximum: number): number {
+function positiveInteger(value: string | null, name: string, maximum: number) {
 	if (value === null || !/^\d+$/u.test(value)) throw interchangeError(`${name} must be a positive integer.`, 'UNSUPPORTED_PROFILE');
 	const number = Number(value);
 	if (!isSafeIntegerInRange(number, 1) || number > maximum) throw interchangeError(`${name} is outside its bound.`, 'UNSUPPORTED_PROFILE');
 	return number;
 }
 
-function imscTimingLoss(id: string, field: 'startFrame' | 'endFrame', source: string, frame: number): VideoCaptionInterchangeLossV1 {
+function imscTimingLoss(id: string, field: 'startFrame' | 'endFrame', source: string, frame: number) {
 	return captionLoss('timing-quantized', `cues.${id}.${field}`, 'The IMSC time is not an exact sample-frame boundary.', { source, frame });
 }
 
-function xml(value: string): string {
+function xml(value: string) {
 	return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
 }

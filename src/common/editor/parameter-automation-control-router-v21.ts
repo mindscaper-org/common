@@ -46,7 +46,7 @@ export function createParameterAutomationControlRouterV21(
 	const addressKey = (address: ParameterAddress): string | null => {
 		try { return canonicalParameterAddressKey(address); } catch { return null; }
 	};
-	const report = (error: unknown): void => {
+	const report = (error: unknown) => {
 		if (typeof context.onError === 'function') context.onError(error);
 	};
 	const matchingActive = (address?: ParameterAddress): ActiveControlGesture | null => {
@@ -54,7 +54,7 @@ export function createParameterAutomationControlRouterV21(
 		if (address === undefined) return active;
 		return addressKey(address) === active.addressKey ? active : null;
 	};
-	const captureAvailable = (address: ParameterAddress): boolean => (
+	const captureAvailable = (address: ParameterAddress) => (
 		parameterAutomationCaptureAvailableV21({
 			runtime: context.runtime,
 			project: context.project,
@@ -66,7 +66,7 @@ export function createParameterAutomationControlRouterV21(
 		operation: () => unknown,
 		recoverWithCancellation: boolean,
 	): void => {
-		const clear = (): void => {
+		const clear = () => {
 			if (active === gesture) active = null;
 		};
 		const reject = (error: unknown): void => {

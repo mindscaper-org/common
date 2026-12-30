@@ -178,7 +178,7 @@ function assertStorageEvidence(
 	}
 }
 
-function safeAdd(left: number, right: number, label: string): number {
+function safeAdd(left: number, right: number, label: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${label} exceeds the safe integer range.`);
 	return result;

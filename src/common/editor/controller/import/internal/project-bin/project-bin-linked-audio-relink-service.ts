@@ -430,7 +430,7 @@ export function createProjectBinLinkedAudioRelinkService(
 		return failure;
 	}
 
-	function operationOwnsSource(projectToken: EditorProjectToken, operationId: number, source: AudioSource): boolean {
+	function operationOwnsSource(projectToken: EditorProjectToken, operationId: number, source: AudioSource) {
 		if (disposed || operationId !== operationSequence) return false;
 		if (!isCurrentAssertion(() => {
 			dependencies.lifetime.assertActive();
@@ -440,7 +440,7 @@ export function createProjectBinLinkedAudioRelinkService(
 		return project.id === projectToken.projectId && projectOwnsAudioSource(project, source);
 	}
 
-	function dispose(): Promise<void> {
+	function dispose() {
 		if (disposal) return disposal;
 		disposed = true;
 		dependencies.lifetime.cancelTask(CLASSIFY_AUDIO_RELINK_TASK);
@@ -457,7 +457,7 @@ export function createProjectBinLinkedAudioRelinkService(
 	}
 }
 
-function assertNotDisposed(disposed: boolean): void {
+function assertNotDisposed(disposed: boolean) {
 	if (disposed) throw new DOMException('The linked-audio relink service is disposed.', 'AbortError');
 }
 
@@ -484,7 +484,7 @@ function assertCurrent(
 	task: EditorTaskScope,
 	projectToken: EditorProjectToken,
 	source?: AudioSource,
-): void {
+) {
 	task.assertCurrent();
 	dependencies.assertProject(projectToken);
 	if (source && !projectOwnsAudioSource(dependencies.getProject(), source)) {
@@ -494,7 +494,7 @@ function assertCurrent(
 
 function assertWritable(
 	dependencies: Pick<ProjectBinLinkedAudioRelinkDependencies, 'editingBlocked'>,
-): void {
+) {
 	if (dependencies.editingBlocked()) throw new Error('Project editing is blocked.');
 }
 
@@ -522,7 +522,7 @@ function projectTargetSnapshot(target: ProjectBinLinkedAudioRelinkTarget): Proje
 function assertProjectTarget(
 	project: ProjectBinLinkedAudioRelinkProject,
 	target: ProjectBinLinkedAudioRelinkTarget,
-): void {
+) {
 	if (project.id !== target.projectId || project.revision !== target.projectRevision) {
 		throw new DOMException('The linked-audio relink project target changed.', 'AbortError');
 	}
@@ -531,7 +531,7 @@ function assertProjectTarget(
 function sameLocator(
 	left: ProjectBinLinkedAudioRelinkLocator | null,
 	right: ProjectBinLinkedAudioRelinkLocator,
-): boolean {
+) {
 	return left?.locatorId === right.locatorId
 		&& left.locatorRevision === right.locatorRevision;
 }

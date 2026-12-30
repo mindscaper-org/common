@@ -70,15 +70,15 @@ function mergedEvents(track: MidiFileTrack, index: number, incoming: readonly Ro
 	return output;
 }
 
-function sameDevice(left: MidiImportDestination, right: MidiImportDestination): boolean {
+function sameDevice(left: MidiImportDestination, right: MidiImportDestination) {
 	return left.device === right.device || JSON.stringify(left.device) === JSON.stringify(right.device);
 }
 
-function canWrite(entry: RoutedEvent, destination: MidiImportDestination): boolean {
+function canWrite(entry: RoutedEvent, destination: MidiImportDestination) {
 	return !entry.destination || (entry.selectPort || entry.destination.port === destination.port) && sameDevice(entry.destination, destination);
 }
 
-function writeEvent(output: MidiFileEvent[], entry: RoutedEvent, activePort: number): void {
+function writeEvent(output: MidiFileEvent[], entry: RoutedEvent, activePort: number) {
 	const port = entry.destination?.port;
 	if (port === undefined || port === activePort) { output.push(entry.event); return; }
 	const selector = { frame: entry.event.frame, status: 255, metaType: 0x21 };

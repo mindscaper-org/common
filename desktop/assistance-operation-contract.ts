@@ -178,7 +178,7 @@ export function validateAssistanceOperationRequest(value: unknown): AssistanceOp
 	}) as AssistanceOperationRequest;
 }
 
-function hasOwnSettings(value: unknown): boolean {
+function hasOwnSettings(value: unknown) {
 	if (!isNonArrayObject(value)) return false;
 	return Object.hasOwn(value, 'settings');
 }
@@ -344,7 +344,7 @@ function operationRecord(
 	return record;
 }
 
-function opaqueJobId(value: unknown): string {
+function opaqueJobId(value: unknown) {
 	if (typeof value !== 'string' || !JOB_ID.test(value)) {
 		throw new TypeError('An assistance operation job id must be 40 lowercase hexadecimal characters.');
 	}
@@ -416,7 +416,7 @@ function validateArray(value: unknown, maximum: number, label: string): unknown[
 
 function assertUniqueClaims(
 	claims: readonly Readonly<{ claimId: string }>[],
-): void {
+) {
 	if (new Set(claims.map(({ claimId }) => claimId)).size !== claims.length) {
 		throw new TypeError('An assistance request must use each data claim id once.');
 	}
@@ -425,7 +425,7 @@ function assertUniqueClaims(
 function assertAggregateBytes(
 	claims: readonly Readonly<{ byteLength?: number; maximumByteLength?: number }>[],
 	label: 'input' | 'output',
-): void {
+) {
 	const total = claims.reduce((sum, claim) => (
 		sum + (claim.byteLength ?? claim.maximumByteLength ?? 0)
 	), 0);
@@ -437,7 +437,7 @@ function assertAggregateBytes(
 function assertCorrelated(
 	record: Record<string, unknown>,
 	request: AssistanceOperationRequest,
-): void {
+) {
 	if (record.jobId !== request.jobId || record.operation !== request.operation) {
 		throw new TypeError('An assistance message does not correlate to its exact job and operation.');
 	}
@@ -456,7 +456,7 @@ function progressUnits(completedValue: unknown, totalValue: unknown): readonly [
 function assertProgressUnitsAdvance(
 	previous: AssistanceOperationProgress,
 	next: AssistanceOperationProgress,
-): void {
+) {
 	if (previous.completed !== null && next.completed === null) {
 		throw new TypeError('Assistance progress cannot discard determinate units within one phase.');
 	}

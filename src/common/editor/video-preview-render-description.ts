@@ -244,7 +244,7 @@ function requestedDisplayDimension(
 	value: unknown,
 	inferred: number,
 	name: string,
-): number {
+) {
 	if (value == null) return inferred;
 	const requested = positiveInteger(value, name);
 	if (!approximatelyEqual(requested, inferred)) {
@@ -253,7 +253,7 @@ function requestedDisplayDimension(
 	return requested;
 }
 
-function displayDimension(value: number, name: string): number {
+function displayDimension(value: number, name: string) {
 	const rounded = Math.round(value);
 	if (!isSafeIntegerInRange(rounded, 1) || !approximatelyEqual(value, rounded)) {
 		throw new RangeError(`${name} does not describe a positive integer source display dimension.`);
@@ -273,11 +273,11 @@ function positiveNumber(value: unknown, name: string): number {
 	return number;
 }
 
-function approximatelyEqual(left: number, right: number): boolean {
+function approximatelyEqual(left: number, right: number) {
 	return Math.abs(left - right) <= numericTolerance(Math.max(Math.abs(left), Math.abs(right)));
 }
 
-function numericTolerance(scale: number): number {
+function numericTolerance(scale: number) {
 	return Math.max(1, scale) * 1e-9;
 }
 

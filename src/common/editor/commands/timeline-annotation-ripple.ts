@@ -241,7 +241,7 @@ function commandRational(value: unknown, name: string): Rational {
 function assertOperationsMatch(
 	actual: readonly TimelineAnnotationRippleOperation[],
 	expected: readonly TimelineAnnotationRippleOperation[],
-): void {
+) {
 	const matches = actual.length === expected.length && actual.every((operation, index) => {
 		const candidate = expected[index];
 		return operation.sequenceId === candidate.sequenceId
@@ -274,7 +274,7 @@ function denseArray(value: unknown, name: string, maximumLength: number): unknow
 	return value;
 }
 
-function arrayIndex(value: string, length: number): boolean {
+function arrayIndex(value: string, length: number) {
 	if (!/^(?:0|[1-9]\d*)$/u.test(value)) return false;
 	const index = Number(value);
 	return Number.isSafeInteger(index) && index < length && String(index) === value;
@@ -319,7 +319,7 @@ function dataRecord(value: unknown, name: string): DataRecord {
 	return value as DataRecord;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()) {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
 	}

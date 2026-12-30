@@ -54,7 +54,7 @@ export function connectBiquad(
 	filter.channelCountMode = 'explicit';
 	filter.type = (typeof params.type === 'string' ? params.type : 'peaking') as BiquadFilterType;
 	// Web Audio low/high-pass Q is in dB; the authored control is a quality factor.
-	const nativeQ = (value: number): number => filter.type === 'lowpass' || filter.type === 'highpass'
+	const nativeQ = (value: number) => filter.type === 'lowpass' || filter.type === 'highpass'
 		? 20 * Math.log10(Math.max(0.0001, value)) : Math.max(0.0001, value);
 	setParam(filter.frequency, clamp(finite(params.frequency, 1_000), 10, 24_000), context.currentTime);
 	setParam(filter.Q, nativeQ(finite(params.q ?? params.Q, 0.707)), context.currentTime);

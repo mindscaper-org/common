@@ -115,7 +115,7 @@ function downloadUrl(value: unknown): string {
 	return value;
 }
 
-function partUrl(plan: CloudProjectPlan, part: ProjectPart): string {
+function partUrl(plan: CloudProjectPlan, part: ProjectPart) {
 	if (plan.kind === 'archive' && part.kind === 'archive') return plan.url;
 	if (plan.kind === 'native' && part.kind === 'metadata') return plan.metadataUrl;
 	if (plan.kind === 'native' && part.kind === 'block') {
@@ -125,7 +125,7 @@ function partUrl(plan: CloudProjectPlan, part: ProjectPart): string {
 	throw invalidPlan();
 }
 
-function sameProjectParts(original: CloudProjectPlan, replacement: CloudProjectPlan): boolean {
+function sameProjectParts(original: CloudProjectPlan, replacement: CloudProjectPlan) {
 	if (original.kind === 'archive') return replacement.kind === 'archive' && replacement.format === original.format;
 	return replacement.kind === 'native' && original.blocks.size === replacement.blocks.size
 		&& [...original.blocks.keys()].every(hash => replacement.blocks.has(hash));
@@ -136,6 +136,6 @@ function record(value: unknown): Readonly<Record<string, unknown>> {
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function invalidPlan(): Error {
+function invalidPlan() {
 	return new Error('The audio provider returned an invalid cloud project download plan.');
 }

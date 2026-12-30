@@ -402,7 +402,7 @@ function boundedInteger(value: unknown, minimum: number, maximum: number): value
 	return Number.isSafeInteger(value) && Number(value) >= minimum && Number(value) <= maximum;
 }
 
-function throwIfAborted(signal: AbortSignal | undefined): void {
+function throwIfAborted(signal: AbortSignal | undefined) {
 	if (signal === undefined) return;
 	if (!(signal instanceof AbortSignal)) throw new TypeError('The OS audio AbortSignal is invalid.');
 	signal.throwIfAborted();

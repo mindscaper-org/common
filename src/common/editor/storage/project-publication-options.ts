@@ -186,7 +186,7 @@ function enumerableDataField(value: object, field: string): unknown {
 
 function projectLinkedOriginalSourceReferenceKey(
 	reference: ProjectLinkedOriginalSourceReference,
-): string {
+) {
 	return `${reference.kind}:${reference.sourceId}`;
 }
 

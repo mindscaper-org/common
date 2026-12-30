@@ -286,17 +286,17 @@ function alignedWords(request: NormalizedCtcRequest, path: Uint32Array): Assista
 	}));
 }
 
-function maySkipBlank(tokens: readonly number[], state: number): boolean {
+function maySkipBlank(tokens: readonly number[], state: number) {
 	if (state < 3 || (state & 1) === 0) return false;
 	const tokenIndex = (state - 1) / 2;
 	return tokens[tokenIndex] !== tokens[tokenIndex - 1];
 }
 
-function stateToken(request: NormalizedCtcRequest, state: number): number {
+function stateToken(request: NormalizedCtcRequest, state: number) {
 	return (state & 1) === 0 ? request.blankTokenId : request.tokenIds[(state - 1) / 2]!;
 }
 
-function emission(request: NormalizedCtcRequest, frame: number, tokenId: number): number {
+function emission(request: NormalizedCtcRequest, frame: number, tokenId: number) {
 	return request.emissionLogProbabilities[frame * request.vocabularySize + tokenId]!;
 }
 
@@ -316,7 +316,7 @@ function exactRecord<const Field extends string>(
 	return row;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
@@ -330,12 +330,12 @@ function boundedText(value: unknown, maximum: number, label: string): string {
 	return value;
 }
 
-function safeProduct(left: number, right: number, label: string): number {
+function safeProduct(left: number, right: number, label: string) {
 	const result = left * right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The ${label} overflowed.`);
 	return result;
 }
 
-function quantize(value: number): number {
+function quantize(value: number) {
 	return Math.round(value * 1_000_000_000_000) / 1_000_000_000_000;
 }

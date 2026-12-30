@@ -117,7 +117,7 @@ async function prepareStreamedAudioSession(file: Blob, desktop: boolean,
 ): Promise<PreparedStreamedAudioImport> {
 	const session = await awaitImportOperation(open(file, signal), [signal], (abandoned) => abandoned.dispose());
 	let disposed = false;
-	const dispose = (): void => {
+	const dispose = () => {
 		if (disposed) return;
 		disposed = true;
 		signal?.removeEventListener('abort', dispose);
@@ -131,7 +131,7 @@ async function prepareStreamedAudioSession(file: Blob, desktop: boolean,
 			descriptor, dispose,
 			async stream(settings: StreamedAudioImportStreamOptions) {
 				if (disposed) throw new Error('The compressed audio import decoder is closed.');
-				const assertCurrent = (): void => {
+				const assertCurrent = () => {
 					signal?.throwIfAborted();
 					settings.signal?.throwIfAborted();
 					session.failureSignal?.throwIfAborted();
@@ -196,7 +196,7 @@ async function streamSession(
 		used = 0;
 		chunk = allocateChunk(descriptor.channelCount, chunkFrames);
 	};
-	const padTo = async (end: number): Promise<void> => {
+	const padTo = async (end: number) => {
 		while (position < end) {
 			assertCurrent();
 			const count = Math.min(chunkFrames - used, end - position);
@@ -252,7 +252,7 @@ function allocateChunk(channels: number, frames: number): Float32Array[] {
 	return Array.from({ length: channels }, () => new Float32Array(frames));
 }
 
-function validateSample(sample: BrowserContainerAudioSample, descriptor: StreamedAudioImportDescriptor): void {
+function validateSample(sample: BrowserContainerAudioSample, descriptor: StreamedAudioImportDescriptor) {
 	if (sample.sampleRate !== descriptor.sampleRate || sample.numberOfChannels !== descriptor.channelCount
 		|| !Number.isSafeInteger(sample.numberOfFrames) || sample.numberOfFrames < 1 || sample.numberOfFrames > MAXIMUM_SAMPLE_FRAMES
 		|| !Number.isFinite(sample.timestamp) || !Number.isFinite(sample.duration) || sample.duration <= 0) {
@@ -269,7 +269,7 @@ async function openBrowserAudioImportSession(file: Blob, signal?: AbortSignal, r
 	signal?.throwIfAborted();
 	// Slice reads also work for desktop range-backed Blobs; never consume a whole-file stream.
 	const input = new Input({ source: new BlobSource(file, { maxCacheSize: MAXIMUM_CACHE_BYTES, useStreamReader: false }), formats: ALL_FORMATS });
-	const onAbort = (): void => input.dispose();
+	const onAbort = () => input.dispose();
 	signal?.addEventListener('abort', onAbort, { once: true });
 	try {
 		if (!reviewedFallback) {
@@ -463,15 +463,15 @@ export async function hasContinuousAudioPacketTimeline(
 
 function awaitImportOperation<Value>(
 	operation: Promise<Value>, signals: readonly (AbortSignal | undefined)[], releaseAbandoned: (value: Value) => void,
-): Promise<Value> {
+) {
 	return new Promise<Value>((resolve, reject) => {
 		let settled = false;
 		let abandoned = false;
 		const listeners: (() => void)[] = [];
-		const cleanup = (): void => { for (const remove of listeners) remove(); };
+		const cleanup = () => { for (const remove of listeners) remove(); };
 		for (const signal of signals) {
 			if (!signal) continue;
-			const abort = (): void => {
+			const abort = () => {
 				if (settled) return;
 				settled = abandoned = true; cleanup(); reject(signal.reason);
 			};

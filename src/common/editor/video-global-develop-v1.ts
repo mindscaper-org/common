@@ -77,8 +77,8 @@ export function prepareGlobalDevelopEffectV1(value: unknown): Readonly<PreparedG
 	return Object.freeze({ type, enabled, neutral, params0: Object.freeze(params0), params1: Object.freeze(params1) });
 }
 
-function clamp(value: number): number { return clampNumber(value, 0, 1); }
-function smooth(low: number, high: number, value: number): number {
+function clamp(value: number) { return clampNumber(value, 0, 1); }
+function smooth(low: number, high: number, value: number) {
 	const t = clamp((value - low) / (high - low)); return t * t * (3 - 2 * t);
 }
 export function globalDevelopByteChannelV1(prepared: PreparedGlobalDevelopEffectV1, byte: number, channel: 0 | 1 | 2): number {

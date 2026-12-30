@@ -327,6 +327,6 @@ function assertSettingsAndGrants(context: AssistanceRuntimeFamilyWorkerExecution
 	}
 }
 
-function multiple32(value: number): number {
+function multiple32(value: number) {
 	return Math.max(32, Math.ceil(value / 32) * 32);
 }

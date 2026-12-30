@@ -188,7 +188,7 @@ export function createTakeCycleLiveCaptureSpool(
 		});
 	}
 
-	async function reclaim(record: RawPcmSpoolRecord): Promise<void> {
+	async function reclaim(record: RawPcmSpoolRecord) {
 		if (!await repository.remove(record)) throw new Error('Take cycle live capture could not reclaim its settled prefix.');
 	}
 
@@ -485,23 +485,23 @@ function denseArray(value: unknown, maximum: number): readonly unknown[] {
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	return boundedPositiveInteger(value, Number.MAX_SAFE_INTEGER, name);
 }
 
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveInteger(value: unknown, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
 		throw new RangeError(`${name} must be a supported positive integer.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	throw signal.reason instanceof Error ? signal.reason : new DOMException('Take cycle capture aborted.', 'AbortError');
 }

@@ -282,7 +282,7 @@ function parseMetadata(root: XmlElement | null): DawprojectMetadata {
 	});
 }
 
-function positiveInteger(value: number | null, fallback: number): number {
+function positiveInteger(value: number | null, fallback: number) {
 	return value !== null && value > 0 ? value : fallback;
 }
 

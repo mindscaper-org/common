@@ -74,7 +74,7 @@ export function createMotionExpressionRuntime(compositions: readonly MotionCompo
 		const budget = options.expressionBudget ?? createMotionExpressionBudget({ maximumOperations: 65536, ...(!!options.signal && { signal: options.signal }) });
 		const cache = new Map<string, { readonly value: MotionPropertyValue; readonly bytes: number }>(); let cacheBytes = 0;
 		const active = new Set<string>();
-		const check = (operations: number, span: MotionExpressionSpan): void => { options.signal?.throwIfAborted(); budget.consume(operations, span); };
+		const check = (operations: number, span: MotionExpressionSpan) => { options.signal?.throwIfAborted(); budget.consume(operations, span); };
 		function sampleBase(binding: Binding, position: Rational, span: MotionExpressionSpan): MotionPropertyValue {
 			const property = binding.property;
 			const work = property.kind === 'path' ? property.keyframes.length + property.value.vertices.length * 6 : property.kind === 'scalar' ? property.curve?.anchors.length ?? 1 : property.curves.reduce((sum, curve) => sum + (curve?.anchors.length ?? 1), 0);
@@ -132,7 +132,7 @@ export function createMotionExpressionRuntime(compositions: readonly MotionCompo
 		} });
 	} });
 }
-function numeric(value: Rational): number { return value.num / value.den; }
+function numeric(value: Rational) { return value.num / value.den; }
 function expressionTime(value: number, span: MotionExpressionSpan): Rational {
 	const magnitude = approximateBoundedFraction(Math.abs(expressionNumber(value, span)));
 	if (!magnitude) throw new MotionExpressionError('type', 'Expression sample time exceeds its exact coordinate domain.', span);

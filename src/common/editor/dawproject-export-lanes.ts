@@ -241,7 +241,7 @@ function buildWarps(
 	clipId: string,
 	content: XmlElement,
 	points: readonly WarpPoint[],
-): XmlElement {
+) {
 	return xmlElement('Warps', {
 		contentTimeUnit: 'seconds', timeUnit: 'seconds', id: context.ids.id('warps', clipId),
 	}, [
@@ -407,19 +407,19 @@ function buildSignatureAutomation(context: DawprojectExportContext): XmlElement 
 	]);
 }
 
-function rationalValue(value: unknown): number {
+function rationalValue(value: unknown) {
 	if (typeof value === 'number') return value;
 	const rational = record(value);
 	return rationalToNumber({ num: finite(rational.num, 0), den: finite(rational.den, 1) || 1 });
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!isSafeIntegerInRange(number, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return number;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return number;

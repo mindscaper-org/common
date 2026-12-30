@@ -95,7 +95,7 @@ export function registerDesktopMcpMain(options: DesktopMcpMainOptions): DesktopM
 		else request.reject(new Error(typeof response.error === 'string' ? response.error.slice(0, 300) : 'Desktop MCP editor request failed.'));
 	}
 
-	async function revoke(): Promise<void> {
+	async function revoke() {
 		generation += 1;
 		for (const request of pending.values()) {
 			clearTimeout(request.timeout);

@@ -176,7 +176,7 @@ function analyzePair(
 	}
 }
 
-function compareMotionMatch(left: VideoPointMatchV1, right: VideoPointMatchV1): number {
+function compareMotionMatch(left: VideoPointMatchV1, right: VideoPointMatchV1) {
 	return right.confidence - left.confidence
 		|| left.source.y - right.source.y || left.source.x - right.source.x
 		|| left.target.y - right.target.y || left.target.x - right.target.x;
@@ -210,7 +210,7 @@ function analysisFrames(value: unknown): Readonly<{
 	return { count, frames: stream.frames };
 }
 
-function assertFrameCount(count: number): void {
+function assertFrameCount(count: number) {
 	if (!isSafeIntegerInRange(count, 2) || count > MAXIMUM_ANALYSIS_FRAMES) {
 		throw new RangeError('Motion analysis requires a bounded sequence of at least two frames.');
 	}
@@ -240,28 +240,28 @@ function identityTransform(): VideoSimilarityTransformV1 {
 	});
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} must be a stable ID.`);
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} must be lowercase SHA-256.`);
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason instanceof Error) throw signal.reason;
 	throw new DOMException('The motion analysis was aborted.', 'AbortError');
 }
 
-async function yieldToHostTask(): Promise<void> {
+async function yieldToHostTask() {
 	const scheduler = (globalThis as typeof globalThis & {
 		readonly scheduler?: Readonly<{ yield?: () => Promise<void> }>;
 	}).scheduler;

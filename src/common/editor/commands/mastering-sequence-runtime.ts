@@ -130,12 +130,12 @@ function dataRecord(value: unknown, name: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function nonEmptyString(value: unknown, name: string): string {
+function nonEmptyString(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 
-function stringValue(value: unknown, name: string): string {
+function stringValue(value: unknown, name: string) {
 	if (typeof value !== 'string') throw new TypeError(`${name} must be a string.`);
 	return value;
 }

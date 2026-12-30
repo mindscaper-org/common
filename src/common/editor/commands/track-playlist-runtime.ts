@@ -43,7 +43,7 @@ export function applyTrackPlaylistCommand(projectValue: object, command: TrackPl
 		if (collection.activeId === playlist.id) throw new RangeError('Activate another playlist before deleting the active playlist.');
 		publish({ ...collection, playlists: collection.playlists.filter(entry => entry.id !== playlist.id) });
 	}
-	function publish(next: TrackPlaylists): void {
+	function publish(next: TrackPlaylists) {
 		(project.metadata as Record<string, unknown>).trackPlaylists = [...collections.filter(entry => entry.trackId !== command.trackId), next];
 		readTrackPlaylists(project);
 	}

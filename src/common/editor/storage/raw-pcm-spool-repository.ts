@@ -537,9 +537,9 @@ function freezeGeneration(projectId: string, generation: number) {
 	return Object.freeze({ version: 1, projectId, generation });
 }
 
-function chunkKey(token: string, index: number): string { return `${token}:${String(index).padStart(10, '0')}`; }
-function registryKey(projectId: string): string { return `${KEY_PREFIX}${encodeProjectIdKey(projectId)}`; }
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
+function chunkKey(token: string, index: number) { return `${token}:${String(index).padStart(10, '0')}`; }
+function registryKey(projectId: string) { return `${KEY_PREFIX}${encodeProjectIdKey(projectId)}`; }
+function boundedPositiveInteger(value: unknown, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
 		throw new RangeError(`${name} must be a supported positive integer.`);
 	}

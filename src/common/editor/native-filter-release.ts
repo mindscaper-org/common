@@ -61,6 +61,6 @@ function parameterBounds(effect: NativeFilterEffect, parameterId: 'frequency' | 
 	return [Math.min(...values), Math.max(...values)];
 }
 
-function appendValue(values: number[], value: unknown): void {
+function appendValue(values: number[], value: unknown) {
 	if (isFiniteNumber(value)) values.push(value);
 }

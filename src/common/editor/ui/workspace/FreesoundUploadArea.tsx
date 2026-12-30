@@ -207,13 +207,13 @@ function UploadRow({
 	</li>;
 }
 
-function acceptedTransfer(transfer: DataTransfer): boolean {
+function acceptedTransfer(transfer: DataTransfer) {
 	return transfer.types.includes('Files')
 		|| transfer.types.includes(AUDIO_EDITOR_PROJECT_BIN_DRAG_TYPE)
 		|| transfer.types.includes(AUDIO_EDITOR_TIMELINE_CLIP_DRAG_TYPE);
 }
 
-function statusLabel(copy: Readonly<Record<string, string>>, item: FreesoundUploadItem): string {
+function statusLabel(copy: Readonly<Record<string, string>>, item: FreesoundUploadItem) {
 	if (item.status === 'submitted' && item.remoteStatus) {
 		return `${copy.uploadSubmitted}: ${item.remoteStatus.replaceAll('_', ' ')}`;
 	}

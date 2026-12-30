@@ -404,7 +404,7 @@ export class OpfsSyncWorkerRuntime {
 async function createSyncAccess(
 	handle: SyncFileHandleLike,
 	readOnly: boolean,
-): Promise<SyncAccessHandleLike> {
+) {
 	return handle.createSyncAccessHandle(readOnly ? { mode: 'read-only' } : undefined);
 }
 
@@ -457,7 +457,7 @@ function readMutationScope(value: unknown): readonly string[] | null {
 	return scope;
 }
 
-function defaultSupportsSyncAccessHandles(): boolean {
+function defaultSupportsSyncAccessHandles() {
 	const scope = globalThis as {
 		readonly FileSystemFileHandle?: { readonly prototype?: { readonly createSyncAccessHandle?: unknown } };
 	};

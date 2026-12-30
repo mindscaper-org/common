@@ -139,7 +139,7 @@ function readRecords(root: XmlElement, legacy: boolean): ImportRecord[] {
 	return records;
 }
 
-function boundedShortcutText(value: string): string {
+function boundedShortcutText(value: string) {
 	if (new TextEncoder().encode(value).byteLength > 4096) {
 		throw new RangeError('An Audacity shortcut field exceeds 4096 bytes.');
 	}

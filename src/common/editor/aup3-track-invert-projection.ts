@@ -44,18 +44,18 @@ interface ExportProject {
 	readonly clips: readonly ExportClip[];
 }
 
-function isEnabled(effect: ExportEffect): boolean {
+function isEnabled(effect: ExportEffect) {
 	return effect.enabled !== false && effect.bypassed !== true;
 }
 
-function hasOpaqueRack(owner: ExportRack): boolean {
+function hasOpaqueRack(owner: ExportRack) {
 	const opaque = owner.opaqueExtensions;
 	return opaque?.effects != null || opaque?.aup4WaveTracks != null
 		|| opaque?.aup4WaveClip != null || opaque?.aup4WaveClips != null
 		|| (owner.effects?.some(effect => effect.type === 'missing' || effect.opaqueAudacityNode != null) ?? false);
 }
 
-function canMovePolarityAcrossClip(clip: ExportClip | undefined): boolean {
+function canMovePolarityAcrossClip(clip: ExportClip | undefined) {
 	return clip?.kind === 'audio' && !hasOpaqueRack(clip) && !readMidiClip(clip)
 		&& (clip.effectsActive === false || !clip.effects?.some(isEnabled))
 		&& clip.warpMap == null && !readClipLoop(clip) && !clip.pitchCents && !clip.stretchToTempo

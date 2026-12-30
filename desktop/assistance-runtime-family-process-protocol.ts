@@ -277,7 +277,7 @@ function descriptorFile(value: unknown): AssistanceRuntimeFamilyDescriptorFile {
 	});
 }
 
-function correlate(value: Record<string, unknown>, request: AssistanceRuntimeFamilyJobRequestV1): void {
+function correlate(value: Record<string, unknown>, request: AssistanceRuntimeFamilyJobRequestV1) {
 	if (value.jobId !== request.jobId || value.familyId !== request.familyId || value.task !== request.task) {
 		throw new TypeError('The runtime-family process message does not correlate its active job.');
 	}
@@ -302,14 +302,14 @@ function family(value: unknown): AssistanceRuntimeFamilyId {
 	return value as AssistanceRuntimeFamilyId;
 }
 
-function jobId(value: unknown): string {
+function jobId(value: unknown) {
 	if (typeof value !== 'string' || !OPAQUE_ID.test(value)) {
 		throw new TypeError('The runtime-family process job id is invalid.');
 	}
 	return value;
 }
 
-function absolutePath(value: unknown, label: string): string {
+function absolutePath(value: unknown, label: string) {
 	if (typeof value !== 'string' || value.length < 2 || Buffer.byteLength(value) > 4_096
 		|| value.includes('\0') || value.split(/[\\/]/u).includes('..')
 		|| !value.startsWith('/') && !/^[A-Za-z]:[\\/]/u.test(value) && !value.startsWith('\\\\')) {
@@ -364,7 +364,7 @@ function exactRecord(value: unknown, keys: readonly string[], label: string): Re
 	return value;
 }
 
-function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, keys: readonly string[], label: string) {
 	const present = Object.keys(value);
 	if (present.length !== keys.length || present.some((key) => !keys.includes(key))) {
 		throw new TypeError(`The ${label} carries unsupported fields.`);

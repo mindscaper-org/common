@@ -115,7 +115,7 @@ function trackChannelCount(
 function maximumChannelCount(
 	sourceIds: readonly string[],
 	sources: ReadonlyMap<string, number>,
-): number {
+) {
 	let result = 0;
 	for (const sourceId of sourceIds) {
 		const channelCount = sources.get(sourceId);

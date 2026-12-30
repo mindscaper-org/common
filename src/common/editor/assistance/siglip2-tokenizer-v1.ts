@@ -172,11 +172,11 @@ function mergePieces(initial: readonly string[], ranks: ReadonlyMap<string, numb
 	return pieces;
 }
 
-function pairKey(left: string, right: string): string {
+function pairKey(left: string, right: string) {
 	return `${left.length}:${left}${right}`;
 }
 
-function boundedText(value: unknown): string {
+function boundedText(value: unknown) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > MAXIMUM_TEXT_CODE_UNITS
 		|| value !== value.trim() || CONTROL.test(value)) {
 		throw new TypeError('SigLIP2 text must be nonempty, bounded, trimmed, and free of controls.');
@@ -207,7 +207,7 @@ function array(value: unknown, label: string): unknown[] {
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}

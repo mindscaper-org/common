@@ -199,19 +199,19 @@ export function parseRiffChnaChunk(input: Uint8Array | ArrayBuffer | ArrayBuffer
 	return parseChnaPayload(bytes.subarray(8, 8 + payloadBytes));
 }
 
-function identifier(value: unknown, pattern: RegExp, field: string): string {
+function identifier(value: unknown, pattern: RegExp, field: string) {
 	if (typeof value !== 'string' || !pattern.test(value)) throw new RangeError(`${field} is invalid.`);
 	return value;
 }
 
-function uint16(value: unknown, field: string, positive = false): number {
+function uint16(value: unknown, field: string, positive = false) {
 	if (!Number.isSafeInteger(value) || Number(value) < (positive ? 1 : 0) || Number(value) > 0xffff) {
 		throw new RangeError(`${field} must be ${positive ? 'a positive' : 'an'} unsigned 16-bit integer.`);
 	}
 	return Number(value);
 }
 
-function writeFixed(output: Uint8Array, offset: number, width: number, value: string, field: string): void {
+function writeFixed(output: Uint8Array, offset: number, width: number, value: string, field: string) {
 	const encoded = new TextEncoder().encode(value);
 	if (encoded.byteLength > width || encoded.some((byte) => byte < 0x20 || byte > 0x7e)) {
 		throw new RangeError(`${field} does not fit its ASCII field.`);
@@ -219,7 +219,7 @@ function writeFixed(output: Uint8Array, offset: number, width: number, value: st
 	output.set(encoded, offset);
 }
 
-function readFixed(input: Uint8Array, offset: number, width: number, field: string): string {
+function readFixed(input: Uint8Array, offset: number, width: number, field: string) {
 	const fieldBytes = input.subarray(offset, offset + width);
 	const terminator = fieldBytes.indexOf(0);
 	const textBytes = terminator < 0 ? fieldBytes : fieldBytes.subarray(0, terminator);
@@ -230,11 +230,11 @@ function readFixed(input: Uint8Array, offset: number, width: number, field: stri
 	return new TextDecoder('ascii').decode(textBytes);
 }
 
-function encodedTrackRef(value: string): string {
+function encodedTrackRef(value: string) {
 	return value.startsWith('AC_') ? `${value}_00` : value;
 }
 
-function readTrackRef(input: Uint8Array, offset: number): string {
+function readTrackRef(input: Uint8Array, offset: number) {
 	const encoded = readFixed(input, offset, 14, 'CHNA track reference');
 	if (/^AT_[0-9A-Fa-f]{8}_[0-9A-Fa-f]{2}$/u.test(encoded)) return encoded;
 	if (/^AC_[0-9A-Fa-f]{8}_00$/u.test(encoded)) return encoded.slice(0, -3);

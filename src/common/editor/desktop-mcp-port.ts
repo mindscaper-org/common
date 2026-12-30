@@ -117,7 +117,7 @@ function currentProject(project: McpProject | null): CurrentMcpProject {
 	return project as CurrentMcpProject;
 }
 
-function assertCurrentProject(project: CurrentMcpProject, args: Record<string, unknown>): void {
+function assertCurrentProject(project: CurrentMcpProject, args: Record<string, unknown>) {
 	if (args.projectId !== project.id) throw new Error('The active project changed.');
 	if (nonNegativeInteger(args.expectedRevision, 'expectedRevision') !== project.revision) {
 		throw new Error('The project revision changed.');
@@ -129,19 +129,19 @@ function record(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function nonNegativeInteger(value: unknown, label: string): number {
+function nonNegativeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < 0) throw new TypeError(`${label} must be a non-negative integer.`);
 	return value as number;
 }
 
-function documentCursor(value: unknown): number {
+function documentCursor(value: unknown) {
 	if (typeof value !== 'string' || !/^(?:0|[1-9]\d*)$/u.test(value)) {
 		throw new TypeError('Document cursor is invalid.');
 	}
 	return nonNegativeInteger(Number(value), 'cursor');
 }
 
-function selectionRecord(value: unknown): Record<string, unknown> {
+function selectionRecord(value: unknown) {
 	return isNonArrayObject(value)
 		? sanitizeProjectDocument(value) as Record<string, unknown> : {};
 }
@@ -179,7 +179,7 @@ function sanitizeProjectDocument(value: unknown): unknown {
 	return visit(value, 0);
 }
 
-function pageEnd(content: string, start: number): number {
+function pageEnd(content: string, start: number) {
 	let low = start + 1;
 	let high = Math.min(content.length, start + MAXIMUM_PAGE_BYTES);
 	let accepted = start;
@@ -194,8 +194,8 @@ function pageEnd(content: string, start: number): number {
 	return accepted;
 }
 
-function isLowSurrogate(code: number): boolean { return code >= 0xdc00 && code <= 0xdfff; }
+function isLowSurrogate(code: number) { return code >= 0xdc00 && code <= 0xdfff; }
 
-function boundedError(error: unknown): string {
+function boundedError(error: unknown) {
 	return error instanceof Error ? error.message.slice(0, 512) : 'MCP operation failed.';
 }

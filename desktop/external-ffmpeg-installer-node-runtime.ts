@@ -102,15 +102,15 @@ function runChild(
 		let terminationWait: ReturnType<typeof setTimeout> | null = null;
 		const signal = request.options.signal;
 
-		const output = (): Readonly<{ readonly stdout: string; readonly stderr: string }> => (
+		const output = () => (
 			boundedTextOutput(stdoutChunks, stderrChunks, request.options.maximumOutputBytes)
 		);
-		const cleanUp = (): void => {
+		const cleanUp = () => {
 			if (timeout !== null) clearTimeout(timeout);
 			if (terminationWait !== null) clearTimeout(terminationWait);
 			signal.removeEventListener('abort', onAbort);
 		};
-		const finish = (result: ExternalFfmpegInstallRunnerResult): void => {
+		const finish = (result: ExternalFfmpegInstallRunnerResult) => {
 			if (settled) return;
 			settled = true;
 			cleanUp();
@@ -123,17 +123,17 @@ function runChild(
 				? cancelled(termination.detail, captured.stdout, captured.stderr)
 				: failed(termination.detail, captured.stdout, captured.stderr));
 		};
-		const terminate = (next: Termination): void => {
+		const terminate = (next: Termination) => {
 			if (settled || termination !== null) return;
 			termination = next;
 			if (timeout !== null) clearTimeout(timeout);
 			void terminateProcessTree(child, 'SIGKILL', { environment: request.options.env });
 			if (!settled) terminationWait = setTimeout(finishTermination, terminationWaitMs);
 		};
-		function onAbort(): void {
+		function onAbort() {
 			terminate(Object.freeze({ status: 'cancelled', detail: abortDetail(signal) }));
 		}
-		const append = (destination: Buffer[], chunk: unknown): void => {
+		const append = (destination: Buffer[], chunk: unknown) => {
 			if (settled || termination !== null) return;
 			const bytes = chunkBytes(chunk);
 			const remaining = request.options.maximumOutputBytes - outputBytes;
@@ -191,7 +191,7 @@ function defaultSpawn(
 	executable: string,
 	argv: readonly string[],
 	options: ExternalFfmpegInstallerSpawnOptions,
-): ExternalFfmpegInstallerChildProcess {
+) {
 	return nodeSpawn(executable, [...argv], {
 		cwd: options.cwd,
 		env: { ...options.env },
@@ -236,7 +236,7 @@ function validateRequest(request: ExternalFfmpegInstallRunnerRequest): void {
 	}
 }
 
-function validEnvironment(value: Readonly<Record<string, string>>): boolean {
+function validEnvironment(value: Readonly<Record<string, string>>) {
 	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length > 64) return false;
 	return Object.entries(value).every(([key, entry]) => (
@@ -259,7 +259,7 @@ function launchFailure(
 	return failed(detail, stdout, stderr);
 }
 
-function errorCode(error: unknown): string {
+function errorCode(error: unknown) {
 	if (!error || typeof error !== 'object' || !('code' in error)) return '';
 	const code = String(error.code);
 	return /^[A-Z][A-Z\d_]{0,31}$/u.test(code) ? code : '';
@@ -283,14 +283,14 @@ function boundedTextOutput(
 	return Object.freeze({ stdout: admittedStdout, stderr: truncateUtf8(stderr, remaining) });
 }
 
-function truncateUtf8(value: string, maximumBytes: number): string {
+function truncateUtf8(value: string, maximumBytes: number) {
 	if (Buffer.byteLength(value) <= maximumBytes) return value;
 	let result = Buffer.from(value).subarray(0, maximumBytes).toString('utf8');
 	while (Buffer.byteLength(result) > maximumBytes) result = [...result].slice(0, -1).join('');
 	return result;
 }
 
-function abortDetail(signal: AbortSignal): string {
+function abortDetail(signal: AbortSignal) {
 	if (signal.reason instanceof Error && signal.reason.message !== '') return signal.reason.message;
 	return 'The package-manager process was cancelled.';
 }
@@ -303,14 +303,14 @@ function failed(detail: string, stdout: string, stderr: string): ExternalFfmpegI
 	return Object.freeze({ status: 'failed', detail, stdout, stderr });
 }
 
-function boundedInteger(value: number, minimum: number, maximum: number, label: string): number {
+function boundedInteger(value: number, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
 		throw new RangeError(`The ${label} is outside its closed bound.`);
 	}
 	return value;
 }
 
-function isAbsolutePath(value: string): boolean {
+function isAbsolutePath(value: string) {
 	return typeof value === 'string' && value.length <= 4_096 && !value.includes('\0')
 		&& (posix.isAbsolute(value) || win32.isAbsolute(value));
 }

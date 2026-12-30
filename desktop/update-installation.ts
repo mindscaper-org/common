@@ -23,7 +23,7 @@ interface InstallerTarget {
 	readonly arch: string;
 	readonly appImage?: boolean;
 }
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	return isNonArrayObject(value) ? value as Record<string, unknown> : {};
 }
 export function selectUpdateInstaller(release: unknown, target: InstallerTarget): UpdateInstaller {
@@ -134,7 +134,7 @@ export class DesktopUpdateInstallation {
 	async #clearPending(): Promise<void> { await rm(join(this.#options.root, 'pending.json'), { force: true }); }
 }
 
-async function verifyInstaller(path: string, installer: UpdateInstaller): Promise<void> {
+async function verifyInstaller(path: string, installer: UpdateInstaller) {
 	const metadata = await lstat(path);
 	if (!metadata.isFile() || metadata.size !== installer.size) throw new Error('Update installer verification failed.');
 	const hash = createHash('sha256');

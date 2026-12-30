@@ -166,7 +166,7 @@ export function createAutomationLaneFrameEvaluatorV21(
 	const curve = NORMALIZED_CURVES.get(lane);
 	const project = curve && lane.timebase === 'musical-beats'
 		? createSampleFrameBeatProjector(requiredTempoMap(options.tempoMap), sampleRate) : null;
-	return (frameValue): number => {
+	return (frameValue) => {
 		const frame = requireNonNegativeSafeInteger(frameValue, 'frame', true);
 		if (!curve) return lane.points[0]!.value;
 		const position = project ? project(frame) : { num: frame, den: 1 };
@@ -262,7 +262,7 @@ function assertOrderedUniquePoints(
 	points: readonly Readonly<AutomationLanePointV21>[],
 	timebase: AutomationLaneTimebaseV21,
 	name: string,
-): void {
+) {
 	const ids = new Set<string>();
 	for (const [index, point] of points.entries()) {
 		if (ids.has(point.id)) throw new RangeError(`${name} contains a duplicate point ID: ${point.id}.`);
@@ -317,7 +317,7 @@ function validateDescriptor(
 	}
 }
 
-function assertValueInRange(value: number, minimum: number, maximum: number, name: string): void {
+function assertValueInRange(value: number, minimum: number, maximum: number, name: string) {
 	if (value < minimum || value > maximum) throw new RangeError(`${name} is outside its target range.`);
 }
 
@@ -342,7 +342,7 @@ function normalizedLane(value: unknown): AutomationLaneV21 {
 function authoredRational(
 	position: AutomationLanePositionV21,
 	timebase: AutomationLaneTimebaseV21,
-): Rational {
+) {
 	return timebase === 'absolute-samples'
 		? Object.freeze({ num: position as number, den: 1 })
 		: position as Rational;
@@ -394,6 +394,6 @@ function finiteNumber(value: unknown, name: string): number {
 	return value;
 }
 
-function canonicalValue(value: number): number {
+function canonicalValue(value: number) {
 	return value === 0 ? 0 : value;
 }

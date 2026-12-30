@@ -82,7 +82,7 @@ function wrapCroppedRecorder(
 	let stopPromise: Promise<void> | null = null;
 	let disposePromise: Promise<void> | null = null;
 	let cropDisposePromise: Promise<void> | null = null;
-	const disposeCrop = (): Promise<void> => cropDisposePromise ??= crop.dispose();
+	const disposeCrop = () => cropDisposePromise ??= crop.dispose();
 	return Object.freeze({
 		format: recorder.format,
 		start: (activeTimeUs?: number) => recorder.start(activeTimeUs),
@@ -110,7 +110,7 @@ function wrapCroppedRecorder(
 async function settleTogether(
 	operations: readonly (() => PromiseLike<unknown> | unknown)[],
 	message: string,
-): Promise<void> {
+) {
 	const results = await Promise.allSettled(operations.map((operation) => Promise.resolve().then(operation)));
 	const failures = results.flatMap((result) => result.status === 'rejected' ? [result.reason] : []);
 	if (failures.length) throw new AggregateError(failures, message);

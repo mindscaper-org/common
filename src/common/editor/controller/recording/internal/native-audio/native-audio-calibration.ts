@@ -218,7 +218,7 @@ export function createNativeAudioCalibrationStore(
 		});
 	}
 
-	function forget(identityValue: unknown): boolean {
+	function forget(identityValue: unknown) {
 		return entries.delete(nativeAudioCalibrationKey(identityValue));
 	}
 
@@ -246,7 +246,7 @@ export function createNativeAudioCalibrationStore(
 		return best;
 	}
 
-	function evict(): void {
+	function evict() {
 		while (entries.size > NATIVE_AUDIO_CALIBRATION_LIMITS.maximumEntries) {
 			let oldest: NativeAudioCalibrationEntry | null = null;
 			for (const entry of entries.values()) {
@@ -328,12 +328,12 @@ function isOlder(entry: NativeAudioCalibrationEntry, other: NativeAudioCalibrati
 function sharesEndpoint(
 	recorded: Readonly<NativeAudioCalibrationIdentity>,
 	current: Readonly<NativeAudioCalibrationIdentity>,
-): boolean {
+) {
 	const endpoints = new Set([recorded.inputDeviceId, recorded.outputDeviceId].filter(Boolean));
 	return [current.inputDeviceId, current.outputDeviceId].some((id) => id !== '' && endpoints.has(id));
 }
 
-function calibrationDeviceId(value: unknown, label: string): string {
+function calibrationDeviceId(value: unknown, label: string) {
 	if (value == null || value === '') return '';
 	if (typeof value !== 'string') throw new TypeError(`A native audio calibration ${label} device must be text.`);
 	if (value.length > NATIVE_AUDIO_CALIBRATION_LIMITS.maximumDeviceIdLength) {
@@ -347,14 +347,14 @@ function calibrationDeviceId(value: unknown, label: string): string {
 	return value;
 }
 
-function calibrationInteger(value: unknown, minimum: number, maximum: number, label: string): number {
+function calibrationInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
 		throw new RangeError(`A native audio calibration ${label} is outside its admitted bounds.`);
 	}
 	return value as number;
 }
 
-function measuredAt(value: unknown): number {
+function measuredAt(value: unknown) {
 	const timestamp = Number(value);
 	return Number.isFinite(timestamp) ? Math.max(0, Math.round(timestamp)) : 0;
 }

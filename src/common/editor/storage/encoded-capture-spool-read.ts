@@ -101,14 +101,14 @@ async function normalizeStoredChunk(
 	});
 }
 
-function digestText(value: unknown): string {
+function digestText(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError('Encoded capture chunk SHA-256 is invalid.');
 	}
 	return value;
 }
 
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveInteger(value: unknown, maximum: number, name: string) {
 	const result = positiveInteger(value, name);
 	if (result > maximum) throw new RangeError(`${name} exceeds its strict bound.`);
 	return result;

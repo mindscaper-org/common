@@ -28,8 +28,8 @@ export async function analyzeMotionAmplitudeWindow(options: Readonly<{
 	const result = Math.sqrt(energy / numeric(multiplyRationals(window.windowSeconds, format.sampleRate)));
 	if (!Number.isFinite(result)) throw new RangeError('Audio amplitude analysis exceeded finite numeric headroom.'); return result;
 }
-function numeric(value: Rational): number { return value.num / value.den; }
-function integer(value: Rational, rounding: 'floor' | 'ceil'): number {
+function numeric(value: Rational) { return value.num / value.den; }
+function integer(value: Rational, rounding: 'floor' | 'ceil') {
 	const numerator = BigInt(value.num), denominator = BigInt(value.den), quotient = numerator / denominator, remainder = numerator % denominator;
 	return Number(quotient + (rounding === 'floor' && remainder < 0n ? -1n : rounding === 'ceil' && remainder > 0n ? 1n : 0n));
 }

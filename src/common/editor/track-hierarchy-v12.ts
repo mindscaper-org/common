@@ -236,7 +236,7 @@ function admitTrackNodeCount(
 	value: unknown,
 	sequenceName: string,
 	budget: HierarchyAdmissionBudget,
-): void {
+) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${sequenceName}.trackNodes must be a canonical array.`);
 	}
@@ -470,11 +470,11 @@ function trackType(value: unknown, name: string): TrackHierarchyTrackMetadataV12
 	return value;
 }
 
-function optionalHierarchyId(value: unknown, name: string): string | null {
+function optionalHierarchyId(value: unknown, name: string) {
 	return value === null ? null : hierarchyId(value, name);
 }
 
-function hierarchyId(value: unknown, name: string): string {
+function hierarchyId(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
 	if (value !== value.trim()) throw new TypeError(`${name} must be a canonical string.`);
 	if (value.length > TRACK_HIERARCHY_V12_LIMITS.maximumIdCodeUnits) {
@@ -486,7 +486,7 @@ function hierarchyId(value: unknown, name: string): string {
 	return value;
 }
 
-function assertExactOrder(actual: readonly string[], expected: readonly string[], name: string): void {
+function assertExactOrder(actual: readonly string[], expected: readonly string[], name: string) {
 	if (actual.length !== expected.length || actual.some((id, index) => id !== expected[index])) {
 		throw new RangeError(`${name}.`);
 	}

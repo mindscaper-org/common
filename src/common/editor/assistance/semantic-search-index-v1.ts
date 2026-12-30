@@ -314,7 +314,7 @@ function exactRecord(value: unknown, fields: readonly string[], label: string): 
 	return row;
 }
 
-function stableId(value: unknown, label: string): string {
+function stableId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
@@ -329,7 +329,7 @@ function queryText(value: unknown): string {
 	return boundedText(value, 512, 'semantic-search query').trim();
 }
 
-function boundedResultText(value: string): string {
+function boundedResultText(value: string) {
 	if (value.length <= MAXIMUM_RESULT_TEXT_UNITS) return value;
 	let end = MAXIMUM_RESULT_TEXT_UNITS;
 	const prior = value.charCodeAt(end - 1);
@@ -338,13 +338,13 @@ function boundedResultText(value: string): string {
 	return value.slice(0, end);
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function providerLabel(value: AssistanceSearchProviderV1): string {
+function providerLabel(value: AssistanceSearchProviderV1) {
 	return value === 'ocr' ? 'OCR' : value[0]!.toUpperCase() + value.slice(1);
 }

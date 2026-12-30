@@ -121,7 +121,7 @@ function validateParametricEqBands(bands: readonly unknown[], effectId: string):
 	}
 }
 
-function validateJsonSafeMetadata(value: unknown, name: string): void {
+function validateJsonSafeMetadata(value: unknown, name: string) {
 	if (value === null) return;
 	if (!isPlainObject(value)) throw new TypeError(`${name} must be a JSON-safe object or null.`);
 	validateJsonSafeValue(value, name, new Set<object>());
@@ -153,7 +153,7 @@ function validateJsonSafeValue(value: unknown, name: string, ancestors: Set<obje
 	ancestors.delete(value);
 }
 
-function assertCloneable(value: unknown, name: string): void {
+function assertCloneable(value: unknown, name: string) {
 	try {
 		if (typeof structuredClone === 'function') {
 			structuredClone(value);
@@ -187,20 +187,20 @@ function boundedNonEmptyString(value: unknown, name: string, maximumCodeUnits = 
 	return result;
 }
 
-function optionalBoolean(value: unknown, defaultValue: boolean, name: string): boolean {
+function optionalBoolean(value: unknown, defaultValue: boolean, name: string) {
 	if (value === undefined) return defaultValue;
 	if (typeof value !== 'boolean') throw new TypeError(`${name} must be a boolean.`);
 	return value;
 }
 
-function parametricEqBandType(value: unknown, name: string): string {
+function parametricEqBandType(value: unknown, name: string) {
 	if (typeof value !== 'string' || !PARAMETRIC_EQ_BAND_TYPE_SET.has(value)) {
 		throw new RangeError(`${name} must be one of ${PARAMETRIC_EQ_BAND_TYPES.join(', ')}.`);
 	}
 	return value;
 }
 
-function parametricEqSlope(value: unknown, name: string): number {
+function parametricEqSlope(value: unknown, name: string) {
 	if (typeof value !== 'number' || !PARAMETRIC_EQ_SLOPE_SET.has(value)) {
 		throw new RangeError(`${name} must be one of ${PARAMETRIC_EQ_SLOPES.join(', ')}.`);
 	}

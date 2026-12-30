@@ -246,31 +246,31 @@ function canonicalRate(value: unknown, name: string): RationalRate {
 	return Object.freeze(normalized);
 }
 
-function sameRate(left: RationalRate, right: RationalRate): boolean {
+function sameRate(left: RationalRate, right: RationalRate) {
 	return left.num === right.num && left.den === right.den;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Object.is(value, -0) || Number(value) < 0) {
 		throw new RangeError(`${name} must be a non-negative safe integer without negative zero.`);
 	}
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Object.is(value, -0) || Number(value) <= 0) {
 		throw new RangeError(`${name} must be a positive safe integer without negative zero.`);
 	}
 	return Number(value);
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return result;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !STABLE_ID.test(value)) {
 		throw new TypeError(`${name} must be a bounded canonical stable ID.`);
 	}

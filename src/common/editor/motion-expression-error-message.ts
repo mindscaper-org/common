@@ -3,7 +3,7 @@ import { MotionExpressionError } from './motion-expression-ast.ts';
 import { MotionExpressionPropertyError } from './motion-expression-runtime.ts';
 import type { MotionscaperProject } from './motion-project-types.ts';
 
-function expressionMessage(failure: MotionExpressionError, project: MotionscaperProject, sourcePositionLabel?: string): string {
+function expressionMessage(failure: MotionExpressionError, project: MotionscaperProject, sourcePositionLabel?: string) {
 	let address = '';
 	if (failure instanceof MotionExpressionPropertyError) {
 		const composition = project.compositions.find(({ id }) => id === failure.compositionId);

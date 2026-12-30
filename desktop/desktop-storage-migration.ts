@@ -121,11 +121,11 @@ async function preflightEntries(
 	return pending;
 }
 
-function validPath(value: string): boolean {
+function validPath(value: string) {
 	return isNonEmptyString(value) && !value.includes('\0');
 }
 
-function nested(parent: string, child: string): boolean {
+function nested(parent: string, child: string) {
 	const path = relative(parent, child);
 	return path !== '' && !isAbsolute(path) && path !== '..' && !path.startsWith(`..${sep}`);
 }
@@ -144,7 +144,7 @@ function migrationFailure(
 	);
 }
 
-function errorCode(error: unknown): string {
+function errorCode(error: unknown) {
 	return error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
 }
 
@@ -156,21 +156,21 @@ async function optionalStat(path: string): Promise<Stats | null> {
 	}
 }
 
-function assertRegularEntry(path: string, metadata: Stats): void {
+function assertRegularEntry(path: string, metadata: Stats) {
 	if (metadata.isSymbolicLink()) throw new Error(`Symbolic links are unsupported: "${path}".`);
 	if (!metadata.isDirectory() && !metadata.isFile()) {
 		throw new Error(`Only regular files and directories can migrate: "${path}".`);
 	}
 }
 
-async function assertDistinctStorageDirectories(source: string, destination: string, original: Stats, target: Stats): Promise<void> {
+async function assertDistinctStorageDirectories(source: string, destination: string, original: Stats, target: Stats) {
 	if (original.isDirectory() && target.isDirectory() && original.dev === target.dev && original.ino === target.ino
 		&& await sameDesktopStorageDirectory(source, destination)) {
 		throw new Error(`Source and destination refer to the same storage directory: "${source}" and "${destination}".`);
 	}
 }
 
-async function assertSafeAncestors(path: string): Promise<void> {
+async function assertSafeAncestors(path: string) {
 	const parents: string[] = [];
 	for (let parent = dirname(path); ; parent = dirname(parent)) {
 		parents.push(parent);
@@ -285,7 +285,7 @@ async function copyWithReceipt(
 	return verified;
 }
 
-function sameSnapshot(first: Stats, second: Stats): boolean {
+function sameSnapshot(first: Stats, second: Stats) {
 	return second.isFile() && first.dev === second.dev && first.ino === second.ino
 		&& first.size === second.size && first.mtimeMs === second.mtimeMs && first.ctimeMs === second.ctimeMs;
 }

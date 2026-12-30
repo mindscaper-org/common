@@ -116,7 +116,7 @@ function normalizeSourceChannels(value: readonly Float32Array[]): readonly Float
 	return value;
 }
 
-function outputFrameCount(range: AudioWarpRuntimeRange): number {
+function outputFrameCount(range: AudioWarpRuntimeRange) {
 	const frameCount = range.endFrame - range.startFrame;
 	if (!Number.isSafeInteger(frameCount) || frameCount < 1) {
 		throw new RangeError('Audio warp PCM parity requires a positive timeline range.');
@@ -124,7 +124,7 @@ function outputFrameCount(range: AudioWarpRuntimeRange): number {
 	return frameCount;
 }
 
-function interpolateSource(source: Float32Array, position: number): number {
+function interpolateSource(source: Float32Array, position: number) {
 	if (!Number.isFinite(position) || position < 0 || position > source.length) {
 		throw new RangeError('Audio warp PCM projection exceeded its source geometry.');
 	}

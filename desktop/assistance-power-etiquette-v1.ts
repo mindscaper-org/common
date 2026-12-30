@@ -131,7 +131,7 @@ export async function awaitAssistancePowerAdmission(
 	options.onHold?.(admission.reason);
 	return await new Promise<AssistancePowerHoldOutcome>((resolve) => {
 		let settled = false;
-		const settle = (outcome: AssistancePowerHoldOutcome): void => {
+		const settle = (outcome: AssistancePowerHoldOutcome) => {
 			if (settled) return;
 			settled = true;
 			clearTimeoutImpl(timer);
@@ -139,14 +139,14 @@ export async function awaitAssistancePowerAdmission(
 			options.signal?.removeEventListener('abort', onAbort);
 			resolve(outcome);
 		};
-		const onAbort = (): void => settle(Object.freeze({ outcome: 'cancelled' }));
+		const onAbort = () => settle(Object.freeze({ outcome: 'cancelled' }));
 		const timer = setTimeoutImpl(() => {
 			const held = admission as Extract<AssistancePowerAdmission, { admitted: false }>;
 			settle(Object.freeze({
 				outcome: 'deferred', reason: held.reason, detail: held.detail,
 			}));
 		}, holdBudgetMs);
-		const refreshAdmission = (): void => {
+		const refreshAdmission = () => {
 			let next: AssistancePowerAdmission;
 			try { next = admitAssistancePower(port.observe()); }
 			catch { return; }
@@ -197,7 +197,7 @@ function validatePort(value: unknown): AssistancePowerEtiquettePort {
 	return port;
 }
 
-function validateHoldBudget(value: unknown): number {
+function validateHoldBudget(value: unknown) {
 	if (!Number.isSafeInteger(value) || (value as number) < 1
 		|| (value as number) > MAXIMUM_HOLD_BUDGET_MS) {
 		throw new RangeError('The assistance power hold budget is invalid.');

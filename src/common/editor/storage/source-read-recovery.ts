@@ -42,7 +42,7 @@ export async function readSourceWithRecovery<Value>(
 	const timeoutMs = positiveInteger(options.attemptTimeoutMs ?? 5_000, 'Source read timeout');
 	const retryDelayMs = options.retryDelayMs ?? 100;
 	if (!isSafeIntegerInRange(retryDelayMs, 0)) throw new RangeError('Source read retry delay must be non-negative.');
-	const log = (message: string): void => {
+	const log = (message: string) => {
 		try { (options.log ?? defaultLog)(message); } catch { /* Diagnostics cannot interrupt source recovery. */ }
 	};
 	for (let attempt = 1; ; attempt += 1) {
@@ -62,7 +62,7 @@ export async function readSourceWithRecovery<Value>(
 	}
 }
 
-function isTransientSourceReadError(error: unknown): boolean {
+function isTransientSourceReadError(error: unknown) {
 	if (error instanceof SourceReadConnectionError) return true;
 	if (!error || typeof error !== 'object') return false;
 	const candidate = error as Readonly<{ name?: unknown; code?: unknown }>;
@@ -77,12 +77,12 @@ function boundedRead<Value>(
 	discardLateValue?: (value: Value) => PromiseLike<unknown> | unknown,
 ): Promise<Value> {
 	const controller = new AbortController();
-	const relayAbort = (): void => controller.abort(parent?.reason);
+	const relayAbort = () => controller.abort(parent?.reason);
 	parent?.addEventListener('abort', relayAbort, { once: true });
 	if (parent?.aborted) relayAbort();
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let active = true;
-	const progress = (): void => {
+	const progress = () => {
 		if (!active || controller.signal.aborted) return;
 		clearTimeout(timer);
 		timer = setTimeout(() => {
@@ -91,7 +91,7 @@ function boundedRead<Value>(
 	};
 	let removeAbortListener = (): void => undefined;
 	const reading = new Promise<Value>((resolve, reject) => {
-		const aborted = (): void => reject(controller.signal.reason);
+		const aborted = () => reject(controller.signal.reason);
 		controller.signal.addEventListener('abort', aborted, { once: true });
 		removeAbortListener = () => controller.signal.removeEventListener('abort', aborted);
 		progress();
@@ -115,7 +115,7 @@ function boundedRead<Value>(
 	});
 }
 
-function discardReadValue<Value>(value: Value, discard?: (value: Value) => PromiseLike<unknown> | unknown): void {
+function discardReadValue<Value>(value: Value, discard?: (value: Value) => PromiseLike<unknown> | unknown) {
 	if (!discard) return;
 	void Promise.resolve().then(() => discard(value)).catch(() => {
 		try { globalThis.console?.warn('An abandoned media source read could not release its transport.'); }
@@ -127,10 +127,10 @@ function wait(milliseconds: number, signal?: AbortSignal): Promise<void> {
 	signal?.throwIfAborted();
 	if (milliseconds === 0) return Promise.resolve();
 	return new Promise((resolve, reject) => {
-		const abort = (): void => { clearTimeout(timer); signal?.removeEventListener('abort', abort); reject(signal?.reason); };
+		const abort = () => { clearTimeout(timer); signal?.removeEventListener('abort', abort); reject(signal?.reason); };
 		const timer = setTimeout(() => { signal?.removeEventListener('abort', abort); resolve(); }, milliseconds);
 		signal?.addEventListener('abort', abort, { once: true });
 	});
 }
 
-function defaultLog(message: string): void { globalThis.console?.info(message); }
+function defaultLog(message: string) { globalThis.console?.info(message); }

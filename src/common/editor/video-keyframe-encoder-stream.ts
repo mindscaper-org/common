@@ -376,7 +376,7 @@ function validateInputStream(
 	return stream as unknown as VideoKeyframeFfmpegInputStream;
 }
 
-function assertReady(signal: AbortSignal | undefined, assertCurrent: (() => void) | undefined): void {
+function assertReady(signal: AbortSignal | undefined, assertCurrent: (() => void) | undefined) {
 	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 	assertCurrent?.();
 }
@@ -384,11 +384,11 @@ function assertReady(signal: AbortSignal | undefined, assertCurrent: (() => void
 async function cleanupStep(
 	step: () => Awaitable<unknown> | undefined,
 	failures: unknown[],
-): Promise<void> {
+) {
 	try { await step(); } catch (error) { failures.push(error); }
 }
 
-function abortInputStreamCandidate(value: unknown, reason: unknown, failures: unknown[]): void {
+function abortInputStreamCandidate(value: unknown, reason: unknown, failures: unknown[]) {
 	const abort = candidateMethod(value, 'abort');
 	if (abort === null) return;
 	try { Reflect.apply(abort, value, [reason]); } catch (error) { failures.push(error); }
@@ -464,7 +464,7 @@ function optionalDataProperty(value: object, key: string, fallback: unknown, nam
 	return Object.hasOwn(value, key) ? dataProperty(value, key, name) : fallback;
 }
 
-function requireFunction(value: object, key: string, name: string): void {
+function requireFunction(value: object, key: string, name: string) {
 	if (typeof dataProperty(value, key, name) !== 'function') {
 		throw new TypeError(`${name}.${key} must be a function.`);
 	}

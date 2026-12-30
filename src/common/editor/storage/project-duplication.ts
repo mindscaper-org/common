@@ -139,7 +139,7 @@ function reachableVideoSources(project: ProjectDocument): readonly LinkedVideoOr
 	);
 }
 
-function reachableOriginalSources(project: ProjectDocument): readonly LinkedOriginalSource[] {
+function reachableOriginalSources(project: ProjectDocument) {
 	return reachableSources(project);
 }
 

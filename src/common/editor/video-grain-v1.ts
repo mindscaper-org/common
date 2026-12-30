@@ -65,18 +65,18 @@ export function prepareGrainEffectV1(value:unknown):Readonly<PreparedGrainEffect
 	const prepared=Object.freeze({type,enabled,neutral:amountQ8===0,amountQ8,sizeQ8:Math.round(params.size*256),roughnessQ8:Math.round(params.roughness*256/100),seed:params.seed});
 	PREPARED.add(prepared);return prepared;
 }
-function owned(p:PreparedGrainEffectV1):void{if(!PREPARED.has(p))throw new TypeError('An owning prepared grain effect is required.');}
-function integer(value:number,min:number,max:number):void{if(!Number.isSafeInteger(value)||value<min||value>max)throw new RangeError('Invalid grain scalar.');}
+function owned(p:PreparedGrainEffectV1){if(!PREPARED.has(p))throw new TypeError('An owning prepared grain effect is required.');}
+function integer(value:number,min:number,max:number){if(!Number.isSafeInteger(value)||value<min||value>max)throw new RangeError('Invalid grain scalar.');}
 
 /** For x/y<=65535, center product (2*x+1)*32768<=4,294,934,528.
  * Half-Size>=128 makes cell+1<=131072. Linear hash sum<=42,398,709;
  * h<=65520 makes h*h+31*h+17<=4,294,901,537. Every operation fits uint32,
  * without wrap. Bilinear weights sum65536; signed sum+32768<8,421,377. */
-function lattice(cx:number,cy:number,seed:number):number{
+function lattice(cx:number,cy:number,seed:number){
 	let h=(cx*73+cy*151+seed*199+101)%65521;h=(h*h+31*h+17)%65521;
 	const first=h%257;h=(h*h+31*h+17)%65521;return Math.floor((first+h%257-255)/2);
 }
-function octave(x:number,y:number,size:number,seed:number):number{
+function octave(x:number,y:number,size:number,seed:number){
 	const qx=Math.floor((2*x+1)*32768/size),qy=Math.floor((2*y+1)*32768/size),ix=Math.floor(qx/256),iy=Math.floor(qy/256),fx=qx%256,fy=qy%256;
 	const sum=lattice(ix,iy,seed)*(256-fx)*(256-fy)+lattice(ix+1,iy,seed)*fx*(256-fy)
 		+lattice(ix,iy+1,seed)*(256-fx)*fy+lattice(ix+1,iy+1,seed)*fx*fy;

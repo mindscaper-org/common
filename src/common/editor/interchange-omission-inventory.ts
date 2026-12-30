@@ -82,11 +82,11 @@ export function interchangeAnnotationOmission(project: DataRecord): InterchangeA
 	});
 }
 
-function labelCount(track: DataRecord): number {
+function labelCount(track: DataRecord) {
 	return Array.isArray(track.labels) ? track.labels.length : 0;
 }
 
-function captionCount(track: DataRecord): number {
+function captionCount(track: DataRecord) {
 	return Array.isArray(track.cues) ? track.cues.length : 0;
 }
 
@@ -107,7 +107,7 @@ export function interchangeCaptionTrackOmission(
 	});
 }
 
-function breakpointCount(value: unknown): number {
+function breakpointCount(value: unknown) {
 	if (!value || typeof value !== 'object') return 0;
 	const points = (value as DataRecord).points;
 	return Array.isArray(points) ? points.length : 0;

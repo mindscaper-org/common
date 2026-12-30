@@ -13,7 +13,7 @@ export async function renderAudacityDownloadPage(locale: string, releases: Downl
 	const shell = await downloadCopyForLocale(locale);
 	const editor = `/${locale}/`;
 	const comparisonUrl = `/docs${handbookLanguagePath(locale)}/start/how-soundscaper-compares/`;
-	const path = (language: string): string => `/download/audacity/${language}/`;
+	const path = (language: string) => `/download/audacity/${language}/`;
 	return `<!doctype html>
 <html lang="${locale}" dir="${catalog.direction}">
 <head>

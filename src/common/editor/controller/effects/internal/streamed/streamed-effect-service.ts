@@ -38,7 +38,7 @@ export interface StreamedEffectRuntime {
 export function createStreamedEffectService(runtime: StreamedEffectRuntime): RunStreamedEffects {
 	return async (plans, options) => {
 		const { sampleRate, signal } = options;
-		const assertCurrent = (): void => { signal.throwIfAborted(); options.assertCurrent(); };
+		const assertCurrent = () => { signal.throwIfAborted(); options.assertCurrent(); };
 		const staged = new Set<string>();
 		const entries: Array<{ target: EffectTarget; source: EffectResultSource; frameCount: number }> = [];
 		const first = plans[0]?.target;
@@ -109,7 +109,7 @@ export function createStreamedEffectService(runtime: StreamedEffectRuntime): Run
 					previous = source;
 				}
 				function original(start: number, end: number): Promise<readonly Float32Array[]> { assertCurrent(); return runtime.read(target.track.id, start, end, target.channelCount, target.clipIds); }
-				async function copyOriginal(start: number, end: number, write: (channels: Float32Array[]) => Promise<void>): Promise<void> {
+				async function copyOriginal(start: number, end: number, write: (channels: Float32Array[]) => Promise<void>) {
 					for (let from = start; from < end; from += runtime.chunkFrames) { const channels = [...await original(from, Math.min(end, from + runtime.chunkFrames))]; assertCurrent(); await write(channels); }
 				}
 			}
@@ -126,7 +126,7 @@ export function createStreamedEffectService(runtime: StreamedEffectRuntime): Run
 			const clipId = first.sourceClipId ?? (entries.length === 1 && commands[0]?.type === 'range/replace' ? commands[0].clipId : undefined);
 			runtime.publish({ type: 'batch', commands }, trackId, clipId);
 		} catch (error) { for (const sourceId of staged) await remove(sourceId).catch(() => undefined); throw error; }
-		async function remove(sourceId: string): Promise<void> {
+		async function remove(sourceId: string) {
 			const failures: unknown[] = [];
 			try { await runtime.releaseSource(sourceId); } catch (error) { failures.push(error); }
 			try { await runtime.store.deleteAnalysis?.(peakCacheKey(sourceId)); } catch (error) { failures.push(error); }

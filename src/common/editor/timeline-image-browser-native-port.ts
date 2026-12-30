@@ -88,7 +88,7 @@ async function openImageDecoder(
 	// Individual track and frame failures are handled by their awaits below.
 	void decoder.completed?.then(undefined, () => undefined);
 	let decoderClosed = false;
-	const closeDecoder = (): void => {
+	const closeDecoder = () => {
 		if (decoderClosed) return;
 		decoderClosed = true; decoder.close();
 	};
@@ -116,7 +116,7 @@ async function openImageDecoder(
 		// Keep the probe until admission permits pixel extraction, then consume it.
 		let firstImage: BrowserDecodedImageLike | null = probe.image;
 		let closed = false;
-		const close = (): void => {
+		const close = () => {
 			if (closed) return;
 			closed = true; firstImage?.close(); firstImage = null; closeDecoder();
 		};
@@ -222,7 +222,7 @@ function createCanvas(width: number, height: number): BrowserCanvas {
 	return canvas;
 }
 
-function assertFrameDimensions(image: BrowserDecodedImageLike, width: number, height: number): void {
+function assertFrameDimensions(image: BrowserDecodedImageLike, width: number, height: number) {
 	const displayWidth = positiveInteger(image.displayWidth, 'decoded image display width');
 	const displayHeight = positiveInteger(image.displayHeight, 'decoded image display height');
 	if (displayWidth !== width || displayHeight !== height) {
@@ -230,7 +230,7 @@ function assertFrameDimensions(image: BrowserDecodedImageLike, width: number, he
 	}
 }
 
-async function supported(Decoder: BrowserImageDecoderConstructor, mimeType: string): Promise<boolean> {
+async function supported(Decoder: BrowserImageDecoderConstructor, mimeType: string) {
 	return typeof Decoder.isTypeSupported !== 'function' || await Decoder.isTypeSupported(mimeType);
 }
 
@@ -239,15 +239,15 @@ function imageDecoderConstructor(): BrowserImageDecoderConstructor | null {
 	return typeof candidate === 'function' ? candidate as BrowserImageDecoderConstructor : null;
 }
 
-function normalizedDuration(value: unknown): number | null {
+function normalizedDuration(value: unknown) {
 	return isSafeIntegerInRange(value, 1) ? Number(value) : null;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function cancelled(signal: AbortSignal | undefined): void {
+function cancelled(signal: AbortSignal | undefined) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('Image decode was cancelled.', 'AbortError');
 }

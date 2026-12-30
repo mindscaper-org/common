@@ -20,7 +20,7 @@ export function createRecordingStartRequests(runtime: RecordingSessionServiceRun
 	return Object.freeze({ startRecording, startSoundActivatedRecording, startRecordingOnNewTrack, startTakeCycleRecording, cancelRecordingStart,
 		get scope() { return activeScope; }, clearScope() { activeScope = null; } });
 
-	function startBlocked(): boolean {
+	function startBlocked() {
 		return state.readOnly
 			|| Boolean(state.takeCycleRecovery)
 			|| state.takeCycleRecoveryInspecting === true
@@ -30,7 +30,7 @@ export function createRecordingStartRequests(runtime: RecordingSessionServiceRun
 			|| Boolean(state.recorder);
 	}
 
-	function isTimedStart(options: RecordingStartOptions): boolean {
+	function isTimedStart(options: RecordingStartOptions) {
 		return Number.isFinite(Number(options.timedStartTimeMs))
 			&& state.timedRecording?.generation === options.timedGeneration;
 	}

@@ -366,7 +366,7 @@ export function admitVideoKeyframePictureExtent(
 	return Object.freeze({ width, height, frameCount, frameBytes, totalRgbaBytesBig });
 }
 
-function lowerMaximum(request: object, key: string, hardMaximum: number): number {
+function lowerMaximum(request: object, key: string, hardMaximum: number) {
 	const value = optionalDataProperty(request, key, hardMaximum, 'video keyframe encoder workload');
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > hardMaximum) {
 		throw new RangeError(`Video keyframe encoder ${key} must be positive and cannot exceed ${hardMaximum}.`);
@@ -374,13 +374,13 @@ function lowerMaximum(request: object, key: string, hardMaximum: number): number
 	return value;
 }
 
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveInteger(value: unknown, maximum: number, name: string) {
 	const result = positiveSafeInteger(value, name);
 	if (result > maximum) throw new RangeError(`${name} must be 1 through ${maximum}.`);
 	return result;
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, name: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} must be ${minimum} through ${maximum}.`);
 	}
@@ -430,26 +430,26 @@ function optionalDataProperty(value: object, key: string, fallback: unknown, nam
 	return Object.hasOwn(value, key) ? dataProperty(value, key, name) : fallback;
 }
 
-function requireFunction(value: object, key: string, name: string): void {
+function requireFunction(value: object, key: string, name: string) {
 	if (typeof dataProperty(value, key, name) !== 'function') {
 		throw new TypeError(`${name}.${key} must be a function.`);
 	}
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = nonNegativeSafeInteger(value, name);
 	if (result === 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function greatestCommonDivisor(left: number, right: number): number {
+function greatestCommonDivisor(left: number, right: number) {
 	let a = left;
 	let b = right;
 	while (b !== 0) [a, b] = [b, a % b];
 	return a;
 }
 
-function ffmpegDuration(numerator: bigint, denominator: bigint): string {
+function ffmpegDuration(numerator: bigint, denominator: bigint) {
 	const nanosecondsPerSecond = 1_000_000_000n;
 	const seconds = numerator / denominator;
 	const remainder = numerator % denominator;
@@ -458,10 +458,10 @@ function ffmpegDuration(numerator: bigint, denominator: bigint): string {
 	return `${seconds}.${String(nanoseconds).padStart(9, '0')}`;
 }
 
-function ceilDivide(numerator: bigint, denominator: bigint): bigint {
+function ceilDivide(numerator: bigint, denominator: bigint) {
 	return (numerator + denominator - 1n) / denominator;
 }
 
-function maximumBigInt(left: bigint, right: bigint): bigint {
+function maximumBigInt(left: bigint, right: bigint) {
 	return left > right ? left : right;
 }

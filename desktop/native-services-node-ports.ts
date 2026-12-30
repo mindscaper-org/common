@@ -248,7 +248,7 @@ export function createFramescaperNativeServicesNodePorts(
 
 	const publicationPortFor = (
 		grant: FramescaperNativeRootGrant,
-	): FramescaperNativePublicationPort => createFramescaperNativePublicationNodePort(grant);
+	) => createFramescaperNativePublicationNodePort(grant);
 
 	return Object.freeze({
 		mintOpaqueId,
@@ -310,7 +310,7 @@ async function inspectScratchManifest(
 	}
 }
 
-async function assertDirectoryIdentity(grant: FramescaperNativeRootGrant): Promise<void> {
+async function assertDirectoryIdentity(grant: FramescaperNativeRootGrant) {
 	const stat = await lstat(grant.rootPath, { bigint: true });
 	if (!stat.isDirectory() || stat.isSymbolicLink()
 		|| volumeIdentity(stat.dev) !== grant.volumeIdentity
@@ -362,47 +362,47 @@ async function readSmallRegularFile(path: string, maximumBytes: number): Promise
 	}
 }
 
-function scratchDirectoryPath(scratchRoot: string, directoryName: string): string {
+function scratchDirectoryPath(scratchRoot: string, directoryName: string) {
 	if (!SCRATCH_DIRECTORY.test(directoryName)) {
 		throw new TypeError('A native scratch cleanup path must be a deterministic job directory.');
 	}
 	return join(scratchRoot, directoryName);
 }
 
-function absoluteCanonicalPath(value: string, label: string): string {
+function absoluteCanonicalPath(value: string, label: string) {
 	if (typeof value !== 'string' || !isAbsolute(value) || value.includes('\0') || normalize(value) !== value) {
 		throw new TypeError(`The native-services ${label} must be an absolute normalized path.`);
 	}
 	return value;
 }
 
-function opaqueId(value: string): string {
+function opaqueId(value: string) {
 	if (!/^[a-f0-9]{16,64}$/u.test(value)) throw new TypeError('A native-services id mint returned an invalid id.');
 	return value;
 }
 
-function boundedName(value: string): string {
+function boundedName(value: string) {
 	if (value.length === 0 || value.length > 255 || value.includes('\0') || /[\\/]/u.test(value)) {
 		throw new TypeError('A native watch entry has an invalid name.');
 	}
 	return value;
 }
 
-function volumeIdentity(device: bigint): string {
+function volumeIdentity(device: bigint) {
 	return `device:${device.toString(16)}`;
 }
 
-function directoryIdentity(device: bigint, inode: bigint): string {
+function directoryIdentity(device: bigint, inode: bigint) {
 	return `${volumeIdentity(device)}:inode:${inode.toString(16)}`;
 }
 
-function safeBigInt(value: bigint, label: string): number {
+function safeBigInt(value: bigint, label: string) {
 	const number = Number(value);
 	if (!isSafeIntegerInRange(number, 0)) throw new RangeError(`A native ${label} is out of range.`);
 	return number;
 }
 
-function timestamp(value: number): number {
+function timestamp(value: number) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError('A native-services timestamp is invalid.');
 	return value;
 }
@@ -411,12 +411,12 @@ function failedProbe(): FramescaperNativeWatchProbeResult {
 	return Object.freeze({ succeeded: false, contentSha256: null });
 }
 
-function missing(error: unknown): boolean {
+function missing(error: unknown) {
 	return Boolean(error && typeof error === 'object' && 'code' in error
 		&& (error.code === 'ENOENT' || error.code === 'ENOTDIR'));
 }
 
-function changedDuringRead(error: unknown): boolean {
+function changedDuringRead(error: unknown) {
 	return error instanceof Error && error.message === 'A native service file changed during verification.';
 }
 

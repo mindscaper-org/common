@@ -104,7 +104,7 @@ export function prepareBoundedWaveformWindow(
 	const fadeOutFrames = clampedLocalFrame(clip.fadeOutFrames ?? 0, durationFrames, 'clip.fadeOutFrames');
 	const fadeInShape = clip.fadeInShape;
 	const fadeOutShape = clip.fadeOutShape;
-	const transformSample = (channel: number, localFrame: number): number => {
+	const transformSample = (channel: number, localFrame: number) => {
 		const mappedFrame = Math.min(
 			sourceDurationFrames - 1,
 			Math.floor((loop ? (localFrame + loop.offsetFrames) % loop.periodFrames : localFrame) * sourceDurationFrames / (loop?.periodFrames ?? durationFrames)),

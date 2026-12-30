@@ -43,11 +43,11 @@ export function createMidiReferenceSoundFont(): ArrayBuffer {
 		list('sdta', chunk('smpl', samples)), list('pdta', chunk('phdr', phdr), chunk('pbag', pbag), chunk('pmod', bytes(10)), chunk('pgen', pgen),
 			chunk('inst', inst), chunk('ibag', ibag), chunk('imod', bytes(10)), chunk('igen', igen), chunk('shdr', shdr)))).buffer;
 }
-function bytes(size: number): Uint8Array<ArrayBuffer> { return new Uint8Array(size); }
-function encode(value: string): Uint8Array<ArrayBuffer> { return new TextEncoder().encode(value); }
-function textAt(buffer: Uint8Array, offset: number, value: string): void { buffer.set(encode(value).subarray(0, 19), offset); }
-function u16(buffer: Uint8Array, offset: number, value: number): void { new DataView(buffer.buffer).setUint16(offset, value, true); }
-function u32(buffer: Uint8Array, offset: number, value: number): void { new DataView(buffer.buffer).setUint32(offset, value, true); }
+function bytes(size: number) { return new Uint8Array(size); }
+function encode(value: string) { return new TextEncoder().encode(value); }
+function textAt(buffer: Uint8Array, offset: number, value: string) { buffer.set(encode(value).subarray(0, 19), offset); }
+function u16(buffer: Uint8Array, offset: number, value: number) { new DataView(buffer.buffer).setUint16(offset, value, true); }
+function u32(buffer: Uint8Array, offset: number, value: number) { new DataView(buffer.buffer).setUint32(offset, value, true); }
 function concat(...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
 	const result = bytes(parts.reduce((sum, part) => sum + part.length, 0)); let offset = 0;
 	for (const part of parts) { result.set(part, offset); offset += part.length; } return result;
@@ -56,4 +56,4 @@ function chunk(id: string, value: Uint8Array): Uint8Array<ArrayBuffer> {
 	const header = bytes(8); header.set(encode(id)); u32(header, 4, value.length);
 	return concat(header, value, bytes(value.length % 2));
 }
-function list(id: string, ...parts: Uint8Array[]): Uint8Array<ArrayBuffer> { return chunk('LIST', concat(encode(id), ...parts)); }
+function list(id: string, ...parts: Uint8Array[]) { return chunk('LIST', concat(encode(id), ...parts)); }

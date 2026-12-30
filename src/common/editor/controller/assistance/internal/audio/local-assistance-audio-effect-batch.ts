@@ -41,11 +41,11 @@ export function createLocalAssistanceAudioEffectBatch(
 	let phase: 'open' | 'committed' | 'discarded' = 'open';
 	let disposal: Promise<void> | null = null;
 
-	function fingerprint(): string {
+	function fingerprint() {
 		return JSON.stringify({ selection: record(dependencies.getProject()).selection ?? null,
 			focusedClipId: dependencies.getSelectedClipId() });
 	}
-	function assertCurrent(): void {
+	function assertCurrent() {
 		if (phase !== 'open') throw new Error('The audio effect batch is no longer open.');
 		dependencies.assertProject(token);
 		if (fingerprint() !== selectionFingerprint) throw new AssistanceProposalStaleError();
@@ -111,7 +111,7 @@ export function createLocalAssistanceAudioEffectBatch(
 		return scopePreparation(preparation, workflowId, () => { assertCurrent(); });
 	});
 
-	async function dispose(): Promise<void> {
+	async function dispose() {
 		if (phase === 'committed') return;
 		if (disposal) return disposal;
 		phase = 'discarded';

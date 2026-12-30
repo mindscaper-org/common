@@ -100,7 +100,7 @@ function asciiBytes(text: string): Uint8Array {
 	return Uint8Array.from(text, (character) => character.charCodeAt(0));
 }
 
-function extent(value: unknown, name: string): number {
+function extent(value: unknown, name: string) {
 	const extentValue = positiveInteger(value, name);
 	if (extentValue > IVF_MAXIMUM_EXTENT) {
 		throw new RangeError(`An elementary stream ${name} must be at most ${IVF_MAXIMUM_EXTENT}.`);
@@ -108,14 +108,14 @@ function extent(value: unknown, name: string): number {
 	return extentValue;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
 		throw new RangeError(`An elementary stream ${name} must be a positive safe integer.`);
 	}
 	return value;
 }
 
-function unsigned32(value: unknown, name: string): number {
+function unsigned32(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0
 		|| value > UNSIGNED_32_BIT_MAXIMUM) {
 		throw new RangeError(`An elementary stream ${name} must fit in 32 unsigned bits.`);

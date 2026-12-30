@@ -98,7 +98,7 @@ export async function withImageHdrRadianceTileV1<Result>(value: Readonly<ImageHd
 			const source = inputs[input], n = source.pixels[(y * window.descriptor.width + x) * 4 + c] / source.maximum;
 			return source.word ? n : decoded(n);
 		};
-		const quantum = (input: number, z: number): number => {
+		const quantum = (input: number, z: number) => {
 			if (inputs[input].word) return 1 / 65535 / exposures[input];
 			const encoded = z <= .0031308 ? z * 12.92 : 1.055 * z ** (1 / 2.4) - .055;
 			return (decoded(Math.min(1, encoded + 1 / 255)) - decoded(Math.max(0, encoded - 1 / 255))) / 2 / exposures[input];
@@ -149,7 +149,7 @@ export async function withImageHdrRadianceTileV1<Result>(value: Readonly<ImageHd
 	});
 }
 
-function channel(samples: readonly number[] | Float64Array<ArrayBuffer>, exposures: readonly number[], result: Float64Array<ArrayBuffer>): void {
+function channel(samples: readonly number[] | Float64Array<ArrayBuffer>, exposures: readonly number[], result: Float64Array<ArrayBuffer>) {
 	let sum = 0, weights = 0, fallback = 0;
 	for (let index = 0; index < samples.length; index++) {
 		const z = samples[index], radiance = z / exposures[index], weight = Math.min(z, 1 - z);
@@ -162,4 +162,4 @@ function finite(value: unknown, low: number, high: number): number {
 	if (!isFiniteNumber(value) || value < low || value > high) throw new RangeError('HDR scalar is outside its finite captured-profile range.'); return value;
 }
 function integer(value: unknown, low: number, high: number): number { const n = finite(value, low, high); if (!Number.isSafeInteger(n)) throw new RangeError('HDR tile requires integer bounds.'); return n; }
-function decoded(value: number): number { return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4; }
+function decoded(value: number) { return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4; }

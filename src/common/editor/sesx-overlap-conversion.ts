@@ -61,7 +61,7 @@ export function convertSesxOverlapOrder(
 	return { clips, convertedClipIds };
 }
 
-function playableEndFrame(entry: SesxOverlapEntry): number {
+function playableEndFrame(entry: SesxOverlapEntry) {
 	return entry.offlineTail?.startFrame ?? (entry.clip.timelineStartFrame + entry.clip.durationFrames);
 }
 
@@ -98,13 +98,13 @@ function overlappingFronts(entries: readonly SesxOverlapEntry[]) {
 	return fronts;
 }
 
-function crossfadePartners(left: SesxClip, right: SesxClip): boolean {
+function crossfadePartners(left: SesxClip, right: SesxClip) {
 	return (right.id !== null && left.crossfadePartnerIds.includes(right.id))
 		|| (left.id !== null && right.crossfadePartnerIds.includes(left.id));
 }
 
 function fragmentEnvelope(clip: SesxImportedClip, offset: number, duration: number) {
-	const valueAt = (frame: number): number => evaluateClipTransitionGainAt(offset + frame, clip.durationFrames, {
+	const valueAt = (frame: number) => evaluateClipTransitionGainAt(offset + frame, clip.durationFrames, {
 		fadeInFrames: clip.fadeInFrames, fadeOutFrames: clip.fadeOutFrames,
 		crossfadeInRanges: [], crossfadeOutRanges: [],
 	});

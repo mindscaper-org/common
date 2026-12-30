@@ -63,7 +63,7 @@ export async function createMotionBrowserVideoSink(options: MotionBrowserVideoOp
 	const maximumPacketBytes = Math.min(32 * 1024 * 1024, plan.width * plan.height * 6 + 65536);
 	let encoder: MotionVideoEncoder | undefined;
 	let encoderClosed = false; let written = 0; let busy = false; let state: 'open' | 'finished' | 'aborted' = 'open';
-	const assertOpen = (): void => { if (state !== 'open') throw new Error('Motion video sink is closed.'); throwIfScapeAborted(options.signal); };
+	const assertOpen = () => { if (state !== 'open') throw new Error('Motion video sink is closed.'); throwIfScapeAborted(options.signal); };
 	let audioWriter: ReturnType<typeof createMotionBrowserAudioWriter> | undefined;
 	try {
 		throwIfScapeAborted(options.signal);
@@ -84,7 +84,7 @@ export async function createMotionBrowserVideoSink(options: MotionBrowserVideoOp
 		throw aggregateScapeErrors(error, cleanup, 'Motion encoder admission and cleanup failed.');
 	}
 	const admittedEncoder = encoder;
-	const closeEncoder = (): void => { if (!encoderClosed) { encoderClosed = true; admittedEncoder.close(); } };
+	const closeEncoder = () => { if (!encoderClosed) { encoderClosed = true; admittedEncoder.close(); } };
 	return {
 		audio: audioWriter?.sink,
 		async write(frame, signal) {

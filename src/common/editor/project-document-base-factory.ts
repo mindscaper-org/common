@@ -197,7 +197,7 @@ function nonEmptyString(value: unknown, name: string): string {
 	return value;
 }
 
-function safeInteger(value: unknown, minimum: number, name: string): number {
+function safeInteger(value: unknown, minimum: number, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < minimum) {
 		throw new RangeError(`${name} must be a safe integer greater than or equal to ${minimum}.`);
@@ -205,7 +205,7 @@ function safeInteger(value: unknown, minimum: number, name: string): number {
 	return number;
 }
 
-function finiteInRange(value: unknown, minimum: number, maximum: number, name: string): number {
+function finiteInRange(value: unknown, minimum: number, maximum: number, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number < minimum || number > maximum) {
 		throw new RangeError(`${name} must be between ${minimum} and ${maximum}.`);
@@ -213,7 +213,7 @@ function finiteInRange(value: unknown, minimum: number, maximum: number, name: s
 	return number;
 }
 
-function recordOrEmpty(value: unknown, name: string): DataRecord {
+function recordOrEmpty(value: unknown, name: string) {
 	return value == null ? {} : dataRecord(value, name);
 }
 
@@ -224,7 +224,7 @@ function dataRecord(value: unknown, name: string): DataRecord {
 	return value as DataRecord;
 }
 
-function isoTimestamp(value: unknown = new Date()): string {
+function isoTimestamp(value: unknown = new Date()) {
 	const date = value instanceof Date ? value : new Date(value as string | number);
 	if (Number.isNaN(date.getTime())) throw new TypeError('A valid timestamp is required.');
 	return date.toISOString();

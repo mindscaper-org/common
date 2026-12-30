@@ -95,7 +95,7 @@ function substitutedArguments(
 function assertOperationFiles(
 	value: ExternalFfmpegAudioOperationFiles,
 	requestMaximumOutputBytes: number,
-): void {
+) {
 	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
 		|| Reflect.ownKeys(value).length !== FILE_FIELDS.length
@@ -112,6 +112,6 @@ function validAbsolutePath(value: unknown): value is string {
 		&& isAbsolute(value) && !CONTROL_CHARACTER.test(value);
 }
 
-function occurrenceCount(values: readonly string[], expected: string): number {
+function occurrenceCount(values: readonly string[], expected: string) {
 	return values.reduce((count, value) => count + Number(value === expected), 0);
 }

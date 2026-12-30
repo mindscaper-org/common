@@ -310,7 +310,7 @@ async function failReadSessionStart(
 async function releaseReadSession(
 	release: () => Promise<void>,
 	primaryFailure: unknown,
-): Promise<void> {
+) {
 	try {
 		await release();
 	} catch (cleanupError) {
@@ -325,7 +325,7 @@ async function releaseReadSession(
 	}
 }
 
-function noOpRelease(): Promise<void> {
+function noOpRelease() {
 	return Promise.resolve();
 }
 
@@ -386,7 +386,7 @@ function sourceFromBinding(binding: LinkedAudioOriginalBinding): LinkedAudioOrig
 	});
 }
 
-function assertMaterializedBinding(binding: LinkedAudioOriginalBinding): void {
+function assertMaterializedBinding(binding: LinkedAudioOriginalBinding) {
 	if (!isLinkedPcmMimeType(binding.mimeType)) {
 		throw new TypeError('Linked audio fallback requires a supported PCM MIME type.');
 	}
@@ -401,7 +401,7 @@ function assertMaterializedBinding(binding: LinkedAudioOriginalBinding): void {
 function assertCanonicalGeometry(
 	binding: LinkedAudioOriginalBinding,
 	descriptor: LinkedAudioPcmDescriptor,
-): void {
+) {
 	const shape = binding.sourceShape;
 	if (descriptor.sourceByteLength !== binding.byteLength
 		|| descriptor.frameCount !== shape.frameCount
@@ -415,7 +415,7 @@ function assertCanonicalGeometry(
 function sameAliases(
 	current: readonly LinkedOriginalBinding[],
 	expected: readonly LinkedAudioOriginalBinding[],
-): boolean {
+) {
 	return current.length === expected.length
 		&& expected.every((binding, index) => sameCanonicalLinkedOriginalBinding(current[index], binding));
 }

@@ -86,7 +86,7 @@ function sourceTime(value: string, clock: AdlClock): Rational {
 	return { num: value === '_' ? 0 : parseAdlTime(value, { ...clock, sampleRate }), den: sampleRate };
 }
 
-function zeroTime(clock: AdlClock): string {
+function zeroTime(clock: AdlClock) {
 	const separator = clock.dropFrame ? ':' : clock.rate.num === 24 ? '=' : clock.rate.num === 25 ? '.' : '|';
 	return `00${separator}00${separator}00${clock.dropFrame ? ',' : separator}00${clock.sampleRate === 44_100 ? '|' : '/'}0000`;
 }

@@ -61,7 +61,7 @@ function mediaFile(root: AeFolder, item: MotionAeImportFootage): AeFile {
 	if (root.alias || media.alias || file.alias || !file.exists || file.length !== item.byteLength) throw new Error(`Media is missing, aliased, or its byte length changed: ${item.name}`);
 	return file;
 }
-function verifyMedia(root: AeFolder, items: readonly MotionAeImportFootage[]): void {
+function verifyMedia(root: AeFolder, items: readonly MotionAeImportFootage[]) {
 	for (let index = 0; index < items.length; index++) {
 		const item = items[index], file = mediaFile(root, item); if (item.sha256 === null) continue;
 		file.encoding = 'BINARY'; if (!file.open('r')) throw new Error(`Cannot read retained media: ${item.name}`);
@@ -104,7 +104,7 @@ function applyProperty(target: AeProperty, property: MotionAeImportNumeric, prob
 	if (property.spatial) for (let index = 1; index < property.keys.length - 1; index++) target.setRovingAtKey(index + 1, property.keys[index].roving);
 	applyExpression(target, property.expression, probeTime);
 }
-function verifySceneValue(target: AeProperty, property: MotionAeImportNumeric): void {
+function verifySceneValue(target: AeProperty, property: MotionAeImportNumeric) {
 	const verify = (value: unknown, expected: readonly number[]) => {
 		const actual = typeof value === 'number' ? [value] : Object.prototype.toString.call(value) === '[object Array]' ? value as readonly unknown[] : [];
 		if (actual.length !== expected.length) throw new Error('AE changed a scene property dimension.');

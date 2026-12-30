@@ -59,7 +59,7 @@ const CHECK = AbortSignal.prototype.throwIfAborted;
 const FILL = Uint8Array.prototype.fill;
 const REASON = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
 const ABORTED = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'aborted')!.get!;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 const PREPARED = new WeakMap<object, PhotoDevelopPresentationProfileV1>();
 
 /** Detach the complete mixed recipe before predecessor, source or lazy runtime

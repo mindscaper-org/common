@@ -106,7 +106,7 @@ export function createTranscriptEditingActions(dependencies: TranscriptEditingDe
 		return split?.count ?? 0;
 	}
 
-	function assertSpeakerSplitAvailable(): void {
+	function assertSpeakerSplitAvailable() {
 		if (selectAudioEditorControllerEditBlock(dependencies.state).blocked) {
 			throw new Error('Splitting by speaker is unavailable while the project is busy or read-only.');
 		}

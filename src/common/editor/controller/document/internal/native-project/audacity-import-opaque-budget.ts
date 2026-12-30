@@ -56,7 +56,7 @@ export function fitAudacityOpaqueBinary<Project extends object>(project: Project
 		},
 	};
 
-	function visit(value: unknown): void {
+	function visit(value: unknown) {
 		if (!value || typeof value !== 'object') return;
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) {
 			retainedBytes += value.byteLength;

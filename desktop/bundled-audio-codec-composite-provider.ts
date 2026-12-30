@@ -55,6 +55,6 @@ export function createBundledAudioCodecCompositeProvider(options: Readonly<{
 	});
 }
 
-function digest(value: string): string {
+function digest(value: string) {
 	return createHash('sha256').update(value).digest('hex');
 }

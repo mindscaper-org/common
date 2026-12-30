@@ -113,7 +113,7 @@ export function rankAssistanceHighlightsV1(
 	return Object.freeze(accepted);
 }
 
-function candidateScore(candidate: AssistanceHighlightCandidateV1): number {
+function candidateScore(candidate: AssistanceHighlightCandidateV1) {
 	const speechlessNumerator = candidate.shotStructure
 		* HIGHLIGHT_RANKING_V1_SPEECHLESS_WEIGHTS.shotStructure
 		+ candidate.excitement * HIGHLIGHT_RANKING_V1_SPEECHLESS_WEIGHTS.excitement
@@ -197,7 +197,7 @@ function normalizeOptions(value: unknown): Readonly<{
 function overlapRatio(
 	left: Pick<AssistanceHighlightProposalV1, 'startFrame' | 'endFrame'>,
 	right: Pick<AssistanceHighlightCandidateV1, 'startFrame' | 'endFrame'>,
-): number {
+) {
 	const overlap = Math.max(0,
 		Math.min(left.endFrame, right.endFrame) - Math.max(left.startFrame, right.startFrame));
 	return overlap / Math.min(left.endFrame - left.startFrame, right.endFrame - right.startFrame);
@@ -221,25 +221,25 @@ function exactRecord<const Field extends string>(
 	return record;
 }
 
-function stableId(value: unknown): string {
+function stableId(value: unknown) {
 	if (typeof value !== 'string' || !ID.test(value)) {
 		throw new TypeError('The highlight candidate ID is invalid.');
 	}
 	return value;
 }
 
-function frame(value: unknown, label: string): number {
+function frame(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	return boundedInteger(value, 1, Number.MAX_SAFE_INTEGER, label);
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, label: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is out of range.`);
 	}
@@ -253,12 +253,12 @@ function unit(value: unknown, label: string): number {
 	return value;
 }
 
-function safeMultiply(left: number, right: number): number {
+function safeMultiply(left: number, right: number) {
 	const result = left * right;
 	if (!Number.isSafeInteger(result)) throw new RangeError('Highlight duration geometry overflowed.');
 	return result;
 }
 
-function quantize(value: number): number {
+function quantize(value: number) {
 	return Math.round(value * 1_000_000_000_000) / 1_000_000_000_000;
 }

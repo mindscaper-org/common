@@ -30,7 +30,7 @@ export default function FileSizeWarningDialog({ confirmation, copy }: Readonly<{
 	</AudioEditorDialogShell>;
 }
 
-function formatSize(bytes: number): string {
+function formatSize(bytes: number) {
 	const units = ['bytes', 'KiB', 'MiB', 'GiB', 'TiB'];
 	const index = Math.min(units.length - 1, Math.floor(Math.log(Math.max(1, bytes)) / Math.log(1024)));
 	return `${Number((bytes / 1024 ** index).toFixed(1))} ${units[index]}`;

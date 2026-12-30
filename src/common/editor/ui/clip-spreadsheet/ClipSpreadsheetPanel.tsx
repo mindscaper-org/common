@@ -80,7 +80,7 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 	const draftRef = useRef<CellDraft | null>(null);
 	const failedDraft = useRef<Readonly<{ project: NonNullable<SpreadsheetSnapshot['project']>; draft: CellDraft }> | null>(null);
 	const selectDraftOnFocus = useRef(true);
-	const updateDraft = (value: CellDraft | null): void => { draftRef.current = value; setDraft(value); };
+	const updateDraft = (value: CellDraft | null) => { draftRef.current = value; setDraft(value); };
 	const [error, setError] = usePresentationFeedback(copy);
 	const [pendingPaste, setPendingPaste] = useState<PendingPaste | null>(null);
 	const [pasting, setPasting] = useState(false);
@@ -101,7 +101,7 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 	const rowIdentity = useSpreadsheetRowIdentity(rows);
 	const rowPresentation = useSpreadsheetRows(rows, labels);
 	const cellIndex = useMemo(createSpreadsheetCellIndex, []);
-	const selectRange = useCallback((next: SpreadsheetRange): void => {
+	const selectRange = useCallback((next: SpreadsheetRange) => {
 		setHasSelection(true);
 		setAnchor({ row: next.top, column: next.left });
 		setFocus({ row: next.bottom, column: next.right });
@@ -149,7 +149,7 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 	function clampCell(cell: SpreadsheetCell): SpreadsheetCell {
 		return { row: Math.max(0, Math.min(rows.length - 1, cell.row)), column: Math.max(0, Math.min(columns.length - 1, cell.column)) };
 	}
-	function focusCell(cell: SpreadsheetCell, preventScroll = false): void {
+	function focusCell(cell: SpreadsheetCell, preventScroll = false) {
 		cellIndex.focus(cell.row, cell.column, preventScroll);
 	}
 	function selectCell(cell: SpreadsheetCell, extend = false): void {
@@ -159,10 +159,10 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 		setFocus(next);
 		focusCell(next);
 	}
-	function selectAll(): void {
+	function selectAll() {
 		if (rows.length && finishEdit()) selectRange({ top: 0, left: 0, bottom: rows.length - 1, right: columns.length - 1 });
 	}
-	function clearSelection(): void {
+	function clearSelection() {
 		if (!finishEdit()) { inputRef.current?.focus(); return; }
 		setHasSelection(false); tableRef.current?.focus({ preventScroll: true });
 	}
@@ -217,13 +217,13 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 		updateDraft(null);
 		return true;
 	}
-	function copyText(): string {
+	function copyText() {
 		if (!range) return '';
 		const selectedColumns = columns.slice(range.left, range.right + 1);
 		return serializeSpreadsheetTsv(Array.from({ length: range.bottom - range.top + 1 },
 			(_, index) => selectedColumns.map(column => rows[range.top + index].cells[column.id])));
 	}
-	async function pasteText(text: string, selected = range): Promise<void> {
+	async function pasteText(text: string, selected = range) {
 		if (blocked || !snapshot.project) return;
 		try {
 			const plan = planClipSpreadsheetPaste(text, selected, rows);
@@ -259,7 +259,7 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 		} catch (cause) { if (alive.current) setError(feedbackFailure(cause)); }
 		finally { if (alive.current) setPasting(false); }
 	}
-	async function chooseReferencedFiles(): Promise<void> {
+	async function chooseReferencedFiles() {
 		const pending = pendingPaste;
 		if (!pending || blocked) return;
 		if (!fileService?.isDesktop) { filesRef.current?.click(); return; }
@@ -270,7 +270,7 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 			});
 		} catch (cause) { if (alive.current) setError(feedbackFailure(cause)); }
 	}
-	function historyAction(action: 'undo' | 'redo'): void {
+	function historyAction(action: 'undo' | 'redo') {
 		if (blocked) return;
 		try { controller.actions.edit[action](); updateDraft(null); setError(''); }
 		catch (cause) { setError(feedbackFailure(cause)); }
@@ -344,7 +344,7 @@ function ClipSpreadsheetSurface({ controller, snapshot, copy, fileService }: Cli
 	}
 
 	liveRowActions.current = { finishEdit, selectCell, beginEdit, updateDraft, apply, selectRow: (row, extend) => headerRange('row', row, extend), isDraftActive: () => draft !== null, registerCell: cellIndex.register };
-	const closeFeedback = (): void => {
+	const closeFeedback = () => {
 		if (pasting) return;
 		setPendingPaste(null); setError('');
 		const failed = failedDraft.current;

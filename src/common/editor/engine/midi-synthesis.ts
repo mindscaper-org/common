@@ -66,7 +66,7 @@ export function createMidiPlaneRenderer(
 		const visible: PreparedNote[] = [];
 		const endFrame = startFrame + frameCount;
 		let firstMixed = frameCount, endMixed = 0;
-		const visit = (node: number, left: number, right: number): void => {
+		const visit = (node: number, left: number, right: number) => {
 			if (left >= prepared.length || prepared[left].startFrame >= endFrame || ends[node] <= startFrame) return;
 			if (right - left === 1) { visible.push(prepared[left]); return; }
 			const middle = (left + right) >>> 1;
@@ -118,7 +118,7 @@ export function createMidiPlaneRenderer(
 	};
 }
 
-function assertWindow(sampleRate: number, startFrame: number, frameCount: number): void {
+function assertWindow(sampleRate: number, startFrame: number, frameCount: number) {
 	if (!Number.isSafeInteger(sampleRate) || sampleRate < 1 || !Number.isSafeInteger(startFrame) || startFrame < 0
 		|| !Number.isSafeInteger(frameCount) || frameCount < 1 || frameCount > 4_194_304
 		|| !Number.isSafeInteger(startFrame + frameCount)) {
@@ -126,7 +126,7 @@ function assertWindow(sampleRate: number, startFrame: number, frameCount: number
 	}
 }
 
-function wave(instrument: MidiInstrument, phase: number): number {
+function wave(instrument: MidiInstrument, phase: number) {
 	const cycle = phase - Math.floor(phase);
 	switch (instrument) {
 		case 'triangle': return 1 - 4 * Math.abs(cycle - 0.5);

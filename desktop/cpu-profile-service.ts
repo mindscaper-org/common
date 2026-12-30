@@ -31,9 +31,9 @@ export function registerCpuProfiler(options: {
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		let tracing = false;
 		let attached = false;
-		const stop = (): void => { failure ??= new Error('CPU capture was canceled.'); wake(); finish(); };
-		const detached = (): void => { attached = false; tracing = false; stop(); };
-		const message = (_event: unknown, method: string, params: { value?: unknown[]; dataLossOccurred?: boolean }): void => {
+		const stop = () => { failure ??= new Error('CPU capture was canceled.'); wake(); finish(); };
+		const detached = () => { attached = false; tracing = false; stop(); };
+		const message = (_event: unknown, method: string, params: { value?: unknown[]; dataLossOccurred?: boolean }) => {
 			if (method === 'Tracing.dataCollected' && Array.isArray(params.value)) {
 				try { profile.add(params.value); } catch (error) { failure = error; wake(); }
 			}

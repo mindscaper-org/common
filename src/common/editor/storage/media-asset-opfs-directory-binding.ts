@@ -86,11 +86,11 @@ export async function consumeMediaAssetOpfsDirectoryBinding(settings: IDBObjectS
 	return true;
 }
 
-function directoryBindingKey(lease: BindingLease): string {
+function directoryBindingKey(lease: BindingLease) {
 	return `audio-editor-opfs-directory-binding-v1:${lease.leaseId}`;
 }
 
-function nativeDataCloneRefusal(value: unknown): boolean {
+function nativeDataCloneRefusal(value: unknown) {
 	try { return Reflect.apply(exceptionName, value, []) === 'DataCloneError'; }
 	catch { return false; }
 }

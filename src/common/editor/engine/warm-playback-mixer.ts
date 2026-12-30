@@ -55,7 +55,7 @@ export function promoteWarmPlaybackMixer(engine: EngineRuntimeHost, graph: Proje
 	if (mixer) mixer.owner = engine;
 }
 
-function canUseWarmPlaybackMixer(engine: EngineRuntimeHost): boolean {
+function canUseWarmPlaybackMixer(engine: EngineRuntimeHost) {
 	return enabled.has(engine) && !engine.disposed && !cpuProfileControl();
 }
 
@@ -75,13 +75,13 @@ function hasResettableMixer(project: EngineProject, context: EngineAudioContext)
 	return true;
 }
 
-function hasMixerAutomation(project: EngineProject): boolean {
+function hasMixerAutomation(project: EngineProject) {
 	const { master, tracks, mixer, automationLanes } = project;
 	return Boolean(automationLanes?.length || master?.envelope?.length
 		|| [tracks, mixer?.groups, mixer?.sends, mixer?.cues].some(owners => owners?.some(owner => owner.envelope?.length)));
 }
 
-function isCurrentMixer(engine: EngineRuntimeHost, mixer: WarmPlaybackMixer): boolean {
+function isCurrentMixer(engine: EngineRuntimeHost, mixer: WarmPlaybackMixer) {
 	return !mixer.failed && mixer.context.state !== 'closed' && canUseWarmPlaybackMixer(engine)
 		&& engine.context === mixer.context && engine.project === mixer.project
 		&& engine.projectGraphSelection === mixer.selection && (engine.meterListeners.size > 0) === mixer.metering

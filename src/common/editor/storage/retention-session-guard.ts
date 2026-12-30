@@ -263,7 +263,7 @@ export class RetentionSessionGuard {
 	}
 }
 
-function isOwnRecord(value: unknown, key: string): boolean {
+function isOwnRecord(value: unknown, key: string) {
 	if (!value || typeof value !== 'object') return false;
 	const record = value as Readonly<{ key?: unknown; value?: Readonly<{ owner?: unknown }> }>;
 	return record.key === key && record.value?.owner === key;

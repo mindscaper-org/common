@@ -17,7 +17,7 @@ export function createDeesserProcessor({ sampleRate, channelCount, params = {} }
 	const compressor = new BandCompressor(sampleRate);
 	const dry = new Float64Array(channelCount);
 	const high = new Float64Array(channelCount);
-	function updateParams(value: Readonly<Record<string, unknown>>): void {
+	function updateParams(value: Readonly<Record<string, unknown>>) {
 		settings = normalizeBandDynamicsParams('deesser', { ...settings, ...value });
 		crossover.configure(settings.frequency);
 		detector.configure(settings.frequency);

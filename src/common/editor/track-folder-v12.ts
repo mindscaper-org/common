@@ -147,7 +147,7 @@ function validateNamedFolder(value: unknown, name: string): asserts value is Tra
 	folderBoolean(candidate.solo, `${name}.solo`);
 }
 
-function assertUniqueFolderIds(folders: readonly TrackFolderV12[], name: string): void {
+function assertUniqueFolderIds(folders: readonly TrackFolderV12[], name: string) {
 	const ids = new Set<string>();
 	for (const folder of folders) {
 		if (ids.has(folder.id)) throw new RangeError(`${name} contains duplicate folder ID: ${folder.id}.`);
@@ -174,7 +174,7 @@ function folderBoolean(value: unknown, name: string): boolean {
 	return value;
 }
 
-function folderHeight(value: unknown, name: string): number {
+function folderHeight(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value)
 		|| Object.is(value, -0)
 		|| Number(value) < TRACK_FOLDER_V12_LIMITS.minimumHeight

@@ -28,7 +28,7 @@ export function legacyAupDataFileCustody<File extends LegacySelectedFile>(
 	return Object.freeze([...consumed]);
 }
 
-function isAuBlock(file: LegacySelectedFile): boolean { return /\.auf?$/iu.test(String(file.name ?? '')); }
+function isAuBlock(file: LegacySelectedFile) { return /\.auf?$/iu.test(String(file.name ?? '')); }
 
 function paths(file: LegacySelectedFile): readonly string[] {
 	return [file.name, file.webkitRelativePath].filter((value): value is string => isNonEmptyString(value))

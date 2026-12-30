@@ -125,7 +125,7 @@ function relativeBounds(element: GuidelineElement, surfaceTop: number): Readonly
 	});
 }
 
-function finiteLayoutValue(value: unknown, fallback: number): number {
+function finiteLayoutValue(value: unknown, fallback: number) {
 	const number = Number(value);
 	return finiteNumberOr(number, fallback);
 }

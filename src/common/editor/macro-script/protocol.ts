@@ -278,7 +278,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 	return prototype === Object.prototype || prototype === null;
 }
 
-function describe(value: unknown): string {
+function describe(value: unknown) {
 	if (typeof value === 'function') return 'a function';
 	if (typeof value === 'symbol') return 'a symbol';
 	if (typeof value === 'bigint') return 'a bigint';

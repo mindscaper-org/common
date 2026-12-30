@@ -423,7 +423,7 @@ async function inspectAuthenticatedFile(options: Readonly<{
 	return new Uint8Array(bytes);
 }
 
-async function assertAbsent(path: string, inspect: typeof lstat): Promise<void> {
+async function assertAbsent(path: string, inspect: typeof lstat) {
 	try { await inspect(path); }
 	catch (error) {
 		if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') return;
@@ -451,7 +451,7 @@ function dataProperty(value: unknown, name: string, label: string): unknown {
 	return descriptor.value;
 }
 
-function absolutePath(value: unknown, label: string): string {
+function absolutePath(value: unknown, label: string) {
 	if (typeof value !== 'string' || !isAbsolute(value) || value.includes('\0')
 		|| Buffer.byteLength(value) > PATH_BYTES || value.split(/[\\/]/u).includes('..')) {
 		throw new TypeError(`The bundled audio codec ${label} path is invalid.`);
@@ -459,14 +459,14 @@ function absolutePath(value: unknown, label: string): string {
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The bundled audio codec ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function nullableInteger(value: unknown, minimum: number, maximum: number): boolean {
+function nullableInteger(value: unknown, minimum: number, maximum: number) {
 	return value === null || Number.isSafeInteger(value) && Number(value) >= minimum && Number(value) <= maximum;
 }
 
@@ -478,19 +478,19 @@ function validDetail(value: unknown): value is string {
 	return typeof value === 'string' && value.length >= 1 && Buffer.byteLength(value) <= DETAIL_BYTES;
 }
 
-function sha256(value: unknown, label: string): string {
+function sha256(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError(`The bundled audio codec ${label} digest is invalid.`);
 	}
 	return value;
 }
 
-function sameFile(left: Awaited<ReturnType<typeof lstat>>, right: Awaited<ReturnType<typeof lstat>>): boolean {
+function sameFile(left: Awaited<ReturnType<typeof lstat>>, right: Awaited<ReturnType<typeof lstat>>) {
 	return left.dev === right.dev && left.ino === right.ino && left.size === right.size
 		&& left.mtimeMs === right.mtimeMs;
 }
 
-function digest(value: Uint8Array): string {
+function digest(value: Uint8Array) {
 	return createHash('sha256').update(value).digest('hex');
 }
 
@@ -506,7 +506,7 @@ if (utilityParentPort && typeof utilityParentPort.on === 'function') {
 	void startUtilityProcess(utilityParentPort);
 }
 
-async function startUtilityProcess(parentPort: UtilityParentPort): Promise<void> {
+async function startUtilityProcess(parentPort: UtilityParentPort) {
 	const prefix = '--bundled-audio-codec-config=';
 	const argument = process.argv.find((value) => value.startsWith(prefix));
 	try {

@@ -112,7 +112,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 	const restoringIds = new Set<string>();
 	const generations = new Map<string, number>();
 	const activeStateKeys = new Map<string, string>();
-	const releaseRendererPluginRuntime = (instanceId: string): void => {
+	const releaseRendererPluginRuntime = (instanceId: string) => {
 		suppressedRuntimeEvents.add(instanceId);
 		try { releaseNativePluginRuntime(instanceId); } finally { suppressedRuntimeEvents.delete(instanceId); }
 	};
@@ -124,7 +124,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 	let disposal: Promise<void> | null = null;
 	let closing = false;
 	let listening = false;
-	const receive = (event: Event): void => {
+	const receive = (event: Event) => {
 		const message = event as MessageEvent<unknown>;
 		// The preload relay posts to its own window; a message from any other
 		// source — an embedded frame above all — must not attach a plug-in port.
@@ -135,7 +135,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 		if (data?.type !== PLUGIN_PORT_EVENT) return;
 		acceptNativePluginPortOffer(data.offer, Array.from(message.ports ?? []));
 	};
-	const listen = (): void => {
+	const listen = () => {
 		if (listening || !windowValue) return;
 		listening = true;
 		windowValue.addEventListener('message', receive);
@@ -432,11 +432,11 @@ function createNativeEffectRendererBridge(options: Readonly<{
 		if (failures.length > 1) throw new AggregateError(failures, 'Soundscaper native renderer disposal failed.');
 	}
 
-	function assertRuntimeOpen(): void {
+	function assertRuntimeOpen() {
 		if (closing) throw new Error('The Soundscaper native workspace runtime is closing.');
 	}
 
-	function calibrationBusy(): boolean {
+	function calibrationBusy() {
 		const state = options.controller?.state;
 		return options.engine.getState().state !== 'stopped' || !state
 			|| state.monitoring === true || state.microphoneMetering === true || Boolean(state.recorder)
@@ -446,7 +446,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 			|| soundscaperNativeAudioCaptureHasActiveLease();
 	}
 
-	function assertCalibrationIdle(): void {
+	function assertCalibrationIdle() {
 		if (calibrationBusy()) {
 			throw new Error('Latency calibration requires stopped playback and idle recording, monitoring, metering, and capture.');
 		}
@@ -454,7 +454,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 
 	function withRendererCalibrationAvailability<Projection extends Readonly<{
 		calibrationAvailable: boolean; calibrationUnavailableReason: unknown;
-	}>>(projection: Projection): Projection {
+	}>>(projection: Projection) {
 		return projection.calibrationAvailable && calibrationBusy()
 			? Object.freeze({ ...projection, calibrationAvailable: false,
 				calibrationUnavailableReason: 'renderer-busy' }) : projection;
@@ -541,7 +541,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 		return Object.freeze(outcomes);
 	}
 
-	function prepareStateNode(context: BaseAudioContext, instance: NativePluginInstanceProjectionV1): void {
+	function prepareStateNode(context: BaseAudioContext, instance: NativePluginInstanceProjectionV1) {
 		createNativePluginEffectNode(context, {
 			type: 'native-plugin', bypassed: instance.bypassed, context: { format: instance.format, stablePluginId: instance.stablePluginId },
 			params: { instanceId: instance.instanceId },

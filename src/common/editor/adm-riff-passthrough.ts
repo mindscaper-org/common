@@ -168,7 +168,7 @@ function admChnaChannelOrder(chna: ReturnType<typeof parseChnaPayload> | null): 
 function sameAdmChnaEntries(
 	rawEntries: ReturnType<typeof parseChnaPayload>['entries'],
 	normalizedEntries: AdmPassthroughMetadata['chna']['entries'],
-): boolean {
+) {
 	return rawEntries.length === normalizedEntries.length && rawEntries.every((raw, index) => {
 		const normalized = normalizedEntries[index];
 		return normalized
@@ -179,7 +179,7 @@ function sameAdmChnaEntries(
 	});
 }
 
-function equalAdmId(left: string, right: string): boolean {
+function equalAdmId(left: string, right: string) {
 	return left.toUpperCase() === right.toUpperCase();
 }
 
@@ -188,7 +188,7 @@ function riffChunkPayload(chunk: Uint8Array): Uint8Array {
 	return chunk.subarray(8, 8 + byteLength);
 }
 
-function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
+function sameBytes(left: Uint8Array, right: Uint8Array) {
 	return left.byteLength === right.byteLength && left.every((byte, index) => byte === right[index]);
 }
 

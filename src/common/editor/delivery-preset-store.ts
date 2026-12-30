@@ -146,20 +146,20 @@ function canonicalJson(value: unknown): string {
 	).join(',')}}`;
 }
 
-function presetId(idFactory?: () => string): string {
+function presetId(idFactory?: () => string) {
 	const value = typeof idFactory === 'function'
 		? idFactory()
 		: globalThis.crypto?.randomUUID?.() || `delivery-preset-${Math.random().toString(36).slice(2)}`;
 	return nonEmptyString(value, 'preset.id');
 }
 
-function timestamp(value?: string): string {
+function timestamp(value?: string) {
 	const date = value == null ? new Date() : new Date(value);
 	if (Number.isNaN(date.getTime())) throw new RangeError('Delivery preset timestamp is invalid.');
 	return date.toISOString();
 }
 
-function nonEmptyString(value: unknown, name: string): string {
+function nonEmptyString(value: unknown, name: string) {
 	const result = String(value ?? '');
 	if (!result) throw new TypeError(`${name} must be a non-empty string.`);
 	return result;

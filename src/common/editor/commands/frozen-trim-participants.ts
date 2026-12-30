@@ -15,9 +15,9 @@ export function frozenTrimParticipants(project: Project, demand: number) {
 	const trackById = tracks ? frozenRecordIdIndex(tracks) : null;
 	const owners = tracks && trackById ? ownerIndex(tracks) : null;
 	return {
-		clip: (id: string): Clip | null => clipById && hasOwnDataValue(project, 'clips', clips)
+		clip: (id: string) => clipById && hasOwnDataValue(project, 'clips', clips)
 			? clipById.get(id) ?? null : findClip(project, id) as Clip | null,
-		owner: (id: string): Track | null => owners && hasOwnDataValue(project, 'tracks', tracks)
+		owner: (id: string) => owners && hasOwnDataValue(project, 'tracks', tracks)
 			? owners.get(id) ?? null : findClipTrack(project, id) as Track | null,
 	};
 }

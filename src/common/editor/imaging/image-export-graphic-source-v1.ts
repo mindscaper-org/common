@@ -81,12 +81,12 @@ export async function withImageExportGraphicFrameV1<Result>(value: unknown,
 	} finally { clearTimeout(timer); wipe(bytes); wipe(pixels); }
 }
 
-function checkExternal(signal: AbortSignal): void {
+function checkExternal(signal: AbortSignal) {
 	Reflect.apply(CHECK, signal, []);
 	if (Object.getPrototypeOf(signal) !== AbortSignal.prototype
 		|| ['aborted', 'reason', 'throwIfAborted', 'addEventListener', 'removeEventListener'].some(key => Object.hasOwn(signal, key))) throw new TypeError('Graphic source requires an unmodified native cancellation signal.');
 }
-function wipe(value: Uint8Array<ArrayBuffer> | null): void {
+function wipe(value: Uint8Array<ArrayBuffer> | null) {
 	if (!value) return;
 	const buffer = Reflect.apply(BUFFER, value, []) as ArrayBuffer;
 	// A transferred backing has no attached owned bytes left to erase.

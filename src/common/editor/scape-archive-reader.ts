@@ -99,7 +99,7 @@ async function useScapeArchiveReader<Value>(
 	}
 }
 
-async function createZipArchiveReader(input: Blob, signal?: AbortSignal): Promise<ScapeArchiveReader> {
+async function createZipArchiveReader(input: Blob, signal?: AbortSignal) {
 	return createZipArchiveByteSourceReader(createBlobScapeArchiveByteSource(input), signal);
 }
 

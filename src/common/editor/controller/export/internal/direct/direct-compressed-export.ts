@@ -369,7 +369,7 @@ function assertPreparedPlan(
 	return expected;
 }
 
-function assertSamePlan(contract: DirectCompressedContract, plan: DirectCompressedPlan): void {
+function assertSamePlan(contract: DirectCompressedContract, plan: DirectCompressedPlan) {
 	const current = captureContract(plan);
 	if (!current || current.fingerprint !== contract.fingerprint) {
 		throw new Error(`The direct ${contract.label} export plan changed after its destination was selected.`);
@@ -406,14 +406,14 @@ function assertExactCounts(
 	emitted: number,
 	exact: number,
 	label: string,
-): void {
+) {
 	if (emitted !== exact) throw new Error(`Direct ${label} emitted byte count does not match its exact FFmpeg stat.`);
 	if (prepared.bytesWritten() !== exact) {
 		throw new Error(`Direct ${label} prepared byte count does not match its exact FFmpeg stat.`);
 	}
 }
 
-function assertPreparedStream(value: PreparedCompressedStream, label: string): void {
+function assertPreparedStream(value: PreparedCompressedStream, label: string) {
 	for (const method of ['createWritable', 'bytesWritten', 'commit', 'abort'] as const) {
 		if (typeof value[method] !== 'function') {
 			throw new TypeError(`The prepared ${label} destination lacks ${method}.`);
@@ -421,7 +421,7 @@ function assertPreparedStream(value: PreparedCompressedStream, label: string): v
 	}
 }
 
-function safeByteLength(value: unknown, field: string): number {
+function safeByteLength(value: unknown, field: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`${field} byte length must be a non-negative safe integer.`);
 	}
@@ -443,7 +443,7 @@ function combineErrors(primary: unknown, cleanup: unknown, message: string): Agg
 	return new AggregateError([primaryError, normalizeError(cleanup)], `${primaryError.message} ${message}`);
 }
 
-function normalizeError(error: unknown): Error {
+function normalizeError(error: unknown) {
 	return error instanceof Error ? error : new Error(String(error));
 }
 

@@ -68,7 +68,7 @@ export function createParallelStackEffect(effect: ParallelStackEffect, sampleRat
 		runtime.configure(params, { effectId: effect.id, mode: 'immediate', transitionFrames: 0 });
 		let queued: Readonly<Record<string, unknown>> | null = null;
 		let queuedTransitionFrames: number | undefined;
-		const configure = (next: Readonly<Record<string, unknown>>, transitionFrames?: number): void => {
+		const configure = (next: Readonly<Record<string, unknown>>, transitionFrames?: number) => {
 			if (runtime.transitioning) {
 				queued = next;
 				queuedTransitionFrames = transitionFrames;

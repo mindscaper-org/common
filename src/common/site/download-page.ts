@@ -82,7 +82,7 @@ export function renderDownloadPage(
 </html>`;
 }
 
-function releaseEyebrow(release: DesktopReleaseCandidate, locale: string): string {
+function releaseEyebrow(release: DesktopReleaseCandidate, locale: string) {
 	const published = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
 		.format(new Date(release.publishedAt));
 	return `<bdi>${escapeHtml(release.version)}</bdi> · <time datetime="${escapeHtml(release.publishedAt)}">${escapeHtml(published)}</time>`;
@@ -125,6 +125,6 @@ function renderPlatforms(installers: readonly Installer[], group: string, t: Tra
 	}).join('');
 }
 
-function escapeHtml(value: string): string {
+function escapeHtml(value: string) {
 	return value.replace(/[&<>"']/gu, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character);
 }

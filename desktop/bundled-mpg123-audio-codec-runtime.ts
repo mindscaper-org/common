@@ -30,7 +30,6 @@ import {
 import type {
 	DesktopCodecOperation,
 	DesktopCodecPreflightResult,
-	DesktopCodecProvider,
 } from '../src/common/editor/desktop-codec-coordinator.ts';
 import type { DesktopCodecTarget } from '../src/common/editor/desktop-codec-provider-catalog.ts';
 
@@ -228,7 +227,7 @@ function wasmCodec(exports: Mpg123Exports): Mpg123Codec {
 	});
 }
 
-function allocate(exports: Mpg123Exports, byteLength: number): number {
+function allocate(exports: Mpg123Exports, byteLength: number) {
 	const pointer = exports.scmp_allocate(byteLength);
 	if (!Number.isSafeInteger(pointer) || pointer <= 0 || pointer + byteLength > exports.memory.buffer.byteLength) {
 		if (Number.isSafeInteger(pointer) && pointer > 0) exports.scmp_free(pointer);
@@ -237,7 +236,7 @@ function allocate(exports: Mpg123Exports, byteLength: number): number {
 	return pointer;
 }
 
-function verifyCanary(codec: Mpg123Codec): void {
+function verifyCanary(codec: Mpg123Codec) {
 	for (const candidate of [
 		{ format: 'mp3', layer: 3, sampleRate: 44_100, channelCount: 2, bitrate: 128 },
 		{ format: 'mp2', layer: 2, sampleRate: 48_000, channelCount: 1, bitrate: 192 },
@@ -274,7 +273,7 @@ function canaryStream(layer: 2 | 3, sampleRate: number, channelCount: 1 | 2, bit
 	return result;
 }
 
-function bundledProvider(target: DesktopCodecTarget): DesktopCodecProvider {
+function bundledProvider(target: DesktopCodecTarget) {
 	return createBundledAudioCodecProvider('mpg123', target, {
 		matches: matchingOperation,
 		unsupportedReason: 'The bundled mpg123 payload supports MPEG-1 Layer II/III mono/stereo decoding only.',
@@ -282,7 +281,7 @@ function bundledProvider(target: DesktopCodecTarget): DesktopCodecProvider {
 	});
 }
 
-function matchingOperation(operation: DesktopCodecOperation): boolean {
+function matchingOperation(operation: DesktopCodecOperation) {
 	const geometry = operation?.sampleRate === null && operation.channelCount === null
 		|| SAMPLE_RATES.has(operation?.sampleRate as number)
 			&& (operation.channelCount === 1 || operation.channelCount === 2);

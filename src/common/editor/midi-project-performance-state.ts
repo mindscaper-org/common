@@ -46,7 +46,7 @@ function changes(event: MidiFileEvent): readonly MidiFileEvent[] {
 	return [{ ...event, data: [11, 127] }, { ...event, data: [64, 0] }, { ...event, status: 224 | (event.status & 15), data: [0, 64] }];
 }
 
-function key(event: MidiFileEvent): string { return `${event.status}:${(event.status & 240) === 176 ? event.data[0] : ''}`; }
+function key(event: MidiFileEvent) { return `${event.status}:${(event.status & 240) === 176 ? event.data[0] : ''}`; }
 
 function defaultState(event: MidiFileEvent, volumeDefault = 127): MidiFileEvent {
 	return { ...event, frame: 0, data: (event.status & 240) === 224 ? [0, 64] : [event.data[0], event.data[0] === 7 ? volumeDefault : event.data[0] === 10 ? 64 : event.data[0] === 64 ? 0 : 127] };
@@ -89,7 +89,7 @@ export function quietMidiClipPerformanceEvents(document: MidiFileDocument, occur
 	const active = new Int32Array(16);
 	const state = new Map<string, Readonly<{ track: number; event: MidiFileEvent }>>();
 	const programs = createMidiProjectProgramDefaults();
-	const append = (track: number, event: MidiFileEvent): void => {
+	const append = (track: number, event: MidiFileEvent) => {
 		reserve(1); const trackAdded = added.get(track) ?? []; trackAdded.push(event); added.set(track, trackAdded);
 	};
 	for (let index = 0; index < markers.length;) {
@@ -143,7 +143,7 @@ function quietDefault(event: MidiFileEvent, volume: number): MidiFileEvent {
 		? { ...event, frame: 0, data: [event.data[0], event.data[0] === 1 ? 0 : volume] } : defaultState(event);
 }
 
-function equivalentPerformanceState(a: MidiFileEvent, b: MidiFileEvent): boolean {
+function equivalentPerformanceState(a: MidiFileEvent, b: MidiFileEvent) {
 	if ((a.status & 240) === 176 && a.data[0] === 64) return (a.data[1] >= 64) === (b.data[1] >= 64);
 	return a.data.length === b.data.length && a.data.every((value, index) => value === b.data[index]);
 }

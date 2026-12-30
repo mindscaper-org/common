@@ -118,7 +118,7 @@ export default function AudioWarpDialog({
 		success: PresentationFeedback,
 		onSuccess?: (result: unknown) => void,
 		focusFallback?: () => HTMLElement | null,
-	): void => {
+	) => {
 		operationState.perform(name, operation, {
 			onStart: () => { captureOperationFocus(focusFallback); setError(''); },
 			onSuccess: (result) => {
@@ -406,13 +406,13 @@ function StrengthField({
 	</label>;
 }
 
-function transientCountFromOutcome(value: unknown): number {
+function transientCountFromOutcome(value: unknown) {
 	const outcome = dataRecord(value);
 	const analysis = dataRecord(outcome?.analysis);
 	return Array.isArray(analysis?.transients) ? analysis.transients.length : 0;
 }
 
-function dataRecord(value: unknown): Readonly<Record<string, unknown>> | null {
+function dataRecord(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: null;

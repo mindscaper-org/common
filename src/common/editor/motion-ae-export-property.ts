@@ -41,7 +41,7 @@ export function exportMotionAeNumeric(source: MotionScalarProperty | MotionVecto
 		return { property: converted.source ? { ...property, expression: { source: converted.source, enabled: true, disposition: 'translated' } } : property, unsupported, expressionMessage: converted.message };
 	};
 	if (!first) return finish(property, null);
-	const unsupported = (message: string): MotionAeExportNumeric => finish(property, message);
+	const unsupported = (message: string) => finish(property, message);
 	if (active.some(curve => curve.anchors.length !== first.anchors.length || curve.anchors.some((anchor, index) => compareRationals(anchor.position, first.anchors[index].position) !== 0))) {
 		return unsupported('Independent axis key times require separated AE dimensions or explicit sampling. Only the base value is mapped; original curves remain in original.mscape.');
 	}

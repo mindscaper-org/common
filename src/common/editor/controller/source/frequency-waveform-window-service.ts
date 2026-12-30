@@ -246,7 +246,7 @@ export function createFrequencyWaveformWindowService<
 		return window;
 	}
 
-	function retainRuntimeEntry(clipId: string, entry: FrequencyWaveformRuntimeWindowEntry): void {
+	function retainRuntimeEntry(clipId: string, entry: FrequencyWaveformRuntimeWindowEntry) {
 		dependencies.sourceFrequencyWindows.delete(clipId);
 		dependencies.sourceFrequencyWindows.set(clipId, entry);
 		while (dependencies.sourceFrequencyWindows.size > maximumResidentEntries
@@ -258,7 +258,7 @@ export function createFrequencyWaveformWindowService<
 		}
 	}
 
-	function abortClipRequests(clipId: string, exceptRequestKey?: string): void {
+	function abortClipRequests(clipId: string, exceptRequestKey?: string) {
 		for (const [requestKey, request] of requests) {
 			if (request.clipId !== clipId || requestKey === exceptRequestKey) continue;
 			request.controller.abort();
@@ -277,7 +277,7 @@ export function createFrequencyWaveformWindowService<
 		dependencies.sourceFrequencyWindows.clear();
 	}
 
-	async function invalidateSource(sourceId: string): Promise<void> {
+	async function invalidateSource(sourceId: string) {
 		sourceGenerations.set(sourceId, (sourceGenerations.get(sourceId) ?? 0) + 1);
 		for (const [requestKey, request] of requests) {
 			if (request.sourceId !== sourceId) continue;
@@ -302,7 +302,7 @@ export function createFrequencyWaveformWindowService<
 		requestKey: string,
 		sourceGeneration: number,
 		runtimeAtStart: number,
-	): boolean {
+	) {
 		if (runtimeGeneration !== runtimeAtStart
 			|| (sourceGenerations.get(source.id) ?? 0) !== sourceGeneration
 			|| latestRequestKeys.get(clipId) !== requestKey) return false;
@@ -371,7 +371,7 @@ function runtimeEntryMatches(
 function clipMappingSignature(
 	project: FrequencyWaveformRuntimeProject,
 	clip: FrequencyWaveformRuntimeClip,
-): string {
+) {
 	return JSON.stringify([
 		clip.timelineStartFrame ?? null,
 		clip.sourceStartFrame ?? null,
@@ -392,14 +392,14 @@ function clipMappingSignature(
 function sameSourceGeometry(
 	left: RequiredFrequencyWaveformSource,
 	right: RequiredFrequencyWaveformSource,
-): boolean {
+) {
 	return sourceStorageKey(left) === sourceStorageKey(right)
 		&& left.frameCount === right.frameCount
 		&& left.channelCount === right.channelCount
 		&& left.sampleRate === right.sampleRate;
 }
 
-function residentByteLength(entries: ReadonlyMap<string, FrequencyWaveformRuntimeWindowEntry>): number {
+function residentByteLength(entries: ReadonlyMap<string, FrequencyWaveformRuntimeWindowEntry>) {
 	let total = 0;
 	for (const { window } of entries.values()) {
 		for (const band of ['low', 'mid', 'high'] as const) {
@@ -410,7 +410,7 @@ function residentByteLength(entries: ReadonlyMap<string, FrequencyWaveformRuntim
 	return total;
 }
 
-function positiveLimit(value: number | undefined, fallback: number, name: string): number {
+function positiveLimit(value: number | undefined, fallback: number, name: string) {
 	const resolved = value ?? fallback;
 	if (!Number.isSafeInteger(resolved) || resolved < 1) {
 		throw new RangeError(`The resident frequency waveform window ${name} limit must be positive.`);
@@ -418,18 +418,18 @@ function positiveLimit(value: number | undefined, fallback: number, name: string
 	return resolved;
 }
 
-function requiredFrame(value: unknown, name: string): number {
+function requiredFrame(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`Invalid frequency waveform ${name}.`);
 	}
 	return Number(value);
 }
 
-function sourceStorageKey(source: FrequencyWaveformRuntimeSource): string {
+function sourceStorageKey(source: FrequencyWaveformRuntimeSource) {
 	return source.storageKey || source.id;
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw abortError(signal);
 }
 

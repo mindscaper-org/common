@@ -52,14 +52,14 @@ export function projectDerivativeCacheInventoryRecord(
 	});
 }
 
-function optionalString(value: unknown): string | undefined {
+function optionalString(value: unknown) {
 	return typeof value === 'string' ? value : undefined;
 }
 
-function optionalNullableString(value: unknown): string | null | undefined {
+function optionalNullableString(value: unknown) {
 	return value === null ? null : optionalString(value);
 }
 
-function optionalFiniteNumber(value: unknown): number | undefined {
+function optionalFiniteNumber(value: unknown) {
 	return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }

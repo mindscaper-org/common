@@ -50,12 +50,12 @@ export function createRepeatedSoundService(deps: RepeatedSoundDependencies) {
 		const original = reference ? undefined : { startFrame: selection!.startFrame, endFrame: selection!.endFrame, similarity: 1, original: true };
 		const task = deps.lifetime.startTask('analysis', { scope: EDITOR_PROJECT_TASK_SCOPE });
 		let released = false;
-		const release = (): void => {
+		const release = () => {
 			if (released) return;
 			released = true; deps.setProcessing(false); deps.publish();
 		};
-		const cancel = (): void => { task.abort(signal?.reason); };
-		const assertCurrent = (): void => {
+		const cancel = () => { task.abort(signal?.reason); };
+		const assertCurrent = () => {
 			task.assertCurrent(); deps.assertProject(token);
 			const current = deps.getProject();
 			if (current.id !== project.id || current.revision !== project.revision) throw new EditorProjectChangedError();

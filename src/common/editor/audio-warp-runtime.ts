@@ -390,14 +390,14 @@ function timelineFramesAtOuter(
 	]);
 }
 
-function rationalNumber(value: Rational): number {
+function rationalNumber(value: Rational) {
 	return value.num / value.den;
 }
 
 function interpolatedAudioWarpSourceFrame(
 	evaluator: Readonly<AudioWarpRuntimeEvaluator>,
 	timelineFrame: number,
-): number {
+) {
 	const lowerFrame = Math.floor(timelineFrame);
 	const lowerSource = rationalNumber(evaluator.sourceAtTimelineFrame(lowerFrame));
 	if (lowerFrame === timelineFrame) return lowerSource;
@@ -405,7 +405,7 @@ function interpolatedAudioWarpSourceFrame(
 	return lowerSource + (upperSource - lowerSource) * (timelineFrame - lowerFrame);
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	if (!Number.isSafeInteger(left) || !Number.isSafeInteger(right)
 		|| right > Number.MAX_SAFE_INTEGER - left) {
 		throw new RangeError(`${name} exceeds the supported safe integer range.`);

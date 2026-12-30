@@ -415,7 +415,7 @@ function modifiers(value: unknown): readonly ('alt' | 'control' | 'meta' | 'shif
 	return Object.freeze(result);
 }
 
-function sequence(value: unknown): number {
+function sequence(value: unknown) {
 	return nonNegativeInteger(value, 'Interact event sequence');
 }
 

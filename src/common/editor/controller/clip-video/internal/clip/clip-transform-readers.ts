@@ -46,13 +46,13 @@ export function createClipTransformReaders(project: ClipTransformProject, timeli
 		for (const id of track.clipIds ?? []) if (!ownerPositions.has(id)) ownerPositions.set(id, index);
 	}
 	return {
-		clip: (id: string | null): ClipTransformClip | null => clips && hasOwnDataValue(project, 'clips', clips.array)
+		clip: (id: string | null) => clips && hasOwnDataValue(project, 'clips', clips.array)
 			? id === null ? null : clips.index.get(id) ?? null : project.clips.find(clip => clip.id === id) ?? null,
-		owner: (id: string): ClipTransformTrack | null => owners && hasOwnDataValue(project, 'tracks', tracks!.array)
+		owner: (id: string) => owners && hasOwnDataValue(project, 'tracks', tracks!.array)
 			? owners.media.get(id) ?? null : project.tracks.find(track => track.type !== 'label' && track.clipIds?.includes(id)) ?? null,
-		anyOwner: (id: string): ClipTransformTrack | undefined => owners && hasOwnDataValue(project, 'tracks', tracks!.array)
+		anyOwner: (id: string) => owners && hasOwnDataValue(project, 'tracks', tracks!.array)
 			? owners.all.get(id) : project.tracks.find(track => track.clipIds?.includes(id)),
-		trackIndex: (id: string | undefined): number => owners ? id === undefined ? -1 : positions.get(id) ?? -1 : timeline.findIndex(track => track.id === id),
-		ownerIndex: (id: string): number => owners ? ownerPositions.get(id) ?? -1 : timeline.findIndex(track => track.clipIds!.includes(id)),
+		trackIndex: (id: string | undefined) => owners ? id === undefined ? -1 : positions.get(id) ?? -1 : timeline.findIndex(track => track.id === id),
+		ownerIndex: (id: string) => owners ? ownerPositions.get(id) ?? -1 : timeline.findIndex(track => track.clipIds!.includes(id)),
 	};
 }

@@ -58,18 +58,18 @@ interface StoreSnapshot {
 
 const DEFAULT_CAPACITY = new LocalModelCapacity();
 
-function errorCode(error: unknown): string | undefined {
+function errorCode(error: unknown) {
 	return isObjectValue(error) && 'code' in error
 		? String((error as { code?: unknown }).code)
 		: undefined;
 }
 
-function isWithin(parent: string, child: string): boolean {
+function isWithin(parent: string, child: string) {
 	const relation = relative(parent, child);
 	return relation === '' || (!relation.startsWith('..') && !isAbsolute(relation));
 }
 
-function targetPath(sourceRoot: string, value: string): string {
+function targetPath(sourceRoot: string, value: string) {
 	if (typeof value !== 'string' || !isAbsolute(value)) {
 		throw new TypeError('A local-model relocation target must be absolute.');
 	}
@@ -80,7 +80,7 @@ function targetPath(sourceRoot: string, value: string): string {
 	return target;
 }
 
-async function assertAbsent(path: string): Promise<void> {
+async function assertAbsent(path: string) {
 	try {
 		await lstat(path);
 		throw new Error('The local-model relocation target already exists; target collision refused.');
@@ -90,7 +90,7 @@ async function assertAbsent(path: string): Promise<void> {
 	}
 }
 
-function validOwnedFile(directory: typeof STORE_DIRECTORIES[number], name: string): boolean {
+function validOwnedFile(directory: typeof STORE_DIRECTORIES[number], name: string) {
 	if (directory === 'blobs') return BLOB_NAME_PATTERN.test(name);
 	if (directory === 'manifests') return MODEL_MANIFEST_PATTERN.test(name);
 	return PARTIAL_NAME_PATTERN.test(name);
@@ -161,7 +161,7 @@ async function authenticateStoreSnapshot(store: FileLocalModelStore): Promise<St
 	return Object.freeze({ files: Object.freeze(files), totalBytes });
 }
 
-function snapshotsEqual(left: StoreSnapshot, right: StoreSnapshot): boolean {
+function snapshotsEqual(left: StoreSnapshot, right: StoreSnapshot) {
 	return left.totalBytes === right.totalBytes
 		&& left.files.length === right.files.length
 		&& left.files.every((file, index) => {
@@ -178,7 +178,7 @@ async function copySnapshot(
 	snapshot: StoreSnapshot,
 	copyFileImpl: LocalModelRelocationCopyFile,
 	consume: (byteLength: number) => unknown,
-): Promise<void> {
+) {
 	for (const directory of STORE_DIRECTORIES) {
 		await mkdir(join(target.rootPath, directory), { mode: 0o700 });
 	}

@@ -143,7 +143,7 @@ function normalizeIdentifier(value: unknown, name: string): string {
 	return value
 }
 
-function normalizeLabel(value: unknown, name: string): string {
+function normalizeLabel(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length > 1024) {
 		throw new TypeError(`${name} must be a string of at most 1024 characters`)
 	}
@@ -167,7 +167,7 @@ function normalizeFiniteNumber(
 	return value
 }
 
-function normalizePositiveInteger(value: unknown, name: string, maximum = 32): number {
+function normalizePositiveInteger(value: unknown, name: string, maximum = 32) {
 	if (!Number.isSafeInteger(value) || (value as number) < 1 || (value as number) > maximum) {
 		throw new TypeError(`${name} must be an integer from 1 through ${maximum}`)
 	}
@@ -355,7 +355,7 @@ export function normalizeMixerGraphV21(value: unknown): MixerGraphV21 {
 	})
 }
 
-function stripKey(strip: StripRef): string {
+function stripKey(strip: StripRef) {
 	return mixerEndpointKeyV21(strip)
 }
 
@@ -365,7 +365,7 @@ function destinationKey(destination: MixerEdgeV21['destination']): string | null
 	return mixerEndpointKeyV21(destination)
 }
 
-function effectId(effect: { readonly id?: unknown }): string | null {
+function effectId(effect: { readonly id?: unknown }) {
 	return typeof effect.id === 'string' ? effect.id : null
 }
 
@@ -394,7 +394,7 @@ export function validateMixerGraphV21(
 	if (graph.outputs.filter((output) => output.role === 'main').length !== 1) {
 		throw new TypeError('mixer graph must declare exactly one main output')
 	}
-	const existingStrip = (strip: StripRef): boolean => {
+	const existingStrip = (strip: StripRef) => {
 		if (strip.kind === 'track') return trackIds.has(strip.id)
 		if (strip.kind === 'mixer-node') return nodeById.has(strip.id)
 		return true
@@ -431,7 +431,7 @@ export function validateMixerGraphV21(
 			? [[track.id, Math.min(track.channelCount as number, 32)] as const]
 			: []
 	)))
-	const declaredWidth = (strip: StripRef): number | undefined => (
+	const declaredWidth = (strip: StripRef) => (
 		strip.kind === 'track' ? trackWidths.get(strip.id)
 			: strip.kind === 'master' ? masterWidth : nodeById.get(strip.id)?.channelCount
 	)

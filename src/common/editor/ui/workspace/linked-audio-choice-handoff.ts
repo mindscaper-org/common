@@ -165,7 +165,7 @@ async function failureWithRelease(
 async function releaseChoice(
 	release: (reference: LinkedAudioReference) => MaybePromise<boolean>,
 	reference: LinkedAudioReference,
-): Promise<void> {
+) {
 	if (!await release(reference)) {
 		throw new Error('The unused linked-audio locator was not released.');
 	}

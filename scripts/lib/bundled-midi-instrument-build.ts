@@ -212,7 +212,7 @@ ${snapshot}`);
 	}
 }
 
-function absolute(value: string | undefined): string {
+function absolute(value: string | undefined) {
 	if (typeof value !== 'string' || !isAbsolute(value) || resolve(value) !== value || value.includes('\0')) throw new TypeError('A native instrument build path must be absolute and normalized.');
 	return value;
 }

@@ -87,7 +87,7 @@ export function createEditorTaskProgressCoordinator({
 		};
 		publish();
 
-		const ownsTask = (): boolean => active?.id === id;
+		const ownsTask = () => active?.id === id;
 		return Object.freeze({
 			id,
 			kind,
@@ -208,25 +208,25 @@ function freezeProgress(progress: MutableTaskProgress): EditorTaskProgress {
 	});
 }
 
-function mapPhaseValue(progress: MutableTaskProgress): number {
+function mapPhaseValue(progress: MutableTaskProgress) {
 	return progress.phaseStart
 		+ (progress.phaseEnd - progress.phaseStart) * (progress.phaseValue ?? 0);
 }
 
-function monotonicValue(current: number | null, next: number): number {
+function monotonicValue(current: number | null, next: number) {
 	return Math.max(current ?? 0, next);
 }
 
-function normalizeOptionalProgress(value: number | null): number | null {
+function normalizeOptionalProgress(value: number | null) {
 	return value == null ? null : clampProgress(value);
 }
 
-function clampProgress(value: number): number {
+function clampProgress(value: number) {
 	const number = Number(value);
 	if (!Number.isFinite(number)) return 0;
 	return clampNumber(number, 0, 1);
 }
 
-function normalizeLabel(value: string): string {
+function normalizeLabel(value: string) {
 	return String(value || '').trim();
 }

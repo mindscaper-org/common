@@ -63,7 +63,7 @@ function signatureFormat(bytes: Uint8Array): DesktopAudioDecodeFormat | null {
 	return null;
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	if (offset + length > bytes.byteLength) return '';
 	let value = '';
 	for (let index = 0; index < length; index += 1) value += String.fromCharCode(bytes[offset + index]);

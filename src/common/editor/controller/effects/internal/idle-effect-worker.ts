@@ -6,7 +6,7 @@ import type { EffectWorkerLike } from './selection-effect-worker-service.ts';
 export function createIdleEffectWorkerSlot(enabled: boolean) {
 	let retained: EffectWorkerLike | null = null;
 	let timer: ReturnType<typeof setTimeout> | undefined;
-	function clear(): void {
+	function clear() {
 		clearTimeout(timer);
 		timer = undefined;
 		retained?.terminate();

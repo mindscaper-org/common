@@ -35,12 +35,12 @@ export async function finalizeFramescaperCaptureDurability(
 
 async function refreshWithoutMaskingPublication(
 	options: FramescaperCaptureDurableFinalizationOptions,
-): Promise<void> {
+) {
 	try { await options.refreshRecovery(); }
 	catch (error) { warnWithoutRegressing(options, error); }
 }
 
-async function retireWithoutRegressingCommit(options: FramescaperCaptureDurableFinalizationOptions): Promise<void> {
+async function retireWithoutRegressingCommit(options: FramescaperCaptureDurableFinalizationOptions) {
 	try { await options.retireCommitted(); }
 	catch (error) { warnWithoutRegressing(options, error); }
 }
@@ -48,7 +48,7 @@ async function retireWithoutRegressingCommit(options: FramescaperCaptureDurableF
 function warnWithoutRegressing(
 	options: FramescaperCaptureDurableFinalizationOptions,
 	error: unknown,
-): void {
+) {
 	try { options.onCleanupWarning?.(error); }
 	catch { /* Warning sinks cannot regress capture settlement. */ }
 }

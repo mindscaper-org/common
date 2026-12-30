@@ -66,7 +66,7 @@ function dataRecord(value: unknown, name: string): Readonly<Record<string, unkno
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveInteger(value: unknown, maximum: number, name: string) {
 	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`${name} must be a supported positive safe integer.`);
 	}

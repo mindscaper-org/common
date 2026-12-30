@@ -177,7 +177,7 @@ function pointsElement(
 	unit: 'linear' | 'normalized',
 	points: readonly ResolvedPoint[],
 	convert: (value: number) => number,
-): XmlElement {
+) {
 	return xmlElement('Points', { unit, id: context.ids.id('points', key, parameter),
 		...(points[0]?.beat !== undefined && { timeUnit: 'beats' }) }, [
 		xmlElement('Target', { parameter: parameterIdFor(context, key, parameter) }),

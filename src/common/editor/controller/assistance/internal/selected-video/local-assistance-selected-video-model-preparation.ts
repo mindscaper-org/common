@@ -136,7 +136,7 @@ function boundedRaster(sourceWidth: number, sourceHeight: number): Readonly<{
 		height: Math.max(1, Math.round(sourceHeight * scale)) });
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The selected-video model ${label} is invalid.`);
 	}

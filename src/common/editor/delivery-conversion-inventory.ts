@@ -452,7 +452,7 @@ function admPassthroughMode(adm: unknown): string | null {
 
 const SHIPPED_ADM_BED_LAYOUTS: ReadonlySet<string> = new Set(['mono', 'stereo', '5.1']);
 
-function cueCapableFormat(format: string): boolean {
+function cueCapableFormat(format: string) {
 	try {
 		return mediaExportFormatCarriesCues(format);
 	} catch {

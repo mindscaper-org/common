@@ -77,14 +77,14 @@ export function createCrossProductHandoffActionFacade(
 			cancellation.abort(new DOMException('Editable-copy export cancelled.', 'AbortError'));
 			return true;
 		},
-		crossProductCopyActive: (): boolean => cancellation !== null,
+		crossProductCopyActive: () => cancellation !== null,
 	});
 }
 
 function publishSuccess(
 	scope: CrossProductHandoffActionFacadeScope,
 	result: Readonly<CrossProductHandoffActionResult>,
-): void {
+) {
 	if (typeof scope.setStatus !== 'function') return;
 	const roots = result.report && typeof result.report === 'object'
 		&& Array.isArray((result.report as { readonly roots?: unknown }).roots)

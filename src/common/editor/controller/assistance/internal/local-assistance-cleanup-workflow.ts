@@ -42,15 +42,15 @@ export function createLocalAssistanceTranscriptCleanupWorkflow(
 		return active.snapshot();
 	}
 
-	function acceptTranscriptCleanup(proposalIds: readonly string[]): Promise<void> {
+	function acceptTranscriptCleanup(proposalIds: readonly string[]) {
 		return activeSession(active).accept(proposalIds);
 	}
 
-	function rejectTranscriptCleanup(): Promise<void> {
+	function rejectTranscriptCleanup() {
 		return activeSession(active).reject();
 	}
 
-	async function cancelTranscriptCleanup(): Promise<void> {
+	async function cancelTranscriptCleanup() {
 		if (active?.snapshot().phase === 'review') await active.cancel();
 		active = null;
 	}

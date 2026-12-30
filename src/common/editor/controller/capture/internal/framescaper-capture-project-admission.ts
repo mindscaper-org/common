@@ -54,14 +54,14 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 	return isNonArrayObject(value);
 }
 
-function stableId(value: unknown, name: string): void {
+function stableId(value: unknown, name: string) {
 	if (!isNonEmptyString(value) || value !== value.trim() || value.length > 256
 		|| [...value].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) {
 		throw new TypeError(`Framescaper capture ${name} is invalid.`);
 	}
 }
 
-function integer(value: unknown, name: string, minimum: number): void {
+function integer(value: unknown, name: string, minimum: number) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum) {
 		throw new RangeError(`Framescaper capture ${name} is invalid.`);
 	}

@@ -135,13 +135,13 @@ function framescaperAppendProtocol(value: unknown): 'framescaper-manifest-v1' {
 	if (value !== 'framescaper-manifest-v1') throw new Error('Raw PCM spool append protocol is invalid.');
 	return value;
 }
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveInteger(value: unknown, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
 		throw new RangeError(`${name} must be a supported positive integer.`);
 	}
 	return Number(value);
 }
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }

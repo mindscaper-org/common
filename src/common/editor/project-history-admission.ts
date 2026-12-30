@@ -49,7 +49,7 @@ function historyFields<Command, Options extends EditorHistoryCommandOptions>(
 
 function entryFields<Command, Options extends EditorHistoryCommandOptions>(
 	revision: Revision<Command, Options>,
-): readonly string[] {
+) {
 	return revision.tracksPlayhead === true ? ENTRY_FIELDS_WITH_PLAYHEAD : ENTRY_FIELDS;
 }
 
@@ -153,7 +153,7 @@ function readEntry<Command, Options extends EditorHistoryCommandOptions>(
 	return value as Entry<Command>;
 }
 
-function assertExactFields(value: object, fields: readonly string[], name: string): void {
+function assertExactFields(value: object, fields: readonly string[], name: string) {
 	const keys = Reflect.ownKeys(value);
 	if (keys.length !== fields.length || keys.some((key) => typeof key !== 'string' || !fields.includes(key))) {
 		throw new TypeError(`${name} must be exact.`);

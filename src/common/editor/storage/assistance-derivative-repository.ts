@@ -538,7 +538,7 @@ export class AssistanceDerivativeRepository {
 	}
 }
 
-function assertFits(size: number, limits: NormalizedDerivativeCacheLimits): void {
+function assertFits(size: number, limits: NormalizedDerivativeCacheLimits) {
 	if (limits.maximumEntries === 0 || size > limits.maximumBytes || limits.maximumAgeMs === 0) {
 		throw new RangeError('The assistance derivative cannot fit within its configured limits.');
 	}

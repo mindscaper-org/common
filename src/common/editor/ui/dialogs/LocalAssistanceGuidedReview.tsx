@@ -158,7 +158,7 @@ function ReframePath({ copy, draft, onCrop }: Readonly<{
 function positionMaximum(
 	crop: ReviewCrop,
 	direction: 'horizontal' | 'vertical',
-): number {
+) {
 	const extent = direction === 'horizontal'
 		? 1 - crop.left - crop.right : 1 - crop.top - crop.bottom;
 	return Math.max(0, Math.floor((1 - extent) * 1_000) / 1_000);
@@ -232,7 +232,7 @@ function HighlightProposals({ copy, draft, authority, activeId, onPreview, onTit
 		onRejected?: () => void,
 	): boolean | Promise<boolean> => {
 		setEditError('');
-		const reject = (failure: unknown): void => {
+		const reject = (failure: unknown) => {
 			onRejected?.();
 			setEditError(thrownValueMessage(failure));
 		};
@@ -469,7 +469,7 @@ function HighlightVideoTransport({ body, label, cropLabel, plan }: Readonly<{
 			video.current.currentTime = plan.startSeconds;
 		}
 	}, [plan.proposalId, plan.startSeconds]);
-	const seek = (): void => {
+	const seek = () => {
 		if (video.current !== null && video.current.currentTime !== plan.startSeconds) {
 			video.current.currentTime = plan.startSeconds;
 		}
@@ -513,4 +513,4 @@ function HighlightVideoTransport({ body, label, cropLabel, plan }: Readonly<{
 	</div>;
 }
 
-function text(copy: Copy, key: string, fallback: string): string { return copy[`ui.localAssistance.${key}`] || copy[key] || fallback; }
+function text(copy: Copy, key: string, fallback: string) { return copy[`ui.localAssistance.${key}`] || copy[key] || fallback; }

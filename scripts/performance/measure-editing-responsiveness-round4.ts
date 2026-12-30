@@ -44,11 +44,11 @@ if (!beforeArgument || !afterArgument || !outputArgument) throw new Error('Suppl
 const roots = [resolve(beforeArgument), resolve(afterArgument)], output = resolve(outputArgument);
 const temporary = await mkdtemp(resolve(tmpdir(), 'soundscaper-round4-editing-kernels-'));
 const warmups = 32, trials = 34, startedAt = new Date().toISOString();
-const git = (root: string, args: readonly string[]): string => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
+const git = (root: string, args: readonly string[]) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
 const checkouts = roots.map(root => ({ revision: git(root, ['rev-parse', 'HEAD']), trackedEditorChanges: git(root, ['status', '--porcelain', '--untracked-files=no', '--', 'src/common/editor']) }));
 const host = { node: process.version, npm: execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim(), hostname: hostname(),
 	platform: platform(), release: release(), architecture: process.arch, cpuModel: cpus()[0]?.model, logicalCpus: cpus().length, memoryBytes: totalmem() };
-function median(values: readonly number[]): number { const sorted = [...values].sort((left, right) => left - right); return (sorted[16] + sorted[17]) / 2; }
+function median(values: readonly number[]) { const sorted = [...values].sort((left, right) => left - right); return (sorted[16] + sorted[17]) / 2; }
 function snapshot(): HostSnapshot { return { sampledAt: new Date().toISOString(), freeMemoryBytes: freemem(), loadAverage: loadavg() }; }
 function canonical(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(canonical);

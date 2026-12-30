@@ -97,10 +97,10 @@ function boxAt(bytes: Uint8Array, offset: number, end: number): Box | null {
 	return { type: typeAt(bytes, offset + 4), body, end: offset + size };
 }
 
-function unsigned(bytes: Uint8Array, offset: number): number {
+function unsigned(bytes: Uint8Array, offset: number) {
 	return Number(bigEndianUnsigned(bytes, offset, offset + 4));
 }
 
-function typeAt(bytes: Uint8Array, offset: number): string {
+function typeAt(bytes: Uint8Array, offset: number) {
 	return String.fromCharCode(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
 }

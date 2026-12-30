@@ -44,7 +44,7 @@ export async function openWmvRuntime(load: () => Promise<Uint8Array>, options: W
 	}
 	ownedMemory = memory;
 	initialize();
-	function call(name: string, ...args: number[]): number {
+	function call(name: string, ...args: number[]) {
 		const operation = exports[`scv_${name}`];
 		if (typeof operation !== 'function') throw new Error(`The bundled legacy video payload is missing ${name}.`);
 		const result = (operation as (...values: number[]) => number)(...args);

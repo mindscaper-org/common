@@ -215,7 +215,7 @@ export interface TimelineClipViewModelOptions {
 }
 
 /** Read a stored shift the way the header badge rounds it, so the two agree. */
-function badgedPitchCents(cents: number | undefined): number {
+function badgedPitchCents(cents: number | undefined) {
 	const shift = Number(cents) || 0;
 	return Math.abs(shift) < SMALLEST_BADGED_PITCH_CENTS ? 0 : shift;
 }

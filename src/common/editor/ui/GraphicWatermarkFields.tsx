@@ -14,7 +14,7 @@ export function useGraphicWatermarkSelection(owner: unknown) {
 	const [selection, setSelection] = useState<{ owner: unknown; value: Selection }>({ owner, value: DEFAULT });
 	useLayoutEffect(() => { setSelection({ owner, value: DEFAULT }); }, [owner]);
 	const value = selection.owner === owner ? selection.value : DEFAULT;
-	return { value, onChange: (value: Selection) => { setSelection({ owner, value }); }, capture: (): Readonly<ImageExportGraphicRequest> | undefined => value.enabled
+	return { value, onChange: (value: Selection) => { setSelection({ owner, value }); }, capture: () => value.enabled
 		? captureImageExportGraphicRequest({ body: value.body, anchor: value.anchor, widthFraction: Number(value.width) / 100, marginFraction: Number(value.margin) / 100, opacity: Number(value.opacity) / 100 }) : undefined };
 }
 

@@ -6,7 +6,7 @@ const scope = globalThis as {
 	onmessage: ((event: { readonly data: MicrophoneBleedBlock & { readonly requestId: string } }) => void) | null;
 	postMessage(value: unknown): void;
 };
-scope.onmessage = ({ data }): void => {
+scope.onmessage = ({ data }) => {
 	try { scope.postMessage({ type: 'result', requestId: data.requestId, result: analyzeMicrophoneBleedBlock(data) }); }
 	catch (error) { scope.postMessage({ type: 'error', requestId: data.requestId,
 		error: { name: error instanceof Error ? error.name : 'Error', message: error instanceof Error ? error.message : String(error) } }); }

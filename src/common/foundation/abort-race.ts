@@ -37,13 +37,13 @@ function raceAbortable<Value>(
 	if (signal.aborted) return rejectWithAbortReason(signal, abortReason);
 	return new Promise<Value>((resolve, reject) => {
 		let settled = false;
-		const finish = (complete: () => void): void => {
+		const finish = (complete: () => void) => {
 			if (settled) return;
 			settled = true;
 			signal.removeEventListener('abort', onAbort);
 			complete();
 		};
-		const onAbort = (): void => finish(() => reject(selectedAbortReason(signal, abortReason)));
+		const onAbort = () => finish(() => reject(selectedAbortReason(signal, abortReason)));
 		signal.addEventListener('abort', onAbort, { once: true });
 		if (signal.aborted) {
 			onAbort();

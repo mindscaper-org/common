@@ -176,7 +176,7 @@ export default function FramescaperFinishingDialog({
 			})
 			.finally(() => { if (current()) setPending(false); });
 	};
-	const applyDocument = (): void => {
+	const applyDocument = () => {
 		if (documentDirty && documentDraft?.baseline !== model.documentText) {
 			setError({ key: editingCaptions ? 'captionDraftChanged' : 'finishingDraftChanged' });
 			return;
@@ -206,7 +206,7 @@ export default function FramescaperFinishingDialog({
 		setCaptionLosses(imported.result.losses);
 		captionImportSummary = { ...lossSummary(imported.result.losses.length), prefix };
 	};
-	const importSidecar = (): void => {
+	const importSidecar = () => {
 		if (!captionDraftDirty) perform(current => commitSidecar(current, captionFormat, captionSidecar), () => captionImportSummary);
 	};
 	const applyCaptionFile = (file?: Blob): void => {
@@ -318,7 +318,7 @@ export default function FramescaperFinishingDialog({
 		});
 	};
 	const selectedAudioTrack = records(record(project).tracks).some(track => track.id === selectedTrackId && track.type === 'audio');
-	const applyDialogueChain = (): void => {
+	const applyDialogueChain = () => {
 		if (!selectedTrackId || !selectedAudioTrack) return;
 		perform(() => {
 			const profile = profiledNoiseReduction ? parseNoiseProfile(noiseProfileText) : null;
@@ -467,7 +467,7 @@ function lossSummary(count: number): Exclude<PresentationFeedback, string | { fa
 		: { key: 'captionManyLosses', parameters: { count } };
 }
 
-function projectSampleRate(value: unknown): number {
+function projectSampleRate(value: unknown) {
 	const sampleRate = record(value).sampleRate;
 	if (!isSafeIntegerInRange(sampleRate, 1)) {
 		throw new RangeError('The project sample rate is unavailable.');

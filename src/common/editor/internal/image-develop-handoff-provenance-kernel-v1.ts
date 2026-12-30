@@ -84,25 +84,25 @@ function origin<Mode extends Profile>(profile: Mode, value: unknown): ImageDevel
 	throw new RangeError('Unsupported image handoff origin.');
 }
 
-function integer(value: unknown, minimum: number, maximum: number): number {
+function integer(value: unknown, minimum: number, maximum: number) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) throw new RangeError('Image handoff integer is outside its bound.');
 	return value;
 }
-function id(value: unknown): string {
+function id(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Image handoff requires a stable ID.');
 	return value;
 }
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Image handoff requires a lowercase SHA-256.');
 	return value;
 }
-function timestamp(value: unknown): string {
+function timestamp(value: unknown) {
 	if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u.test(value)
 		|| !Number.isFinite(Date.parse(value)) || new Date(value).toISOString() !== value) throw new TypeError('Image handoff requires a canonical UTC timestamp.');
 	return value;
 }
 
-function assertProfile(value: unknown): void {
+function assertProfile(value: unknown) {
 	if (value !== 'legacy1' && value !== 'current2' && value !== 'current4' && value !== 'current-hdr4') throw new RangeError('Unsupported fixed image provenance profile.');
 }
 function developForProfile(profile: Profile, value: unknown): ImageDevelopStateThroughV4 {

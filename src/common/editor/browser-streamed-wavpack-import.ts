@@ -40,7 +40,7 @@ export async function openStreamedWavPackImportSession(
 	let decoder = suppliedDecoder;
 	let disposeDecoder: (() => void) | null = null;
 	let disposed = false;
-	const assertCurrent = (): void => {
+	const assertCurrent = () => {
 		signal?.throwIfAborted();
 		if (disposed) throw new Error('The WavPack import decoder is closed.');
 	};

@@ -52,7 +52,7 @@ export function createDesktopMcpService({ dispatch }: DesktopMcpServiceOptions):
 		}
 	}
 
-	async function stop(): Promise<void> {
+	async function stop() {
 		if (stopping) return stopping;
 		stopping = (async () => {
 			if (starting) {
@@ -230,7 +230,7 @@ function readJsonBody(request: IncomingMessage): Promise<
 	});
 }
 
-function hasDuplicateHeader(request: IncomingMessage, name: string): boolean {
+function hasDuplicateHeader(request: IncomingMessage, name: string) {
 	let count = 0;
 	for (let index = 0; index < request.rawHeaders.length; index += 2) {
 		if (request.rawHeaders[index]?.toLowerCase() === name) count += 1;
@@ -238,14 +238,14 @@ function hasDuplicateHeader(request: IncomingMessage, name: string): boolean {
 	return count !== 1;
 }
 
-function validBearer(header: string | undefined, token: string): boolean {
+function validBearer(header: string | undefined, token: string) {
 	if (!header?.startsWith('Bearer ')) return false;
 	const candidate = header.slice(7);
 	if (!/^[0-9a-f]{64}$/.test(candidate)) return false;
 	return timingSafeEqual(Buffer.from(candidate, 'hex'), Buffer.from(token, 'hex'));
 }
 
-function reply(response: ServerResponse, status: number, body: string): void {
+function reply(response: ServerResponse, status: number, body: string) {
 	response.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Length': Buffer.byteLength(body) });
 	response.end(body);
 }

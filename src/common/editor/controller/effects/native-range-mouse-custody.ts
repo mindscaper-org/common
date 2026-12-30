@@ -11,25 +11,25 @@ export function retainNativeRangeMouseCustody(
 	}>,
 ): () => void {
 	let active = true;
-	const owns = (event: PointerEvent): boolean => active && event.pointerId === pointerId && event.pointerType === 'mouse';
-	const dispose = (): void => {
+	const owns = (event: PointerEvent) => active && event.pointerId === pointerId && event.pointerType === 'mouse';
+	const dispose = () => {
 		if (!active) return;
 		active = false;
 		document.removeEventListener('pointermove', move, true);
 		document.removeEventListener('pointerup', up, true);
 		document.removeEventListener('pointercancel', cancel, true);
 	};
-	const settle = (canceled: boolean): void => {
+	const settle = (canceled: boolean) => {
 		dispose();
 		if (canceled) callbacks.cancel(); else callbacks.finish();
 	};
-	const move = (event: PointerEvent): void => {
+	const move = (event: PointerEvent) => {
 		if (owns(event) && (callbacks.releasesPrimaryMove?.(event) ?? ((event.buttons & 1) === 0))) settle(false);
 	};
-	const up = (event: PointerEvent): void => {
+	const up = (event: PointerEvent) => {
 		if (owns(event) && (event.buttons & 1) === 0) settle(false);
 	};
-	const cancel = (event: PointerEvent): void => { if (owns(event)) settle(true); };
+	const cancel = (event: PointerEvent) => { if (owns(event)) settle(true); };
 	document.addEventListener('pointermove', move, true);
 	document.addEventListener('pointerup', up, true);
 	document.addEventListener('pointercancel', cancel, true);

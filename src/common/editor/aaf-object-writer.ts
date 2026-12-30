@@ -84,7 +84,7 @@ export class AafObjectWriter {
 	}
 	finish(): Uint8Array {
 		const entries = [...this.entries], seen = new Set<AafWriteObject>();
-		const emit = (object: AafWriteObject, path: string, existing = false): void => {
+		const emit = (object: AafWriteObject, path: string, existing = false) => {
 			if (seen.has(object) || entries.length > 100_000) throw new TypeError('Shared or excessive AAF strong object graph.');
 			seen.add(object);
 			if (!existing) entries.push({ path, classId: aafUnhex(`0101010d010100${object.classCode.toString(16).padStart(2, '0')}060e2b3402060101`) });

@@ -90,14 +90,14 @@ function assertWriter(value: unknown): asserts value is SoundscaperPersistentDel
 	}
 }
 
-function opaqueId(value: unknown, label: string): string {
+function opaqueId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{48}$/u.test(value)) {
 		throw new TypeError(`The Soundscaper persistent delivery ${label} id is invalid.`);
 	}
 	return value;
 }
 
-function leaf(value: unknown): string {
+function leaf(value: unknown) {
 	if (typeof value !== 'string' || !value || value === '.' || value === '..'
 		|| /[\0-\x1f/\\\p{Cf}\p{Zl}\p{Zp}]/u.test(value)
 		|| new TextEncoder().encode(value).byteLength > 220) {

@@ -365,7 +365,7 @@ export function createNativeEffectLatencyLedgerV21(options: NativeEffectLatencyL
 			: outcome('faulted', state.instance.instanceId, result.detail, result.fault, pending)
 	)
 
-	const resolve = (instanceId: unknown): InstanceState | null => (
+	const resolve = (instanceId: unknown) => (
 		typeof instanceId === 'string' ? instances.get(instanceId) ?? null : null
 	)
 
@@ -518,7 +518,7 @@ const LOOKAHEAD_BITS = new DataView(new ArrayBuffer(8))
  * the seconds value is stepped down by single ULPs until the round trip is exact
  * rather than trusting the division. The caller verifies the result regardless.
  */
-function exactLookaheadSeconds(frames: number, sampleRate: number): number {
+function exactLookaheadSeconds(frames: number, sampleRate: number) {
 	if (frames === 0) return 0
 	let seconds = frames / sampleRate
 	for (let step = 0; step < 4 && Math.ceil(seconds * sampleRate) > frames; step += 1) {
@@ -558,7 +558,7 @@ function normalizeInstance(value: NativeEffectInstanceV21): NativeEffectInstance
 	return Object.freeze({ instanceId, strip: value.strip, effectId: value.effectId })
 }
 
-function pathShapedId(value: string): boolean {
+function pathShapedId(value: string) {
 	return PATH_SHAPED_ID.test(value) || DRIVE_SHAPED_ID.test(value)
 }
 
@@ -573,7 +573,7 @@ function reportableInstanceId(value: unknown): string {
 	return admissible ? value : REDACTED_INSTANCE_ID
 }
 
-function boundedInteger(value: unknown, name: string, minimum: number, maximum: number): number {
+function boundedInteger(value: unknown, name: string, minimum: number, maximum: number) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
 		throw new TypeError(`${name} must be an integer from ${minimum} through ${maximum}`)
 	}

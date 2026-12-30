@@ -164,7 +164,7 @@ function addDirectLegacyRouteCommand(
 	project: ControllerProject,
 	trackId: string,
 	commands: AudioEditorCommand[],
-): void {
+) {
 	const route = project.mixer.routes?.[trackId];
 	if (!route?.groupId && !Object.keys(route?.sends ?? {}).length) return;
 	commands.push({
@@ -407,7 +407,7 @@ function topLevelFolderId(
 	return parentId;
 }
 
-function records(value: unknown): Record<string, unknown>[] {
+function records(value: unknown) {
 	return Array.isArray(value)
 		? value.filter((entry): entry is Record<string, unknown> => isNonArrayObject(entry))
 		: [];

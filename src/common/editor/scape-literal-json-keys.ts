@@ -42,7 +42,7 @@ export function encodeScapeLiteralKey(key: string): string {
 	return needsLiteralKeyEscape(key) ? SCAPE_LITERAL_KEY_PREFIX + key : key;
 }
 
-function needsLiteralKeyEscape(key: string): boolean {
+function needsLiteralKeyEscape(key: string) {
 	return key === SCAPE_BINARY_TAG || key.startsWith(SCAPE_LITERAL_KEY_PREFIX);
 }
 
@@ -68,7 +68,7 @@ export function restoreScapeLiteralKeys(object: Record<string, unknown>): void {
 	}
 }
 
-function decodeKey(key: string): string {
+function decodeKey(key: string) {
 	if (!key.startsWith(SCAPE_LITERAL_KEY_PREFIX)) return key;
 	const literal = key.slice(SCAPE_LITERAL_KEY_PREFIX.length);
 	if (!needsLiteralKeyEscape(literal)) throw new TypeError('A Scape literal JSON key escape is noncanonical.');

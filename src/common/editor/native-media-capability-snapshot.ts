@@ -332,7 +332,7 @@ function capabilityDomain(value: unknown): NativeMediaCapabilityDomain {
 	return value as NativeMediaCapabilityDomain;
 }
 
-function capabilityId(value: unknown): string {
+function capabilityId(value: unknown) {
 	if (typeof value !== 'string' || !CAPABILITY_ID_PATTERN.test(value)) {
 		throw new NativeMediaCapabilityError('A native media capability id must be bounded lowercase kebab-case.');
 	}

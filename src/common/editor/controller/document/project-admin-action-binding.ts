@@ -19,7 +19,7 @@ export function bindProjectAdministrationActions(
 	getProject: () => Readonly<{ id: string }> | null,
 	getCapture: () => ProjectAdministrationCaptureGuard | null,
 ) {
-	function assertOriginHandoffAllowed(): void {
+	function assertOriginHandoffAllowed() {
 		const project = getProject();
 		if (project) getCapture()?.assertOriginHandoffAllowed(project.id);
 	}

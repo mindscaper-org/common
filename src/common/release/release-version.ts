@@ -94,7 +94,7 @@ export function compareVersions(leftValue: string | ReleaseVersion, rightValue: 
 	return 0;
 }
 
-function compareLengthThenLexically(left: string, right: string): number {
+function compareLengthThenLexically(left: string, right: string) {
 	if (left.length !== right.length) return Math.sign(left.length - right.length);
 	return left === right ? 0 : left < right ? -1 : 1;
 }

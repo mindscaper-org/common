@@ -57,7 +57,7 @@ function unpackNote(value: unknown): unknown {
 		releaseVelocity: releaseVelocity ?? undefined, midiPort: midiPort ?? undefined, onsetStop };
 }
 
-function assertScoreStructure(payload: string): void {
+function assertScoreStructure(payload: string) {
 	if (payload.length > MAXIMUM_SCORE_CODE_UNITS) throw new RangeError('The compact MIDI score exceeds its text limit.');
 	preflightScapeProjectJsonStructure(payload, SCORE_STRUCTURE);
 }

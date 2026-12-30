@@ -143,7 +143,7 @@ async function verifyFormat(
 	await mkdir(options.scratchRoot, { recursive: true, mode: 0o700 });
 	const scratchDirectory = await mkdtemp(join(options.scratchRoot, `video-${format}-verification-`));
 	const controller = new AbortController();
-	const onAbort = (): void => controller.abort(options.signal?.reason);
+	const onAbort = () => controller.abort(options.signal?.reason);
 	options.signal?.addEventListener('abort', onAbort, { once: true });
 	try {
 		await chmod(scratchDirectory, 0o700);
@@ -210,7 +210,7 @@ async function writeAndClose(
 	stream: import('node:stream').Writable,
 	bytes: Uint8Array,
 	signal: AbortSignal,
-): Promise<void> {
+) {
 	await writeExternalFfmpegVideoInput(stream, bytes, signal);
 	await closeExternalFfmpegVideoInput(stream, signal);
 }
@@ -239,7 +239,7 @@ function executablePair(admission: ExternalFfmpegRuntimeAdmission): ExternalFfmp
 async function assertIdentity(
 	pair: ExternalFfmpegExecutablePairAdmission,
 	digest: (path: string) => Promise<string>,
-): Promise<void> {
+) {
 	let matches: boolean;
 	try { matches = await externalFfmpegExecutablePairMatches(pair, digest); }
 	catch { throw new ExternalFfmpegVideoVerificationIdentityError('executable-unavailable'); }
@@ -258,11 +258,11 @@ function float32SilenceWav(): Uint8Array {
 	return bytes;
 }
 
-function writeAscii(bytes: Uint8Array, offset: number, value: string): void {
+function writeAscii(bytes: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) bytes[offset + index] = value.charCodeAt(index);
 }
 
-function bounded(value: number | undefined, fallback: number, maximum: number, label: string): number {
+function bounded(value: number | undefined, fallback: number, maximum: number, label: string) {
 	const result = value ?? fallback;
 	if (!Number.isSafeInteger(result) || result < 1 || result > maximum) {
 		throw new RangeError(`External FFmpeg video verification ${label} is invalid.`);
@@ -278,11 +278,11 @@ function processEnvironment(): Readonly<Record<string, string | undefined>> {
 	return process.env;
 }
 
-function throwIfAborted(signal: AbortSignal | undefined): void {
+function throwIfAborted(signal: AbortSignal | undefined) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('Video verification was aborted.', 'AbortError');
 }
 
-function validateOptions(options: ExternalFfmpegVideoVerificationOptions): void {
+function validateOptions(options: ExternalFfmpegVideoVerificationOptions) {
 	if (!options || typeof options !== 'object' || typeof options.scratchRoot !== 'string'
 		|| !isAbsolute(options.scratchRoot) || options.scratchRoot.length > 4_096
 		|| options.scratchRoot.includes('\0') || !options.admission

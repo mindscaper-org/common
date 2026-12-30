@@ -103,10 +103,10 @@ function coordinates(points: readonly MotionVector2[]) {
 	return { points: points.map(point => [(point[0] - x) * scale, (point[1] - y) * scale] as const),
 		matrix: [scale, 0, -x * scale, 0, scale, -y * scale, 0, 0, 1], inverse: [1 / scale, 0, x, 0, 1 / scale, y, 0, 0, 1] };
 }
-function multiply(left: readonly number[], right: readonly number[]): number[] {
+function multiply(left: readonly number[], right: readonly number[]) {
 	return Array.from({ length: 9 }, (_, index) => { const row = Math.floor(index / 3); const column = index % 3; return left[row * 3] * right[column] + left[row * 3 + 1] * right[column + 3] + left[row * 3 + 2] * right[column + 6]; });
 }
-function choose(count: number, selected: number): number { let result = 1; for (let index = 0; index < selected; index++) result = result * (count - index) / (index + 1); return Math.round(result); }
+function choose(count: number, selected: number) { let result = 1; for (let index = 0; index < selected; index++) result = result * (count - index) / (index + 1); return Math.round(result); }
 function combination(count: number, ordinal: number): readonly number[] {
 	const result: number[] = []; let first = 0;
 	for (let remaining = 4; remaining > 0; remaining--) {

@@ -215,7 +215,7 @@ function createTimeoutError(timeoutMs: number): Error {
 	return new WorkerRequestTimeoutError(timeoutMs);
 }
 
-function unrefTimer(timer: TimerHandle): void {
+function unrefTimer(timer: TimerHandle) {
 	const candidate: unknown = timer;
 	if (!candidate || typeof candidate !== 'object' || !('unref' in candidate)) return;
 	const unref = (candidate as { readonly unref?: unknown }).unref;

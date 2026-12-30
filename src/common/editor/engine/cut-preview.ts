@@ -63,7 +63,7 @@ export function cancelCutPreviewPreparation(engine: EngineRuntimeHost): void {
 
 export function discardCachedCutPreview(engine: EngineRuntimeHost): void { cachedPreviews.delete(engine); }
 
-function currentInputs(engine: EngineRuntimeHost, inputs: CutPreviewInputs): boolean {
+function currentInputs(engine: EngineRuntimeHost, inputs: CutPreviewInputs) {
 	return engine.project === inputs.project && engine.sources === inputs.sources && engine.chunkSources === inputs.chunkSources
 		&& engine.sourceResolver === inputs.sourceResolver && engine.sampleRate === inputs.sampleRate;
 }
@@ -99,13 +99,13 @@ export function isCutPreviewPaused(engine: EngineRuntimeHost): boolean {
 	return Boolean(pausedSessionFor(engine));
 }
 
-function elapsedFrames(engine: EngineRuntimeHost, session: CutPreviewSession): number {
+function elapsedFrames(engine: EngineRuntimeHost, session: CutPreviewSession) {
 	return clampFrame(session.offsetFrames + Math.floor(
 		Math.max(0, (engine.context?.currentTime ?? engine.playbackStartTime) - engine.playbackStartTime) * engine.sampleRate,
 	), 0, session.totalFrames);
 }
 
-function timelinePosition(session: CutPreviewData, offsetFrames: number): number {
+function timelinePosition(session: CutPreviewData, offsetFrames: number) {
 	return offsetFrames < session.beforeFrames
 		? session.beforeStart + offsetFrames
 		: session.afterStart + offsetFrames - session.beforeFrames;
@@ -133,7 +133,7 @@ export function releaseCutPreview(engine: EngineRuntimeHost): void {
 	if (!session || session.pausedGeneration !== engine.scrubGeneration || session.project !== engine.project) sessions.delete(engine);
 }
 
-function current(engine: EngineRuntimeHost, project: EngineRuntimeHost['project'], generation: number): boolean {
+function current(engine: EngineRuntimeHost, project: EngineRuntimeHost['project'], generation: number) {
 	return !engine.disposed && engine.project === project && engine.scrubGeneration === generation;
 }
 

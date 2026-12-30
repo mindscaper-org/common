@@ -111,6 +111,6 @@ function sortedRecord(value: Readonly<Record<string, unknown>>): Record<string, 
 	return Object.fromEntries(entries);
 }
 
-function nonEmptyStringOrNull(value: unknown): string | null {
+function nonEmptyStringOrNull(value: unknown) {
 	return isNonBlankString(value) ? value.trim() : null;
 }

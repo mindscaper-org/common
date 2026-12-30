@@ -180,7 +180,7 @@ export function withSoundscaperNativeMidiBridge<T extends Core>(options: Options
 			await closeFailedOpen(instanceId).catch(() => undefined); throw error;
 		}
 	}
-	async function closeFailedOpen(instanceId: string): Promise<void> {
+	async function closeFailedOpen(instanceId: string) {
 		await raw.closeNativePluginInstance({ instanceId }); failedOpenIds.delete(instanceId);
 	}
 	async function updateAssignment(instanceId: string, state: string): Promise<void> {
@@ -195,11 +195,11 @@ export function withSoundscaperNativeMidiBridge<T extends Core>(options: Options
 	}
 }
 
-function bounded(value: unknown, minimum: number, maximum: number): number {
+function bounded(value: unknown, minimum: number, maximum: number) {
 	if (!Number.isInteger(value) || Number(value) < minimum || Number(value) > maximum) throw new RangeError('Unsupported native instrument channel topology.');
 	return Number(value);
 }
-function encodeState(value: unknown): string {
+function encodeState(value: unknown) {
 	if (!(value instanceof Uint8Array) || value.byteLength > 12 * 1024 * 1024) throw new RangeError('Native MIDI instrument state exceeds 12 MiB.');
 	let text = '';
 	for (let offset = 0; offset < value.length; offset += 8192) text += String.fromCharCode(...value.subarray(offset, offset + 8192));

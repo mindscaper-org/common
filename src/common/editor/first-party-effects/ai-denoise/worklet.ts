@@ -20,13 +20,13 @@ class AiDenoiseWorklet extends AudioWorkletProcessor {
 			this.peer = event.ports[0]!;
 			// Electron utility ports support cloned PCM, not transferred ArrayBuffers.
 			this.stream = new AiDenoiseStream(channels, block => this.peer!.postMessage(block), sampleRate);
-			this.peer.onmessage = ({ data }: MessageEvent): void => {
+			this.peer.onmessage = ({ data }: MessageEvent) => {
 				try {
 					if (data?.type === 'error') throw new Error('The AI denoising helper stopped.');
 					this.stream!.receive(data);
 				} catch (error) { this.fail(error); }
 			};
-			this.peer.onmessageerror = (): void => this.fail(new Error('The AI denoising PCM connection failed.'));
+			this.peer.onmessageerror = () => this.fail(new Error('The AI denoising PCM connection failed.'));
 			this.peer.start();
 			this.port.postMessage({ type: 'attached' });
 		};

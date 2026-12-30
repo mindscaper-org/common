@@ -99,7 +99,7 @@ function assertSameExactBoundary(
 	original: BoundVideoSourceTimingView,
 	proxy: BoundVideoSourceTimingView,
 	boundary: number,
-): void {
+) {
 	const position = Object.freeze({ numerator: BigInt(boundary), denominator: 1n });
 	const originalTime = videoSourceFrameTime(original, position);
 	const proxyTime = videoSourceFrameTime(proxy, position);

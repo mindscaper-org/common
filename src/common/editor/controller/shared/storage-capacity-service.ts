@@ -182,7 +182,7 @@ export function createStorageCapacityService(
 		requiredBytes: unknown,
 		operation: StorageOperation,
 		signal?: AbortSignal,
-	): Promise<void> {
+	) {
 		const requirement = storagePreflightRequirement(requiredBytes, operation);
 		const estimate = await estimateStorageForPreflight(requirement.requiredBytes, operation, signal);
 		const capacity = capacityFromEstimate(estimate);
@@ -273,23 +273,23 @@ export function createStorageCapacityService(
 		});
 	}
 
-	function now(): number {
+	function now() {
 		return Math.max(0, Math.floor(dependencies.now?.() ?? Date.now()));
 	}
 
-	function canRequestPersistence(): boolean {
+	function canRequestPersistence() {
 		return dependencies.persistenceRequestAvailable?.() ?? Boolean(dependencies.requestPersistentStorage);
 	}
 
-	function canCleanupDisposableStorage(): boolean {
+	function canCleanupDisposableStorage() {
 		return dependencies.disposableCleanupAvailable?.() ?? Boolean(dependencies.cleanupDisposableStorage);
 	}
 
-	function canCleanupDerivativeCache(): boolean {
+	function canCleanupDerivativeCache() {
 		return dependencies.derivativeCleanupAvailable?.() ?? Boolean(dependencies.cleanupDerivativeCache);
 	}
 
-	function operationLabel(operation: StorageOperation): string {
+	function operationLabel(operation: StorageOperation) {
 		if (operation === 'recording') return dependencies.copy.storageOperationRecording;
 		if (operation === 'export') return dependencies.copy.storageOperationExport;
 		if (operation === 'effect') return dependencies.copy.storageOperationEffect;
@@ -333,7 +333,7 @@ function withStatus(
 	return Object.freeze({ ...requirement, status });
 }
 
-function finiteOrNull(value: unknown): number | null {
+function finiteOrNull(value: unknown) {
 	return Number.isFinite(value) && Number(value) >= 0 ? Number(value) : null;
 }
 
@@ -354,7 +354,7 @@ function storagePreflightRequirement(
 	});
 }
 
-function nonNegativeBytes(value: unknown): number {
+function nonNegativeBytes(value: unknown) {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number < 0 || !Number.isSafeInteger(number)) {
 		throw new RangeError('Storage preflight bytes must be a non-negative safe integer.');

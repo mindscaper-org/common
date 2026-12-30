@@ -89,7 +89,7 @@ function identityFromStat(value: Readonly<FileIdentity>): Readonly<FileIdentity>
 	});
 }
 
-function sameIdentity(left: FileIdentity, right: FileIdentity): boolean {
+function sameIdentity(left: FileIdentity, right: FileIdentity) {
 	return left.dev === right.dev && left.ino === right.ino && left.size === right.size
 		&& left.mtimeMs === right.mtimeMs && left.ctimeMs === right.ctimeMs;
 }

@@ -83,7 +83,7 @@ export function cancelParameterAutomationGestureV21(
 	return finishTransaction(session, () => session.runtime.cancelGesture?.(session.token));
 }
 
-function assertActive(session: ParameterAutomationGestureSessionV21): void {
+function assertActive(session: ParameterAutomationGestureSessionV21) {
 	if (!session || session.type !== 'parameter-automation-gesture-session-v21') {
 		throw new TypeError('A parameter automation gesture session is required.');
 	}

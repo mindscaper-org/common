@@ -37,7 +37,7 @@ export function createAssistanceKeyedVideoService(options: Readonly<{
 		if (!supportsKeyedVideo(admission) || !pair) {
 			throw new Error('An admitted external FFmpeg with VP9 alpha encoding and decoding is required.');
 		}
-		const assertIdentity = async (): Promise<void> => {
+		const assertIdentity = async () => {
 			signal.throwIfAborted();
 			const unchanged = options.preferences.admission() === admission && await externalFfmpegExecutablePairMatches(pair,
 				(path) => sha256ExternalFfmpegRegularFile(path, { notRegularFile: () => new Error('The admitted executable is no longer regular.') }))
@@ -96,7 +96,7 @@ export function createAssistanceKeyedVideoService(options: Readonly<{
 				inspection: Object.freeze({ ...inspection, sha256: claim.sha256 }) });
 		} finally { await frames.close(); }
 	};
-	const cancel = async (jobId: string): Promise<void> => {
+	const cancel = async (jobId: string) => {
 		await sourceDecoder.cancel(jobId);
 		const run = active.get(jobId); if (!run) return;
 		run.controller.abort(new DOMException('Alpha-video encoding was cancelled.', 'AbortError'));

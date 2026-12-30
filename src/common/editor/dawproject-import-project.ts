@@ -291,7 +291,7 @@ interface OfflineAudio {
 	channelCount: number | null;
 }
 
-function audioPathKey({ path, external }: DawprojectAudioEvent): string {
+function audioPathKey({ path, external }: DawprojectAudioEvent) {
 	return `${external ? 'external' : 'archive'}:${path}`;
 }
 
@@ -345,7 +345,7 @@ function createSource(event: DawprojectAudioEvent, info: DawprojectDecodedMediaI
 	};
 }
 
-function reportImportedSource(event: DawprojectAudioEvent, info: DawprojectDecodedMediaInfo, id: string, build: Build): void {
+function reportImportedSource(event: DawprojectAudioEvent, info: DawprojectDecodedMediaInfo, id: string, build: Build) {
 	addDeliveryReportItem(build.draft, {
 		code: 'dawproject.audio-imported',
 		disposition: 'preserved',

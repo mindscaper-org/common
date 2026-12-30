@@ -509,7 +509,7 @@ function ownFunction(value: unknown, key: string, name: string): (...arguments_:
 	return descriptor.value as (...arguments_: never[]) => unknown;
 }
 
-function assertReady(request: Pick<NormalizedRequest, 'signal' | 'assertCurrent'>): void {
+function assertReady(request: Pick<NormalizedRequest, 'signal' | 'assertCurrent'>) {
 	if (request.signal.aborted) throw request.signal.reason ?? new DOMException('Offline video export was cancelled.', 'AbortError');
 	request.assertCurrent();
 }
@@ -525,13 +525,13 @@ function closedRecord(value: unknown, name: string, allowed: readonly string[]):
 	return Object.freeze(result);
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = nonNegativeSafeInteger(value, name);
 	if (result < 1) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function boundedPositiveSafeInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveSafeInteger(value: unknown, maximum: number, name: string) {
 	const result = positiveSafeInteger(value, name);
 	if (result > maximum) throw new RangeError(`${name} cannot exceed ${maximum}.`);
 	return result;

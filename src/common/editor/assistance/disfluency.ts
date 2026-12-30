@@ -44,15 +44,15 @@ export interface DisfluencyOptions {
 const DEFAULT_MIN_SILENCE_FRAMES = 0;
 const DEFAULT_SILENCE_PADDING_FRAMES = 0;
 
-function normalizeToken(text: string): string {
+function normalizeToken(text: string) {
 	return text.toLowerCase().replace(/[^\p{Letter}\p{Number}']/gu, '');
 }
 
-function proposalId(kind: DisfluencyKind, startFrame: number, endFrame: number): string {
+function proposalId(kind: DisfluencyKind, startFrame: number, endFrame: number) {
 	return `${kind}-${startFrame}-${endFrame}`;
 }
 
-function isEligible(word: TranscriptWord, minConfidence: number): boolean {
+function isEligible(word: TranscriptWord, minConfidence: number) {
 	return word.confidence === null || word.confidence >= minConfidence;
 }
 

@@ -57,7 +57,7 @@ export function createSelectionViewService<
 	});
 	let zeroCrossingGeneration = 0;
 
-	function seekSelectionPlayhead(frame: number): void {
+	function seekSelectionPlayhead(frame: number) {
 		if (state.recordingStarting || state.recordingAdmissionPending || state.timedRecordingPreparing || state.timedRecording || state.recorder) return;
 		engine.seek(frame);
 	}
@@ -539,7 +539,7 @@ export function createSelectionViewService<
 	});
 }
 
-function hasActiveTimelineAnnotations(project: SelectionViewProject): boolean {
+function hasActiveTimelineAnnotations(project: SelectionViewProject) {
 	return isActiveAudioEditorProjectSchema(project)
 		&& Array.isArray(project.timelineAnnotations);
 }

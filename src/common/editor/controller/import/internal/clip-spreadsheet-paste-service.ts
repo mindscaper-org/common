@@ -180,11 +180,11 @@ export function createClipSpreadsheetPasteService(dependencies: ClipSpreadsheetP
 			}
 			progress.finish(); task.finish();
 		}
-		function finishImporting(): void {
+		function finishImporting() {
 			if (importing) importing.finish();
 			else dependencies.setImporting(false);
 		}
-		function assertSourcesAvailable(): void {
+		function assertSourcesAvailable() {
 			for (const [sourceId, reference] of referencedSources) {
 				if (dependencies.missingSourceIds.has(sourceId)) throw new RangeError(`Relink the missing source before pasting clips: ${reference}`);
 			}

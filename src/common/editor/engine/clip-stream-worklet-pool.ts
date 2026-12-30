@@ -35,7 +35,7 @@ export function releaseClipStreamWorklet(context: BaseAudioContext, factory: Chu
 	else retireWorklet(node);
 }
 
-function retireWorklet(node: AudioWorkletNode): void {
+function retireWorklet(node: AudioWorkletNode) {
 	try { node.port.postMessage({ type: 'dispose-output' }); }
 	catch { node.port.close?.(); }
 }

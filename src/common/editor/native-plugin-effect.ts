@@ -69,8 +69,8 @@ function record(value: unknown, label: string): Record<string, unknown> {
 	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a record.`)
 	return value as Record<string, unknown>
 }
-function recordOrEmpty(value: unknown): Record<string, unknown> { return value === undefined ? {} : record(value, 'native plug-in metadata') }
-function identifier(value: unknown, label: string): string {
+function recordOrEmpty(value: unknown) { return value === undefined ? {} : record(value, 'native plug-in metadata') }
+function identifier(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$/u.test(value)) {
 		throw new TypeError(`The native plug-in ${label} is invalid.`)
 	}
@@ -88,11 +88,11 @@ function format(value: unknown): NativePluginRackEffect['context']['format'] {
 	}
 	return value
 }
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f\d]{64}$/u.test(value)) throw new TypeError('The native binary digest is invalid.')
 	return value
 }
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The native plug-in ${label} is outside its bounds.`)
 	}

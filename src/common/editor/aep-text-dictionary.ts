@@ -9,7 +9,7 @@ export function parseAepTextDictionary(bytes: Uint8Array): ReadonlyMap<string, A
 	const utf16be = new TextDecoder('utf-16be', { fatal: true });
 	let cursor = 0, tokens = 0;
 	const whitespace = () => { while (cursor < bytes.length && WHITESPACE_BYTES.includes(bytes[cursor])) cursor++; };
-	const token = (): string => {
+	const token = () => {
 		const start = cursor; while (cursor < bytes.length && !TOKEN_DELIMITERS.includes(bytes[cursor])) cursor++;
 		if (start === cursor) throw new TypeError('AEP text dictionary token is malformed.');
 		return utf8.decode(bytes.subarray(start, cursor));

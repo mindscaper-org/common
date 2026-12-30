@@ -146,7 +146,7 @@ export function createSoundscaperNativeServicesSurfaceHost(
 	const dialogRuntime = createSoundscaperNativeServicesDialogRuntime(bridge);
 	let instrumentDialogRuntime = createSoundscaperNativeServicesDialogRuntime(bridge);
 	let instrumentOwnerKey: string | null = null;
-	const currentInstrumentOwnerKey = (): string => {
+	const currentInstrumentOwnerKey = () => {
 		const project = options.controller?.project as { id?: unknown; tracks?: readonly { id: string }[] } | undefined;
 		const trackId = options.controller?.getSnapshot().selectedTrackId;
 		return JSON.stringify([editorProjectEditSessionKey(options.controller, project?.id), trackId,
@@ -161,7 +161,7 @@ export function createSoundscaperNativeServicesSurfaceHost(
 	let restoration: Promise<readonly unknown[]> | null = null;
 	let restorationResult: Promise<readonly unknown[]> | null = null;
 	let disposal: Promise<void> | null = null;
-	const close = (): void => {
+	const close = () => {
 		if (openSurface === 'native-instrument-manage') instrumentOwnerKey = currentInstrumentOwnerKey();
 		openSurface = null;
 		root?.render(null);
@@ -169,7 +169,7 @@ export function createSoundscaperNativeServicesSurfaceHost(
 		returnFocus = null;
 		restore?.();
 	};
-	const renderDialog = (surface: SoundscaperNativeServiceSurface): void => {
+	const renderDialog = (surface: SoundscaperNativeServiceSurface) => {
 		root?.render(<React.Suspense fallback={null}>
 			<SoundscaperNativeServicesDialog
 				key={openGeneration}
@@ -280,7 +280,7 @@ export function createSoundscaperNativeServicesSurfaceHost(
 function sameVampAnalyzerInput(
 	left: Readonly<SoundscaperVampAnalyzerSurfaceInput> | null,
 	right: Readonly<SoundscaperVampAnalyzerSurfaceInput> | null,
-): boolean {
+) {
 	return left === right || (left !== null && right !== null
 		&& left.controller === right.controller
 		&& left.durationFrames === right.durationFrames
@@ -309,7 +309,7 @@ export function openSoundscaperMidiInstrumentSettings(owner: object): void {
 }
 
 const EMPTY_SUBSCRIBE = (): (() => void) => () => {};
-const EMPTY_SNAPSHOT = (): null => null;
+const EMPTY_SNAPSHOT = () => null;
 
 /** Rebuild the application menu when an asynchronous desktop probe changes. */
 export function useSoundscaperNativeServicesMenuRefresh(input: Readonly<{
@@ -421,7 +421,7 @@ export function releaseSoundscaperNativeServicesWorkspaceRuntime(owner: object):
 	void releaseOwnedHost(owner).catch(reportRuntimeReleaseFailure);
 }
 
-async function releaseOwnedHost(owner: object, expected: OwnedHost | null = null): Promise<void> {
+async function releaseOwnedHost(owner: object, expected: OwnedHost | null = null) {
 	return releaseSoundscaperNativeServicesOwnedHost(HOSTS, owner, expected);
 }
 
@@ -439,18 +439,18 @@ export async function releaseSoundscaperNativeServicesOwnedHost<Owned extends Re
 	}
 }
 
-function reportRuntimeReleaseFailure(error: unknown): void {
+function reportRuntimeReleaseFailure(error: unknown) {
 	console.error('The Soundscaper native workspace runtime did not close cleanly:', error);
 }
 
 function hostOwner(
 	controller: object | null | undefined,
 	bridge: SoundscaperNativeServicesBridge,
-): object {
+) {
 	return controller ?? bridge;
 }
 
-function projectNativeStateKey(project: unknown): string {
+function projectNativeStateKey(project: unknown) {
 	const states = (project as { readonly nativePluginStates?: unknown } | null)?.nativePluginStates;
 	if (!Array.isArray(states)) return '';
 	return states.map((state) => {
@@ -464,7 +464,7 @@ function projectNativeStateKey(project: unknown): string {
 function resolveBridge(input: Readonly<{
 	productId: string;
 	bridge?: SoundscaperNativeServicesBridge | null;
-}>): SoundscaperNativeServicesBridge | null {
+}>) {
 	return input.productId === 'soundscaper'
 		? input.bridge ?? resolveSoundscaperNativeServicesBridge()
 		: null;

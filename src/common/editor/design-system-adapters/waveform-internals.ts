@@ -91,7 +91,7 @@ export function waveformCompatibilityFromSummary(
 	};
 }
 
-function summaryChannelPeak(channel: SummaryWaveformChannel): number {
+function summaryChannelPeak(channel: SummaryWaveformChannel) {
 	let peak = 0;
 	for (let index = 0; index < channel.minimum.length; index += 1) {
 		const minimum = finiteWaveformSample(channel.minimum[index]);
@@ -102,7 +102,7 @@ function summaryChannelPeak(channel: SummaryWaveformChannel): number {
 	return peak;
 }
 
-function finiteWaveformSample(value: unknown): number {
+function finiteWaveformSample(value: unknown) {
 	const sample = Number(value);
 	return finiteNumberOr(sample, 0);
 }
@@ -282,7 +282,7 @@ export function prepareAudacityWaveformRendering(
 	const visibleSourceSamples = options.frameCount * sourceSamplesPerTimelineFrame;
 	const pixelsPerSample = options.pixelWidth / visibleSourceSamples;
 	const mode = audacityWaveformMode(pixelsPerSample) as string;
-	const transformSourceSample = (channel: number, visualOrdinal: number): number => {
+	const transformSourceSample = (channel: number, visualOrdinal: number) => {
 		const timelineFrame = visualOrdinal / sourceSamplesPerTimelineFrame;
 		const sourceOrdinal = loop ? Math.floor(((timelineFrame + loop.offsetFrames) % loop.periodFrames) * sourceSamplesPerTimelineFrame) : visualOrdinal;
 		const sourceLocalFrame = options.reversed

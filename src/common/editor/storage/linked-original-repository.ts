@@ -415,7 +415,7 @@ function persistedBinding(binding: LinkedOriginalBinding, legacyVideo: boolean) 
 function matchesExpectedBinding(
 	current: LinkedOriginalBinding | null,
 	expectedBindingToken: string | null,
-): boolean {
+) {
 	return expectedBindingToken === null
 		? current === null
 		: current?.bindingToken === expectedBindingToken;
@@ -436,25 +436,25 @@ function canonicalProjectIdSet(value: unknown): ReadonlySet<string> {
 	return projectIds;
 }
 
-function optionalBindingToken(value: unknown): string | null {
+function optionalBindingToken(value: unknown) {
 	return value === null ? null : requiredBindingToken(value);
 }
 
-function requiredBindingToken(value: unknown): string {
+function requiredBindingToken(value: unknown) {
 	if (typeof value !== 'string' || !OPAQUE_TOKEN_PATTERN.test(value)) {
 		throw new TypeError('A valid linked original binding CAS token is required.');
 	}
 	return value;
 }
 
-function inventoryLimit(value: unknown, maximum: number, label: string): number {
+function inventoryLimit(value: unknown, maximum: number, label: string) {
 	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`${label} limit must be a positive safe integer no greater than ${maximum}.`);
 	}
 	return Number(value);
 }
 
-function createSecureBindingToken(): string {
+function createSecureBindingToken() {
 	const uuid = globalThis.crypto?.randomUUID?.();
 	if (!uuid) throw new Error('Secure random generation is required for a linked original binding.');
 	return `binding_${uuid.replaceAll('-', '')}`;

@@ -259,7 +259,7 @@ function captureClips(
 	return clips;
 }
 
-function verifySourceClone(value: Readonly<Record<string, unknown>>, expected: SourceContext): void {
+function verifySourceClone(value: Readonly<Record<string, unknown>>, expected: SourceContext) {
 	if (expected.verifiedObjects.has(value)) return;
 	if (data(value, 'kind', 'video keyframe export presentation source') !== 'video'
 		|| data(value, 'id', 'video keyframe export presentation source') !== expected.sourceId
@@ -270,7 +270,7 @@ function verifySourceClone(value: Readonly<Record<string, unknown>>, expected: S
 	expected.verifiedObjects.add(value);
 }
 
-function verifyClipClone(value: Readonly<Record<string, unknown>>, expected: ClipContext): void {
+function verifyClipClone(value: Readonly<Record<string, unknown>>, expected: ClipContext) {
 	if (expected.verifiedObjects.has(value)) return;
 	let snapshot: VideoRetimeFrameClipSnapshot;
 	try {
@@ -347,7 +347,7 @@ function localPosition(
 	return Object.freeze({ num, den, outerCell });
 }
 
-function sameClipInfo(left: VideoRetimeFrameClipSnapshot, right: VideoRetimeFrameClipSnapshot): boolean {
+function sameClipInfo(left: VideoRetimeFrameClipSnapshot, right: VideoRetimeFrameClipSnapshot) {
 	return left.id === right.id
 		&& left.sourceId === right.sourceId
 		&& left.sequenceId === right.sequenceId
@@ -359,7 +359,7 @@ function sameClipInfo(left: VideoRetimeFrameClipSnapshot, right: VideoRetimeFram
 		&& left.segmentCount === right.segmentCount;
 }
 
-function sameBinding(left: VideoRetimeFrameBinding, right: VideoRetimeFrameBinding): boolean {
+function sameBinding(left: VideoRetimeFrameBinding, right: VideoRetimeFrameBinding) {
 	if (left.segments.length !== right.segments.length
 		|| !sameExact(left.terminal.sourceFrame, right.terminal.sourceFrame)
 		|| !sameExact(left.terminal.sourceTime, right.terminal.sourceTime)) return false;
@@ -380,14 +380,14 @@ function sameBinding(left: VideoRetimeFrameBinding, right: VideoRetimeFrameBindi
 function optionalExact(
 	left: Readonly<{ numerator: bigint; denominator: bigint }> | undefined,
 	right: Readonly<{ numerator: bigint; denominator: bigint }> | undefined,
-): boolean {
+) {
 	return left === undefined || right === undefined ? left === right : sameExact(left, right);
 }
 
 function sameExact(
 	left: Readonly<{ numerator: bigint; denominator: bigint }>,
 	right: Readonly<{ numerator: bigint; denominator: bigint }>,
-): boolean {
+) {
 	return left.numerator === right.numerator && left.denominator === right.denominator;
 }
 
@@ -413,7 +413,7 @@ function addExact(left: ExactSourceTime, right: ExactSourceTime): ExactSourceTim
 	);
 }
 
-function subtractExact(left: ExactSourceTime, right: ExactSourceTime): ExactSourceTime {
+function subtractExact(left: ExactSourceTime, right: ExactSourceTime) {
 	return addExact(left, Object.freeze({ numerator: -right.numerator, denominator: right.denominator }));
 }
 
@@ -464,17 +464,17 @@ function checkedAdd(left: bigint, right: bigint): bigint {
 	return result;
 }
 
-function assertExact(value: bigint): void {
+function assertExact(value: bigint) {
 	if (bitLength(value) > MAXIMUM_EXACT_BITS) {
 		throw new RangeError('Video keyframe export exact presentation complexity exceeds its limit.');
 	}
 }
 
-function bitLength(value: bigint): number {
+function bitLength(value: bigint) {
 	return absolute(value).toString(2).length;
 }
 
-function absolute(value: bigint): bigint {
+function absolute(value: bigint) {
 	return value < 0n ? -value : value;
 }
 
@@ -531,26 +531,26 @@ function denseArray(value: unknown, name: string, maximum: number): readonly unk
 	return Object.freeze(result);
 }
 
-function id(value: unknown, name: string): string {
+function id(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
 		throw new TypeError(`${name} must be a bounded nonempty string.`);
 	}
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} must be a lowercase SHA-256 digest.`);
 	return value;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return value;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = nonNegativeSafeInteger(value, name);
 	if (result === 0) throw new RangeError(`${name} must be positive.`);
 	return result;

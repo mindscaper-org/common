@@ -43,7 +43,7 @@ export async function createEarGainCalculator(bytes: Uint8Array, layout: unknown
 	const api = instance.exports as EarExports;
 	api._initialize();
 	const count = api.ear_initialize(EAR_LAYOUTS.indexOf(layout));
-	const readText = (pointer: number): string => {
+	const readText = (pointer: number) => {
 		const memory = new Uint8Array(api.memory.buffer);
 		return new TextDecoder().decode(memory.subarray(pointer, memory.indexOf(0, pointer)));
 	};
@@ -55,7 +55,7 @@ export async function createEarGainCalculator(bytes: Uint8Array, layout: unknown
 		throw new Error('The EBU EAR output channel order does not match the delivery layout.');
 	}
 	let closed = false;
-	const active = (): void => { if (closed) throw new Error('The EBU EAR renderer is closed.'); };
+	const active = () => { if (closed) throw new Error('The EBU EAR renderer is closed.'); };
 	const result = (status: number): readonly number[] => {
 		if (status !== 0) throw new Error(`EBU EAR: ${readText(api.ear_error())}`);
 		const gains = new Float32Array(api.memory.buffer, api.ear_gains_pointer(), count);
@@ -63,7 +63,7 @@ export async function createEarGainCalculator(bytes: Uint8Array, layout: unknown
 		if (ordered.some((gain) => !Number.isFinite(gain))) throw new Error('The EBU EAR gains are invalid.');
 		return ordered;
 	};
-	const writeText = (pointer: number, value: string): void => {
+	const writeText = (pointer: number, value: string) => {
 		const encoded = new TextEncoder().encode(value);
 		if (encoded.length >= 64) throw new RangeError('The EBU EAR speaker identifier is too long.');
 		const target = new Uint8Array(api.memory.buffer, pointer, 64);
@@ -84,7 +84,7 @@ export async function createEarGainCalculator(bytes: Uint8Array, layout: unknown
 	});
 }
 
-function validatePosition(position: EarPosition): void {
+function validatePosition(position: EarPosition) {
 	if (!Number.isFinite(position.azimuth) || Math.abs(position.azimuth) > 180
 		|| !Number.isFinite(position.elevation) || Math.abs(position.elevation) > 90
 		|| !Number.isFinite(position.distance) || position.distance < 0 || position.distance > 1) {

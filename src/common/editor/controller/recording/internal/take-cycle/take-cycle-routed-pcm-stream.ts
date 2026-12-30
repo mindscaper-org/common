@@ -154,7 +154,7 @@ function validateChannels(
 	return value;
 }
 
-function preflightResamplerOutput(frames: number, options: TakeCycleRoutedPcmStreamOptions): void {
+function preflightResamplerOutput(frames: number, options: TakeCycleRoutedPcmStreamOptions) {
 	const projectedFrames = Math.ceil(frames * options.projectSampleRate / options.inputSampleRate) + 2;
 	if (projectedFrames * options.channelCount * Float32Array.BYTES_PER_ELEMENT
 		> TAKE_CYCLE_CAPTURE_MAXIMUM_CHUNK_BYTES) {
@@ -162,7 +162,7 @@ function preflightResamplerOutput(frames: number, options: TakeCycleRoutedPcmStr
 	}
 }
 
-function nextGridBoundary(cursor: number, loopStart: number, loopEnd: number): number {
+function nextGridBoundary(cursor: number, loopStart: number, loopEnd: number) {
 	const loopFrames = loopEnd - loopStart;
 	const pass = BigInt(Math.floor((cursor - loopStart) / loopFrames) + 1);
 	const boundary = BigInt(loopStart) + pass * BigInt(loopFrames);
@@ -170,20 +170,20 @@ function nextGridBoundary(cursor: number, loopStart: number, loopEnd: number): n
 	return Number(boundary);
 }
 
-function exactSum(left: number, right: number, name: string): number {
+function exactSum(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds safe time.`);
 	return result;
 }
 
-function positiveInteger(value: unknown, maximum: number, name: string): number {
+function positiveInteger(value: unknown, maximum: number, name: string) {
 	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`Take cycle routed ${name} is invalid.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`Take cycle routed ${name} is invalid.`);
 	return Number(value);
 }

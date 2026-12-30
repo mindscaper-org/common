@@ -206,7 +206,7 @@ async renderMixRealtime(this: EngineRuntimeHost, {
 		}
 		const abortGraph = () => graph.abortController.abort();
 		signal?.addEventListener('abort', abortGraph, { once: true });
-		const onStreamUnderrun = (details: ScheduledChunkStreamUnderrun): void => {
+		const onStreamUnderrun = (details: ScheduledChunkStreamUnderrun) => {
 			streamUnderrunFailure ||= realtimeRenderUnderrunError(details);
 			graph.abortController.abort(streamUnderrunFailure);
 			failStreamedRender?.(streamUnderrunFailure);

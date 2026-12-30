@@ -48,7 +48,7 @@ export async function executePixelFrameWebGl2RepairPrefixCurrentV1(gl: WebGL2Ren
 		} check(); return Object.freeze({ index, draws: Object.freeze({ ...draws }) });
 	});
 }
-function sample(gl: WebGL2RenderingContext, program: WebGLProgram, name: string, unit: number, texture: MaskTextureCurrentV1): void {
+function sample(gl: WebGL2RenderingContext, program: WebGLProgram, name: string, unit: number, texture: MaskTextureCurrentV1) {
 	gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, texture.texture); gl.uniform1i(gl.getUniformLocation(program, name), unit);
 }
 function controls(gl: WebGL2RenderingContext, program: WebGLProgram, spot: ImageDevelopRepairSpotPlanV1, width: number, height: number): void {

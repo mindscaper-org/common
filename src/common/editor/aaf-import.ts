@@ -16,7 +16,7 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 	if (!header || header.classCode !== 0x2f || !content || content.classCode !== 0x18) throw new TypeError('AAF header or content storage is missing.');
 	const mobs = file.refs(content, 0x1901), compositions = mobs.filter(mob => mob.classCode === 0x35), mobByUid = new Map<string, AafObject>();
 	const issues: DeliveryReportItem[] = [], media = new Map<string, TimelineInterchangeMedia>();
-	const uid = (object: AafObject, pid: number): string => {
+	const uid = (object: AafObject, pid: number) => {
 		const data = object.properties.get(pid)?.data;
 		if (data?.length !== 32) throw new TypeError('AAF MobID must have 32 bytes.');
 		return aafHex(data);
@@ -28,7 +28,7 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 	const composition = compositions.find(mob => primary && uid(mob, 0x4401) === aafHex(primary.subarray(-32)))
 		?? compositions.find(mob => aafHex(mob.properties.get(0x4408)?.data ?? new Uint8Array()) === '0201010d01010007060e2b3404010101') ?? compositions[0];
 	if (!composition) throw new TypeError('AAF file contains no composition mob.');
-	function issue(code: string, message: string, disposition: DeliveryReportItem['disposition'] = 'omitted', data: Readonly<Record<string, unknown>> = {}): void {
+	function issue(code: string, message: string, disposition: DeliveryReportItem['disposition'] = 'omitted', data: Readonly<Record<string, unknown>> = {}) {
 		if (issues.length >= 100_000) throw new RangeError('AAF report exceeds its item limit.');
 		issues.push(timelineImportIssue('aaf', code, message, disposition, data));
 	}
@@ -40,7 +40,7 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 		if (data) embedded.set(key, data);
 	}
 	let visits = 0;
-	function visit(depth: number): void { if (++visits > 100_000 || depth > 32) throw new RangeError('AAF composition traversal exceeds its limit.'); }
+	function visit(depth: number) { if (++visits > 100_000 || depth > 32) throw new RangeError('AAF composition traversal exceeds its limit.'); }
 	const length = (object: AafObject) => nonNegative(file.integer(object, 0x0202), 'component length');
 	const slotRate = (slot: AafObject) => file.rate(slot, slot.classCode === 0x39 ? 0x4901 : 0x4b01);
 	const kind = (object: AafObject) => aafHex(object.properties.get(0x0201)?.data.subarray(-16) ?? new Uint8Array());
@@ -131,7 +131,7 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 		}
 		return { mediaId: id, start, name: file.text(mob, 0x4402) };
 	}
-	function uncompressed(descriptor: AafObject): boolean {
+	function uncompressed(descriptor: AafObject) {
 		const compression = descriptor.properties.get(0x3d06)?.data;
 		return !compression || compression.every(byte => byte === 0) || aafHex(compression) === '007f000400000000060e2b3404010101';
 	}
@@ -234,7 +234,7 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 	}
 	if (compareRationals(sequenceEnd, retainedEnd) > 0) issue('sequence-tail-omitted',
 		'AAF trailing timeline space after the last retained clip was omitted.', 'omitted', { sequenceEnd, retainedEnd });
-	function clipName(object: AafObject): string {
+	function clipName(object: AafObject) {
 		for (const tag of file.refs(object, 0x0204)) {
 			if (file.text(tag, 0x5001) !== 'Soundscaper.ClipName') continue;
 			const data = tag.properties.get(0x5003)?.data;
@@ -246,4 +246,4 @@ export function parseAafDocument(bytes: Uint8Array): TimelineInterchangeDocument
 	return { format: 'aaf', title: file.text(composition, 0x4402) || 'AAF timeline', sampleRate, rate: sequenceRate, startFrameCount, dropFrame, tracks, media: [...media.values()], issues, midiAttachments };
 }
 
-function nonNegative(value: number, name: string): number { if (value < 0) throw new RangeError(`AAF ${name} is negative.`); return value; }
+function nonNegative(value: number, name: string) { if (value < 0) throw new RangeError(`AAF ${name} is negative.`); return value; }

@@ -129,7 +129,7 @@ export async function catalogCustodyTransaction<Result>(
 	let abort: (() => void) | undefined;
 	try {
 		return await transact(database, ['mediaAssets', CATALOG_ORIGINAL_ROOT_STORE_NAME], 'readwrite', async (stores, transaction) => {
-			abort = (): void => { try { transaction.abort(); } catch { /* Commit already settled. */ } };
+			abort = () => { try { transaction.abort(); } catch { /* Commit already settled. */ } };
 			signal?.addEventListener('abort', abort, { once: true });
 			throwIfCatalogCustodyAborted(signal);
 			return await operation(stores);
@@ -142,13 +142,13 @@ async function readMediaAsset(store: IDBObjectStore, key: string): Promise<Stora
 	return value && typeof value === 'object' ? value as StorageRecord : null;
 }
 
-async function changeCount(store: IDBObjectStore, root: CatalogOriginalRootV1, delta: number): Promise<void> {
+async function changeCount(store: IDBObjectStore, root: CatalogOriginalRootV1, delta: number) {
 	const media = await readMediaAsset(store, root.assetId);
 	const next = nextCount(media, root, delta);
 	await request(store.put({ ...media, [CATALOG_ORIGINAL_COUNT_FIELD]: next }));
 }
 
-function nextCount(media: StorageRecord | null, root: CatalogOriginalRootV1, delta: number): number {
+function nextCount(media: StorageRecord | null, root: CatalogOriginalRootV1, delta: number) {
 	if (!media || media.mediaContentToken !== root.mediaContentToken
 		|| trustedMediaContentSha256(media) !== root.sha256 || media.size !== root.size) {
 		throw new Error('Retained catalog original media identity changed.');

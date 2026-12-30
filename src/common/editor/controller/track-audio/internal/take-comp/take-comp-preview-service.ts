@@ -107,7 +107,7 @@ export function createTakeCompPreviewService(
 		const generation = ++previewGeneration;
 		activeTask = task;
 		activeGroupId = groupId;
-		const retire = (): void => {
+		const retire = () => {
 			if (activeTask !== task) return;
 			previewGeneration += 1;
 			engine?.stop?.();
@@ -188,11 +188,11 @@ export function createTakeCompPreviewService(
 		}
 	}
 
-	async function stop(): Promise<boolean> {
+	async function stop() {
 		return stopOwnedPreview();
 	}
 
-	function stopGroup(groupId: string): void {
+	function stopGroup(groupId: string) {
 		if (activeGroupId === groupId) stopOwnedPreview();
 	}
 
@@ -207,7 +207,7 @@ export function createTakeCompPreviewService(
 		return changed;
 	}
 
-	async function dispose(): Promise<void> {
+	async function dispose() {
 		await stop();
 		const owned = engine;
 		engine = null;
@@ -222,7 +222,7 @@ export function createTakeCompPreviewService(
 		return owned;
 	}
 
-	function handleEngineState(source: TakeCompPreviewEngine | null, state: string): void {
+	function handleEngineState(source: TakeCompPreviewEngine | null, state: string) {
 		if (!source || engine !== source || !activeTask || !active || active.state === 'stopped') return;
 		if (state === 'playing' && (active.state !== 'paused'
 			|| (source.getState && source.getState().state !== 'playing'))) return;

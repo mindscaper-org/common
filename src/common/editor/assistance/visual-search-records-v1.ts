@@ -296,7 +296,7 @@ function exactRecord(
 	return row;
 }
 
-function stableId(value: unknown, label: string): string {
+function stableId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
@@ -307,7 +307,7 @@ function boundedText(value: unknown, maximum: number, label: string): string {
 	return value;
 }
 
-function frame(value: unknown, label: string): number {
+function frame(value: unknown, label: string) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}

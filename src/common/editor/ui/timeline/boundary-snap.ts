@@ -77,7 +77,7 @@ export interface BoundarySnapIndex {
 
 const NO_EXCLUDED_CLIPS: readonly string[] = [];
 
-function pixelPosition(frame: number, pixelsPerSecond: number, sampleRate: number): number {
+function pixelPosition(frame: number, pixelsPerSecond: number, sampleRate: number) {
 	return Math.round(frame * pixelsPerSecond / sampleRate);
 }
 
@@ -114,7 +114,7 @@ function indexFor(
 	project: BoundaryProject,
 	excludedClipIds: readonly string[],
 	index?: BoundarySnapIndex,
-): BoundarySnapIndex {
+) {
 	return index?.project === project && index.excludedClipIds === excludedClipIds
 		? index : createBoundarySnapIndex(project, excludedClipIds);
 }
@@ -124,7 +124,7 @@ function firstPointAtOrAfterPixel(
 	pixel: number,
 	pixelsPerSecond: number,
 	sampleRate: number,
-): number {
+) {
 	let low = 0;
 	let high = points.length;
 	while (low < high) {

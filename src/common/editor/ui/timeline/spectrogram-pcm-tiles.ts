@@ -95,8 +95,8 @@ export async function generateSpectrogramPcmTiles(
 	const useWorker = !options.analyze && typeof Worker === 'function';
 	let mainPrepared = Boolean(options.analyze);
 	const pixelCount = Math.ceil(width / pixelSkip);
-	const pixelAt = (index: number): number => index * pixelSkip;
-	const localStartAt = (pixel: number): number => clip.waveformStartFrame
+	const pixelAt = (index: number) => index * pixelSkip;
+	const localStartAt = (pixel: number) => clip.waveformStartFrame
 		+ Math.floor(pixel * frameCount / width);
 	const leftContext = Math.floor(fftWindowSize / 2);
 	const rightContext = fftWindowSize - leftContext;
@@ -126,7 +126,7 @@ export async function generateSpectrogramPcmTiles(
 		return Math.ceil(range.endFrame) - Math.floor(range.startFrame);
 	};
 	let columnsByChannel: Array<Array<readonly number[]>> | null = null;
-	const appendColumn = (column: readonly (readonly number[])[]): void => {
+	const appendColumn = (column: readonly (readonly number[])[]) => {
 		if (columnsByChannel === null) columnsByChannel = column.map(() => []);
 		if (columnsByChannel.length !== column.length) throw new Error('Spectrogram PCM channel count changed between tiles.');
 		for (let channel = 0; channel < column.length; channel += 1) columnsByChannel[channel].push(column[channel]);

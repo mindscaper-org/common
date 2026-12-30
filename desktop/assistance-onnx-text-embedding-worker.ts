@@ -131,7 +131,7 @@ async function executeNomicTextEmbedding(
 	}
 }
 
-function assertRuntimeJob(context: AssistanceRuntimeFamilyWorkerExecutionContext): void {
+function assertRuntimeJob(context: AssistanceRuntimeFamilyWorkerExecutionContext) {
 	assertAssistanceOnnxJobV1(context, 'text-embedding',
 		'The nomic adapter received a foreign authenticated CPU job.');
 }
@@ -303,7 +303,7 @@ function layerNormalizeAndL2(value: Float64Array): Float32Array {
 	return result;
 }
 
-function assertExactNames(actual: readonly string[], expected: readonly string[], kind: string): void {
+function assertExactNames(actual: readonly string[], expected: readonly string[], kind: string) {
 	if (JSON.stringify([...actual].sort()) !== JSON.stringify([...expected].sort())) {
 		throw new TypeError(`The nomic ONNX graph ${kind} signature is invalid.`);
 	}
@@ -334,7 +334,7 @@ function parseJson(bytes: Uint8Array, label: string): unknown {
 	catch { throw new TypeError(`The nomic ${label} is not valid JSON.`); }
 }
 
-function decodeUtf8(bytes: Uint8Array, label: string): string {
+function decodeUtf8(bytes: Uint8Array, label: string) {
 	try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
 	catch { throw new TypeError(`The nomic ${label} is not valid UTF-8.`); }
 }

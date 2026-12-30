@@ -332,12 +332,12 @@ function exactRecord<const Field extends string>(
 	return record;
 }
 
-function stableId(value: unknown, label: string): string {
+function stableId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
@@ -357,16 +357,16 @@ function positiveUnit(value: unknown, label: string): number {
 	return result;
 }
 
-function canonicalUnit(value: number): number {
+function canonicalUnit(value: number) {
 	if (Math.abs(value) < Number.EPSILON) return 0;
 	if (Math.abs(1 - value) < Number.EPSILON) return 1;
 	return Math.round(value * 1e15) / 1e15;
 }
 
-function clamp(value: number, minimum: number, maximum: number): number {
+function clamp(value: number, minimum: number, maximum: number) {
 	return clampUpperFirst(value, minimum, maximum);
 }
 
-function mix(left: number, right: number, weight: number): number {
+function mix(left: number, right: number, weight: number) {
 	return canonicalUnit(left + (right - left) * weight);
 }

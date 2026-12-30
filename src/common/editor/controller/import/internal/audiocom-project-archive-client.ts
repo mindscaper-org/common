@@ -52,7 +52,7 @@ export function createAudiocomProjectArchiveTransport(options: ClientOptions = {
 			...init, headers, credentials: 'include', redirect: 'error',
 		});
 	};
-	async function download<Result>(path: string, signal: AbortSignal, read: (response: Response) => Promise<Result>): Promise<Result> {
+	async function download<Result>(path: string, signal: AbortSignal, read: (response: Response) => Promise<Result>) {
 		return recoverOnlineRead(async () => {
 			const response = await request(path, { signal }, media);
 			if (!response.ok) await dataResponse(response).catch((error: unknown) => {

@@ -7,7 +7,7 @@ import { requireClip } from './shared-runtime.js';
 export function createFrozenClipReader<Clip extends { readonly id: string }>(
 	project: { readonly clips: readonly Clip[] },
 ): (id: string) => Clip {
-	const fallback = (id: string): Clip => requireClip(project, id) as Clip;
+	const fallback = (id: string) => requireClip(project, id) as Clip;
 	let reads = 0, prepared = false;
 	let clips: readonly Clip[] | null = null;
 	let index: ReadonlyMap<string, Clip> | null = null;

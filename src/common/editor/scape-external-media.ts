@@ -128,7 +128,7 @@ async function persistExternalMedia(
 		const writer = await store.beginSourceWrite(String(source.id), source);
 		const digest = createScapeDigest();
 		try {
-			const write = async (chunk: readonly Float32Array[]): Promise<void> => {
+			const write = async (chunk: readonly Float32Array[]) => {
 				signal?.throwIfAborted();
 				const header = new Uint8Array(4);
 				new DataView(header.buffer).setUint32(0, chunk[0].length, true);

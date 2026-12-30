@@ -51,7 +51,7 @@ export function useCommunityTranslationDraft(port: CommunityTranslationPresentat
 	const currentLoaded = useRef<CommunityTranslationLoadedDraft | null>(null);
 	const currentLocale = useRef(locale);
 	currentLocale.current = locale;
-	const publishLoaded = useCallback((value: CommunityTranslationLoadedDraft | null): void => {
+	const publishLoaded = useCallback((value: CommunityTranslationLoadedDraft | null) => {
 		currentLoaded.current = value;
 		setLoaded(value);
 	}, []);
@@ -78,7 +78,7 @@ export function useCommunityTranslationDraft(port: CommunityTranslationPresentat
 		else port.resetPreview();
 	}, [port, locale, loaded, preview]);
 	useEffect(() => () => port.resetPreview(), [port]);
-	const save = useCallback(async (draft: TranslationContribution): Promise<void> => {
+	const save = useCallback(async (draft: TranslationContribution) => {
 		const current = currentLoaded.current;
 		if (!current || current.snapshot.locale !== draft.locale || currentLocale.current !== draft.locale) return;
 		publishLoaded({ ...current, draft });

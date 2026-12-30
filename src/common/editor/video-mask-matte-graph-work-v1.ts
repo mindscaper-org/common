@@ -112,7 +112,7 @@ function* linearGradient({ start, end }: Extract<VideoMaskMatteNodeV1, { kind: '
 	return output;
 }
 
-function radialGradient(node: Extract<VideoMaskMatteNodeV1, { kind: 'radial-gradient' }>, x: number, y: number): number {
+function radialGradient(node: Extract<VideoMaskMatteNodeV1, { kind: 'radial-gradient' }>, x: number, y: number) {
 	const rho = Math.hypot((x - node.center.x) / node.radius.x, (y - node.center.y) / node.radius.y);
 	return Math.round(255 * Math.max(0, Math.min(1, (1 - rho) / (1 - node.innerFraction))));
 }
@@ -137,10 +137,10 @@ function* feather(source: Plane, width: number, height: number, radiusValue: num
 	} finally { if (Number(Reflect.apply(BUFFER_SIZE, horizontal.buffer, []))) horizontal.fill(0); }
 }
 
-function ellipseContains(x: number, y: number, left: number, top: number, width: number, height: number): boolean {
+function ellipseContains(x: number, y: number, left: number, top: number, width: number, height: number) {
 	const dx = (x - (left + width / 2)) / (width / 2), dy = (y - (top + height / 2)) / (height / 2); return dx * dx + dy * dy <= 1;
 }
-function clamp(value: number, length: number): number { return Math.max(0, Math.min(length - 1, value)); }
-function dimension(value: unknown, name: string): number {
+function clamp(value: number, length: number) { return Math.max(0, Math.min(length - 1, value)); }
+function dimension(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1, 65_536)) throw new RangeError(`${name} must be a positive bounded dimension.`); return Number(value);
 }

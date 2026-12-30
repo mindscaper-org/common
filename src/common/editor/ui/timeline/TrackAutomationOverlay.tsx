@@ -480,7 +480,7 @@ export function TrackAutomationOverlay({
 		</svg>
 	);
 
-	function frameAtPointer(clientX: number, minimum: number, maximum: number): number {
+	function frameAtPointer(clientX: number, minimum: number, maximum: number) {
 		const rect = svgRef.current?.getBoundingClientRect();
 		const x = rect ? clientX - rect.left : 12;
 		const requested = Math.round(overscanStartFrame
@@ -488,7 +488,7 @@ export function TrackAutomationOverlay({
 		return clampNumber(requested, minimum, maximum);
 	}
 
-	function valueAtPointer(clientY: number, bodyTop: number, bodyHeight: number): number {
+	function valueAtPointer(clientY: number, bodyTop: number, bodyHeight: number) {
 		const rect = svgRef.current?.getBoundingClientRect();
 		const y = rect ? clientY - rect.top : bodyTop + bodyHeight / 2;
 		return automationNormalizedToValueV21(
@@ -536,7 +536,7 @@ export function TrackAutomationOverlay({
 		}
 	}
 
-	function constrainedFrame(value: AutomationLaneV21, pointId: string, requested: number): number {
+	function constrainedFrame(value: AutomationLaneV21, pointId: string, requested: number) {
 		const points = resolvedPoints(value);
 		const index = points.findIndex((point) => point.id === pointId);
 		if (index < 0) return requested;

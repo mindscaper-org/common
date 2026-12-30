@@ -99,6 +99,6 @@ function aliasInteger(value: unknown): number | null {
 	return Number.isSafeInteger(converted) ? converted : null;
 }
 
-function invalidRange(filename: string): LegacyAupError {
+function invalidRange(filename: string) {
 	return new LegacyAupError(`The Audacity alias for ${filename || 'this file'} has an invalid sample range or channel.`, 'INVALID_ALIAS_RANGE', { filename });
 }

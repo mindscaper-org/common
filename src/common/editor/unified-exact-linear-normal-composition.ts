@@ -43,4 +43,4 @@ export function encodeNormalLinearPixelsOverBackground(
 	}
 }
 
-function clamp(value: number): number { return clampNumber(value, 0, 1); }
+function clamp(value: number) { return clampNumber(value, 0, 1); }

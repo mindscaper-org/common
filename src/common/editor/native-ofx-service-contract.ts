@@ -162,6 +162,6 @@ function exactRecord(
 	return record;
 }
 
-function nonNegative(value: unknown): boolean {
+function nonNegative(value: unknown) {
 	return isSafeIntegerInRange(value, 0);
 }

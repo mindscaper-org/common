@@ -74,8 +74,8 @@ export function createNativeAudacityProjectSave(
 	runtime: NativeProjectServiceRuntime,
 	dependencies: AudacityProjectSaveDependencies,
 ) {
-	const saveAup3 = (options: SaveAup3Options = {}): Promise<SaveResult> => saveProject('aup3', options);
-	const saveAup4 = (options: SaveAup4Options = {}): Promise<SaveResult> => saveProject('aup4', options);
+	const saveAup3 = (options: SaveAup3Options = {}) => saveProject('aup3', options);
+	const saveAup4 = (options: SaveAup4Options = {}) => saveProject('aup4', options);
 
 	async function saveProject(
 		generation: AudacityProjectGeneration,
@@ -392,15 +392,15 @@ function portableOptions(
 	};
 }
 
-function sanitizeNativeId(value: string): string {
+function sanitizeNativeId(value: string) {
 	return value.replace(/[^a-z0-9_-]/gi, '-');
 }
 
-function isAbortError(error: unknown): boolean {
+function isAbortError(error: unknown) {
 	return error instanceof Error && error.name === 'AbortError';
 }
 
-async function closeNativeProject(client: NativeAup4Client | null, nativeId: string): Promise<void> {
+async function closeNativeProject(client: NativeAup4Client | null, nativeId: string) {
 	if (!client) return;
 	try {
 		if (typeof client.delete === 'function') await client.delete(nativeId);

@@ -7,7 +7,7 @@ export function nativeImageOperation<Value>(
 ): Promise<Value> {
 	return new Promise((resolve, reject) => {
 		let settled = false;
-		const abort = (): void => {
+		const abort = () => {
 			if (settled) return;
 			settled = true;
 			try { close(); } catch { /* Preserve the cancellation reason. */ }

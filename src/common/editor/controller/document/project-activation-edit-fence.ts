@@ -62,7 +62,7 @@ export function createProjectActivationEditFence(
 		admit();
 		return settled;
 
-		function settle(failure: unknown | typeof NO_FAILURE): void {
+		function settle(failure: unknown | typeof NO_FAILURE) {
 			const result = cleanup(failure);
 			if (result !== NO_FAILURE) throw result;
 		}
@@ -78,7 +78,7 @@ export function createProjectActivationEditFence(
 		}
 	}
 
-	function publishActive(): void {
+	function publishActive() {
 		published = true;
 		try { publish(); } catch (error) { published = false; throw error; }
 	}

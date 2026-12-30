@@ -53,7 +53,7 @@ export function createMixerSignalTopologyV21(
 	)));
 	return Object.freeze({
 		reaches: (from: string, to: string): boolean => reaches(successors, from, to),
-		successors: (endpoint: string): readonly string[] => successors.get(endpoint) ?? EMPTY_ENDPOINTS,
+		successors: (endpoint: string) => successors.get(endpoint) ?? EMPTY_ENDPOINTS,
 	});
 }
 

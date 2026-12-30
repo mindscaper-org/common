@@ -143,7 +143,7 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 		}
 	}
 
-	async function retireClosedScapeArchives(): Promise<void> {
+	async function retireClosedScapeArchives() {
 		retireScapeArchiveManifests(runtime.state, projectId => Boolean(runtime.sessionTab(projectId)));
 		const releases: Promise<void>[] = [];
 		for (const [projectId, archive] of futureScapeArchives) {
@@ -307,7 +307,7 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 		}
 	}
 
-	function announceScapeSave(operation: ProjectTask, state: 'saved' | 'dirty', associationFailed = false): void {
+	function announceScapeSave(operation: ProjectTask, state: 'saved' | 'dirty', associationFailed = false) {
 		if (!finishSave(operation.task, operation.projectToken, state)) return;
 		publishProjectFileSaveStatus(runtime, associationFailed);
 		runtime.publishDocumentSnapshot();
@@ -442,14 +442,14 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 	}
 
 	/** Compatibility alias for integrations that opened only AUP4. */
-	async function openAup4(file: NativeProjectFile): Promise<Readonly<Record<string, unknown>> | undefined> { return openAudacityProject(file); }
+	async function openAup4(file: NativeProjectFile) { return openAudacityProject(file); }
 
 	async function persistDecodedSource(
 		project: NativeProjectDocument,
 		sourceAudio: Aup4DecodedSource,
 		persistedSourceIds: string[],
 		operation: ProjectTask,
-	): Promise<void> {
+	) {
 		await persistSourceChunks(project, sourceAudio.sourceId,
 			bufferedNativeSourceChunks(sourceAudio.channels, runtime.sourceChunkFrames), persistedSourceIds, operation);
 	}
@@ -460,7 +460,7 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 		chunks: AsyncIterable<readonly Float32Array[]>,
 		persistedSourceIds: string[],
 		operation: ProjectTask,
-	): Promise<void> {
+	) {
 		await persistNativeProjectSource(runtime, project, sourceId, chunks, persistedSourceIds,
 			() => assertOwnership(operation.task, operation.projectToken));
 	}
@@ -502,7 +502,7 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 		projectToken?: EditorProjectToken,
 		range: Readonly<{ start: number; end: number }> = { start: 0, end: 1 },
 		localization?: LocalizedPresentationMessage,
-	): void {
+	) {
 		if (task && projectToken) assertOwnership(task, projectToken);
 		const operation = localization ? { ...localization, fallback: localization.fallback ?? prefix } : prefix;
 		runtime.taskProgress?.setActivePhase(prefix, { ...range, value: progress.value }, typeof operation === 'object' ? operation : undefined);
@@ -525,11 +525,11 @@ export function createNativeProjectService(runtime: NativeProjectServiceRuntime)
 	}
 }
 
-function sanitizeNativeId(value: string): string {
+function sanitizeNativeId(value: string) {
 	return value.replace(/[^a-z0-9_-]/gi, '-');
 }
 
-async function closeNativeProject(client: NativeAup4Client | null, nativeId: string): Promise<void> {
+async function closeNativeProject(client: NativeAup4Client | null, nativeId: string) {
 	if (!client) return;
 	try {
 		if (typeof client.delete === 'function') await client.delete(nativeId);
@@ -542,7 +542,7 @@ async function closeNativeProject(client: NativeAup4Client | null, nativeId: str
 async function deleteSources(
 	deleteSource: (sourceId: string) => PromiseLike<unknown> | unknown,
 	sourceIds: readonly string[],
-): Promise<void> {
+) {
 	for (const sourceId of [...sourceIds].reverse()) {
 		await Promise.resolve(deleteSource(sourceId)).catch(() => undefined);
 	}

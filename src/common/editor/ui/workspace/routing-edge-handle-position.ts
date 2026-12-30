@@ -29,7 +29,7 @@ export function routingEdgeHandleStyle(
 	return { left: `${point.x - HANDLE_RADIUS}px`, top: `${point.y - HANDLE_RADIUS}px` };
 }
 
-function clearsNode(point: Point, node: RoutingLayoutNode): boolean {
+function clearsNode(point: Point, node: RoutingLayoutNode) {
 	const radius = HANDLE_RADIUS + NODE_CLEARANCE;
 	return point.x + radius <= node.x || point.x - radius >= node.x + node.width
 		|| point.y + radius <= node.y || point.y - radius >= node.y + node.height;

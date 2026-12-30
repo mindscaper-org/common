@@ -220,14 +220,14 @@ function snapshotDenseArray(
 	return Object.freeze(snapshot);
 }
 
-function profileOwner(value: unknown): string {
+function profileOwner(value: unknown) {
 	if (typeof value !== 'string' || !OWNER.test(value)) {
 		throw new TypeError('Editor project runtime profile prerequisite owner is invalid.');
 	}
 	return value;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
 		throw new TypeError(`${name} must be a positive safe integer.`);
 	}

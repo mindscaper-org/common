@@ -32,7 +32,7 @@ export default function MonoConversionConfirmationDialog({
 	const [dontShowAgain, setDontShowAgain] = useState(false);
 	useEffect(() => { setDontShowAgain(false); }, [prompt?.requestId]);
 	if (!prompt) return null;
-	const settle = (accepted: boolean): void => {
+	const settle = (accepted: boolean) => {
 		confirmation.settle(prompt, { accepted, dontShowAgain: accepted && dontShowAgain });
 	};
 	return <AudioEditorDialogShell

@@ -193,7 +193,7 @@ export function createMidiService(dependencies: MidiServiceDependencies): Readon
 		if (!project) throw new Error('MIDI requires an open project.');
 		return project;
 	}
-	function assertCurrent(project: MidiProject): void {
+	function assertCurrent(project: MidiProject) {
 		if (dependencies.editingBlocked()) throw new Error('MIDI editing is currently unavailable.');
 		const expected = active?.origin === project ? active.request.expected : project;
 		if (dependencies.getProject() !== expected) throw new EditorProjectChangedError();
@@ -257,13 +257,13 @@ export function createMidiService(dependencies: MidiServiceDependencies): Readon
 			]);
 		});
 	}
-	function sourceSampleRate(project: MidiProject, clip: Readonly<Record<string, unknown>>): number {
+	function sourceSampleRate(project: MidiProject, clip: Readonly<Record<string, unknown>>) {
 		const source = project.sources?.find(candidate => candidate.id === clip.sourceId);
 		return source?.kind === 'audio' && Number.isSafeInteger(source.sampleRate) && Number(source.sampleRate) > 0
 			? Number(source.sampleRate) : project.sampleRate;
 	}
 	async function publishEdit(project: MidiProject, clip: Readonly<Record<string, unknown>>, data: MidiClipData, instrument: MidiInstrument,
-		frames: number, commands: (source: AudioSourceLeaf) => AudioEditorCommand[]): Promise<void> {
+		frames: number, commands: (source: AudioSourceLeaf) => AudioEditorCommand[]) {
 		const source = await publishMidiSource(dependencies, data, instrument, sourceSampleRate(project, clip),
 			retainedMidiSourceFrames(project.sources?.find(source => source.id === clip.sourceId), frames), () => assertCurrent(project));
 		try {

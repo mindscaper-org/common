@@ -350,7 +350,7 @@ export function createProjectBootstrapService<
 			&& !runtime.state.takeCycleRecoveryInspecting) setLocalizedStatus(runtime.setStatus, runtime.copy, "ready", undefined, 'success');
 	}
 
-	function registerDeviceChangeListener(): void {
+	function registerDeviceChangeListener() {
 		if (typeof runtime.mediaDevices?.addEventListener !== 'function') return;
 		const handleDeviceChange = () => {
 			void Promise.resolve(runtime.refreshAudioDevices({ probe: false })).catch((error: unknown) => {

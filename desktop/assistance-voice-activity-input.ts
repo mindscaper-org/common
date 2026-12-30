@@ -90,7 +90,7 @@ export async function inspectAssistanceSpeechWaveV1(
 	}
 }
 
-function assertCanonicalSpeechWaveHeader(header: Uint8Array, byteLength: number): void {
+function assertCanonicalSpeechWaveHeader(header: Uint8Array, byteLength: number) {
 	const view = dataViewOf(header);
 	if (ascii(header, 0) !== 'RIFF' || ascii(header, 8) !== 'WAVE'
 		|| view.getUint32(4, true) !== byteLength - 8
@@ -105,6 +105,6 @@ function assertCanonicalSpeechWaveHeader(header: Uint8Array, byteLength: number)
 	}
 }
 
-function ascii(value: Uint8Array, offset: number): string {
+function ascii(value: Uint8Array, offset: number) {
 	return String.fromCharCode(value[offset]!, value[offset + 1]!, value[offset + 2]!, value[offset + 3]!);
 }

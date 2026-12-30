@@ -141,7 +141,7 @@ export function createTakeCycleCaptureOrchestrator(
 		cancel: dependencies.service.cancel,
 	});
 
-	function createCaptureSpoolId(): string {
+	function createCaptureSpoolId() {
 		return stableId(dependencies.createId('envelope'), 'take cycle capture spool ID');
 	}
 
@@ -368,7 +368,7 @@ export function createTakeCycleCaptureOrchestrator(
 		}
 	}
 
-	async function settleDraft(draft: TakeCycleCaptureDraft, lane: TakeCycleLaneFinalizationResult): Promise<void> {
+	async function settleDraft(draft: TakeCycleCaptureDraft, lane: TakeCycleLaneFinalizationResult) {
 		if (lane.status !== 'committed') return;
 		for (const binding of lane.committedPasses) {
 			await dependencies.activateCommittedSource(activatedMedia(binding));
@@ -376,7 +376,7 @@ export function createTakeCycleCaptureOrchestrator(
 		await removeDraft(draft);
 	}
 
-	async function removeDraft(draft: TakeCycleCaptureDraft): Promise<void> {
+	async function removeDraft(draft: TakeCycleCaptureDraft) {
 		if (!await dependencies.spool.remove(draft)) {
 			throw new Error(`Take cycle capture draft ${draft.draftId} changed before exact removal.`);
 		}
@@ -400,7 +400,7 @@ export function createTakeCycleCaptureOrchestrator(
 		binding: TakeMediaPublicationBinding,
 		activated: TakeCycleActivatedMedia[],
 		keys: Set<string>,
-	): Promise<void> {
+	) {
 		const media = activatedMedia(binding);
 		const key = `${media.laneId}\u0000${media.takeId}\u0000${media.mediaId}`;
 		if (keys.has(key)) return;
@@ -498,7 +498,7 @@ function exactDraftBindings(
 	return Object.freeze(matching);
 }
 
-function registerDraftIdentities(draft: TakeCycleCaptureDraft, identities: Set<string>): void {
+function registerDraftIdentities(draft: TakeCycleCaptureDraft, identities: Set<string>) {
 	const owned: Array<readonly [string, TakeCycleIdentityKind]> = [
 		[draft.draftId, 'envelope'],
 		[draft.lane.laneId, 'lane'],
@@ -528,18 +528,18 @@ function denseArray<Value>(value: readonly Value[], name: string): readonly Valu
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	return boundedPositiveInteger(value, Number.MAX_SAFE_INTEGER, name);
 }
 
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveInteger(value: unknown, maximum: number, name: string) {
 	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`${name} must be a supported positive safe integer.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }

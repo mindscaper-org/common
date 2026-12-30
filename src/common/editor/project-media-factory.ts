@@ -517,7 +517,7 @@ function clone<Value>(value: Value): Value {
 	return JSON.parse(JSON.stringify(value)) as Value;
 }
 
-function optionalId(value: unknown, name: string): string | null {
+function optionalId(value: unknown, name: string) {
 	return value == null ? null : nonEmptyString(value, name);
 }
 
@@ -526,12 +526,12 @@ function optionalString(value: unknown, name: string): string | null {
 	return nonEmptyString(value, name);
 }
 
-function nonEmptyString(value: unknown, name: string): string {
+function nonEmptyString(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 
-function safeInteger(value: unknown, minimum: number, name: string): number {
+function safeInteger(value: unknown, minimum: number, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < minimum) {
 		throw new RangeError(`${name} must be a safe integer greater than or equal to ${minimum}.`);
@@ -539,7 +539,7 @@ function safeInteger(value: unknown, minimum: number, name: string): number {
 	return number;
 }
 
-function positiveFinite(value: unknown, name: string): number {
+function positiveFinite(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number <= 0) throw new RangeError(`${name} must be positive.`);
 	return number;
@@ -552,7 +552,7 @@ function uniqueStrings(value: unknown, name: string): string[] {
 	return result;
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return result;

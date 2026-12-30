@@ -20,7 +20,6 @@ import type {
 	ClipTransformClip,
 	ClipTransformProject,
 	ClipTransformSelection,
-	ClipTransformSource,
 	ClipTransformTrack,
 } from './clip-domain-types.ts';
 import type { EditorControllerLifetime } from '../../../shared/lifecycle.ts';
@@ -83,7 +82,7 @@ export function createClipTransformService(
 ): Readonly<ClipTransformService> {
 	return Object.freeze({ moveClips, moveClipsToNewTrack, trimClips, overwriteClips });
 
-	function requestedMoveStartFrame(frame: unknown, originalFrame: number, options: ClipMoveOptions): number {
+	function requestedMoveStartFrame(frame: unknown, originalFrame: number, options: ClipMoveOptions) {
 		if (options.preserveTime) return originalFrame;
 		const gridFrame = dependencies.snapTimelineFrame(frame);
 		return options.exactFrame ? Math.max(0, Math.round(Number(frame))) : gridFrame;
@@ -472,7 +471,7 @@ function movedSelectionCommand(
 	};
 }
 
-function isWarpedAudioClip(clip: ClipTransformClip): boolean {
+function isWarpedAudioClip(clip: ClipTransformClip) {
 	return clip.kind === 'audio' && clip.warpMap != null;
 }
 
@@ -482,19 +481,19 @@ function timelineTracks(project: ClipTransformProject) {
 	));
 }
 
-function findClip(project: ClipTransformProject, clipId: string | null | undefined): ClipTransformClip | null {
+function findClip(project: ClipTransformProject, clipId: string | null | undefined) {
 	return project.clips.find((clip) => clip.id === clipId) ?? null;
 }
 
-function findTrack(project: ClipTransformProject, trackId: string | null | undefined): ClipTransformTrack | null {
+function findTrack(project: ClipTransformProject, trackId: string | null | undefined) {
 	return project.tracks.find((track) => track.id === trackId) ?? null;
 }
 
-function findClipTrack(project: ClipTransformProject, clipId: string): ClipTransformTrack | null {
+function findClipTrack(project: ClipTransformProject, clipId: string) {
 	return project.tracks.find((track) => track.type !== 'label' && track.clipIds?.includes(clipId)) ?? null;
 }
 
-function findSource(project: ClipTransformProject, sourceId: string): ClipTransformSource | null {
+function findSource(project: ClipTransformProject, sourceId: string) {
 	return project.sources.find((source) => source.id === sourceId) ?? null;
 }
 

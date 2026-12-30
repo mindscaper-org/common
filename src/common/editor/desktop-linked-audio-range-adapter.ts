@@ -94,7 +94,7 @@ function audioRangeLease(
 	releaseRead: DesktopReadRelease,
 ): DesktopLinkedAudioRangeLease {
 	let releasePromise: Promise<void> | null = null;
-	const release = (): Promise<void> => {
+	const release = () => {
 		releasePromise ??= Promise.resolve().then(() => releaseRead(descriptor.id)).then((result) => {
 			if (typeof result !== 'boolean') {
 				throw new TypeError('Linked-audio range release returned an invalid result.');
@@ -158,7 +158,7 @@ function possibleReadId(value: unknown): string | null {
 function linkedAudioRangeUrl(
 	value: unknown,
 	descriptor: Readonly<{ id: string; name: string }>,
-): string {
+) {
 	let url: URL;
 	try { url = new URL(String(value ?? '')); } catch {
 		throw new TypeError('Linked-audio range capability URL is invalid.');
@@ -196,21 +196,21 @@ function closedRecord(
 	return output;
 }
 
-function locatorToken(value: unknown, label: string): string {
+function locatorToken(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError(`Linked-audio ${label} is invalid.`);
 	}
 	return value;
 }
 
-function readToken(value: unknown, label: string): string {
+function readToken(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError(`Linked-audio range ${label} is invalid.`);
 	}
 	return value;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	if (typeof DOMException === 'function') throw new DOMException('Linked-audio range admission cancelled.', 'AbortError');

@@ -57,7 +57,7 @@ export function createAdmProgrammeRouter(
 		channel.kind === 'object' ? [[channel.objectId, index] as const] : []
 	)));
 	const routes = new Map<string, DeliveryRoute[]>();
-	const addRoute = (kind: AdmTerminalStripKind, id: string, route: DeliveryRoute): void => {
+	const addRoute = (kind: AdmTerminalStripKind, id: string, route: DeliveryRoute) => {
 		const key = stripKey(kind, id);
 		routes.set(key, [...(routes.get(key) ?? []), route]);
 	};
@@ -113,7 +113,7 @@ function authoredMetadata(value: unknown): AdmAuthoredMetadata | null {
 	) as AdmAuthoredMetadata;
 }
 
-function configureDiscreteNode(node: AudioNode, channelCount?: number): void {
+function configureDiscreteNode(node: AudioNode, channelCount?: number) {
 	try { node.channelInterpretation = 'discrete'; } catch { /* Fixed to compatible semantics. */ }
 	try { node.channelCountMode = 'explicit'; } catch { /* Fixed to compatible semantics. */ }
 	if (channelCount !== undefined) {
@@ -121,6 +121,6 @@ function configureDiscreteNode(node: AudioNode, channelCount?: number): void {
 	}
 }
 
-function stripKey(kind: AdmTerminalStripKind, id: string): string {
+function stripKey(kind: AdmTerminalStripKind, id: string) {
 	return `${kind}\0${id}`;
 }

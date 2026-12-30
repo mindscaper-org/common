@@ -35,7 +35,7 @@ export class AutoTuneWorkletProcessor extends AudioWorkletProcessor {
 		for (const schedule of settings.controlSchedules ?? []) {
 			this.processor.scheduleControlNotes(schedule.notes, schedule.fromFrame, schedule.toFrame);
 		}
-		this.port.onmessage = ({ data }: MessageEvent<Control>): void => {
+		this.port.onmessage = ({ data }: MessageEvent<Control>) => {
 			if (this.disposed) return;
 			try {
 				if (data.type === 'configure') this.processor.updateParams(data.params ?? {});

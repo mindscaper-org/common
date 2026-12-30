@@ -271,13 +271,13 @@ export function ShortcutEditorRow({ productId = 'soundscaper', command, commands
 	);
 }
 
-function suppressExtraMouseButton(event: MouseEvent<HTMLInputElement>): void {
+function suppressExtraMouseButton(event: MouseEvent<HTMLInputElement>) {
 	if (!mouseShortcutKey(event.button)) return;
 	event.preventDefault();
 	event.stopPropagation();
 }
 
 /** Keep one empty field so an unbound command still has somewhere to type. */
-function editableEntries(bindings: readonly string[]): string[] {
+function editableEntries(bindings: readonly string[]) {
 	return bindings.length ? [...bindings] : [''];
 }

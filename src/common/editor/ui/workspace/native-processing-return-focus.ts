@@ -8,7 +8,7 @@ export function captureNativeProcessingReturnFocus(document: Document | null): (
 	const original = menu ?? resolveEditorReturnFocus(document, document.activeElement);
 	const label = menu?.textContent;
 	return () => {
-		const restore = (): void => {
+		const restore = () => {
 			const matchingMenu = label ? [...document.querySelectorAll<HTMLElement>('[data-application-menubar] [role="menuitem"]')]
 				.find((candidate) => candidate.textContent === label && candidate.getClientRects().length > 0) : null;
 			const target = matchingMenu ?? (original?.isConnected ? original : null)

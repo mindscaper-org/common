@@ -221,7 +221,7 @@ export async function reviewLocalAssistanceOutput(
 	return transcriptReview(value);
 }
 
-function reviewMediaType(claim: LocalAssistanceOutputClaim): boolean {
+function reviewMediaType(claim: LocalAssistanceOutputClaim) {
 	// Semantic audio review intentionally accepts only canonical Float32 WAV, not the
 	// wider transport contract's FLAC alternative.
 	if (isAudioWaveRole(claim.role)) return claim.mediaType === 'audio/wav';
@@ -373,7 +373,7 @@ function exactReviewSampleRate(value: unknown, label: string): asserts value is 
 	}
 }
 
-function exactSafeInteger(value: unknown, minimum: number, label: string): number {
+function exactSafeInteger(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum) {
 		throw new RangeError(`The local-assistance ${label} is invalid.`);
 	}

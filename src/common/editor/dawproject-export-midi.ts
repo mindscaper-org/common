@@ -34,7 +34,7 @@ export function buildDawprojectMidiClip(clip: DataRecord, context: DawprojectExp
 	const tempos: MidiFileTempo[] = [], signatures: MidiFileSignature[] = [];
 	let count = 0;
 	for (const occurrence of midiClipOccurrences(project, clip)) {
-		const local = (frame: number): number => Math.max(0, occurrence.global(frame) - start);
+		const local = (frame: number) => Math.max(0, occurrence.global(frame) - start);
 		for (const note of projectNote(occurrence.start, occurrence.sourceFrames, local)) {
 			notes.push({ ...note, id: count ? `${note.id}:loop-${count}` : note.id,
 				...(!!(note.onsetStop?.kind === 'all-notes-off' && count) && { onsetStop: { ...note.onsetStop, releaseId: `${note.onsetStop.releaseId}:loop-${count}` } }) });

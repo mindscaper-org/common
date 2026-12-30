@@ -39,7 +39,7 @@ function record(value: unknown): Record<string, unknown> {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Missing sustained native metadata.');
 	return value as Record<string, unknown>;
 }
-function time(value: unknown, frame: number): boolean {
+function time(value: unknown, frame: number) {
 	const item = record(value);
 	return Number.isSafeInteger(item.num) && Number.isSafeInteger(item.den) && Number(item.den) > 0
 		&& BigInt(Number(item.num)) * 30n === BigInt(frame) * BigInt(Number(item.den));

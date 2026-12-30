@@ -21,7 +21,7 @@ export async function openAudacityWithRecovery<File, Options extends { readonly 
 	});
 }
 
-function isDamage(error: unknown): boolean {
+function isDamage(error: unknown) {
 	if (!(error instanceof Error)) return false;
 	const code = 'code' in error ? String(error.code) : '';
 	return DAMAGE_CODES.has(code) || code === '11' || code === '26'

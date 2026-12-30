@@ -42,12 +42,12 @@ function envelopeValue(value: unknown, field: string): unknown {
 	return descriptor?.enumerable && 'value' in descriptor ? descriptor.value : undefined;
 }
 
-function envelopeString(value: unknown, field: string, fallback: string): string {
+function envelopeString(value: unknown, field: string, fallback: string) {
 	const candidate = envelopeValue(value, field);
 	return isNonBlankString(candidate) ? candidate : fallback;
 }
 
-function envelopeSampleRate(value: unknown): number {
+function envelopeSampleRate(value: unknown) {
 	const candidate = envelopeValue(value, 'sampleRate');
 	return typeof candidate === 'number' && isSafeIntegerInRange(candidate, 8_000, 384_000) ? candidate : 48_000;
 }

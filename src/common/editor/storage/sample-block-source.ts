@@ -78,7 +78,7 @@ export function validateSampleBlockLayout(
 	}
 }
 
-function positive(value: unknown): number {
+function positive(value: unknown) {
 	if (!isSafeIntegerInRange(value, 1)) throw new Error('Sample-block geometry must be a positive safe integer.');
 	return Number(value);
 }

@@ -71,7 +71,7 @@ export function createProjectSessionService<
 		return dependencies.getTabs().find((tab) => tab.projectId === projectId) || null;
 	}
 
-	function persistActiveSessionUiState(): void {
+	function persistActiveSessionUiState() {
 		const projectId = dependencies.getActiveProjectId();
 		if (!projectId || !sessionTab(projectId)) return;
 		const { pixelsPerSecond, allowBelowProjectFitZoom } = dependencies.state;
@@ -104,7 +104,7 @@ export function createProjectSessionService<
 	function restoreProjectSelection(
 		project: Project,
 		metadata: Readonly<ProjectSessionViewMetadata> = {},
-	): void {
+	) {
 		projectSelection.restore(project, metadata);
 		if (defaultZoom !== undefined) {
 			const zoom = metadata.pixelsPerSecond;
@@ -145,7 +145,7 @@ export function createProjectSessionService<
 		return recentProjectIds;
 	}
 
-	function persistRecentProjects(ids: readonly string[], guard?: ProjectSessionGuard): Promise<void> {
+	function persistRecentProjects(ids: readonly string[], guard?: ProjectSessionGuard) {
 		const operation = recentWrites.then(async () => {
 			if (guard) await guard(undefined);
 			const write = dependencies.persistSetting(dependencies.recentProjectsSettingKey, ids);

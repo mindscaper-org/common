@@ -84,23 +84,23 @@ function normalizeWindowType(value: unknown): SpectrogramCanvasWindowType {
 	return 'hann';
 }
 
-function powerOfTwoOr(value: unknown, fallback: number): number {
+function powerOfTwoOr(value: unknown, fallback: number) {
 	const number = Number(value);
 	return isSafeIntegerInRange(number, 32) && (number & (number - 1)) === 0
 		? number
 		: fallback;
 }
 
-function finiteOr(value: unknown, fallback: number): number {
+function finiteOr(value: unknown, fallback: number) {
 	const number = Number(value);
 	return finiteNumberOr(number, fallback);
 }
 
-function finitePositiveOr(value: unknown, fallback: number): number {
+function finitePositiveOr(value: unknown, fallback: number) {
 	const number = finiteOr(value, fallback);
 	return number > 0 ? number : fallback;
 }
 
-function clamp(value: number, minimum: number, maximum: number): number {
+function clamp(value: number, minimum: number, maximum: number) {
 	return clampNumber(value, minimum, maximum);
 }

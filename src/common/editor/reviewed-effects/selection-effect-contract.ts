@@ -75,7 +75,7 @@ export function normalizeReviewedUtilityGainParams(value: unknown): Readonly<{ g
 	return Object.freeze({ gain });
 }
 
-function positiveInteger(value: unknown, name: string, maximum = Number.MAX_SAFE_INTEGER): number {
+function positiveInteger(value: unknown, name: string, maximum = Number.MAX_SAFE_INTEGER) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number <= 0 || number > maximum) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
@@ -83,7 +83,7 @@ function positiveInteger(value: unknown, name: string, maximum = Number.MAX_SAFE
 	return number;
 }
 
-function safeBytes(value: number): number {
+function safeBytes(value: number) {
 	if (!Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER) {
 		throw new RangeError('The reviewed effect memory estimate is too large.');
 	}

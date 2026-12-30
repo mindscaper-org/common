@@ -113,7 +113,7 @@ export function createFramescaperCaptureProxyActiveProjectSynchronizer(
 	};
 }
 
-async function abortableSaveDrain(value: PromiseLike<unknown> | unknown, signal?: AbortSignal): Promise<void> {
+async function abortableSaveDrain(value: PromiseLike<unknown> | unknown, signal?: AbortSignal) {
 	if (!signal) { await value; return; }
 	if (signal.aborted) throw signal.reason ?? new DOMException('Captured proxy save drain was cancelled.', 'AbortError');
 	let onAbort: (() => void) | null = null;

@@ -163,11 +163,11 @@ export function createTimedRecordingService<TimerHandle>(
 	}> | null = null;
 	let clearActiveDeadline: (() => void) | null = null;
 
-	function isAbortError(error: unknown): boolean {
+	function isAbortError(error: unknown) {
 		return Boolean(error && typeof error === 'object' && 'name' in error && error.name === 'AbortError');
 	}
 
-	function assertScheduledGeneration(generation: number, projectId: string | null): void {
+	function assertScheduledGeneration(generation: number, projectId: string | null) {
 		if (generation !== state.timedRecordingGeneration
 			|| state.disposed
 			|| projectId !== runtime.getProjectId()) throw abortError();
@@ -179,7 +179,7 @@ export function createTimedRecordingService<TimerHandle>(
 		return createLocalizedError(Error, { [key]: missed || runtime.messages.past }, key);
 	}
 
-	function armTimedRecordingTimer(scheduled: TimedRecordingDescriptor): void {
+	function armTimedRecordingTimer(scheduled: TimedRecordingDescriptor) {
 		if (state.timedRecording !== scheduled) return;
 		if (state.timedRecordingTimer !== null) runtime.clearTimer(state.timedRecordingTimer);
 		const delay = clamp(scheduled.startTimeMs - runtime.currentTimeMs(), 0, maximumTimerDelayMs);

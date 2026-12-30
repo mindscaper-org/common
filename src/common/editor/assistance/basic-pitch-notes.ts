@@ -50,7 +50,7 @@ export function createBasicPitchNoteDecoder(frameCount: number, sampleCount: num
 	const previousOnsets = new Float32Array(PITCHES), pendingFrames = new Float32Array(PITCHES), pendingOnsets = new Float32Array(PITCHES);
 	const notes: TranscribedMusicNoteV1[] = [];
 	let accepted = 0, processed = 0, finished = false;
-	function finishPitch(pitch: number): void {
+	function finishPitch(pitch: number) {
 		const start = starts[pitch]!, end = lastAbove[pitch]! + 1;
 		if (start >= 0 && end - start > 11) {
 			const startSample = basicPitchFrameSample(start);
@@ -63,7 +63,7 @@ export function createBasicPitchNoteDecoder(frameCount: number, sampleCount: num
 		starts[pitch] = -1; lastAbove[pitch] = -1; sums[pitch] = 0; lastSums[pitch] = 0;
 	}
 	function process(frames: Float32Array, onsets: Float32Array, offset: number,
-		prior: Float32Array, priorOffset: number, next?: Float32Array, nextOffset = 0): void {
+		prior: Float32Array, priorOffset: number, next?: Float32Array, nextOffset = 0) {
 		const frame = processed++;
 		if ((frame & 255) === 0) signal?.throwIfAborted();
 		if (basicPitchFrameSample(frame) >= sampleCount) return;
@@ -116,6 +116,6 @@ export function createBasicPitchNoteDecoder(frameCount: number, sampleCount: num
 	};
 }
 
-function validProbability(value: number): boolean {
+function validProbability(value: number) {
 	return Number.isFinite(value) && value >= 0 && value <= 1;
 }

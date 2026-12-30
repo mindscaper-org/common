@@ -144,7 +144,7 @@ export async function encodePixelFramePngStreamV1(policy: Policy, value: unknown
 	throw new Error('PNG16 encoding has no operation outcome.');
 }
 
-function quantizeLegacy(value: number, alpha: boolean, format: 'float32' | 'unorm16' | 'unorm8'): number {
+function quantizeLegacy(value: number, alpha: boolean, format: 'float32' | 'unorm16' | 'unorm8') {
 	if (format === 'unorm16') return value;
 	if (format === 'unorm8') return value * 257;
 	if (!Number.isFinite(value) || alpha && (value < 0 || value > 1)) throw new RangeError('PNG16 source samples changed outside their finite RGB/unit alpha profile.');

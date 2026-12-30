@@ -416,7 +416,7 @@ async function perform(
 }
 
 /** Choosing or scanning a folder is the user's consent; no separate format switch is needed. */
-async function grantFolderFormat(bridge: SoundscaperNativeServicesBridge, format: string): Promise<void> {
+async function grantFolderFormat(bridge: SoundscaperNativeServicesBridge, format: string) {
 	const plugins = await bridge.nativePluginAvailability();
 	if (!plugins.consent.formats.find((entry) => entry.format === format)?.granted) {
 		await bridge.setNativePluginConsent({ format, action: 'grant' });

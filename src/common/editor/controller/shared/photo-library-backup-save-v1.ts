@@ -220,7 +220,7 @@ function admitRequest(value: unknown): PhotoLibraryBackupSaveRequestV1 {
 		backupCatalog: backupCatalog as PhotoLibraryBackupSaveRequestV1['backupCatalog'] });
 }
 
-function checkSignal(signal: AbortSignal): void {
+function checkSignal(signal: AbortSignal) {
 	Reflect.apply(nativeAbort, signal, []);
 	if (Object.getPrototypeOf(signal) !== AbortSignal.prototype
 		|| ['aborted', 'reason', 'throwIfAborted', 'addEventListener', 'removeEventListener'].some(key => Object.hasOwn(signal, key))) {
@@ -262,7 +262,7 @@ function receipt(archive: PhotoLibraryBackupResultV1, saved: ReturnType<typeof r
 		catalogId: archive.catalogId, catalogName: archive.catalogName, photoCount: archive.photoCount,
 		byteLength: archive.byteLength, fileName: saved.fileName, method: saved.method, notices: archive.notices });
 }
-function blobSize(value: unknown): number {
+function blobSize(value: unknown) {
 	if (!(value instanceof Blob)) throw new TypeError('Photo backup requires a native completed Blob.');
 	return Reflect.apply(nativeBlobSize, value, []) as number;
 }
@@ -270,7 +270,7 @@ function text(value: unknown, maximum: number): string {
 	if (!isNonEmptyString(value) || value.length > maximum) throw new TypeError('Photo backup text exceeds its scalar bound.');
 	return value;
 }
-function integer(value: unknown, minimum: number): number {
+function integer(value: unknown, minimum: number) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum) throw new RangeError('Photo backup requires a bounded non-negative integer.');
 	return value;
 }

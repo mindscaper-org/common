@@ -24,7 +24,7 @@ function record(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function exactPath(value: unknown): string {
+function exactPath(value: unknown) {
 	if (typeof value !== 'string' || value.includes('*') || value !== normalizeModulePath(value)) {
 		throw new TypeError('Product boundary approvals require exact repository paths.');
 	}

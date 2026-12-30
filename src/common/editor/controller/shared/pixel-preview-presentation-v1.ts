@@ -392,7 +392,7 @@ export class PixelPreviewPresentationV1 {
 	}
 }
 
-function cleanCancellation(error: unknown, signal: AbortSignal): boolean {
+function cleanCancellation(error: unknown, signal: AbortSignal) {
 	if (Reflect.apply(SIGNAL_ABORTED, signal, []) !== true) return false;
 	if (Object.is(error, Reflect.apply(SIGNAL_REASON, signal, []))) return true;
 	// Authenticate the native brand without evaluating caller prototype/name shadows.
@@ -408,8 +408,8 @@ function readTier(value: unknown): PhotoLibraryPreviewTierV1 {
 	if (value !== 'thumbnail' && value !== 'fit-screen') throw new RangeError('Unknown preview presentation tier.');
 	return value;
 }
-function targetKey(id: string, tier: PhotoLibraryPreviewTierV1): string { return JSON.stringify([id, tier]); }
-function errorMessage(value: unknown): string {
+function targetKey(id: string, tier: PhotoLibraryPreviewTierV1) { return JSON.stringify([id, tier]); }
+function errorMessage(value: unknown) {
 	try {
 		const descriptor = value && typeof value === 'object' ? Object.getOwnPropertyDescriptor(value, 'message') : undefined;
 		if (descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string') return descriptor.value.slice(0, 2048);

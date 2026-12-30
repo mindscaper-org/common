@@ -20,8 +20,8 @@ export function createMotionPngSequenceSink(options: MotionPngSequenceOptions): 
 	let written = 0;
 	let state: 'open' | 'finished' | 'aborted' = 'open';
 	let writing = false;
-	const assertOpen = (): void => { if (state !== 'open') throw new Error('Motion PNG sequence is closed.'); };
-	const addFile = async (name: string, bytes: Uint8Array, signal?: AbortSignal): Promise<void> => {
+	const assertOpen = () => { if (state !== 'open') throw new Error('Motion PNG sequence is closed.'); };
+	const addFile = async (name: string, bytes: Uint8Array, signal?: AbortSignal) => {
 		throwIfScapeAborted(signal);
 		await destination.write(motionTarFileHeader(name, bytes.byteLength));
 		await destination.write(bytes);
@@ -59,7 +59,7 @@ export function createMotionPngSequenceSink(options: MotionPngSequenceOptions): 
 	};
 }
 
-function assertPng(bytes: Uint8Array, plan: MotionRenderPlan): void {
+function assertPng(bytes: Uint8Array, plan: MotionRenderPlan) {
 	const signature = [137, 80, 78, 71, 13, 10, 26, 10];
 	if (!(bytes instanceof Uint8Array) || bytes.byteLength < 33 || bytes.byteLength > plan.width * plan.height * 6 + 65536
 		|| signature.some((byte, index) => bytes[index] !== byte)) throw new Error('Motion PNG encoder returned invalid or excessive image bytes.');

@@ -151,7 +151,7 @@ export function createDesktopAudioCodecRuntime(bridgeValue: DesktopAudioCodecRen
 	const active = new Map<string, ActiveRequest>();
 	let disposed = false;
 
-	const rejectVideo = (): Promise<never> => Promise.reject(new DesktopAudioCodecRuntimeUnsupportedError(
+	const rejectVideo = () => Promise.reject(new DesktopAudioCodecRuntimeUnsupportedError(
 		'Desktop video operations are not admitted by the audio codec bridge.',
 	));
 
@@ -324,7 +324,7 @@ export function createDesktopAudioCodecRuntime(bridgeValue: DesktopAudioCodecRen
 		let bytes = result.bytes;
 		if (staged.media.embeddedChapters?.length) {
 			const { finalizeDesktopAudioBlob } = await import('./desktop-audio-embedded-chapters.ts');
-			const assertCurrent = (): void => { assertActive(); assertFfmpegOutputReady(settings); };
+			const assertCurrent = () => { assertActive(); assertFfmpegOutputReady(settings); };
 			const blob = await finalizeDesktopAudioBlob(new Blob([Uint8Array.from(bytes)], { type: staged.media.mimeType }),
 				format, staged.media.sampleRate, { ...settings, embeddedChapters: staged.media.embeddedChapters, assertCurrent });
 			bytes = new Uint8Array(await blob.arrayBuffer());
@@ -354,7 +354,7 @@ export function createDesktopAudioCodecRuntime(bridgeValue: DesktopAudioCodecRen
 				rejectCancellation(reason);
 			},
 		});
-		const onAbort = (): void => { state.cancel(signal ? abortReason(signal) : createAbortError('The desktop audio operation was aborted.')); };
+		const onAbort = () => { state.cancel(signal ? abortReason(signal) : createAbortError('The desktop audio operation was aborted.')); };
 		active.set(requestId, state);
 		signal?.addEventListener('abort', onAbort, { once: true });
 		if (signal?.aborted === true) onAbort();
@@ -370,7 +370,7 @@ export function createDesktopAudioCodecRuntime(bridgeValue: DesktopAudioCodecRen
 		}
 	}
 
-	async function assertCapability(tuple: DesktopAudioCodecCapabilityTuple, signal?: AbortSignal): Promise<void> {
+	async function assertCapability(tuple: DesktopAudioCodecCapabilityTuple, signal?: AbortSignal) {
 		throwIfAborted(signal);
 		const capability = await queryDesktopAudioCodecCapability(
 			(query) => bridge.capabilities(query), tuple, signal,
@@ -383,7 +383,7 @@ export function createDesktopAudioCodecRuntime(bridgeValue: DesktopAudioCodecRen
 		}
 	}
 
-	function assertActive(): void {
+	function assertActive() {
 		if (disposed) throw new DesktopAudioCodecRuntimeDisposedError();
 	}
 }
@@ -431,7 +431,7 @@ function ownedBytes(value: ArrayBuffer | ArrayBufferView): Uint8Array<ArrayBuffe
 	throw new TypeError('Expected a Blob, ArrayBuffer, or typed-array payload.');
 }
 
-function desktopAudioOutputBound(format: string, requested?: number): number {
+function desktopAudioOutputBound(format: string, requested?: number) {
 	const maximum = requested ?? Number.MAX_SAFE_INTEGER;
 	return format === 'ac3' || format === 'amr-wbplus-core' || isAmrFormat(format) || format === 'dts' || format === 'dtshd'
 		? Math.min(maximum, DESKTOP_AUDIO_CODEC_OUTPUT_LIMIT_BYTES) : maximum;
@@ -512,7 +512,7 @@ function dataMethod(value: unknown, key: string, label: string): (...arguments_:
 	throw new TypeError(`The ${label}.${key} method is unavailable.`);
 }
 
-function mintRequestId(active: ReadonlyMap<string, ActiveRequest>): string {
+function mintRequestId(active: ReadonlyMap<string, ActiveRequest>) {
 	const cryptoValue = globalThis.crypto;
 	if (!cryptoValue || typeof cryptoValue.getRandomValues !== 'function') {
 		throw new Error('Secure desktop audio request IDs are unavailable.');
@@ -526,7 +526,7 @@ function mintRequestId(active: ReadonlyMap<string, ActiveRequest>): string {
 }
 
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw abortReason(signal);
 }
 

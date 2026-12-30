@@ -24,7 +24,7 @@ export default function FramescaperNativeProjectActionPanel({
 }>) {
 	const [status, setStatus] = useState<'ready' | 'working' | 'complete'>('ready');
 	const [error, setError] = usePresentationFeedback(copy);
-	const run = (request?: unknown): void => {
+	const run = (request?: unknown) => {
 		setStatus('working');
 		setError('');
 		void projectActions.run(surface, request).then(
@@ -66,7 +66,7 @@ function ImageSequenceImportPanel({
 }: SpecializedPanelProps) {
 	const [num, setNum] = useState('24');
 	const [den, setDen] = useState('1');
-	const submit = (event: FormEvent<HTMLFormElement>): void => {
+	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		run({ frameRate: frameRateFromInputs(num, den) });
 	};
@@ -95,7 +95,7 @@ function RenderQueueDeliveryPanel({
 	const sequence = delivery === 'png' || delivery === 'tiff' || delivery === 'openexr';
 	const webm = delivery.startsWith('webm-');
 	const legacy = findNativeLegacyVideoFormat(delivery);
-	const submit = (event: FormEvent<HTMLFormElement>): void => {
+	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		run(sequence ? {
 			kind: 'image-sequence', format: delivery,

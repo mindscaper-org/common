@@ -87,7 +87,7 @@ export function scaleBextTimeReference(
 	);
 }
 
-function scaleSampleCount(value: bigint, inputRate: number, outputRate: number): string {
+function scaleSampleCount(value: bigint, inputRate: number, outputRate: number) {
 	const numerator = value * BigInt(outputRate);
 	const denominator = BigInt(inputRate);
 	const scaled = (numerator + denominator / 2n) / denominator;
@@ -102,18 +102,18 @@ function parseUint64(value: string, name: string): bigint {
 	return parsed;
 }
 
-function positiveSampleRate(value: unknown, name: string): number {
+function positiveSampleRate(value: unknown, name: string) {
 	const number = Number(value);
 	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} must be a positive integer.`);
 	return number;
 }
 
-function nonNegativeFrame(value: number): number {
+function nonNegativeFrame(value: number) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError('Export range start must be a non-negative integer frame.');
 	return value;
 }
 
-function asciiDefault(value: unknown, maximumLength: number): string {
+function asciiDefault(value: unknown, maximumLength: number) {
 	return String(value ?? '')
 		.replaceAll('\u00df', 'ss')
 		.normalize('NFKD')

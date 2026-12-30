@@ -31,7 +31,7 @@ export function createLocalDiagnosticsErrorJournal(options: Readonly<{
 	let entries: readonly Readonly<LocalDiagnosticsErrorEntry>[] = Object.freeze([]);
 	return Object.freeze({ record, snapshot, clear });
 
-	function record(error: unknown, source: LocalDiagnosticsErrorSource): void {
+	function record(error: unknown, source: LocalDiagnosticsErrorSource) {
 		const entry = Object.freeze({
 			occurredAt: timestamp(now()),
 			source,
@@ -45,16 +45,16 @@ export function createLocalDiagnosticsErrorJournal(options: Readonly<{
 		return Object.freeze({ recentErrors: entries });
 	}
 
-	function clear(): void {
+	function clear() {
 		entries = Object.freeze([]);
 	}
 }
 
-function timestamp(value: Date): string {
+function timestamp(value: Date) {
 	return Number.isFinite(value.getTime()) ? value.toISOString() : new Date(0).toISOString();
 }
 
-function errorName(error: unknown): string {
+function errorName(error: unknown) {
 	try {
 		if (error instanceof TypeError) return 'TypeError';
 		if (error instanceof RangeError) return 'RangeError';
@@ -69,7 +69,7 @@ function errorName(error: unknown): string {
 	return 'NonError';
 }
 
-function errorCode(error: unknown): string {
+function errorCode(error: unknown) {
 	try {
 		const code = ownDataString(error, 'code');
 		return code !== null && /^[A-Z][A-Z0-9_]{0,63}$/u.test(code) ? code : 'UNCLASSIFIED';
@@ -78,7 +78,7 @@ function errorCode(error: unknown): string {
 	}
 }
 
-function normalizeName(value: string | null): string | null {
+function normalizeName(value: string | null) {
 	return value !== null && /^[A-Za-z][A-Za-z0-9]{0,63}$/u.test(value) ? value : null;
 }
 

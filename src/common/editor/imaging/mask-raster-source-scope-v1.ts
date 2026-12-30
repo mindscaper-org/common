@@ -56,8 +56,8 @@ export async function withMaskRasterSourceScopeV1<Result>(references: readonly R
 	const capturedSource = captureMaskRasterSourceV1(source);
 	const retained = new Map<string, Retained>(), failures: unknown[] = [];
 	const scope = Object.freeze({ kind: 'mask-raster-source-scope-v1' });
-	function fail(reason: unknown): void { if (!failures.some(previous => Object.is(previous, reason))) failures.push(reason); }
-	function refused(): void {
+	function fail(reason: unknown) { if (!failures.some(previous => Object.is(previous, reason))) failures.push(reason); }
+	function refused() {
 		if (failures.length === 1) throw failures[0];
 		if (failures.length > 1) throw new AggregateError(failures, 'Brush authentication, source retirement or consumer failed.', { cause: failures[0] });
 	}
@@ -89,7 +89,7 @@ export async function withMaskRasterSourceScopeV1<Result>(references: readonly R
 
 	async function authenticate(reference: Readonly<BrushMaskResourceReferenceV1>): Promise<void> {
 		let live = true, claimed = false, child: Promise<void> | undefined, deliveryRefusal: TypeError | undefined;
-		const accept = (bytes: Uint8Array<ArrayBuffer>): Promise<void> => {
+		const accept = (bytes: Uint8Array<ArrayBuffer>) => {
 			if (!live || claimed) {
 				deliveryRefusal ??= new TypeError('Brush body delivery is repeated or retired.'); const error = deliveryRefusal; if (live) fail(error);
 				const rejected = Promise.reject<void>(error); void rejected.catch(() => undefined); return rejected;
@@ -209,4 +209,4 @@ function captureSignal(value: unknown): AbortSignal | undefined {
 	}
 	return value as AbortSignal;
 }
-function check(signal: AbortSignal | undefined): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal | undefined) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }

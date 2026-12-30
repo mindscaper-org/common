@@ -36,7 +36,7 @@ export function createExactVideoPresentationMapping(
 	});
 }
 
-function exactNumber(value: unknown, name: string): number {
+function exactNumber(value: unknown, name: string) {
 	const rational = record(value, name);
 	if (typeof rational.numerator !== 'bigint' || typeof rational.denominator !== 'bigint'
 		|| rational.denominator <= 0n) throw new TypeError(`${name} must be an exact rational.`);

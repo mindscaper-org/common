@@ -33,17 +33,17 @@ export default function MacroLibraryActions({ labels, selectedId, exportDisabled
 		if (selectedId || document.activeElement !== control && document.activeElement !== document.body) return;
 		createRef.current?.focus();
 	}, [selectedId]);
-	const remove = (): void => {
+	const remove = () => {
 		const control = deleteRef.current;
 		deleting.current = control?.ownerDocument.activeElement === control ? control : null;
 		onDelete();
 	};
-	const showExport = (): void => {
+	const showExport = () => {
 		if (!exportFormats) { onExport(); return; }
 		const bounds = exportRef.current?.getBoundingClientRect();
 		if (bounds) setPosition({ x: bounds.left, y: bounds.bottom });
 	};
-	const closeExport = (): void => {
+	const closeExport = () => {
 		setPosition(null);
 		exportRef.current?.focus({ preventScroll: true });
 	};

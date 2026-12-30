@@ -70,7 +70,7 @@ export async function executeSherpaEnhancement(value: unknown, runtime: unknown,
 					const inputResampler = createStreamingWindowedSincResampler(RATE, expectedRate, 1);
 					const resampler = createStreamingWindowedSincResampler(expectedRate, RATE, 1);
 					let written = 0, generated = 0;
-					const write = async (audio: Audio): Promise<void> => {
+					const write = async (audio: Audio) => {
 						if (!(audio.samples instanceof Float32Array)
 							|| audio.sampleRate !== expectedRate && !(audio.samples.length === 0 && audio.sampleRate === 0)
 							|| audio.samples.some((sample) => !Number.isFinite(sample))) throw new TypeError('The denoiser returned invalid audio.');
@@ -79,7 +79,7 @@ export async function executeSherpaEnhancement(value: unknown, runtime: unknown,
 						const frames = Math.min(samples.length, geometry.frameCount - written);
 						if (frames > 0) { await sink.writeFrames([samples.subarray(0, frames)]); written += frames; }
 					};
-					const run = async (samples: Float32Array): Promise<void> => {
+					const run = async (samples: Float32Array) => {
 						if (samples.length) await write(callSherpaNativeV1(() => denoiser.run({ samples, sampleRate: expectedRate, enableExternalBuffer: false })));
 					};
 					for (let start = 0; start < geometry.frameCount; start += CHUNK) {

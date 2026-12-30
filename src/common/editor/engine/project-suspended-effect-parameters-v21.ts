@@ -16,7 +16,7 @@ export function createSuspendedEffectParameterRegistrarV21(
 	sampleRate: number,
 ): (strip: StripRef, effects: readonly EngineEffect[]) => void {
 	let indexed: SuspendedEffectLaneIndexV21 | undefined;
-	return (strip, effects): void => {
+	return (strip, effects) => {
 		if (effects.length === 0) return;
 		indexed ??= indexSuspendedEffectLanesV21(lanes);
 		registerSuspendedEffectParametersV21(registry, strip, effects, indexed, sampleRate);

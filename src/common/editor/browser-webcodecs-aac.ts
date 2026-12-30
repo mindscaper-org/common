@@ -65,11 +65,11 @@ export async function encodeBrowserAacM4a(
 	output.addAudioTrack(source);
 	output.setMetadataTags(browserAacMetadataTags(request.metadata));
 	let cancellation: Promise<void> | null = null;
-	const cancelOutput = (): Promise<void> => {
+	const cancelOutput = () => {
 		cancellation ??= output.cancel().catch(() => undefined);
 		return cancellation;
 	};
-	const onAbort = (): void => { void cancelOutput(); };
+	const onAbort = () => { void cancelOutput(); };
 	request.signal?.addEventListener('abort', onAbort, { once: true });
 	try {
 		throwIfAborted(request.signal);
@@ -160,7 +160,7 @@ export async function validateBrowserAacM4aOutput(
 	const expectation = normalizeValidationExpectation(expectationValue);
 	throwIfAborted(expectation.signal);
 	const input = new Input({ source: new BufferSource(bytes), formats: [MP4] });
-	const onAbort = (): void => input.dispose();
+	const onAbort = () => input.dispose();
 	expectation.signal?.addEventListener('abort', onAbort, { once: true });
 	try {
 		const [format, readable, tracks, audioTracks, videoTracks] = await Promise.all([
@@ -292,7 +292,7 @@ function normalizeValidationExpectation(
 	});
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw abortReason(signal);
 }
 
@@ -300,7 +300,7 @@ function abortReason(signal: AbortSignal): unknown {
 	return signal.reason ?? new DOMException('The WebCodecs AAC export was cancelled.', 'AbortError');
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
 		throw new RangeError(`WebCodecs AAC ${label} must be a positive integer.`);
 	}

@@ -117,7 +117,7 @@ export function projectTrackAutomationBezierHandlesV21(options: Readonly<{
 function overlayX(
 	frame: number,
 	options: Readonly<{ coordinateStartFrame: number; pixelsPerSecond: number; sampleRate: number }>,
-): number {
+) {
 	return Number.parseFloat((12 + (frame - options.coordinateStartFrame)
 		/ options.sampleRate * options.pixelsPerSecond).toPrecision(12));
 }
@@ -125,7 +125,7 @@ function overlayX(
 function overlayY(
 	value: number,
 	options: Readonly<{ descriptor: ParameterDescriptor; bodyTop: number; bodyHeight: number }>,
-): number {
+) {
 	return Number.parseFloat((options.bodyTop + (1 - automationValueToNormalizedV21(
 		options.descriptor, value,
 	)) * options.bodyHeight).toPrecision(12));

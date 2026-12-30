@@ -53,7 +53,7 @@ export async function loadVideoExportOriginal(
 	return blob(dataProperty(record, 'blob', 'Linked video original'), 'Linked video original');
 }
 
-function assertReady(request: VideoExportOriginalRequest): void {
+function assertReady(request: VideoExportOriginalRequest) {
 	if (request.signal.aborted) {
 		throw request.signal.reason ?? new DOMException('Video delivery was cancelled.', 'AbortError');
 	}

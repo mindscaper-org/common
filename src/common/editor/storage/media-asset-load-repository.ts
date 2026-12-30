@@ -132,18 +132,18 @@ function expectedMediaContentSize(value: unknown): number | undefined {
 	return value;
 }
 
-function mediaContentSize(record: StorageRecord): number {
+function mediaContentSize(record: StorageRecord) {
 	if (!Number.isSafeInteger(record.size) || Number(record.size) < 0) {
 		throw new Error(MISSING_MEDIA_MESSAGE);
 	}
 	return Number(record.size);
 }
 
-function storageRecord(value: unknown): StorageRecord | null {
+function storageRecord(value: unknown) {
 	return value && typeof value === 'object' ? value as StorageRecord : null;
 }
 
-function nonEmptyString(value: unknown): string {
+function nonEmptyString(value: unknown) {
 	const text = trimmedStringOr(value, '');
 	if (!text) throw new TypeError('A media source id is required.');
 	return text;
@@ -157,7 +157,7 @@ interface LinkedAbortController {
 
 function linkedAbortController(external?: AbortSignal): LinkedAbortController {
 	const controller = new AbortController();
-	const abortFromExternal = (): void => { controller.abort(external?.reason); };
+	const abortFromExternal = () => { controller.abort(external?.reason); };
 	let listening = false;
 	if (external?.aborted) abortFromExternal();
 	else if (external) {

@@ -47,7 +47,7 @@ function freezeReport<Value>(value: Value): Value {
 	return Object.freeze(value);
 }
 
-function defaultWorkerFactory(): OneShotWorkerPort {
+function defaultWorkerFactory() {
 	return new Worker(new URL('./audio-analysis-report-worker-entry.ts', import.meta.url), {
 		type: 'module', name: 'soundscaper-analysis-report',
 	}) as OneShotWorkerPort;

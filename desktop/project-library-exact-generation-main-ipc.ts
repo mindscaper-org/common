@@ -54,7 +54,7 @@ export function registerFramescaperDesktopProjectLibraryExactGenerationMainIpc(
 			? `${configuration.label} renderer handshake was refused`
 			: `${configuration.label} renderer handshake is required before operational IPC`);
 	};
-	const register = (channel: string, handler: Handler): void => {
+	const register = (channel: string, handler: Handler) => {
 		handle(channel, handler);
 		registered.push(channel);
 	};
@@ -112,7 +112,7 @@ export function registerFramescaperDesktopProjectLibraryExactGenerationMainIpc(
 async function closeSessions(
 	sessions: readonly FramescaperDesktopProjectLibraryExactGenerationMainSession[],
 	label: string,
-): Promise<void> {
+) {
 	const results = await Promise.allSettled(sessions.map((session) => session.close()));
 	const failures = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected')
 		.map(({ reason }) => reason as unknown);

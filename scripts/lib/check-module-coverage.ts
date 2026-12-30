@@ -44,7 +44,7 @@ function selectedModules(policy: ModulePolicy, ids: readonly string[]): readonly
 	});
 }
 
-function coveragePath(root: string, file: string): string {
+function coveragePath(root: string, file: string) {
 	return normalizeModulePath(isAbsolute(file) ? relative(root, file) : file);
 }
 
@@ -127,7 +127,7 @@ export function analyzeModuleCoverage(
 	return { scopes: [...scopes.values()], failures };
 }
 
-function assertProfiles(directory: string): void {
+function assertProfiles(directory: string) {
 	if (!existsSync(directory) || !statSync(directory).isDirectory()) throw new Error(`Module coverage directory is missing: ${directory}.`);
 	const files = readdirSync(directory).filter(file => file.endsWith('.json'));
 	if (files.length === 0) throw new Error(`Module coverage directory is empty: ${directory}.`);

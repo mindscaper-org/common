@@ -38,15 +38,15 @@ export function openDesktopAacImportSession(
 	const frames = Math.round(geometry.sampleRate * geometry.durationSeconds);
 	const controller = new AbortController();
 	let disposed = false;
-	const dispose = (): void => {
+	const dispose = () => {
 		if (disposed) return;
 		disposed = true;
 		signal?.removeEventListener('abort', onAbort);
 		controller.abort(signal?.reason);
 	};
-	const onAbort = (): void => { dispose(); };
+	const onAbort = () => { dispose(); };
 	signal?.addEventListener('abort', onAbort, { once: true });
-	const assertCurrent = (): void => {
+	const assertCurrent = () => {
 		signal?.throwIfAborted();
 		if (disposed) throw new Error('The desktop AAC/M4A import session is closed.');
 	};
@@ -92,7 +92,7 @@ export async function openDesktopAacImport(
 	});
 }
 
-function canExpand(config: AudioDecoderConfig, source: SourceGeometry, sampleRate: number, channelCount: number): boolean {
+function canExpand(config: AudioDecoderConfig, source: SourceGeometry, sampleRate: number, channelCount: number) {
 	if (config.codec !== 'mp4a.40.2' || source.sampleRate < 8_000 || source.sampleRate > 48_000
 		|| sampleRate !== source.sampleRate * 2 || (source.channelCount !== 1 && source.channelCount !== 2)
 		|| (channelCount !== source.channelCount && !(source.channelCount === 1 && channelCount === 2))) return false;
@@ -114,7 +114,7 @@ async function decodeAac(file: Blob, codec: WavPackImportGroupDecoder, maximumOu
 }
 
 function assertPcmGeometry(decoded: Awaited<ReturnType<WavPackImportGroupDecoder['decode']>>,
-	geometry: SourceGeometry, frames: number, leadingFrames: number, packetFrames: number): void {
+	geometry: SourceGeometry, frames: number, leadingFrames: number, packetFrames: number) {
 	const expectedFrames = frames + leadingFrames;
 	const decodedFrames = decoded.channels[0]?.length;
 	if (decoded.sampleRate !== geometry.sampleRate || decoded.channels.length !== geometry.channelCount

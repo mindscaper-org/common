@@ -20,7 +20,7 @@ export function useTranslationRemovalFocus(locale: string, search: RefObject<HTM
 			search.current?.focus({ preventScroll: true });
 		}
 	});
-	return (control: HTMLButtonElement): void => {
+	return (control: HTMLButtonElement) => {
 		pending.current = control.ownerDocument.activeElement === control ? { control, locale } : null;
 	};
 }

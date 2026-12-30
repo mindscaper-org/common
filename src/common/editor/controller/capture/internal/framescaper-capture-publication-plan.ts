@@ -547,16 +547,16 @@ function trackName(role: CaptureSourceRole): string {
 	}
 }
 
-function createOwnedId(createId: (prefix: string) => string, prefix: string): string {
+function createOwnedId(createId: (prefix: string) => string, prefix: string) {
 	return stableText(createId(prefix), `${prefix} ID`, 256);
 }
 
-function sha256(value: unknown, name: string): string {
+function sha256(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-function stableText(value: unknown, name: string, maximumLength: number): string {
+function stableText(value: unknown, name: string, maximumLength: number) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()
 		|| value.length > maximumLength || /[\u0000-\u001f\u007f]/u.test(value)) {
 		throw new TypeError(`${name} is invalid.`);
@@ -564,28 +564,28 @@ function stableText(value: unknown, name: string, maximumLength: number): string
 	return value;
 }
 
-function nullableStableText(value: unknown, name: string, maximumLength: number): string | null {
+function nullableStableText(value: unknown, name: string, maximumLength: number) {
 	return value === null ? null : stableText(value, name, maximumLength);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must be non-negative.`);
 	return result;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 1) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function requireInteger(value: number | null): number {
+function requireInteger(value: number | null) {
 	if (value === null) throw new TypeError('Capture video placement is unavailable.');
 	return value;
 }
 
-function exactSum(left: number, right: number, name: string): number {
+function exactSum(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return result;

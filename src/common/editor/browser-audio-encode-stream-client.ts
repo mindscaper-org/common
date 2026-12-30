@@ -67,7 +67,7 @@ export async function openBrowserAudioEncodeStreamSession(
 		}
 		close(new Error('The incremental encoder returned malformed output.'));
 	});
-	const fail = (): void => close(new Error('The incremental audio encoder worker failed.'));
+	const fail = () => close(new Error('The incremental audio encoder worker failed.'));
 	port.addEventListener('error', fail); port.addEventListener('messageerror', fail);
 	if (signal?.aborted) {
 		const reason = signal.reason instanceof Error ? signal.reason : abortError();
@@ -116,7 +116,7 @@ export async function openBrowserAudioEncodeStreamSession(
 			busy = false;
 		}
 	}
-	function close(reason: unknown): void {
+	function close(reason: unknown) {
 		if (closed) return;
 		closed = true;
 		signal?.removeEventListener('abort', onAbort);
@@ -132,14 +132,14 @@ function validSuccess(data: AudioEncodeStreamResponse, operation: AudioEncodeStr
 	return data.prefixPatch === undefined || (operation === 'finish' && data.prefixPatch instanceof ArrayBuffer && data.prefixPatch.byteLength <= 1024 ** 2);
 }
 
-function defaultWorker(): AudioEncodeStreamWorkerPort {
+function defaultWorker() {
 	return new Worker(new URL('./browser-audio-encode-stream-worker.ts', import.meta.url), {
 		type: 'module', name: 'soundscaper-incremental-audio-encoder',
 	}) as AudioEncodeStreamWorkerPort;
 }
 function abortError(): Error { return new DOMException('The incremental audio export was cancelled.', 'AbortError'); }
 
-function errorFrom(reason: unknown): Error {
+function errorFrom(reason: unknown) {
 	return reason instanceof Error ? reason : new Error(String(reason));
 }
 

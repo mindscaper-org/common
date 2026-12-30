@@ -468,7 +468,7 @@ function validateOptions(options: Readonly<{
 	canaryDurationMs?: number;
 	killWaitMs?: number;
 	maximumActiveJobs?: number;
-}>): void {
+}>) {
 	if (!options || typeof options !== 'object' || typeof options.target !== 'string'
 		|| !TARGETS.has(options.target) || typeof options.scratchRoot !== 'string'
 		|| !isAbsolute(options.scratchRoot) || options.scratchRoot.includes('\0')
@@ -524,14 +524,14 @@ function validDetail(value: unknown): value is string {
 	return typeof value === 'string' && value.length >= 1 && Buffer.byteLength(value) <= DETAIL_BYTES;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The bundled audio codec ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function digest(value: Uint8Array): string {
+function digest(value: Uint8Array) {
 	return createHash('sha256').update(value).digest('hex');
 }
 

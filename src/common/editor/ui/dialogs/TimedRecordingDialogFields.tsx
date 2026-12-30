@@ -47,7 +47,7 @@ export function useTimedRecordingStartExpired(startTimeMs: number | undefined): 
 	useEffect(() => {
 		if (startTimeMs === undefined || !Number.isFinite(startTimeMs) || startTimeMs <= Date.now()) return;
 		let timer: ReturnType<typeof setTimeout>;
-		const refreshAtDeadline = (): void => {
+		const refreshAtDeadline = () => {
 			const now = Date.now();
 			const remaining = startTimeMs - now;
 			if (remaining <= 0) setExpiredAt(now);
@@ -146,7 +146,7 @@ function scheduledRecordingText(
 	scheduled: ScheduledRecording,
 	copy: TimedRecordingDialogCopy,
 	locale: string,
-): string {
+) {
 	const start = new Date(scheduled.startTimeMs).toLocaleString(locale);
 	if (scheduled.endTimeMs === undefined) return copy.timedRecordingCurrent.replace('{time}', start);
 	return copy.timedRecordingCurrentRange

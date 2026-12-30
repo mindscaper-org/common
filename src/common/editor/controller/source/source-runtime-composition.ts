@@ -361,7 +361,7 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 				return null;
 			}
 		},
-		invalidateSource: async (sourceId: string): Promise<void> => {
+		invalidateSource: async (sourceId: string) => {
 			try {
 				const runtime = await loadFrequencyWaveformRuntime();
 				await runtime.invalidateSource(sourceId);
@@ -378,7 +378,7 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 				await store.deleteAnalysis?.(frequencyWaveformCacheKey(sourceId));
 			}
 		},
-		clearRuntime: (): void => {
+		clearRuntime: () => {
 			frequencyWaveformRuntimeGeneration += 1;
 			sourceFrequencyAnalyses.clear();
 			sourceFrequencyWindows.clear();
@@ -387,7 +387,7 @@ export function createSourceRuntimeComposition<RenderEngine extends ClipTimePitc
 	});
 	const sourceLifecycle = Object.freeze({
 		...baseSourceLifecycle,
-		invalidateSourceRuntime: async (sourceId: string): Promise<void> => {
+		invalidateSourceRuntime: async (sourceId: string) => {
 			await Promise.all([
 				baseSourceLifecycle.invalidateSourceRuntime(sourceId),
 				frequencyWaveforms.invalidateSource(sourceId),

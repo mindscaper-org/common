@@ -178,7 +178,7 @@ function budgetedText(
 	maximum: number,
 	label: string,
 	budget: { units: number },
-): string {
+) {
 	const text = ownedText(value, maximum, label);
 	budget.units += text.length;
 	if (budget.units > ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_TEXT_UNITS) {

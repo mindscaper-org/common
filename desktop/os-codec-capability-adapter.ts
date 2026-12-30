@@ -317,14 +317,14 @@ async function invokeCanary(
 	const controller = new AbortController();
 	return await new Promise<CanaryInvocation>((resolve) => {
 		let settled = false;
-		const finish = (result: CanaryInvocation): void => {
+		const finish = (result: CanaryInvocation) => {
 			if (settled) return;
 			settled = true;
 			clearTimeout(timer);
 			outerSignal?.removeEventListener('abort', cancelled);
 			resolve(result);
 		};
-		const cancelled = (): void => {
+		const cancelled = () => {
 			controller.abort(outerSignal?.reason);
 			finish(Object.freeze({ status: 'failed' }));
 		};
@@ -384,27 +384,27 @@ function desktopTarget(value: unknown): DesktopCodecTarget {
 	return value as DesktopCodecTarget;
 }
 
-function nullableToken(value: unknown, label: string): string | null {
+function nullableToken(value: unknown, label: string) {
 	return value === null ? null : token(value, label);
 }
 
-function token(value: unknown, label: string): string {
+function token(value: unknown, label: string) {
 	if (typeof value !== 'string' || !TOKEN.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
 	return value as number;
 }
 
-function digest(value: string): string {
+function digest(value: string) {
 	return createHash('sha256').update(value, 'utf8').digest('hex');
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason instanceof Error) throw signal.reason;
 	throw new DOMException('OS codec capability admission was cancelled.', 'AbortError');

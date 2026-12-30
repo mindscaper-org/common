@@ -59,7 +59,7 @@ export default function EditorHelpTooltip({
 	const visibilityReasonsRef = useRef(new Set<TooltipVisibilityReason>());
 	const [tooltip, setTooltip] = useState<TooltipAnchor | null>(null);
 	const tooltipOpen = tooltip !== null;
-	const positionTooltip = useCallback((): void => {
+	const positionTooltip = useCallback(() => {
 		const bounds = helpRef.current?.getBoundingClientRect();
 		if (!bounds) return;
 		const viewportHeight = Number(window.innerHeight) || 768;
@@ -67,19 +67,19 @@ export default function EditorHelpTooltip({
 		const next: TooltipAnchor = { direction, x: bounds.left + bounds.width / 2, y: direction === 'up' ? bounds.top : bounds.bottom };
 		setTooltip(current => current?.direction === next.direction && current.x === next.x && current.y === next.y ? current : next);
 	}, []);
-	const showTooltip = useCallback((reason: TooltipVisibilityReason): void => {
+	const showTooltip = useCallback((reason: TooltipVisibilityReason) => {
 		visibilityReasonsRef.current.add(reason);
 		positionTooltip();
 	}, [positionTooltip]);
-	const hideTooltip = useCallback((reason: TooltipVisibilityReason): void => {
+	const hideTooltip = useCallback((reason: TooltipVisibilityReason) => {
 		visibilityReasonsRef.current.delete(reason);
 		if (visibilityReasonsRef.current.size === 0) setTooltip(null);
 	}, []);
-	const dismissTooltip = useCallback((): void => {
+	const dismissTooltip = useCallback(() => {
 		visibilityReasonsRef.current.clear();
 		setTooltip(null);
 	}, []);
-	const pointerWithinPath = useCallback((point: Readonly<{ clientX: number; clientY: number }>): boolean => {
+	const pointerWithinPath = useCallback((point: Readonly<{ clientX: number; clientY: number }>) => {
 		const trigger = helpRef.current;
 		const explanation = wrapperRef.current?.querySelector('[role="tooltip"]');
 		return Boolean(trigger && explanation && withinHelpTooltipPointerPath(
@@ -89,7 +89,7 @@ export default function EditorHelpTooltip({
 	useEffect(() => {
 		if (!tooltipOpen) return undefined;
 		const owner = helpRef.current?.ownerDocument;
-		const move = (event: PointerEvent): void => {
+		const move = (event: PointerEvent) => {
 			if (visibilityReasonsRef.current.has('pointer') && !pointerWithinPath(event)) hideTooltip('pointer');
 		};
 		owner?.addEventListener('pointermove', move);

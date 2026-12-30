@@ -258,7 +258,7 @@ function positiveSafeInteger(
 	value: unknown,
 	code: ImageImportAdmissionErrorCode,
 	label: string,
-): number {
+) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) refuse(code, `${label} must be a positive safe integer.`);
 	return value as number;
 }
@@ -268,7 +268,7 @@ function boundedPositiveInteger(
 	maximum: number,
 	code: ImageImportAdmissionErrorCode,
 	label: string,
-): number {
+) {
 	const normalized = positiveSafeInteger(value, code, label);
 	if (normalized > maximum) refuse(code, `${label} exceeds ${maximum}.`);
 	return normalized;
@@ -279,7 +279,7 @@ function boundedNonNegativeInteger(
 	maximum: number,
 	code: ImageImportAdmissionErrorCode,
 	label: string,
-): number {
+) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0 || Number(value) > maximum) {
 		refuse(code, `${label} must be a non-negative safe integer no greater than ${maximum}.`);
 	}

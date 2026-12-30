@@ -17,4 +17,4 @@ export function readAlacSampleDescription(bytes: Uint8Array): Readonly<{ sampleR
 	return { sampleRate, channelCount };
 }
 
-function ascii(bytes: Uint8Array, offset: number): string { return String.fromCharCode(...bytes.subarray(offset, offset + 4)); }
+function ascii(bytes: Uint8Array, offset: number) { return String.fromCharCode(...bytes.subarray(offset, offset + 4)); }

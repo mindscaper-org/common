@@ -184,7 +184,7 @@ async function readBlobRange(
 	return new Uint8Array(buffer);
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	let value = '';
 	for (let index = 0; index < length; index += 1) {
 		value += String.fromCharCode(bytes[offset + index]!);
@@ -192,7 +192,7 @@ function ascii(bytes: Uint8Array, offset: number, length: number): string {
 	return value;
 }
 
-function uint32(bytes: Uint8Array, offset: number): number {
+function uint32(bytes: Uint8Array, offset: number) {
 	return new DataView(bytes.buffer, bytes.byteOffset + offset, 4).getUint32(0, true);
 }
 
@@ -312,23 +312,23 @@ function normalizeReadSignal(value: Readonly<{ signal?: AbortSignal }>): AbortSi
 	return value.signal;
 }
 
-function assertReady(options: VideoKeyframeAudioInputAdmissionOptions): void {
+function assertReady(options: VideoKeyframeAudioInputAdmissionOptions) {
 	throwIfAborted(options.signal);
 	options.assertCurrent?.();
 }
 
 function assertWriteReady(
 	options: Readonly<{ signal: AbortSignal; assertCurrent?: () => void }>,
-): void {
+) {
 	throwIfAborted(options.signal);
 	options.assertCurrent?.();
 }
 
-function throwIfAborted(signal: AbortSignal | undefined): void {
+function throwIfAborted(signal: AbortSignal | undefined) {
 	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = nonNegativeSafeInteger(value, name);
 	if (result === 0) throw new RangeError(`${name} must be positive.`);
 	return result;

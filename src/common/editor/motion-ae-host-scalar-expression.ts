@@ -11,10 +11,10 @@ export function readMotionAeHostScalarExpression(input: unknown): string {
 	function fail(): never { throw new Error('This scalar expression requires explicit sampling or complete rendering; its source remains in custody.'); }
 	if (typeof input !== 'string' || input.length > 16384) fail();
 	const source = input.replace(/^\s+|\s+$/g, ''); let position = 0, nodes = 0;
-	function space(): void { while (position < source.length && /\s/.test(source.charAt(position))) position++; }
-	function next(): string { space(); return source.charAt(position); }
-	function take(token: string): void { space(); if (source.substr(position, token.length) !== token) fail(); position += token.length; }
-	function numeric(type: ScalarType): void { if (type !== 'number') fail(); }
+	function space() { while (position < source.length && /\s/.test(source.charAt(position))) position++; }
+	function next() { space(); return source.charAt(position); }
+	function take(token: string) { space(); if (source.substr(position, token.length) !== token) fail(); position += token.length; }
+	function numeric(type: ScalarType) { if (type !== 'number') fail(); }
 	function expression(depth: number): ScalarType {
 		if (depth > 64 || ++nodes > 2048) fail(); space();
 		const character = source.charAt(position);

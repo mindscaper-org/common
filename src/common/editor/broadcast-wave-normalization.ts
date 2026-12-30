@@ -114,7 +114,7 @@ export function normalizeCodingHistory(value: string): string {
 	return normalized && !normalized.endsWith('\n') ? `${normalized}\n` : normalized;
 }
 
-function normalizeCodingText(value: string, field: string): string {
+function normalizeCodingText(value: string, field: string) {
 	if (typeof value !== 'string') throw failure(new TypeError(`BEXT ${field} must be a string.`), 'bext', 'bextText', 'bextText', { field: fieldMessage(field) });
 	for (let index = 0; index < value.length; index += 1) {
 		const code = value.charCodeAt(index);

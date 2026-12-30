@@ -111,7 +111,7 @@ export function createDesktopOriginalImportRecorder<Arguments extends readonly u
 	};
 }
 
-function retireOriginal(original: DesktopOriginalFile | null | undefined): void {
+function retireOriginal(original: DesktopOriginalFile | null | undefined) {
 	if (original) void releaseDesktopOriginalFile(original).catch(() => undefined);
 }
 

@@ -46,7 +46,7 @@ export function useMenuTriggerDismissal(
 	};
 }
 
-function containsTarget(trigger: Element | null, target: EventTarget | null): boolean {
+function containsTarget(trigger: Element | null, target: EventTarget | null) {
 	if (!trigger || !target || typeof target !== 'object') return false;
 	try {
 		return trigger.contains(target as Node);

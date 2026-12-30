@@ -210,7 +210,7 @@ export function createVideoRetimePreviewExecutor(
 		startNext();
 	}
 
-	function fail(work: Work, error: unknown): void {
+	function fail(work: Work, error: unknown) {
 		if (active !== work) return;
 		if (work.cancelled) {
 			drain(work);
@@ -219,13 +219,13 @@ export function createVideoRetimePreviewExecutor(
 		terminalFault(work, error);
 	}
 
-	function drain(work: Work): void {
+	function drain(work: Work) {
 		if (active !== work) return;
 		active = null;
 		startNext();
 	}
 
-	function startNext(): void {
+	function startNext() {
 		if (disposed || terminalError !== null || active !== null || pending === null) return;
 		const next = pending;
 		pending = null;
@@ -245,7 +245,7 @@ export function createVideoRetimePreviewExecutor(
 		if (active === work) active = null;
 	}
 
-	function cancelWork(): void {
+	function cancelWork() {
 		if (pending !== null) {
 			settle(pending, CANCELLED_RESULT);
 			pending = null;
@@ -257,12 +257,12 @@ export function createVideoRetimePreviewExecutor(
 		}
 	}
 
-	const cancel = (): void => {
+	const cancel = () => {
 		if (disposed || terminalError !== null) return;
 		cancelWork();
 	};
 
-	const dispose = (): void => {
+	const dispose = () => {
 		if (disposed) return;
 		disposed = true;
 		presentedKey = null;
@@ -282,13 +282,13 @@ function createWork(prepared: PreparedFrame): Work {
 	return { key: prepared.key, promise, resolve, reject, latest: prepared, controller: null, settled: false, cancelled: false };
 }
 
-function settle(work: Work, result: VideoRetimePreviewResult): void {
+function settle(work: Work, result: VideoRetimePreviewResult) {
 	if (work.settled) return;
 	work.settled = true;
 	work.resolve(result);
 }
 
-function settleRejection(work: Work, error: unknown): void {
+function settleRejection(work: Work, error: unknown) {
 	if (work.settled) return;
 	work.settled = true;
 	work.reject(error);
@@ -419,7 +419,7 @@ function exactToNumber(value: ExactValue): number {
 	return negative ? -magnitude : magnitude;
 }
 
-function floorBinaryExponent(numerator: bigint, denominator: bigint): number {
+function floorBinaryExponent(numerator: bigint, denominator: bigint) {
 	let exponent = bitLength(numerator) - bitLength(denominator);
 	const below = exponent >= 0
 		? numerator < denominator << BigInt(exponent)
@@ -437,13 +437,13 @@ function roundedQuotient(numerator: bigint, denominator: bigint): bigint {
 		: quotient;
 }
 
-function exactNumberInside(value: number, start: ExactValue, end: ExactValue): boolean {
+function exactNumberInside(value: number, start: ExactValue, end: ExactValue) {
 	if (!Number.isFinite(value)) return false;
 	const exact = exactFromNumber(value);
 	return compareExact(exact, start) > 0 && compareExact(exact, end) < 0;
 }
 
-function nextRepresentableInside(lower: number, start: ExactValue, end: ExactValue): number {
+function nextRepresentableInside(lower: number, start: ExactValue, end: ExactValue) {
 	let candidate = lower;
 	if (!exactNumberInside(candidate, start, end)) candidate = nextUp(candidate);
 	return exactNumberInside(candidate, start, end) ? candidate : Number.NaN;
@@ -561,10 +561,10 @@ function greatestCommonDivisor(left: bigint, right: bigint): bigint {
 	return left || 1n;
 }
 
-function bitLength(value: bigint): number {
+function bitLength(value: bigint) {
 	return absoluteBigInt(value).toString(2).length;
 }
 
-function absoluteBigInt(value: bigint): bigint {
+function absoluteBigInt(value: bigint) {
 	return value < 0n ? -value : value;
 }

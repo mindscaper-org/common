@@ -164,7 +164,7 @@ export function createExternalFfmpegShotDetector(
 	let active = false;
 	let verified = false;
 
-	const assertIdentity = async (): Promise<void> => {
+	const assertIdentity = async () => {
 		let matches: boolean;
 		try { matches = await externalFfmpegExecutablePairMatches(pair, digestExecutable); }
 		catch {
@@ -175,7 +175,7 @@ export function createExternalFfmpegShotDetector(
 	const run = async (
 		arguments_: readonly string[],
 		signal: AbortSignal | undefined,
-	): Promise<ExternalFfmpegShotDetectionResult> => await runShotProcess({
+	) => await runShotProcess({
 		executablePath: pair.executablePath, arguments_, workingDirectory,
 		environment, limits, launch, signal,
 	});
@@ -276,7 +276,7 @@ async function runShotProcess(options: Readonly<{
 			catch (error) { throw outputError(error); }
 		},
 	});
-	const append = (kind: 'stderr' | 'metadata', chunk: unknown): void => {
+	const append = (kind: 'stderr' | 'metadata', chunk: unknown) => {
 		if (!supervision.acceptsOutput()) return;
 		try {
 			if (kind === 'stderr') parser.pushStderr(chunk); else parser.pushMetadata(chunk);
@@ -287,7 +287,7 @@ async function runShotProcess(options: Readonly<{
 	return await supervision.completion;
 }
 
-function detectionArguments(sourcePath: string): readonly string[] {
+function detectionArguments(sourcePath: string) {
 	return Object.freeze([
 		...GUARDED_PREFIX,
 		'-noautorotate', '-i', sourcePath,
@@ -296,7 +296,7 @@ function detectionArguments(sourcePath: string): readonly string[] {
 	]);
 }
 
-function assertCanary(result: ExternalFfmpegShotDetectionResult): void {
+function assertCanary(result: ExternalFfmpegShotDetectionResult) {
 	const boundary = result.boundaries[0];
 	if (result.sourceFrameCount !== 4 || result.boundaries.length !== 1
 		|| boundary?.sourceFrame !== 2 || boundary.score < 0.1
@@ -342,7 +342,7 @@ function normalizeLimits(value: Partial<ExternalFfmpegShotDetectorLimits> | unde
 	return Object.freeze(result as ExternalFfmpegShotDetectorLimits);
 }
 
-function validateFactoryOptions(options: ExternalFfmpegShotDetectorOptions): void {
+function validateFactoryOptions(options: ExternalFfmpegShotDetectorOptions) {
 	if (!isNonArrayObject(options)
 		|| Object.keys(options).some((key) => !OPTION_KEYS.has(key))
 		|| !isExternalFfmpegExecutablePairAdmission(options.pair)
@@ -382,19 +382,19 @@ function outputError(error: unknown): ExternalFfmpegShotDetectorError {
 function detectorError(
 	reason: ExternalFfmpegShotDetectorErrorReason,
 	message: string,
-): ExternalFfmpegShotDetectorError {
+) {
 	return new ExternalFfmpegShotDetectorError(reason, message);
 }
 
-function throwIfAborted(signal: AbortSignal | undefined): void {
+function throwIfAborted(signal: AbortSignal | undefined) {
 	if (signal?.aborted) throw detectorError('cancelled', 'External FFmpeg shot detection was cancelled.');
 }
 
-function exactKeys(value: object, keys: readonly string[]): boolean {
+function exactKeys(value: object, keys: readonly string[]) {
 	return Object.keys(value).sort().join('|') === [...keys].sort().join('|');
 }
 
-function bounded(value: unknown, maximum: number, label: string): number {
+function bounded(value: unknown, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
 		throw new RangeError(`External FFmpeg shot detector ${label} is invalid.`);
 	}

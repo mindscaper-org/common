@@ -134,7 +134,7 @@ function snapshotOrdinaryCommands(
 	return Object.freeze([...batch.commands]);
 }
 
-function assertOrdinaryCommandTree(command: AudioEditorCommand): void {
+function assertOrdinaryCommandTree(command: AudioEditorCommand) {
 	const stack = [command];
 	while (stack.length > 0) {
 		const candidate = stack.pop()!;

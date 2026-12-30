@@ -107,6 +107,6 @@ export async function withCubeLutPixelFrameV1<T>(
 	return result;
 }
 
-function wipe(buffer: ArrayBuffer): void {
+function wipe(buffer: ArrayBuffer) {
 	if (Number(Reflect.apply(BUFFER_SIZE, buffer, [])) > 0) Reflect.apply(FILL, new NativeBytes(buffer), [0]);
 }

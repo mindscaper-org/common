@@ -37,7 +37,7 @@ export function prepareFrozenTrackEditCommand(project: unknown, command: AudioEd
 	return removals.length ? { type: 'batch', commands: [...removals, command] } : command;
 }
 
-function removesClips(command: AudioEditorCommand): boolean {
+function removesClips(command: AudioEditorCommand) {
 	return command.type === 'batch' ? command.commands.some(removesClips)
 		: command.type === 'clip/remove-many' || command.type === 'clip/move' || command.type === 'range/lift-delete'
 			|| command.type === 'range/ripple-delete' || command.type === 'range/per-clip-ripple-delete'

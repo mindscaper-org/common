@@ -40,11 +40,11 @@ export function useCaptionTrackFields(project: unknown) {
 		captionTrackName, setCaptionTrackName, captionLanguage, setCaptionLanguage };
 }
 
-function object(value: unknown): Record<string, unknown> {
+function object(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Record<string, unknown> : {};
 }
 
-function text(value: unknown, fallback: string): string {
+function text(value: unknown, fallback: string) {
 	return typeof value === 'string' ? value : fallback;
 }

@@ -520,21 +520,21 @@ function timingLabel(
 	sampleRate: number,
 	formatter: Intl.NumberFormat,
 	secondsUnit: string,
-): string {
+) {
 	const start = formatter.format(annotation.timelineStartFrame / sampleRate);
 	return annotation.kind === 'marker'
 		? `${start} ${secondsUnit}`
 		: `${start}–${formatter.format(annotation.timelineEndFrame / sampleRate)} ${secondsUnit}`;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()) {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
 	}
 	return value;
 }
 
-function safeAdd(left: number, right: number): number {
+function safeAdd(left: number, right: number) {
 	const value = left + right;
 	if (!Number.isSafeInteger(value)) throw new RangeError('Annotation conversion endpoint exceeds the safe timeline range.');
 	return value;

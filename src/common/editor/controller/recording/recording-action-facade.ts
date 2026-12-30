@@ -127,7 +127,7 @@ function ownsSoundActivationPreference(value: unknown): boolean {
 function soundActivationPreferencesEqual(
 	left: ReturnType<SoundActivationPolicyService['getSnapshot']>['preferences'],
 	right: ReturnType<SoundActivationPolicyService['getSnapshot']>['preferences'],
-): boolean {
+) {
 	return left.enabled === right.enabled
 		&& left.addTimestamps === right.addTimestamps
 		&& left.thresholdDb === right.thresholdDb

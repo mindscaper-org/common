@@ -176,7 +176,7 @@ function drawSpectrum(
 /** Adjacent segments share pixel coverage, so blend their contiguous column union once. */
 function traceLine(
 	tops: Int32Array, bottoms: Int32Array, x0: number, y0: number, x1: number, y1: number,
-): void {
+) {
 	const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
 	for (let step = 0; step <= steps; step += 1) {
 		const fraction = steps === 0 ? 0 : step / steps;
@@ -190,7 +190,7 @@ function traceLine(
 function paintVertical(
 	pixels: Uint8Array<ArrayBuffer>, width: number, height: number,
 	x: number, y0: number, y1: number, rgba: Rgba, blends: PixelBlends,
-): void {
+) {
 	const first = clampNumber(y1, 0, y0);
 	const last = clampUpperFirst(y1, y0, height - 1);
 	for (let y = first; y <= last; y += 1) paintPixel(pixels, width, x, y, rgba, blends);
@@ -221,14 +221,14 @@ function sourceOver(source: Rgba, backdrop: Rgba): Rgba {
 	const lower = decodeManagedSdrOutputPixelV1(backdrop.map(value => value / 255), 'srgb');
 	const lowerAlpha = lower[3] * (1 - upper[3]);
 	const alpha = upper[3] + lowerAlpha;
-	const channel = (index: 0 | 1 | 2): number => (upper[index] * upper[3] + lower[index] * lowerAlpha) / alpha;
+	const channel = (index: 0 | 1 | 2) => (upper[index] * upper[3] + lower[index] * lowerAlpha) / alpha;
 	const output = encodeManagedSdrLinearPixelV1([channel(0), channel(1), channel(2), alpha], 'srgb');
 	return [Math.round(output[0] * 255), Math.round(output[1] * 255), Math.round(output[2] * 255), Math.round(output[3] * 255)];
 }
 
 function drawMovingMarker(
 	pixels: Uint8Array<ArrayBuffer>, width: number, height: number, timelineFrame: number,
-): void {
+) {
 	const x = timelineFrame % width;
 	for (let y = 0; y < height; y += 1) {
 		const offset = (y * width + x) * 4;
@@ -242,7 +242,7 @@ function drawMovingMarker(
 	}
 }
 
-function fillBackground(pixels: Uint8Array<ArrayBuffer>, background: Rgba): void {
+function fillBackground(pixels: Uint8Array<ArrayBuffer>, background: Rgba) {
 	if (background.every((value) => value === 0)) return;
 	for (let offset = 0; offset < pixels.length; offset += 4) {
 		pixels[offset] = background[0];
@@ -277,25 +277,25 @@ function color(value: string, name: string): Rgba {
 	];
 }
 
-function dimension(value: number, name: string): number {
+function dimension(value: number, name: string) {
 	if (!isSafeIntegerInRange(value, 1, 65_536)) {
 		throw new RangeError(`Sound visualizer ${name} is invalid.`);
 	}
 	return value;
 }
 
-function nonNegativeFrame(value: number, name: string): number {
+function nonNegativeFrame(value: number, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`Sound visualizer ${name} is invalid.`);
 	}
 	return value;
 }
 
-function safeFrame(value: number, name: string): number {
+function safeFrame(value: number, name: string) {
 	if (!Number.isSafeInteger(value)) throw new RangeError(`Sound visualizer ${name} is invalid.`);
 	return value;
 }
 
-function finiteSample(value: number | undefined): number {
+function finiteSample(value: number | undefined) {
 	return finiteNumberOr(value, 0);
 }

@@ -16,7 +16,7 @@ interface WidthProject extends Data {
 	readonly projectBin?: Readonly<{ clips: readonly (RackOwner & Readonly<{ sourceId: string; avLinkId?: unknown }>)[] }>;
 }
 
-function isDefaultStereoAssignment(edge: MixerEdgeV21): boolean {
+function isDefaultStereoAssignment(edge: MixerEdgeV21) {
 	return edge.kind === 'assignment' && edge.enabled && edge.level === 1 && edge.position === 'post-fader'
 		&& edge.channelMap.length === 2 && edge.channelMap[0] === 0 && edge.channelMap[1] === 1;
 }
@@ -55,7 +55,7 @@ export function recordOtioStereoAssignmentWitnesses(markers: ReadonlyMap<string,
 	for (const [sourceId, ids] of witnesses) markers.get(sourceId)!.importedStereoAssignments = ids;
 }
 
-function hasActiveEffects(owner: RackOwner): boolean {
+function hasActiveEffects(owner: RackOwner) {
 	const effects: readonly unknown[] = Array.isArray(owner.effects) ? owner.effects : [];
 	return owner.effectsActive !== false && effects.some(effect => {
 		if (!effect || typeof effect !== 'object') return true;

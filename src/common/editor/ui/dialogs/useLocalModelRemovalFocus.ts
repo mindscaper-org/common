@@ -19,7 +19,7 @@ export function useLocalModelRemovalFocus(container: RefObject<HTMLDivElement | 
 		(row?.querySelector<HTMLElement>('button:not([disabled])')
 			?? container.current?.querySelector<HTMLElement>('.search-field__input'))?.focus({ preventScroll: true });
 	}, [busyIds, container, models]);
-	return useCallback((modelId: string, control: HTMLButtonElement): void => {
+	return useCallback((modelId: string, control: HTMLButtonElement) => {
 		request.current = control.ownerDocument.activeElement === control ? { control, modelId } : null;
 	}, []);
 }

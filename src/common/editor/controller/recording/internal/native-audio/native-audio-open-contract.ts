@@ -105,14 +105,14 @@ function refuse(message: string): never {
  * inventory holds a handle to. Refusing it here is what keeps a path out of
  * renderer state when the caller did not get its id from the inventory.
  */
-function deviceIdOf(value: unknown): string {
+function deviceIdOf(value: unknown) {
 	if (value == null || value === '') return '';
 	if (typeof value !== 'string' || value.length > LIMITS.maximumDeviceIdLength) refuse('A native audio device identifier must be bounded text.');
 	if (!isOpaqueNativeAudioHandle(value)) refuse('A native audio device identifier must be opaque, never a path.');
 	return value;
 }
 
-function bounded(value: unknown, minimum: number, maximum: number, label: string): number {
+function bounded(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
 		refuse(`A native audio ${label} is outside its admitted bounds.`);
 	}

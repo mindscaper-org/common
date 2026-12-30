@@ -24,6 +24,6 @@ export default function AssistanceRecognizerPrerequisite({ settings, copy, disab
 }
 
 function text(copy: Copy, key: 'localAssistanceRecognizer' | 'localAssistanceRecognizerParakeet'
-	| 'localAssistanceRecognizerWhisper'): string {
+	| 'localAssistanceRecognizerWhisper') {
 	return copy[`ui.localAssistance.${key}`] || copy[key] || LOCAL_ASSISTANCE_ADDITIONAL_COPY[key];
 }

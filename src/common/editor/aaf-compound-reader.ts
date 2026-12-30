@@ -64,7 +64,7 @@ export function readAafCompound(bytes: Uint8Array): CompoundEntry[] {
 	const directory = assemble(directoryIds, directoryIds.length * sectorSize, sectorSize, sector);
 	if (directory.length < 128 || directory.length / 128 > 100_000) throw new RangeError('Excessive or empty AAF compound directory.');
 	const dirs = new DataView(directory.buffer), count = directory.length / 128;
-	const sizeOf = (offset: number): number => {
+	const sizeOf = (offset: number) => {
 		const value = dirs.getBigUint64(offset + 120, true);
 		if (value > BigInt(AAF_MAXIMUM_BYTES)) throw new RangeError('Excessive AAF compound stream.');
 		return Number(value);

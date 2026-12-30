@@ -403,7 +403,7 @@ function selectedTimelineIdentity(value: unknown) {
 	return { schemaFamily: identity.schemaFamily, schemaVersion: PROJECT_SCHEMA_VERSION };
 }
 
-function assertIdentityTiming(clip: DataRecord, source: DataRecord, sampleRate: number): void {
+function assertIdentityTiming(clip: DataRecord, source: DataRecord, sampleRate: number) {
 	const sourceRate = integer(source.sampleRate, 1, 'source sample rate');
 	if (!hasAssistanceIdentityTiming(clip, sampleRate, sourceRate)) {
 		throw new Error('Selected-media preparation currently requires forward identity timing.');
@@ -434,21 +434,21 @@ function text(value: unknown, label: string): string {
 	return value;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError(`The assistance ${label} is invalid.`);
 	}
 	return value;
 }
 
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The assistance ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function safeAdd(left: number, right: number, label: string): number {
+function safeAdd(left: number, right: number, label: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The assistance ${label} is invalid.`);
 	return result;

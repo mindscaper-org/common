@@ -301,10 +301,10 @@ class OpfsSyncReadableBlob implements BlobLike {
 	}
 }
 
-function fileChanged(): Error { return new Error('The OPFS file changed during a bounded read.'); }
-function shortRead(): Error { return new Error('The OPFS range is truncated.'); }
+function fileChanged() { return new Error('The OPFS file changed during a bounded read.'); }
+function shortRead() { return new Error('The OPFS range is truncated.'); }
 
-function sliceIndex(value: number, size: number): number {
+function sliceIndex(value: number, size: number) {
 	const integer = Number.isFinite(value) ? Math.trunc(value) : 0;
 	return integer < 0 ? Math.max(size + integer, 0) : Math.min(integer, size);
 }

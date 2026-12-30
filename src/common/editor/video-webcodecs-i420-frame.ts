@@ -81,11 +81,11 @@ export function wipeVideoWebCodecsOwnedFrame(value: Uint8Array | undefined): voi
 	}
 }
 
-function luma(red: number, green: number, blue: number): number {
+function luma(red: number, green: number, blue: number) {
 	return (2126 * red + 7152 * green + 722 * blue) / 10_000;
 }
 
-function intrinsicLength(value: Uint8Array): number {
+function intrinsicLength(value: Uint8Array) {
 	if (!ArrayBuffer.isView(value) || Object.getPrototypeOf(value) !== Uint8Array.prototype) throw new TypeError('I420 requires a genuine Uint8Array.');
 	return Number(Reflect.apply(LENGTH,value,[]));
 }

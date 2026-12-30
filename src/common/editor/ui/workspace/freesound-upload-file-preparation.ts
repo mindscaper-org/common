@@ -90,8 +90,8 @@ async function decodeBrowserUploadAudio(file: File, signal: AbortSignal | undefi
 	if (context) {
 		const ownedContext = context;
 		let closing: Promise<void> | null = null;
-		const close = (): Promise<void> => closing ??= Promise.resolve().then(() => ownedContext.close());
-		const abort = (): void => { void close().catch(() => undefined); };
+		const close = () => closing ??= Promise.resolve().then(() => ownedContext.close());
+		const abort = () => { void close().catch(() => undefined); };
 		signal?.addEventListener('abort', abort, { once: true });
 		try {
 			signal?.throwIfAborted();
@@ -119,7 +119,7 @@ async function uploadPresentation(file: File, bytes: ArrayBuffer, signal?: Abort
 	const { Input, BlobSource, MP4 } = await import('mediabunny');
 	const { readIsoAudioPresentationEnd } = await import('../../iso-audio-presentation-edit.ts');
 	const input = new Input({ source: new BlobSource(file, { maxCacheSize: 4 * 1024 ** 2, useStreamReader: false }), formats: [MP4] });
-	const retire = (): void => { input.dispose(); };
+	const retire = () => { input.dispose(); };
 	signal?.addEventListener('abort', retire, { once: true });
 	try {
 		signal?.throwIfAborted();
@@ -173,7 +173,7 @@ async function collectUploadPcm(
 	};
 }
 
-function assertConvertedExtent(frames: number, channelCount: number, maximumBytes: number): void {
+function assertConvertedExtent(frames: number, channelCount: number, maximumBytes: number) {
 	const { byteLength } = inspectWavLayout({ totalFrames: frames, channelCount, bitDepth: 24 });
 	if (byteLength > maximumBytes) {
 		throw new RangeError('The converted audio exceeds the 100 MB Freesound upload limit.');
@@ -189,7 +189,7 @@ function createBrowserDecodeContext(options: AudioContextOptions): DecodeContext
 	return new Context(options);
 }
 
-function fileStem(value: string): string {
+function fileStem(value: string) {
 	const stem = value.replace(/\\/gu, '/').split('/').at(-1)?.replace(/\.[^.]+$/u, '') ?? '';
 	const safeStem = Array.from(stem, (character) => {
 		const codePoint = character.codePointAt(0) ?? 0;

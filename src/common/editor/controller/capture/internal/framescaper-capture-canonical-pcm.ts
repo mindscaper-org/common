@@ -148,7 +148,7 @@ async function writeSilence(
 	spool: RawPcmSpoolRecord,
 	frames: number,
 	signal: AbortSignal | null,
-): Promise<void> {
+) {
 	let remaining = frames;
 	while (remaining > 0) {
 		throwIfAborted(signal);
@@ -159,7 +159,7 @@ async function writeSilence(
 	}
 }
 
-function boundedGapSum(left: number, right: number): number {
+function boundedGapSum(left: number, right: number) {
 	const result = exactSum(left, right, 'Capture PCM inserted silence');
 	if (result > FRAMESCAPER_CAPTURE_PCM_MAXIMUM_GAP_FRAMES) {
 		throw new RangeError('Capture PCM inserted silence exceeds its strict publication bound.');
@@ -167,17 +167,17 @@ function boundedGapSum(left: number, right: number): number {
 	return result;
 }
 
-function frameTimeMicroseconds(frames: number, sampleRate: number): number {
+function frameTimeMicroseconds(frames: number, sampleRate: number) {
 	return Math.round(frames * 1_000_000 / sampleRate);
 }
 
-function exactSum(left: number, right: number, name: string): number {
+function exactSum(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return result;
 }
 
-function throwIfAborted(signal: AbortSignal | null): void {
+function throwIfAborted(signal: AbortSignal | null) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('Capture publication was cancelled.', 'AbortError');

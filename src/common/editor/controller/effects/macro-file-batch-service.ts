@@ -66,7 +66,7 @@ export function prepareMacroFileBatch(macro: MacroFileBatchDefinition, format: M
 }
 
 /** Disabled steps still need a recognized definition before they establish an intentional pass. */
-function isKnownBatchStep(step: Readonly<Record<string, unknown>>): boolean {
+function isKnownBatchStep(step: Readonly<Record<string, unknown>>) {
 	if (!isMacroCommandStep(step)) return isEffectMacroStepType(step.type);
 	try {
 		normalizeMacroCommandStep(step);

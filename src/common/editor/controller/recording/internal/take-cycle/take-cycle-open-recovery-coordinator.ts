@@ -200,7 +200,7 @@ export function createTakeCycleOpenRecoveryCoordinator(
 		}
 	}
 
-	function leaveProject(projectId: string): void {
+	function leaveProject(projectId: string) {
 		if (authority?.projectId !== projectId && inspectingProjectId !== projectId) return;
 		deferred.clear();
 		clearAuthority(true);
@@ -221,7 +221,7 @@ export function createTakeCycleOpenRecoveryCoordinator(
 		return DEFERRED_ORDER.flatMap((kind) => deferred.get(kind) ?? []);
 	}
 
-	function clearAuthority(publish: boolean): void {
+	function clearAuthority(publish: boolean) {
 		inspectionGeneration += 1;
 		inspectingProjectId = null;
 		authority = null;
@@ -233,18 +233,18 @@ export function createTakeCycleOpenRecoveryCoordinator(
 		}
 	}
 
-	function assertCurrentProject(projectId: string): void {
+	function assertCurrentProject(projectId: string) {
 		if (dependencies.isDisposed() || dependencies.getCurrentProjectId() !== projectId) {
 			throw staleAuthorityError();
 		}
 	}
 }
 
-function staleAuthorityError(): Error {
+function staleAuthorityError() {
 	return new Error('Take cycle recovery authority is stale for the active project.');
 }
 
-function assertPendingAuthority(pending: TakeCyclePendingOpenRecovery, projectId: string): void {
+function assertPendingAuthority(pending: TakeCyclePendingOpenRecovery, projectId: string) {
 	if (pending.projectId !== projectId || pending.requiresDecision !== true || !Object.isFrozen(pending)) {
 		throw new Error('Take cycle inspection returned invalid pending authority.');
 	}

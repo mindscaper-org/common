@@ -334,7 +334,7 @@ async function runProcess(options: Readonly<{
 
 	const chunks: Buffer[] = [];
 	let logBytes = 0;
-	const log = (): string => Buffer.concat(chunks).toString('utf8');
+	const log = () => Buffer.concat(chunks).toString('utf8');
 	const supervision = superviseExternalFfmpegProcess<NodeJS.ErrnoException,
 		ExternalFfmpegAudioUnavailableReason, ProcessResult>({
 		child,
@@ -359,7 +359,7 @@ async function runProcess(options: Readonly<{
 			return Object.freeze({ status: 'succeeded', log: log() });
 		},
 	});
-	const append = (chunk: unknown): void => {
+	const append = (chunk: unknown) => {
 		if (!supervision.acceptsOutput()) return;
 		const bytes = chunkBytes(chunk);
 		const remaining = options.limits.log - logBytes;
@@ -378,7 +378,7 @@ async function runProcess(options: Readonly<{
 function guardedArguments(
 	operationArguments: readonly string[],
 	files: ExternalFfmpegAudioOperationFiles,
-): readonly string[] {
+) {
 	return Object.freeze([
 		...GUARDED_ARGUMENTS,
 		...operationArguments.slice(0, -1),
@@ -450,14 +450,14 @@ function operationLimits<Operation>(options: ExternalFfmpegAudioOperationRunnerO
 	});
 }
 
-function boundedInteger(value: number, minimum: number, maximum: number, label: string): number {
+function boundedInteger(value: number, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
 		throw new RangeError(`The external FFmpeg audio ${label} limit is invalid.`);
 	}
 	return value;
 }
 
-async function sha256File(path: string): Promise<string> {
+async function sha256File(path: string) {
 	// Homebrew's public executable is normally a symlink into its versioned Cellar.
 	return await sha256ExternalFfmpegRegularFile(path, {
 		notRegularFile: () => new Error('The selected external FFmpeg is not a regular file.'),
@@ -470,7 +470,7 @@ function spawnFailure(error: unknown, log = ''): ProcessResult {
 		? 'executable-unavailable' : 'spawn-failed', log);
 }
 
-function errorCode(error: unknown): string {
+function errorCode(error: unknown) {
 	if (!error || typeof error !== 'object' || !('code' in error)) return '';
 	const code = String(error.code);
 	return /^[A-Z][A-Z\d_]{0,31}$/u.test(code) ? code : '';
@@ -489,7 +489,7 @@ function chunkBytes(chunk: unknown): Buffer {
 	return Buffer.from(String(chunk));
 }
 
-function plainObject(value: object): boolean {
+function plainObject(value: object) {
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	return prototype === Object.prototype || prototype === null;
 }

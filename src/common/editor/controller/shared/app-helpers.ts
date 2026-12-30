@@ -165,7 +165,7 @@ export function ensureAup3FileName(value: unknown): string {
 	return /\.aup3$/i.test(base) ? base : `${base.replace(/\.aup4$/i, '')}.aup3`;
 }
 
-function sanitizeFileName(value: unknown, fallback: string): string {
+function sanitizeFileName(value: unknown, fallback: string) {
 	let result = '';
 	let replacing = false;
 	for (const character of String(value || fallback)) {
@@ -187,7 +187,7 @@ export function normalizeAup4CompatibilityReport(report: unknown, direction: unk
 		: {};
 	const items = Array.isArray(value.items) ? value.items as CompatibilityItem[] : [];
 	const suppliedCounts = objectRecord(value.counts);
-	const count = (disposition: string): number => {
+	const count = (disposition: string) => {
 		const supplied = Number(suppliedCounts[disposition]);
 		if (isSafeIntegerInRange(supplied, 0)) return supplied;
 		return items.filter((item) => item?.disposition === disposition).length;
@@ -255,6 +255,6 @@ export function formatPlaybackRate(rate: unknown): string {
 	return Number(rate).toFixed(2).replace(/\.00$/u, '').replace(/(\.\d)0$/u, '$1');
 }
 
-function objectRecord(value: unknown): Record<string, unknown> {
+function objectRecord(value: unknown) {
 	return value && typeof value === 'object' ? value as Record<string, unknown> : {};
 }

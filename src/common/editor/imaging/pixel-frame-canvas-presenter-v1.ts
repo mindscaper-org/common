@@ -66,7 +66,7 @@ function qualifyLegacyColorSpace(canvas: HTMLCanvasElement, check: () => void): 
 	} finally { scratch.clear(); }
 }
 
-function qualifyNativeAlpha(context: CanvasRenderingContext2D, target: ReturnType<typeof canvasGeometry>, check: () => void): void {
+function qualifyNativeAlpha(context: CanvasRenderingContext2D, target: ReturnType<typeof canvasGeometry>, check: () => void) {
 	const { clearRect, getImageData } = CanvasRenderingContext2D.prototype;
 	if (typeof clearRect !== 'function' || typeof getImageData !== 'function') throw new RangeError('Native canvas alpha qualification is unavailable.');
 	let pixels: Uint8ClampedArray | undefined;

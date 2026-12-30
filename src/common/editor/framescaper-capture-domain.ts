@@ -240,7 +240,7 @@ function dataRecord(value: unknown, name: string): DataRecord {
 	return Object.freeze(result);
 }
 
-function closedKeys(value: DataRecord, name: string, keys: readonly string[]): void {
+function closedKeys(value: DataRecord, name: string, keys: readonly string[]) {
 	const actualKeys = Object.keys(value);
 	const allowed = new Set(keys);
 	if (actualKeys.length !== keys.length

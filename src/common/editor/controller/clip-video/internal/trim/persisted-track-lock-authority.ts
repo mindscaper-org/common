@@ -19,5 +19,5 @@ export function capturePersistedTrackLockAuthority(
 			? [track.id]
 			: [];
 	}));
-	return (trackId): boolean => lockedTrackIds.has(trackId);
+	return (trackId) => lockedTrackIds.has(trackId);
 }

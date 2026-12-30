@@ -36,7 +36,7 @@ export async function verifyMotionSustainedReferenceAuthority(path: string, expe
 		}
 		assert.equal(new Set(expected).size, expected.length);
 		const actual: string[] = [];
-		const visit = async (relative: string): Promise<void> => {
+		const visit = async (relative: string) => {
 			for (const entry of await readdir(join(tree.directory as string, relative), { withFileTypes: true })) {
 				const name = relative ? `${relative}/${entry.name}` : entry.name;
 				if (entry.isDirectory()) await visit(name); else { assert.ok(entry.isFile(), 'Reference closure rejects symlinks/special files.'); actual.push(name); }

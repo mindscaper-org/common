@@ -40,7 +40,7 @@ function PluginFoldersPreferences({ bridge, copy: hostCopy }: {
 	const scanner = soundscaperPluginScanRuntimeFor(bridge);
 	const scan = useSyncExternalStore(scanner.subscribe, scanner.getSnapshot, scanner.getSnapshot);
 	useEffect(() => { void runtime.perform({ type: 'refresh' }); }, [runtime, tier?.pluginEnabled, scan.generation, scan.status]);
-	const perform = (action: SoundscaperNativeServicesDialogAction): void => { void runtime.perform(action); };
+	const perform = (action: SoundscaperNativeServicesDialogAction) => { void runtime.perform(action); };
 	return <PreferencePanel title={copy.pluginFolders}>
 		{state.error && <p role="alert">{state.error}</p>}
 		<SoundscaperPluginScanStatus scan={scan} plugins={state.plugins} copy={copy} />

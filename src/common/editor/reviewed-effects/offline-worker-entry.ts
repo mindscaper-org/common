@@ -12,11 +12,11 @@ interface ReviewedEffectWorkerScope {
 
 const scope = globalThis as ReviewedEffectWorkerScope;
 const runtime = createReviewedEffectWorkerRuntime();
-scope.onmessage = (event): void => {
+scope.onmessage = (event) => {
 	void handleMessage(event.data);
 };
 
-async function handleMessage(value: unknown): Promise<void> {
+async function handleMessage(value: unknown) {
 	const response = await runtime.execute(value);
 	scope.postMessage(response, reviewedEffectResponseTransferables(response));
 }

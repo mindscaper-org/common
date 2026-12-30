@@ -218,7 +218,7 @@ export function dereverbRoomIstftV1(value: unknown): Float32Array {
 	)[0]!;
 }
 
-function fadeWeight(frame: number, fadeIn: boolean, fadeOut: boolean): number {
+function fadeWeight(frame: number, fadeIn: boolean, fadeOut: boolean) {
 	const fade = ASSISTANCE_DEREVERB_ROOM_FADE_FRAMES;
 	if (fadeIn && frame < fade) return frame / (fade - 1);
 	const fromEnd = ASSISTANCE_DEREVERB_ROOM_CHUNK_FRAMES - 1 - frame;
@@ -294,11 +294,11 @@ function finitePlane(value: unknown, length: number | null, label: string): Floa
 	return value;
 }
 
-function version(value: unknown, label: string): void {
+function version(value: unknown, label: string) {
 	if (value !== 1) throw new TypeError(`The ${label} schema version is unsupported.`);
 }
 
-function rate(value: unknown): void {
+function rate(value: unknown) {
 	if (value !== ASSISTANCE_DEREVERB_ROOM_SAMPLE_RATE) {
 		throw new RangeError('dereverb-room audio must be exactly 44100 Hz.');
 	}
@@ -312,7 +312,7 @@ function boundedArray(value: unknown, minimum: number, maximum: number, label: s
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}

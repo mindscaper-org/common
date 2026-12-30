@@ -59,13 +59,13 @@ export function createProductionStripMeterWorkerClient(
 	let timer: ReturnType<typeof globalThis.setTimeout> | null = null;
 	const setResponseTimeout = options.setTimeout ?? globalThis.setTimeout;
 	const clearResponseTimeout = options.clearTimeout ?? globalThis.clearTimeout;
-	const clearTimer = (): void => {
+	const clearTimer = () => {
 		if (timer === null) return;
 		clearResponseTimeout(timer);
 		timer = null;
 	};
 
-	const detach = (): void => {
+	const detach = () => {
 		if (!worker) return;
 		worker.removeEventListener('message', onMessage);
 		worker.removeEventListener('messageerror', onMessageError);
@@ -73,7 +73,7 @@ export function createProductionStripMeterWorkerClient(
 		worker.terminate();
 		worker = null;
 	};
-	const fail = (reason: unknown): void => {
+	const fail = (reason: unknown) => {
 		if (disposed || failure) return;
 		failure = reason instanceof Error ? reason : new Error('Production strip meter worker failed.');
 		inFlight = null;
@@ -114,8 +114,8 @@ export function createProductionStripMeterWorkerClient(
 			latest = normalizeSnapshot(readClosedDomainField(response, 'snapshot', 'meter worker response'));
 		} catch (error) { fail(error); }
 	};
-	const onMessageError = (): void => fail(new Error('The production strip meter worker returned an unreadable response.'));
-	const onError = (event: WorkerEvent): void => fail(event.error instanceof Error
+	const onMessageError = () => fail(new Error('The production strip meter worker returned an unreadable response.'));
+	const onError = (event: WorkerEvent) => fail(event.error instanceof Error
 		? event.error : new Error(event.message || 'Production strip meter worker failed.'));
 
 	return Object.freeze({
@@ -151,8 +151,8 @@ export function createProductionStripMeterWorkerClient(
 				return false;
 			}
 		},
-		busy: (): boolean => inFlight !== null,
-		snapshot: (): readonly StripMeterSnapshot[] => latest,
+		busy: () => inFlight !== null,
+		snapshot: () => latest,
 		reset(): void {
 			if (disposed || failure) return;
 			if (generation >= Number.MAX_SAFE_INTEGER) {
@@ -170,7 +170,7 @@ export function createProductionStripMeterWorkerClient(
 			clearTimer();
 			detach();
 		},
-		failed: (): Error | null => failure,
+		failed: () => failure,
 	});
 }
 

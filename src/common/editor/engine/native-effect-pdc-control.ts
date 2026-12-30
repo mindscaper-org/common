@@ -76,7 +76,7 @@ export const engineNativeEffectPdcControlMethods = {
 	},
 } satisfies EngineRuntimeMethodMap<'commitNativeEffectPdcRevision'>
 
-function compensationFrames(plan: ProjectPathPdcPlanV21, key: string): number {
+function compensationFrames(plan: ProjectPathPdcPlanV21, key: string) {
 	if (key.startsWith('input:')) return plan.nodeInputLatencyFrames.get(key.slice(6)) ?? -1
 	if (key.startsWith('edge:')) return plan.edgeCompensationFrames.get(key.slice(5)) ?? -1
 	if (key.startsWith('output:')) {
@@ -86,7 +86,7 @@ function compensationFrames(plan: ProjectPathPdcPlanV21, key: string): number {
 	return -1
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`${label} is outside its admitted bounds.`)
 	}

@@ -319,7 +319,7 @@ function graphIdentities(
 		kind: UnifiedExactRenderIdentityClaim['kind'],
 		owner: string,
 		role: string | null = null,
-	): void => {
+	) => {
 		claims.push({ identity, kind, owner, role });
 	};
 	claim(projectId, 'project', 'project');

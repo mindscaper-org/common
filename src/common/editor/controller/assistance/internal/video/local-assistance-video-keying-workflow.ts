@@ -55,7 +55,7 @@ export function createLocalAssistanceVideoKeyingWorkflow(dependencies: LocalAssi
 		let unsubscribe = (): void => undefined;
 		let cancellation: Promise<unknown> | null = null;
 		let cancellationFailure: unknown;
-		const cancel = (): void => { if (jobId) cancellation ??= dependencies.bridge.cancel(jobId)
+		const cancel = () => { if (jobId) cancellation ??= dependencies.bridge.cancel(jobId)
 			.catch((error: unknown) => { cancellationFailure = error; }); };
 		let failure: unknown;
 		let accepted: Readonly<{ sourceId: string }> | undefined;
@@ -63,7 +63,7 @@ export function createLocalAssistanceVideoKeyingWorkflow(dependencies: LocalAssi
 			signal.throwIfAborted();
 			const captured = await dependencies.publication.capture({ signal });
 			const encodedReservation = keyingEncodedReservationBytes(captured.width, captured.height, captured.sourceFrameCount);
-			const assertCurrent = (): void => { signal.throwIfAborted(); dependencies.publication.assertCurrent(captured, signal); };
+			const assertCurrent = () => { signal.throwIfAborted(); dependencies.publication.assertCurrent(captured, signal); };
 			assertCurrent();
 			const characteristics = captured.source.characteristics as Readonly<Record<string, unknown>> | undefined;
 			const colour = characteristics?.colour as Readonly<Record<string, unknown>> | undefined;
@@ -173,7 +173,7 @@ async function reviewPack(body: Blob, captured: LocalAssistanceVideoKeyingRun, f
 	}
 	return { first, count: pack.frameCount, byteLength: body.size };
 }
-function assertModel(model: LocalAssistanceModel): void {
+function assertModel(model: LocalAssistanceModel) {
 	if (model.modelId !== CORRIDORKEY_MODEL_ID || model.version !== CORRIDORKEY_MODEL_VERSION || model.task !== 'video-keying'
 		|| model.artifactSha256s.length !== 5 || model.artifactSha256s.some((sha) => !/^[a-f0-9]{64}$/u.test(sha))) {
 		throw new Error('The complete authenticated CorridorKey 2.0 model is unavailable.');

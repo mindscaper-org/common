@@ -287,7 +287,7 @@ export function trackNodeLaneGroupsV12(
 	return Object.freeze({ laneGroupIdByTrackId });
 }
 
-function subtreeEnd(nodes: readonly TrackNodeV12[], folderIndex: number): number {
+function subtreeEnd(nodes: readonly TrackNodeV12[], folderIndex: number) {
 	const stacks = ancestorStacks(nodes);
 	const folderId = requiredTrackNode(nodes, folderIndex).id;
 	for (let index = folderIndex + 1; index < nodes.length; index += 1) {
@@ -376,7 +376,7 @@ function assertParentIsFolder(
 	);
 }
 
-function assertIdIsFree(sequences: readonly MutableHierarchySequenceV12[], id: string): void {
+function assertIdIsFree(sequences: readonly MutableHierarchySequenceV12[], id: string) {
 	for (const sequence of sequences) {
 		if (sequence.trackNodes.some((node) => node.id === id)) {
 			throw new TrackFolderEditError(
@@ -387,7 +387,7 @@ function assertIdIsFree(sequences: readonly MutableHierarchySequenceV12[], id: s
 	}
 }
 
-function assertDepthWithinLimit(nodes: readonly TrackNodeV12[]): void {
+function assertDepthWithinLimit(nodes: readonly TrackNodeV12[]) {
 	const stacks = ancestorStacks(nodes);
 	for (const [index, node] of nodes.entries()) {
 		if (node.kind !== 'folder') continue;
@@ -462,7 +462,7 @@ function requireSequence(
 	return sequence;
 }
 
-function syncSequenceTrackIds(sequence: MutableHierarchySequenceV12): void {
+function syncSequenceTrackIds(sequence: MutableHierarchySequenceV12) {
 	if (!Array.isArray(sequence.trackIds)) return;
 	sequence.trackIds = sequence.trackNodes
 		.filter(({ kind }) => kind === 'track')

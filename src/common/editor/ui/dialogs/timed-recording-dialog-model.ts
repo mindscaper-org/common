@@ -88,7 +88,7 @@ export function updateTimedRecordingDialogEnd(
 	return Object.freeze({ ...value, endTime, startTimeMs, endTimeMs, durationSeconds });
 }
 
-function elapsedDuration(startTimeMs: number, endTimeMs: number, fallback: number): number {
+function elapsedDuration(startTimeMs: number, endTimeMs: number, fallback: number) {
 	return Number.isFinite(startTimeMs) && endTimeMs > startTimeMs
 		? (endTimeMs - startTimeMs) / 1_000
 		: fallback;
@@ -133,7 +133,7 @@ export function timedRecordingDialogRange(
 	return Object.freeze({ startTimeMs, endTimeMs });
 }
 
-function formatDateTimeLocalInput(value: number): string {
+function formatDateTimeLocalInput(value: number) {
 	const date = new Date(value);
 	if (Number.isNaN(date.getTime())) return '';
 	const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
@@ -141,7 +141,7 @@ function formatDateTimeLocalInput(value: number): string {
 }
 
 /** Prefer the earlier occurrence unless only the repeated one fits the entered range. */
-function enteredDateTimeAfter(value: string, boundary: number): number {
+function enteredDateTimeAfter(value: string, boundary: number) {
 	const first = dateTimeMs(value);
 	if (!Number.isFinite(first) || first > boundary || !LOCAL_DATE_TIME.test(value)) return first;
 	const offset = new Date(first).getTimezoneOffset();

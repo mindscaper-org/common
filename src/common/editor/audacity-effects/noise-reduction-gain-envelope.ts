@@ -52,7 +52,7 @@ export function createNoiseReductionGainEnvelope(windowCount: number, binCount: 
 		},
 	};
 
-	function findNextOpen(word: number, bin: number, block: number, lastAttackBlock: number): number {
+	function findNextOpen(word: number, bin: number, block: number, lastAttackBlock: number) {
 		let index = block * binCount + bin;
 		while (word === 0) {
 			index += binCount;

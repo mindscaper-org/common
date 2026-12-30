@@ -281,14 +281,14 @@ export function createAudioWarpControllerComposition(
 		return transientAnalysis;
 	}
 
-	function dispose(): void {
+	function dispose() {
 		if (disposed) return;
 		disposed = true;
 		analysisProcessingScope = null;
 		pcmAccess?.dispose();
 	}
 
-	function setAnalysisProcessing(processing: boolean): void {
+	function setAnalysisProcessing(processing: boolean) {
 		dependencies.setAnalysisProcessing?.(processing);
 		dependencies.publish?.();
 	}
@@ -307,7 +307,7 @@ export function createAudioWarpControllerComposition(
 		return clipId!;
 	}
 
-	function assertStillSelected(clipId: string): void {
+	function assertStillSelected(clipId: string) {
 		assertUsable();
 		if (dependencies.getSelectedClipId() !== clipId
 			|| !selectedAudioClip(dependencies.getProject(), clipId)) {
@@ -315,12 +315,12 @@ export function createAudioWarpControllerComposition(
 		}
 	}
 
-	function assertUsable(): void {
+	function assertUsable() {
 		if (disposed) throw new Error('The audio warp controller is disposed.');
 		dependencies.lifetime.assertActive();
 	}
 
-	function processingScopeIsCurrent(projectToken: EditorProjectToken): boolean {
+	function processingScopeIsCurrent(projectToken: EditorProjectToken) {
 		if (disposed) return false;
 		return isCurrentAssertion(() => {
 			dependencies.lifetime.assertActive();
@@ -329,7 +329,7 @@ export function createAudioWarpControllerComposition(
 	}
 }
 
-function sameProjectToken(left: EditorProjectToken, right: EditorProjectToken): boolean {
+function sameProjectToken(left: EditorProjectToken, right: EditorProjectToken) {
 	return left.generation === right.generation && left.projectId === right.projectId;
 }
 
@@ -383,7 +383,7 @@ function owningTrack(project: AudioWarpAuthoringProject, clipId: string): DataRe
 	return owners.length === 1 ? owners[0] as DataRecord : null;
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	if (!Number.isSafeInteger(left) || !Number.isSafeInteger(right)
 		|| left < 0 || right < 0 || right > Number.MAX_SAFE_INTEGER - left) {
 		throw new RangeError(`${name} exceeds the safe integer range.`);

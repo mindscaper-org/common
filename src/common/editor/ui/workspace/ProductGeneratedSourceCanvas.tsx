@@ -46,7 +46,7 @@ export default function ProductGeneratedSourceCanvas(props: Readonly<{
 	useEffect(() => { if (session.current) applyControl(session.current, { playing, sourceFrame }); }, [playing, sourceFrame]);
 	return <><canvas ref={canvas} data-generated-source-canvas data-generated-source-state={state} aria-label={props.label} />{state === 'error' && <p role="status">{props.unavailable}</p>}</>;
 }
-function applyControl(session: GeneratedSourcePlayback, control: Readonly<{ playing: boolean; sourceFrame: number }>): void {
+function applyControl(session: GeneratedSourcePlayback, control: Readonly<{ playing: boolean; sourceFrame: number }>) {
 	if (control.playing) { if (!session.snapshot().playing) session.play(control.sourceFrame); }
 	else session.seek(control.sourceFrame);
 }

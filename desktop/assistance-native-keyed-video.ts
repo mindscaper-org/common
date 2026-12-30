@@ -49,7 +49,7 @@ export function createAssistanceNativeKeyedVideoEncoder(options: Options) {
 				(claim) => options.operations.openOutput({ jobId: request.jobId, claim }), request.frameRate, signal);
 			let scratch: string | null = null;
 			let child: ReturnType<ReturnType<typeof createIsolatedNativeMediaHostProcessInvoker>> | null = null;
-			const abort = (): void => { if (child) void child.cancel().catch(() => {}); };
+			const abort = () => { if (child) void child.cancel().catch(() => {}); };
 			try {
 				const plan = Buffer.from(JSON.stringify(assistanceNativeKeyedPlan(request.jobId, frames)));
 				const maximumByteLength = Math.min(8 * 1024 ** 3,
@@ -128,4 +128,4 @@ async function writeFrames(sink: HelperDataPlaneByteSink,
 	await sink.complete();
 }
 
-function digest(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+function digest(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }

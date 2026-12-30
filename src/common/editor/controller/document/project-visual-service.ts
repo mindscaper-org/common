@@ -286,7 +286,7 @@ export function createProjectVisualService(
 		}
 	}
 
-	async function waitForVideoActivations(sourceIds: readonly string[], signal?: AbortSignal): Promise<void> {
+	async function waitForVideoActivations(sourceIds: readonly string[], signal?: AbortSignal) {
 		while (true) {
 			throwIfAborted(signal);
 			const pending = sourceIds.filter(sourceId => activeVideoReads.has(sourceId));
@@ -295,7 +295,7 @@ export function createProjectVisualService(
 		}
 	}
 
-	async function waitForActivation(sourceId: string, signal?: AbortSignal): Promise<void> {
+	async function waitForActivation(sourceId: string, signal?: AbortSignal) {
 		while (true) {
 			throwIfAborted(signal);
 			const operation = activeVideoReads.get(sourceId);
@@ -345,13 +345,13 @@ export function createProjectVisualService(
 	}
 	function projectBinClips(
 		project: ProjectVisualProject | null = dependencies.getProject(),
-	): readonly ProjectVisualClip[] {
+	) {
 		return readProjectBinClips(project);
 	}
 
 	function allProjectClips(
 		project: ProjectVisualProject | null = dependencies.getProject(),
-	): readonly ProjectVisualClip[] {
+	) {
 		return Object.freeze([...(project?.clips || []), ...projectBinClips(project)]);
 	}
 
@@ -414,7 +414,7 @@ export function createProjectVisualService(
 		return Object.freeze(visibleClips(visibleStart, visibleEnd).map(id => readIndexedClipVisual(project, lookup, id)));
 	}
 
-	function readProjectSource(project: ProjectVisualProject | null, id: string): ProjectVisualSource | null {
+	function readProjectSource(project: ProjectVisualProject | null, id: string) {
 		return project && (dependencies.immutableGenerations ? projectLookup(project).source(id) : findSource(project, id));
 	}
 
@@ -432,7 +432,7 @@ export function createProjectVisualService(
 		return clip ? clipVisualData(project, clip, lookup.source(clip.sourceId), lookup.track(clip.id)) : null;
 	}
 
-	function dispose(): Promise<void> {
+	function dispose() {
 		if (disposePromise) return disposePromise;
 		disposed = true;
 		disposePromise = revokeVideoVisuals();
@@ -452,11 +452,11 @@ export function createProjectVisualService(
 		return true;
 	}
 
-	function releaseCandidate(operation: VideoActivationRead): Promise<void> {
+	function releaseCandidate(operation: VideoActivationRead) {
 		return joinCleanups(takeCandidateCleanups(operation));
 	}
 
-	function startCandidateCleanup(operation: VideoActivationRead): void {
+	function startCandidateCleanup(operation: VideoActivationRead) {
 		if (!operation.lease && !operation.urls.length) return;
 		const lease = operation.lease;
 		operation.lease = null;
@@ -483,7 +483,7 @@ export function createProjectVisualService(
 		throw cleanupFailure ?? error;
 	}
 
-	async function joinCleanups(cleanups: readonly Promise<unknown>[]): Promise<void> {
+	async function joinCleanups(cleanups: readonly Promise<unknown>[]) {
 		const errors: unknown[] = [];
 		for (const result of await Promise.allSettled(new Set(cleanups))) {
 			if (result.status === 'rejected') errors.push(result.reason);
@@ -492,7 +492,7 @@ export function createProjectVisualService(
 		if (errors.length > 1) throw new AggregateError(errors, 'Multiple video visual cleanups failed.');
 	}
 
-	function cleanupRecord(record: Readonly<VideoVisualRecord>): Promise<void> {
+	function cleanupRecord(record: Readonly<VideoVisualRecord>) {
 		record.timingLease?.release();
 		return cleanupOwnedResources(record.objectUrls, record.linkedPlaybackLease);
 	}
@@ -500,7 +500,7 @@ export function createProjectVisualService(
 	function cleanupOwnedResources(
 		urls: readonly string[],
 		lease: LinkedVideoPlaybackLease | null,
-	): Promise<void> {
+	) {
 		if (!urls.length && !lease) return Promise.resolve();
 		const cleanup = Promise.resolve().then(async () => {
 			const errors: unknown[] = [];
@@ -516,7 +516,7 @@ export function createProjectVisualService(
 	}
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	if (typeof DOMException === 'function') throw new DOMException('Video visual activation cancelled.', 'AbortError');
@@ -524,9 +524,9 @@ function throwIfAborted(signal?: AbortSignal): void {
 	error.name = 'AbortError';
 	throw error;
 }
-function findSource(project: ProjectVisualProject, sourceId: string): ProjectVisualSource | null {
+function findSource(project: ProjectVisualProject, sourceId: string) {
 	return project.sources.find((source) => source.id === sourceId) ?? null;
 }
-function findClipTrack(project: ProjectVisualProject, clipId: string): ProjectVisualTrack | null {
+function findClipTrack(project: ProjectVisualProject, clipId: string) {
 	return project.tracks.find((track) => track.clipIds?.includes(clipId)) ?? null;
 }

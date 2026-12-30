@@ -68,18 +68,18 @@ export function reconcileTrackPlaylistAvLinks(project: Data, track: Data, outgoi
 	}
 	return suspended;
 
-	function assertPictureUnlocked(owner: Data | undefined): void {
+	function assertPictureUnlocked(owner: Data | undefined) {
 		if (respectPictureLock && owner?.locked) throw new RangeError('Unlock the linked picture track before changing this audio playlist.');
 	}
 
-	function rememberDetachment(picture: Data): void {
+	function rememberDetachment(picture: Data) {
 		if (picture.kind === 'video' && typeof picture.id === 'string' && typeof picture.avLinkId === 'string') {
 			suspended.set(picture.avLinkId, picture.id);
 		}
 	}
 }
 
-function aligned(project: Data, audio: Data, picture: Data): boolean {
+function aligned(project: Data, audio: Data, picture: Data) {
 	if (audio.anchor !== 'sample') return false;
 	const audioRange = resolveRuntimeClipProjection(project, audio);
 	const videoRange = resolveRuntimeClipProjection(project, picture);

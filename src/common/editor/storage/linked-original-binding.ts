@@ -409,14 +409,14 @@ function dataField(record: Record<string, unknown>, field: string): unknown {
 	return descriptor.value;
 }
 
-function opaqueToken(value: unknown, message: string): string {
+function opaqueToken(value: unknown, message: string) {
 	if (typeof value !== 'string' || !OPAQUE_TOKEN_PATTERN.test(value)) {
 		throw new TypeError(message);
 	}
 	return value;
 }
 
-function mediaMimeType(value: unknown, kind: LinkedOriginalKind): string {
+function mediaMimeType(value: unknown, kind: LinkedOriginalKind) {
 	if (typeof value !== 'string' || value.length > MAXIMUM_MIME_TYPE_CHARACTERS
 		|| !MEDIA_MIME_TYPE_PATTERN.test(value) || !value.startsWith(`${kind}/`)) {
 		throw new TypeError(`mimeType must be a canonical ${kind} media type without parameters.`);
@@ -436,14 +436,14 @@ function requiredBoolean(value: unknown, field: string): boolean {
 	return value;
 }
 
-function contentDigest(value: unknown): string {
+function contentDigest(value: unknown) {
 	if (typeof value !== 'string' || !SHA256_PATTERN.test(value)) {
 		throw new TypeError('sha256 must be a lowercase SHA-256 content digest.');
 	}
 	return value;
 }
 
-function canonicalInstant(value: unknown): string {
+function canonicalInstant(value: unknown) {
 	if (typeof value !== 'string' || !CANONICAL_INSTANT_PATTERN.test(value)) {
 		throw new TypeError('boundAt must be a canonical ISO instant with millisecond precision.');
 	}

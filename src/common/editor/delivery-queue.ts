@@ -251,7 +251,7 @@ function freezeQueue(value: { paused: boolean; entries: DeliveryQueueEntry[] }):
 	});
 }
 
-function assertQueue(queue: DeliveryQueue): void {
+function assertQueue(queue: DeliveryQueue) {
 	if (!queue || !Array.isArray(queue.entries)) {
 		throw new DeliveryQueueError('A delivery queue is required.');
 	}

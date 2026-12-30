@@ -99,7 +99,7 @@ export function evaluateFramescaperWebVcrTakeObservation(
 function samePixelCrop(
 	left: Readonly<WebVcrEvenPixelCrop>,
 	right: Readonly<WebVcrEvenPixelCrop>,
-): boolean {
+) {
 	return left.x === right.x && left.y === right.y
 		&& left.width === right.width && left.height === right.height;
 }

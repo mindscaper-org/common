@@ -407,7 +407,7 @@ function fractionToInteger(
 	fraction: BigFraction,
 	policy: TimeRoundingPolicy,
 	direction?: TimeRoundingDirection,
-): number {
+) {
 	return roundRational(fraction.numerator, fraction.denominator, policy, direction);
 }
 
@@ -420,17 +420,17 @@ function safeProduct(factors: readonly number[]): number | null {
 	return product;
 }
 
-function safeRoundedResult(value: number): number {
+function safeRoundedResult(value: number) {
 	if (!Number.isSafeInteger(value)) throw new RangeError('The resolved timeline value is outside the safe integer range.'); return value;
 }
 
-function safeSum(left: number, right: number, name: string): number {
+function safeSum(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} is outside the safe integer range.`);
 	return result;
 }
 
-function nonNegativeSafeInteger(value: number, name: string): number {
+function nonNegativeSafeInteger(value: number, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must be non-negative.`);
 	return result;

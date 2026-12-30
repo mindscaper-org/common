@@ -98,15 +98,15 @@ export function restoreAutomationReadbackV21(input: AutomationReadbackInputV21):
 	return true;
 }
 
-function frame(value: number): number {
+function frame(value: number) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError('Automation readback requires nonnegative sample frames.');
 	return value;
 }
-function nonnegative(value: number, name: string): number {
+function nonnegative(value: number, name: string) {
 	if (!Number.isFinite(value) || value < 0) throw new RangeError(`Automation readback requires a nonnegative ${name}.`);
 	return value;
 }
-function positive(value: number, name: string): number {
+function positive(value: number, name: string) {
 	if (!Number.isFinite(value) || value <= 0) throw new RangeError(`Automation readback requires a positive ${name}.`);
 	return value;
 }

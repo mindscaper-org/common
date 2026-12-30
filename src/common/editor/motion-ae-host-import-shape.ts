@@ -37,7 +37,7 @@ export function readMotionAeImportShapes(input: unknown, warnings: string[], bud
 		check(value.value); for (let i = 0; i < value.keys.length; i++) { const key = value.keys[i]; check(key.value); if (key.inInterpolation === 'bezier' || key.outInterpolation === 'bezier' || key.roving) throw new Error('AE shape easing needs explicit baked keys.'); }
 		return value;
 	}
-	function rawPopup(source: Record<string, Record<string, unknown>>, name: string): void { if (source[name]) numeric(source[name], 1, false); }
+	function rawPopup(source: Record<string, Record<string, unknown>>, name: string) { if (source[name]) numeric(source[name], 1, false); }
 	for (let i = 0; i < rawGroups.length; i++) {
 		const item = group(rawGroups[i], 'ADBE Vector Group', budget, true); style(item);
 		if (typeof item.name !== 'string' || item.name.length > 1024) throw new Error('AE shape name exceeds its budget.');

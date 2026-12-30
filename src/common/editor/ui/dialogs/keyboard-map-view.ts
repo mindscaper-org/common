@@ -24,9 +24,9 @@ export function createKeyboardMapBindingView(bindings: readonly KeyboardMapBindi
 		append(entry.contexts, binding.context, binding);
 	}
 	return {
-		at: (key: string, state: string): readonly KeyboardMapBinding[] => keys.get(key)?.states.get(state) ?? EMPTY_BINDINGS,
+		at: (key: string, state: string) => keys.get(key)?.states.get(state) ?? EMPTY_BINDINGS,
 		has: (key: string) => keys.has(key),
-		inContext: (key: string, context: string): readonly KeyboardMapBinding[] => keys.get(key)?.contexts.get(context) ?? EMPTY_BINDINGS,
+		inContext: (key: string, context: string) => keys.get(key)?.contexts.get(context) ?? EMPTY_BINDINGS,
 	};
 }
 function append(map: Map<string, KeyboardMapBinding[]>, key: string, binding: KeyboardMapBinding) {

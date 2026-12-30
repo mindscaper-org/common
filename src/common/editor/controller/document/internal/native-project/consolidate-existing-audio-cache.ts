@@ -55,10 +55,10 @@ export async function reuseConsolidatedAudioCache(
 	}, () => input.release());
 	return true;
 
-	function ready(): void { signal?.throwIfAborted(); assertCurrent?.(); }
+	function ready() { signal?.throwIfAborted(); assertCurrent?.(); }
 }
 
-function integer(value: unknown, maximum = Number.MAX_SAFE_INTEGER): number {
+function integer(value: unknown, maximum = Number.MAX_SAFE_INTEGER) {
 	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new Error('Existing consolidated PCM has invalid physical geometry.');
 	}

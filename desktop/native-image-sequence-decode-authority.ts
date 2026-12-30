@@ -335,7 +335,7 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 			}),
 		});
 		const transferAbort = new AbortController();
-		const relay = (): void => transferAbort.abort(signal.reason);
+		const relay = () => transferAbort.abort(signal.reason);
 		if (signal.aborted) relay(); else signal.addEventListener('abort', relay, { once: true });
 		let planCreated = false;
 		try {
@@ -441,7 +441,7 @@ async function directoryIdentity(path: string): Promise<Readonly<HelperNativeFil
 	return Object.freeze({ dev: value.dev, ino: value.ino });
 }
 
-function assertJobCompletion(value: unknown, completion: Readonly<{ streamId: string; byteLength: number; sha256: string }>): void {
+function assertJobCompletion(value: unknown, completion: Readonly<{ streamId: string; byteLength: number; sha256: string }>) {
 	if (!isNonArrayObject(value)) throw new Error('Native image-sequence decode returned no result.');
 	const output = (value as Record<string, unknown>).output;
 	if (!isNonArrayObject(output)) throw new Error('Native image-sequence decode returned no output identity.');
@@ -458,13 +458,13 @@ function profileId(extension: string) {
 	throw new TypeError('The image-sequence decode extension is unsupported.');
 }
 
-function safeAdd(left: number, right: number): number {
+function safeAdd(left: number, right: number) {
 	if (!Number.isSafeInteger(left) || !Number.isSafeInteger(right) || left < 0 || right < 0
 		|| left > Number.MAX_SAFE_INTEGER - right) throw new RangeError('Image-sequence byte accounting overflowed.');
 	return left + right;
 }
-function safeSum(values: readonly number[]): number { return values.reduce(safeAdd, 0); }
-function opaqueId(value: unknown): string {
+function safeSum(values: readonly number[]) { return values.reduce(safeAdd, 0); }
+function opaqueId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{40}$/u.test(value)) throw new TypeError('An image-sequence opaque ID is invalid.');
 	return value;
 }
@@ -472,7 +472,7 @@ function exactOwner(value: unknown): object {
 	if (!value || typeof value !== 'object') throw new TypeError('Image-sequence decode requires a renderer owner.');
 	return value;
 }
-function assertOptions(options: FramescaperNativeImageSequenceDecodeAuthorityOptions): void {
+function assertOptions(options: FramescaperNativeImageSequenceDecodeAuthorityOptions) {
 	if (!options || typeof options.root !== 'string' || typeof options.scratchRoot !== 'string'
 		|| !options.project || typeof options.project.projectState !== 'function'
 		|| typeof options.project.readProjectBundle !== 'function' || typeof options.executable !== 'function'

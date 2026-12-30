@@ -178,11 +178,11 @@ function nullableText(value: unknown, maximumLength: number): string | null {
 	return normalized === '' ? null : normalized;
 }
 
-function text(value: unknown, maximumLength: number): string {
+function text(value: unknown, maximumLength: number) {
 	return typeof value === 'string' ? value.slice(0, maximumLength) : '';
 }
 
-function statusSummary(copy: DesktopFfmpegPreferenceCopy, status: DesktopFfmpegStatus): string {
+function statusSummary(copy: DesktopFfmpegPreferenceCopy, status: DesktopFfmpegStatus) {
 	switch (status.state) {
 		case 'unconfigured': return copy.externalFfmpegUnconfigured;
 		case 'probing': return copy.externalFfmpegProbing;

@@ -419,7 +419,7 @@ function requiredCurve(model: EditableModel, targetValue: VideoKeyframeTarget) {
 	return { index, target, curve: entry.curve };
 }
 
-function curveIndex(model: EditableModel, target: VideoKeyframeTarget): number {
+function curveIndex(model: EditableModel, target: VideoKeyframeTarget) {
 	const key = videoKeyframeTargetKey(target);
 	return model.keyframes.curves.findIndex((entry) => videoKeyframeTargetKey(entry.target) === key);
 }
@@ -498,7 +498,7 @@ export function videoKeyframeTargetKey(target: VideoKeyframeTarget): string {
 		: JSON.stringify([canonical.kind, canonical.effectId, canonical.parameterId]);
 }
 
-function compositionValue(composition: VideoClipComposition, id: VideoClipCompositionNumericParameterId): number {
+function compositionValue(composition: VideoClipComposition, id: VideoClipCompositionNumericParameterId) {
 	switch (id) {
 		case 'crop.left': return composition.crop.left;
 		case 'crop.top': return composition.crop.top;
@@ -541,7 +541,7 @@ function requiredSegment(value: VideoKeyframeVisibleSegment | undefined): VideoK
 	return value;
 }
 
-function boundedIndex(value: number, length: number, name: string): number {
+function boundedIndex(value: number, length: number, name: string) {
 	if (!Number.isSafeInteger(value) || value < 0 || value >= length) {
 		throw new RangeError(`${name} index is outside its bounded collection.`);
 	}
@@ -563,7 +563,7 @@ function rationalDuration(model: VideoKeyframeDialogModel): Rational {
 
 function rational(num: number): Rational { return Object.freeze({ num, den: 1 }); }
 
-function requiredNumber(value: unknown, name: string): number {
+function requiredNumber(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0)) {
 		throw new TypeError(`${name} must be a finite number without negative zero.`);
 	}

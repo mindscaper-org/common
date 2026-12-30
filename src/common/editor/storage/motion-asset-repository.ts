@@ -173,7 +173,7 @@ function assetStream(database: IDBDatabase, record: AssetBodyRecord, asset: Moti
 	}, { highWaterMark: 0 });
 }
 
-function chunkKey(token: string, index: number): string { return `${token}:${String(index).padStart(12, '0')}`; }
+function chunkKey(token: string, index: number) { return `${token}:${String(index).padStart(12, '0')}`; }
 
 function assertBodyRecord(value: unknown, asset: MotionAsset): asserts value is AssetBodyRecord {
 	const record = value as Partial<AssetBodyRecord> | null;

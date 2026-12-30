@@ -278,7 +278,7 @@ function hasTimelineAnnotationCapability(
 	return Object.hasOwn(project, 'timelineAnnotations');
 }
 
-function isResolvedRuntimeClip(value: RuntimePersistedClip): boolean {
+function isResolvedRuntimeClip(value: RuntimePersistedClip) {
 	const clip = value as Readonly<Record<string, unknown>>;
 	return clip.coordinateDomain === 'resolved-samples'
 		&& Number.isSafeInteger(clip.timelineStartFrame)
@@ -317,7 +317,7 @@ export function resolveRuntimeTrackProjection<Track extends object>(
 	}) as ResolvedRuntimeTrack<Track>;
 }
 
-function usesFoundationCoordinates(project: RuntimeClipProject, clip: RuntimePersistedClip): boolean {
+function usesFoundationCoordinates(project: RuntimeClipProject, clip: RuntimePersistedClip) {
 	return hasSequenceGeometryProjectAuthority(project)
 		|| clip.sequenceStartFrame !== undefined
 		|| clip.sourceInFrame !== undefined;
@@ -388,7 +388,7 @@ export function createRuntimeProjectionContext(project: RuntimeClipProject): Run
 		indexed?.tempoMap === tempoMap && indexed.sampleRate === sampleRate ? indexed.projectBeat : undefined;
 	const context = Object.freeze({
 		preparedBeatFrame,
-		resolveBeatFrame: (beat: RationalInput, tempoMap: HoldTempoMap, sampleRate: number): number => {
+		resolveBeatFrame: (beat: RationalInput, tempoMap: HoldTempoMap, sampleRate: number) => {
 			const prepared = preparedBeatFrame(tempoMap, sampleRate);
 			if (prepared) return prepared(beat);
 			const projectBeat = createIndexedBeatFrameProjector(tempoMap, sampleRate);
@@ -472,25 +472,25 @@ function rationalRate(value: unknown, name: string): RationalRate {
 	return rational;
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer domain.`);
 	return result;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must be non-negative.`);
 	return result;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function nonZeroSafeInteger(value: unknown, name: string): number {
+function nonZeroSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (!result) throw new RangeError(`${name} cannot be zero.`);
 	return result;

@@ -310,7 +310,7 @@ function consolidateBinding(value: unknown): ConsolidateBinding | null {
 	return Object.freeze({ sourceId, storageKey, byteLength, sha256, bindingToken, kind });
 }
 
-function matchesPlannedBinding(binding: ConsolidateBinding | null, source: ConsolidateSourcePlan): boolean {
+function matchesPlannedBinding(binding: ConsolidateBinding | null, source: ConsolidateSourcePlan) {
 	return binding !== null && binding.sourceId === source.sourceId && binding.kind === source.kind
 		&& binding.bindingToken === source.bindingToken && binding.storageKey === source.storageKey
 		&& binding.sha256 === source.sha256 && binding.byteLength === source.byteLength;
@@ -351,7 +351,7 @@ function projectSources(
 	);
 }
 
-function throwIfAborted(signal: AbortSignal | undefined): void {
+function throwIfAborted(signal: AbortSignal | undefined) {
 	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 }
 

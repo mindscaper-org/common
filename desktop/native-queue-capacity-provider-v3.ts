@@ -131,7 +131,7 @@ function scratchReservations(value: unknown): readonly FramescaperNativeScratchR
 function committedScratchBytes(
 	running: readonly NativeQueueRecordV3[],
 	scratch: readonly FramescaperNativeScratchReservation[],
-): number {
+) {
 	const active = new Map(scratch
 		.filter(({ state }) => state === 'reserved' || state === 'retained')
 		.map((row) => [row.jobId, row.reservedBytes] as const));
@@ -161,11 +161,11 @@ async function inspectScratchVolume(scratchRoot: string): Promise<Readonly<{
 	});
 }
 
-function sum(values: readonly number[], label: string): number {
+function sum(values: readonly number[], label: string) {
 	return values.reduce((total, value) => safeAdd(total, value, label), 0);
 }
 
-function safeAdd(left: number, right: number, label: string): number {
+function safeAdd(left: number, right: number, label: string) {
 	const value = left + right;
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`Native queue ${label} exceed the safe integer domain.`);
@@ -173,21 +173,21 @@ function safeAdd(left: number, right: number, label: string): number {
 	return value;
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < 1) {
 		throw new RangeError(`Native queue ${label} must be a positive safe integer.`);
 	}
 	return value as number;
 }
 
-function nonNegativeInteger(value: unknown, label: string): number {
+function nonNegativeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < 0) {
 		throw new RangeError(`Native queue ${label} must be a non-negative safe integer.`);
 	}
 	return value as number;
 }
 
-function safeBigInt(value: bigint, label: string): number {
+function safeBigInt(value: bigint, label: string) {
 	if (value < 0n || value > BigInt(Number.MAX_SAFE_INTEGER)) {
 		throw new RangeError(`Native queue ${label} exceed the safe integer domain.`);
 	}

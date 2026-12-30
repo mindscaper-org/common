@@ -144,7 +144,7 @@ function emptyPlan(maximumStrips: number, maximumFrames: number): StripAnalysisP
 	});
 }
 
-function boundedInteger(value: unknown, name: string, minimum: number, maximum: number): number {
+function boundedInteger(value: unknown, name: string, minimum: number, maximum: number) {
 	if (!Number.isSafeInteger(value) || Object.is(value, -0) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`${name} must be an integer from ${minimum} through ${maximum}.`);
 	}

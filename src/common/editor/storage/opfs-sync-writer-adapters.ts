@@ -44,7 +44,7 @@ export function syncBinaryWriter(
 	};
 }
 
-function closedBinaryWriter(): Error {
+function closedBinaryWriter() {
 	return new Error('The OPFS media writer is closed.');
 }
 

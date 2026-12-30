@@ -25,7 +25,7 @@ export function videoTimingHeaderCache(blob: Blob): VideoTimingHeaderCache | nul
 	return cache;
 }
 
-function touch(cache: VideoTimingHeaderCache): void {
+function touch(cache: VideoTimingHeaderCache) {
 	recent.delete(cache);
 	recent.add(cache);
 	while (recent.size > MAXIMUM_OWNERS) {

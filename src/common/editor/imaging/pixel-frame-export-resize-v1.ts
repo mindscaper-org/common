@@ -31,7 +31,7 @@ export async function withExportResizedPixelFrameV1<Result>(value: unknown,
 	if (quality !== 'nearest' && quality !== 'bilinear') throw new RangeError('Unsupported export resize quality.');
 	const options = record(optionsValue, 'export resize options', ['limits']);
 	const limitRecord = record(field(options, 'limits', 'export resize options'), 'export resize limits', ['maximumSidePixels', 'maximumPixels', 'maximumBytes']);
-	const limit = (key: string): number => {
+	const limit = (key: string) => {
 		const value = field(limitRecord, key, 'export resize limits');
 		if (typeof value !== 'number') throw new TypeError('Export resize limits require numbers.');
 		return value;

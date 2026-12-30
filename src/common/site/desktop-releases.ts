@@ -163,7 +163,7 @@ async function readBoundedJson(response: Response): Promise<unknown> {
 	return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
 }
 
-function productReleaseTag(productId: DesktopDownloadProductId, tag: string): boolean {
+function productReleaseTag(productId: DesktopDownloadProductId, tag: string) {
 	const named = parseReleaseVersion(tag);
 	if (named?.kind === 'calendar') return named.product.toLowerCase() === productId;
 	return productId === 'soundscaper'

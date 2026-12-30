@@ -46,7 +46,7 @@ async function execute(message: AudioEncodeStreamRequest): Promise<void> {
 	} finally { active = false; }
 }
 
-function releaseSession(): void {
+function releaseSession() {
 	terminal = true;
 	const previous = session;
 	session = null;

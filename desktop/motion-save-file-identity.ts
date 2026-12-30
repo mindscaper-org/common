@@ -18,7 +18,7 @@ export function motionSaveFingerprint(stat: BigIntStats): MotionSaveFingerprint 
 export function sameMotionSaveFile(a: MotionSaveFingerprint | null | undefined, b: MotionSaveFingerprint | null | undefined): boolean {
 	return !!a && !!b && a.dev === b.dev && a.ino === b.ino && a.size === b.size && a.mtimeMs === b.mtimeMs;
 }
-function milliseconds(nanoseconds: bigint): number {
+function milliseconds(nanoseconds: bigint) {
 	// Match Node's numeric Stats sec*1000+nsec/1e6, rather than truncated BigIntStats.mtimeMs.
 	let seconds = nanoseconds / 1000000000n, fraction = nanoseconds % 1000000000n;
 	if (fraction < 0n) { seconds--; fraction += 1000000000n; }

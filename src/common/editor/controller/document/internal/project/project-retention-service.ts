@@ -277,7 +277,7 @@ export function createProjectRetentionService<
 		return clipIds;
 	}
 
-	function retainLiveClipIds(): void {
+	function retainLiveClipIds() {
 		dependencies.clipCache.retainClipIds?.(liveSessionClipIds());
 	}
 }

@@ -11,7 +11,7 @@ import { sampleLinearCubeLutChannelCurrentV1 as sample } from './linear-cube-lut
  * The existing parser caps16MiB text and65³×3 numeric lattice scalars. */
 export { LINEAR_LUT_TRANSIENT_RESERVE_BYTES_V1 } from './linear-cube-lut-sampling-current-v1.ts';
 
-function gradeChannel(value: number, grade: VideoColorGradeV1, channel: 0 | 1 | 2, exposure: number): number {
+function gradeChannel(value: number, grade: VideoColorGradeV1, channel: 0 | 1 | 2, exposure: number) {
 	const contrasted = value * exposure * grade.contrast + grade.pivot * (1 - grade.contrast);
 	const gained = (contrasted + grade.lift[channel]) * grade.gain[channel];
 	return grade.gamma[channel] === 1 ? gained : Math.sign(gained) * Math.abs(gained) ** (1 / grade.gamma[channel]);

@@ -43,14 +43,14 @@ interface Preparation {
 export function createDialogueAlignmentService(deps: DialogueAlignmentServiceDependencies) {
 	let prepared: Preparation | null = null, publishing = false, preparing = false;
 	let activeCancellation: AbortController | null = null;
-	const fail = (key: string): Error => createLocalizedError(Error, deps.copy, key);
-	const assertOwned = (value: Pick<Preparation, 'token' | 'revision'>): void => {
+	const fail = (key: string) => createLocalizedError(Error, deps.copy, key);
+	const assertOwned = (value: Pick<Preparation, 'token' | 'revision'>) => {
 		deps.lifetime.assertActive(); deps.assertProject(value.token);
 		if (deps.getProject().revision !== value.revision) throw new EditorProjectChangedError();
 	};
 	return Object.freeze({ prepare, apply, discard, previewAudio });
 
-	function discard(): void { prepared = null; activeCancellation?.abort(new DOMException('Dialogue review discarded.', 'AbortError')); }
+	function discard() { prepared = null; activeCancellation?.abort(new DOMException('Dialogue review discarded.', 'AbortError')); }
 	function requirePreparation(id: string): Preparation {
 		if (!prepared || prepared.review.id !== id) throw fail('dialogueAlignmentStale');
 		assertOwned(prepared); return prepared;
@@ -74,7 +74,7 @@ export function createDialogueAlignmentService(deps: DialogueAlignmentServiceDep
 		const abort = AbortSignal.any([task.signal, cancellation.signal, ...(signal ? [signal] : [])]);
 		const ownership = { token: deps.captureProject(), revision: project.revision };
 		prepared = null; preparing = true; deps.setProcessing(true); deps.publish();
-		const check = (): void => { abort.throwIfAborted(); task.assertCurrent(); assertOwned(ownership); };
+		const check = () => { abort.throwIfAborted(); task.assertCurrent(); assertOwned(ownership); };
 		try {
 			check();
 			await deps.preflightStorage(reference.frameCount * replacement.channelCount * 4, 'effect'); check();
@@ -104,7 +104,7 @@ export function createDialogueAlignmentService(deps: DialogueAlignmentServiceDep
 		const value = requirePreparation(id);
 		const task = deps.lifetime.startTask('publish-aligned-dialogue', { scope: EDITOR_PROJECT_TASK_SCOPE });
 		const abort = signal ? AbortSignal.any([signal, task.signal]) : task.signal;
-		const check = (): void => { abort.throwIfAborted(); task.assertCurrent(); assertOwned(value); if (prepared !== value) throw fail('dialogueAlignmentStale'); };
+		const check = () => { abort.throwIfAborted(); task.assertCurrent(); assertOwned(value); if (prepared !== value) throw fail('dialogueAlignmentStale'); };
 		let record: DerivedSourceRecord | null = null;
 		publishing = true; deps.setProcessing(true); deps.publish();
 		try {

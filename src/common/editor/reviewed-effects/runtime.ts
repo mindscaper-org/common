@@ -250,7 +250,7 @@ function normalizeParameterValues(
 	}));
 }
 
-function ensureMemoryCapacity(memory: WebAssembly.Memory, bytes: number, maximumPages: number): void {
+function ensureMemoryCapacity(memory: WebAssembly.Memory, bytes: number, maximumPages: number) {
 	if (bytes > maximumPages * WASM_PAGE_BYTES) {
 		throw reviewedEffectError('WASM_LIMIT', 'Reviewed effect request exceeds the WASM memory envelope.');
 	}

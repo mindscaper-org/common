@@ -128,7 +128,7 @@ export function createVideoProxyRelationshipAuthority(
 	const target = Object.freeze({ ...dependencies, candidateObserver });
 	const invoke = <Arguments extends readonly unknown[], Result>(key: string) => {
 		const method = dependencies[key] as (...values: Arguments) => Result;
-		return (...values: Arguments): Result => Reflect.apply(method, target, values);
+		return (...values: Arguments) => Reflect.apply(method, target, values);
 	};
 	const authority: VideoProxyRelationshipAuthority = Object.freeze({
 		kind: 'video-proxy-relationship-authority',
@@ -478,7 +478,7 @@ function captureOccurrences(
 	sourceId: string,
 	ownersByClip: ReadonlyMap<string, readonly Record<string, string>[]>,
 	result: Record<string, unknown>[],
-): void {
+) {
 	for (let index = 0; index < clips.length; index += 1) {
 		const clip = dataRecord(clips[index], `${store} clip`);
 		if (dataProperty(clip, 'sourceId', `${store} clip`) !== sourceId) continue;
@@ -491,7 +491,7 @@ function captureOccurrences(
 		});
 	}
 }
-function assertOriginalMatchesTarget(lease: CapturedVideoProxyOriginalLease, target: TargetSnapshot): void {
+function assertOriginalMatchesTarget(lease: CapturedVideoProxyOriginalLease, target: TargetSnapshot) {
 	lease.assertCurrent();
 	const identity = lease.fingerprint;
 	if (identity.projectId !== target.projectId || identity.sourceId !== target.sourceId
@@ -518,7 +518,7 @@ function assertOperationCurrent(
 	task: unknown,
 	signal: AbortSignal | undefined,
 	lease: CapturedVideoProxyOriginalLease,
-): void {
+) {
 	throwIfAborted(signal);
 	authority.assertTaskCurrent(task);
 	lease.assertCurrent();
@@ -530,7 +530,7 @@ function assertCompletion(
 	signal: AbortSignal | undefined,
 	failure: unknown,
 	cleanupFailure: unknown,
-): void {
+) {
 	throwIfAborted(signal);
 	authority.assertTaskCurrent(task);
 	if (failure !== NO_FAILURE && cleanupFailure !== NO_FAILURE) {
@@ -571,12 +571,12 @@ function adoptionState(value: unknown): AdoptionState {
 	if (!state) throw new TypeError('The adoption lease is foreign or already released.');
 	return state;
 }
-function sha256Digest(value: unknown): string {
+function sha256Digest(value: unknown) {
 	const result = nonEmptyString(value, 'video proxy SHA-256');
 	if (!SHA256.test(result)) throw new TypeError('The video proxy SHA-256 is invalid.');
 	return result;
 }
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('Video proxy relationship work was cancelled.', 'AbortError');

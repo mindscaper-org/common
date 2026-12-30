@@ -200,7 +200,7 @@ export function cubicValueDirection(
 	if (start === end) return start === control1 && control1 === control2 ? 0 : null;
 	const direction = start < end ? 1 : -1;
 	const values = [start, control1, control2, end].map(exactFiniteDoubleFraction);
-	const directedDifference = (left: number, right: number): ExactInterpolationFraction => (
+	const directedDifference = (left: number, right: number) => (
 		direction === 1
 			? subtractFractions(nonNullableFraction(values[right]), nonNullableFraction(values[left]))
 			: subtractFractions(nonNullableFraction(values[left]), nonNullableFraction(values[right]))
@@ -259,7 +259,7 @@ function compareDistances(
 		absoluteFraction(subtractFractions(source, right)));
 }
 
-function absoluteFraction(value: ExactInterpolationFraction): ExactInterpolationFraction {
+function absoluteFraction(value: ExactInterpolationFraction) {
 	return value.numerator < 0n ? normalizeFraction(-value.numerator, value.denominator) : value;
 }
 
@@ -268,4 +268,4 @@ function gcd(left: bigint, right: bigint): bigint {
 	return left || 1n;
 }
 
-function absolute(value: bigint): bigint { return value < 0n ? -value : value; }
+function absolute(value: bigint) { return value < 0n ? -value : value; }

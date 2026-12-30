@@ -21,7 +21,7 @@ export function createStaticImageNativePortV1(admission: StaticImageSourceAdmiss
 		if (!isDataPropertyDescriptor(cleanup) || typeof cleanup.value !== 'function') throw new TypeError('Photo decoder requires an own data cleanup port.');
 		const release = cleanup.value as FramescaperBrowserNativeImageDecodeSessionV1['close'];
 		let closed = false;
-		const close = (): void => { if (closed) return; closed = true; release.call(session); };
+		const close = () => { if (closed) return; closed = true; release.call(session); };
 		try {
 			signal.throwIfAborted();
 			const ports = readClosedDomainRecord(session, 'photo decoder session', ['metadata', 'decodeFrame', 'close']);

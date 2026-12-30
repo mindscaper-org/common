@@ -15,7 +15,7 @@ interface PublicationDependencies {
 	readonly createClient?: () => unknown;
 }
 
-function required(environment: NodeJS.ProcessEnv, key: string): string {
+function required(environment: NodeJS.ProcessEnv, key: string) {
 	const value = environment[key];
 	if (!value?.trim()) throw new Error(`${key} is required.`);
 	return value;

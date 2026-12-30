@@ -22,7 +22,7 @@ export default function CommunityTranslationMount({ controller, fileService, pro
 	const [open, setOpen] = useState(false);
 	const returnFocus = useRef<HTMLElement | null>(null);
 	useEffect(() => {
-		const request = (event: Event): void => {
+		const request = (event: Event) => {
 			if (!(event instanceof CustomEvent) || event.detail?.productId !== productId) return;
 			returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 			setOpen(true);

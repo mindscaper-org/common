@@ -30,7 +30,7 @@ export function timedRecordingToastPresentation(
 	return null;
 }
 
-function formatCountdown(remainingMs: number): string {
+function formatCountdown(remainingMs: number) {
 	const seconds = Math.max(0, Math.ceil(remainingMs / 1_000));
 	const hours = Math.floor(seconds / 3_600);
 	const minutes = Math.floor(seconds % 3_600 / 60);

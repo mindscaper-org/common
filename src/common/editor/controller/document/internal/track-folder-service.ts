@@ -77,11 +77,11 @@ export function createTrackFolderService(
 		selectedProjectSession = session;
 		return current;
 	};
-	const guard = (): void => {
+	const guard = () => {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) throw new RangeError('Editing is blocked.');
 	};
-	const folderName = (name: RuntimeValue): string => {
+	const folderName = (name: RuntimeValue) => {
 		if (isNonBlankString(name)) return name;
 		const count = project().trackFolders?.length ?? 0;
 		return dependencies.defaultFolderName?.(count + 1) ?? `Folder ${count + 1}`;

@@ -23,7 +23,7 @@ export type RecordingNotesBlock =
 	| { readonly kind: 'list'; readonly ordered: boolean; readonly start: number;
 		readonly items: readonly (readonly RecordingNotesInline[])[] };
 
-function selectionOffset(offset: number, length: number): number {
+function selectionOffset(offset: number, length: number) {
 	return Number.isFinite(offset) ? clamp(Math.trunc(offset), 0, length) : 0;
 }
 
@@ -162,7 +162,7 @@ function formatLines(value: string, start: number, end: number,
 		const indent = prefix ? /^ {0,3}/u.exec(line.indent)?.[0] ?? '' : line.indent;
 		return { original: line, indent, prefix, text: indent + prefix + content };
 	});
-	const mapOffset = (offset: number): number => {
+	const mapOffset = (offset: number) => {
 		let originalPosition = first;
 		let replacementPosition = 0;
 		for (const line of replacements) {
@@ -290,11 +290,11 @@ function parseInline(text: string): InlineFrame {
 	return root;
 }
 
-function headingLine(line: string): RegExpExecArray | null {
+function headingLine(line: string) {
 	return /^ {0,3}(#{1,6})[\t ]+(.+)$/u.exec(line);
 }
 
-function listLine(line: string): RegExpExecArray | null {
+function listLine(line: string) {
 	return /^ {0,3}(?:(\d+)[.)]|([-*+]))[\t ]+(.*)$/u.exec(line);
 }
 

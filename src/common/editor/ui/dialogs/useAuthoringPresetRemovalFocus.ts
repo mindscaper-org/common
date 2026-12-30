@@ -16,7 +16,7 @@ export function useAuthoringPresetRemovalFocus(
 		if (active !== captured.control && active !== captured.control.ownerDocument.body) return;
 		container.current?.querySelector<HTMLElement>(captured.picker)?.focus();
 	}, [blocked, container, owner, pending]);
-	return (operation: string): void => {
+	return (operation: string) => {
 		if (operation !== 'remove-visual' && operation !== 'remove-finishing') return;
 		const kind = operation === 'remove-visual' ? 'visual' : 'finishing';
 		const control = container.current?.querySelector<HTMLElement>(`[data-framescaper-authoring-remove-${kind}]`);

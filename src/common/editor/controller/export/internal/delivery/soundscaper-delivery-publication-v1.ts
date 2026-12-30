@@ -248,6 +248,6 @@ function closedWriter(): never {
 	throw new Error('The Soundscaper delivery staging writer is closed.');
 }
 
-function contractError(message: string): SoundscaperDeliveryContractError {
+function contractError(message: string) {
 	return new SoundscaperDeliveryContractError('malformed', message);
 }

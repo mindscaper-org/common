@@ -295,21 +295,21 @@ function exactRecord(value: unknown, keys: readonly string[], label: string): Re
 	return row;
 }
 
-function opaqueId(value: unknown, label: string): string {
+function opaqueId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[a-f\d]{40}$/u.test(value)) {
 		throw new TypeError(`The workflow ${label} ID is invalid.`);
 	}
 	return value;
 }
 
-function slotId(value: unknown, label: string): string {
+function slotId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[a-z\d](?:[a-z\d.-]{0,62}[a-z\d])?$/u.test(value)) {
 		throw new TypeError(`The workflow ${label} is invalid.`);
 	}
 	return value;
 }
 
-function mediaType(value: unknown): string {
+function mediaType(value: unknown) {
 	if (typeof value !== 'string' || value.length > 255
 		|| !/^[a-z\d][a-z\d!#$&^_.+-]*\/[a-z\d][a-z\d!#$&^_.+-]*$/u.test(value)) {
 		throw new TypeError('The workflow media type is invalid.');
@@ -317,14 +317,14 @@ function mediaType(value: unknown): string {
 	return value;
 }
 
-function positiveBytes(value: unknown): number {
+function positiveBytes(value: unknown) {
 	if (!isSafeIntegerInRange(value, 1) || Number(value) > 16 * 1024 ** 4) {
 		throw new RangeError('The workflow input byte length is invalid.');
 	}
 	return Number(value);
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f\d]{64}$/u.test(value)) {
 		throw new TypeError('The workflow input digest is invalid.');
 	}

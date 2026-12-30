@@ -65,7 +65,7 @@ export function audiocomProjectArchives(owner: object, options: AudiocomProjectA
 	const entry: { origin: string; archives: AudiocomProjectArchives; unsubscribe?: () => void } = { origin, archives };
 	ownerArchives.set(owner, entry);
 	const lifecycle = owner as { getSnapshot?: () => { disposed?: boolean; preferences?: { advanced?: { audioComServerUrl?: string } } }; subscribe?: (listener: () => void) => () => void };
-	const check = (): void => {
+	const check = () => {
 		const snapshot = lifecycle.getSnapshot?.();
 		const selectedOrigin = snapshot?.preferences?.advanced?.audioComServerUrl;
 		if (!snapshot?.disposed && (selectedOrigin === undefined || selectedOrigin === origin)) return;

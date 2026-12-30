@@ -129,7 +129,7 @@ export function projectFeatureAudioTrackRenderV1Playback<Project extends object>
 	return Object.freeze({ project: projected, metadata });
 }
 
-function assertDescriptor(descriptor: ProjectFeatureAudioTrackRenderV1Descriptor): void {
+function assertDescriptor(descriptor: ProjectFeatureAudioTrackRenderV1Descriptor) {
 	if (descriptor.featureId !== PROJECT_FEATURE_CAPABILITY_IDS.audioEffects
 		&& descriptor.featureId !== PROJECT_FEATURE_CAPABILITY_IDS.audioTrackFreeze) {
 		throw new RangeError('An audio track rendered fallback requires the maintained audio-effects feature.');
@@ -142,7 +142,7 @@ function assertDescriptor(descriptor: ProjectFeatureAudioTrackRenderV1Descriptor
 	canonicalString(descriptor.fallback.targetTrackId, 'Audio track rendered fallback target track ID');
 }
 
-function assertActiveEffectRack(target: RecordValue, name: string): void {
+function assertActiveEffectRack(target: RecordValue, name: string) {
 	if (dataProperty(target, 'effectsActive', name) === false) {
 		throw new RangeError('An audio track rendered fallback target requires an active effect rack.');
 	}
@@ -254,14 +254,14 @@ function assertSourceGeometry(
 	}
 }
 
-function assertAdmUnsupported(project: RecordValue): void {
+function assertAdmUnsupported(project: RecordValue) {
 	const metadata = recordValue(dataProperty(project, 'metadata', 'project'), 'project.metadata');
 	if (dataProperty(metadata, 'adm', 'project.metadata') !== null) {
 		throw new RangeError('Audio track rendered fallback playback does not support ADM project routing.');
 	}
 }
 
-function assertReservedClipIdAvailable(project: RecordValue, clips: readonly unknown[]): void {
+function assertReservedClipIdAvailable(project: RecordValue, clips: readonly unknown[]) {
 	if (clips.some((candidate, index) => isRecord(candidate)
 		&& dataProperty(candidate, 'id', `project.clips[${index}]`)
 			=== PROJECT_FEATURE_AUDIO_TRACK_RENDER_IDS.clip)) {

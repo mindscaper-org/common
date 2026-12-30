@@ -20,7 +20,7 @@ export function createApeFileMetadata(metadata: Readonly<Record<string, string>>
 	}
 	if (!entries.length) return new Uint8Array();
 	const body = metadataBytes(...entries);
-	const record = (header: boolean): Uint8Array<ArrayBuffer> => metadataBytes(encoder.encode('APETAGEX'), little32(2000),
+	const record = (header: boolean) => metadataBytes(encoder.encode('APETAGEX'), little32(2000),
 		little32(body.length + 32), little32(entries.length), little32(header ? 0xa000_0000 : 0x8000_0000), new Uint8Array(8));
 	return metadataBytes(record(true), body, record(false));
 

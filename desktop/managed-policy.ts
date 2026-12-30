@@ -34,7 +34,7 @@ export function resolveManagedPolicy({ machine = {}, user = {}, msi = false }: M
 		}
 	}
 	const preset = merge(parsePreset(user.LaunchPreferences), parsePreset(machine.LaunchPreferences));
-	function allows(feature: ManagedFeature): boolean {
+	function allows(feature: ManagedFeature) {
 		if (feature === 'ApplicationUpdatesAllowed' && msi) return false;
 		return features.get(feature) !== false
 			&& (feature === 'LocalIntegrationsAllowed' || features.get('OnlineFeaturesAllowed') !== false);
@@ -65,7 +65,7 @@ function parsePreset(value: unknown): Record<string, unknown> {
 	return { desktop, editor };
 }
 
-function assertSafePreferences(value: unknown, depth: number): void {
+function assertSafePreferences(value: unknown, depth: number) {
 	if (depth > 16) throw new TypeError('Launch preference policy is too deeply nested.');
 	if (!value || typeof value !== 'object') return;
 	for (const [key, child] of Object.entries(value)) {

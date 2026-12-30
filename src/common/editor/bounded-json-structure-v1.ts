@@ -108,7 +108,7 @@ export function assertBoundedJsonStructureV1(
 	}
 }
 
-function addStringBytes(value: string, current: number, maximum: number): number {
+function addStringBytes(value: string, current: number, maximum: number) {
 	let bytes = current;
 	for (let index = 0; index < value.length; index += 1) {
 		const unit = value.charCodeAt(index);
@@ -126,7 +126,7 @@ function addStringBytes(value: string, current: number, maximum: number): number
 	return bytes;
 }
 
-function assertBudget(value: StructureBudgetV1): void {
+function assertBudget(value: StructureBudgetV1) {
 	if (!Number.isSafeInteger(value.maximumDepth) || value.maximumDepth < 0
 		|| !Number.isSafeInteger(value.maximumNodes) || value.maximumNodes < 1
 		|| !Number.isSafeInteger(value.maximumStringBytes) || value.maximumStringBytes < 1) {

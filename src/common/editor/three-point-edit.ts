@@ -266,7 +266,7 @@ function sequenceExtent(
 	sourceRate: RationalRate,
 	sequenceRate: RationalRate,
 	timing?: VideoSourceTimingView,
-): number {
+) {
 	if (!timing) return convertFrameCount(sourceOut - sourceIn, sourceRate, sequenceRate);
 	const duration = sourceTimeDifference(videoBoundaryTime(timing, sourceOut), videoBoundaryTime(timing, sourceIn));
 	return Math.max(1, roundRational(duration.numerator * BigInt(sequenceRate.num),
@@ -279,7 +279,7 @@ function sourceEndpoint(
 	sequenceCount: number,
 	sequenceRate: RationalRate,
 	direction: 1 | -1,
-): number {
+) {
 	const time = shiftSourceTime(videoBoundaryTime(timing, sourcePoint), {
 		numerator: BigInt(direction) * BigInt(sequenceCount) * BigInt(sequenceRate.den),
 		denominator: BigInt(sequenceRate.num),
@@ -291,7 +291,7 @@ function sourceEndpoint(
 	return direction === 1 ? Math.max(sourcePoint + 1, endpoint) : Math.min(sourcePoint - 1, endpoint);
 }
 
-function safeNonNegative(value: number, name: string): number {
+function safeNonNegative(value: number, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new ThreePointEditError('empty-range', `A backtimed edit resolves ${name} before the origin.`);
 	}
@@ -307,12 +307,12 @@ function rationalRate(value: unknown, name: string): RationalRate {
 	});
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return Number(value);
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }

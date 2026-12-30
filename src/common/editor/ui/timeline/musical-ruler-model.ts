@@ -94,7 +94,7 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 		pulse: barStride === 1 && (!slowestTempo || minorPulsesMayBeVisible(denominator, slowestTempo, sampleRate, pixelsPerFrame))
 			? normalizeRational({ num: 4, den: denominator }) : null,
 	});
-	const appendBar = (bar: number, position: Rational): void => {
+	const appendBar = (bar: number, position: Rational) => {
 		const frame = projectBeat(position);
 		if (frame === null || frame < startFrame || frame <= previousFrame) return;
 		const major = bar === 0 || bar % labelStride === 0;
@@ -143,14 +143,14 @@ export function createMusicalRulerTicks(options: MusicalRulerTickOptions): reado
 /** Keep the same bar-number alignment across scrolling, while admitting only
  * labels and ticks that fit at the fastest tempo and shortest authored meter.
  */
-function minimumBarPixels(options: MusicalRulerTickOptions, pixelsPerFrame: number): number {
+function minimumBarPixels(options: MusicalRulerTickOptions, pixelsPerFrame: number) {
 	if (!Number.isFinite(pixelsPerFrame)) return Number.POSITIVE_INFINITY;
 	const shortestBar = Math.min(...options.signatureMap.events.map(signature => signature.numerator * 4 / signature.denominator));
 	const fastestBpm = Math.max(...options.tempoMap.events.map(event => event.bpm.num / event.bpm.den));
 	return shortestBar * 60 / fastestBpm * options.sampleRate * pixelsPerFrame;
 }
 
-function readableBarStride(barPixels: number, minimumPixels: number): number {
+function readableBarStride(barPixels: number, minimumPixels: number) {
 	return barPixels >= minimumPixels ? 1 : 2 ** Math.ceil(Math.log2(minimumPixels / barPixels));
 }
 
@@ -174,7 +174,7 @@ function minorPulsesMayBeVisible(
 	slowestTempo: Rational,
 	sampleRate: number,
 	pixelsPerFrame: number,
-): boolean {
+) {
 	const pulseBeats = 4 / denominator;
 	const slowestBpm = slowestTempo.num / slowestTempo.den;
 	const maximumPulseFrames = sampleRate * 60 * pulseBeats / slowestBpm;
@@ -183,7 +183,7 @@ function minorPulsesMayBeVisible(
 		|| maximumPixels >= MINIMUM_MINOR_TICK_PIXELS * (1 - Number.EPSILON * 8);
 }
 
-function signatureIndexAtBar(bar: number, map: SignatureMap): number {
+function signatureIndexAtBar(bar: number, map: SignatureMap) {
 	let activeIndex = 0;
 	if (!map.events[0]) throw new TypeError('A signature map is required.');
 	for (let index = 1; index < map.events.length; index += 1) {
@@ -193,7 +193,7 @@ function signatureIndexAtBar(bar: number, map: SignatureMap): number {
 	return activeIndex;
 }
 
-function positiveFinite(value: unknown, name: string): number {
+function positiveFinite(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number <= 0) throw new RangeError(`${name} must be positive.`);
 	return number;

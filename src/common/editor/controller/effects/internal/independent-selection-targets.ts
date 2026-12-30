@@ -55,7 +55,7 @@ export async function processIndependentSelectionTargets<TargetValue extends Tar
 		return { operation: 'apply', effectType: options.effectType, channels, sampleRate: options.sampleRate, params, context };
 	}
 	const output: Array<Readonly<{ target: TargetValue; channels: Float32Array[] | undefined }>> = [];
-	const collect = (target: TargetValue, result: SelectionEffectWorkerResult): void => {
+	const collect = (target: TargetValue, result: SelectionEffectWorkerResult) => {
 		if (options.effectType === 'automatic-phase-correction'
 			&& result.phaseCorrectionAnalysis && result.phaseCorrectionAnalysis.status !== 'correctable') return;
 		output.push({ target, channels: result.channels });

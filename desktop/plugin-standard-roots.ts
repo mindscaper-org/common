@@ -6,7 +6,7 @@ interface StandardRootTemplate {
 	readonly path: string;
 }
 
-function templates(...entries: StandardRootTemplate[]): readonly StandardRootTemplate[] {
+function templates(...entries: StandardRootTemplate[]) {
 	return Object.freeze(entries);
 }
 

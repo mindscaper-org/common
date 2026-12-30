@@ -323,7 +323,7 @@ export default function ClipSourceEditor({ controller, project, clipId, copy, bl
 	</div>;
 }
 
-function releaseSourceFadeCapture(gesture: Gesture | null): void {
+function releaseSourceFadeCapture(gesture: Gesture | null) {
 	const target = gesture?.captureTarget;
 	if (gesture && target?.hasPointerCapture?.(gesture.pointerId)) target.releasePointerCapture(gesture.pointerId);
 }

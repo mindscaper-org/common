@@ -57,7 +57,7 @@ export async function collectTakeCycleLivePassEvidence(
 	return Object.freeze(evidence);
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	throw signal.reason instanceof Error
 		? signal.reason

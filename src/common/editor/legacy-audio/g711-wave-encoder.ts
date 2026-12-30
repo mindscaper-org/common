@@ -73,7 +73,7 @@ function waveHeader(tag: number, frames: number): Uint8Array<ArrayBuffer> {
 	return bytes;
 }
 
-function encodeAlaw(sample: number): number {
+function encodeAlaw(sample: number) {
 	const signed = sample >> 3;
 	const magnitude = signed < 0 ? -signed - 1 : signed;
 	const segment = Math.max(0, 27 - Math.clz32(magnitude));
@@ -81,7 +81,7 @@ function encodeAlaw(sample: number): number {
 	return ((segment << 4) | quantization) ^ (signed < 0 ? 0x55 : 0xd5);
 }
 
-function encodeMulaw(sample: number): number {
+function encodeMulaw(sample: number) {
 	const biased = Math.min(32635, Math.abs(sample)) + 132;
 	const segment = 24 - Math.clz32(biased);
 	const quantization = (biased >> (segment + 3)) & 15;

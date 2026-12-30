@@ -189,12 +189,12 @@ function binary(value: ArrayBuffer | ArrayBufferView): Uint8Array {
 	return byteViewOf(value);
 }
 
-function startsWith(bytes: Uint8Array, prefix: Uint8Array): boolean {
+function startsWith(bytes: Uint8Array, prefix: Uint8Array) {
 	return bytes.byteLength >= prefix.byteLength
 		&& prefix.every((value, index) => bytes[index] === value);
 }
 
-function safeAdd(left: number, right: number): number {
+function safeAdd(left: number, right: number) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError('Visual frame-pack set geometry overflowed.');
 	return result;

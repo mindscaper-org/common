@@ -180,7 +180,7 @@ async function admitOutputBytes(request: VideoKeyframeVideoOutputRequest, thresh
 	return confirmFileSizeWarning(stat.size, threshold, 'Video export', request);
 }
 
-function normalizeMaximumBytes(value: number | undefined, limit: number): number {
+function normalizeMaximumBytes(value: number | undefined, limit: number) {
 	const maximum = value ?? limit;
 	if (!Number.isSafeInteger(limit) || limit <= 0 || !Number.isSafeInteger(maximum) || maximum <= 0) {
 		throw new RangeError(
@@ -190,7 +190,7 @@ function normalizeMaximumBytes(value: number | undefined, limit: number): number
 	return maximum;
 }
 
-function normalizeMaximumChunkBytes(value: number | undefined): number {
+function normalizeMaximumChunkBytes(value: number | undefined) {
 	const maximum = value ?? FFMPEG_OUTPUT_STREAM_MAXIMUM_CHUNK_BYTES;
 	if (!Number.isSafeInteger(maximum) || maximum <= 0
 		|| maximum > FFMPEG_OUTPUT_STREAM_MAXIMUM_CHUNK_BYTES) {

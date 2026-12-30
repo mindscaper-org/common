@@ -145,14 +145,14 @@ export async function loadVideoTimingAsset(
 	}
 }
 
-function timingWriterChunkBytes(value: unknown): number {
+function timingWriterChunkBytes(value: unknown) {
 	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError('The timing media writer has an invalid chunk bound.');
 	}
 	return Number(value);
 }
 
-function throwIfTimingAborted(signal?: AbortSignal): void {
+function throwIfTimingAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('Timing asset publication was cancelled.', 'AbortError');

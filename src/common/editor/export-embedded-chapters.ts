@@ -170,7 +170,7 @@ function markerBoundaries(project: DataRecord): readonly EmbeddedExportChapter[]
 		.map(marker => ({ startFrame: marker.timelineStartFrame, endFrame: marker.timelineEndFrame, title: marker.name }));
 }
 
-function outputFrame(projectFrame: number, projectSampleRate: number, outputSampleRate: number): number {
+function outputFrame(projectFrame: number, projectSampleRate: number, outputSampleRate: number) {
 	// Integer arithmetic keeps conversion exact even when the intermediate
 	// product exceeds Number's safe integer range. Ties round upwards like the
 	// export's non-negative Math.round frame counts.
@@ -180,13 +180,13 @@ function outputFrame(projectFrame: number, projectSampleRate: number, outputSamp
 	return nonNegativeFrame(converted, 'Output chapter frame');
 }
 
-function outputFrameCount(value: unknown, minimum: number, name: string): number {
+function outputFrameCount(value: unknown, minimum: number, name: string) {
 	const frames = nonNegativeFrame(value, name);
 	if (frames < Math.max(1, minimum)) throw new RangeError(`${name} must cover the nominal export range.`);
 	return frames;
 }
 
-function sampleRate(value: unknown): number {
+function sampleRate(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1, 2_147_483_647)) {
 		throw new RangeError('The chapter sample rate must be a positive 32-bit integer.');
 	}

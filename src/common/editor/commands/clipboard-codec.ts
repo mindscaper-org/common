@@ -21,6 +21,6 @@ export function normalizeAudioEditorClipboardDescriptor(value: unknown) {
 	return normalizeAudioEditorClipboardDescriptorCore(value, OWNER);
 }
 
-function hasLabelShape(value: unknown): boolean {
+function hasLabelShape(value: unknown) {
 	return value !== null && typeof value === 'object' && Object.hasOwn(value, 'labels');
 }

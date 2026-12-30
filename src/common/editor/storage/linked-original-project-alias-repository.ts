@@ -270,7 +270,7 @@ export class LinkedOriginalProjectAliasRepository {
 function assertSourceMatches(
 	binding: LinkedOriginalBinding,
 	source: ProjectOriginalSource | undefined,
-): void {
+) {
 	if (!source || binding.kind !== source.kind
 		|| binding.storageKey !== source.storageKey || binding.mimeType !== source.mimeType
 		|| JSON.stringify(binding.sourceShape) !== JSON.stringify(source.sourceShape)) {
@@ -405,23 +405,23 @@ function rollbackKeys(
 	return Object.freeze(keys);
 }
 
-function sameBinding(left: LinkedOriginalBinding, right: LinkedOriginalBinding): boolean {
+function sameBinding(left: LinkedOriginalBinding, right: LinkedOriginalBinding) {
 	return sameJsonRepresentation(left, right);
 }
 
-function projectId(value: unknown): string {
+function projectId(value: unknown) {
 	linkedOriginalBindingKey(value, 'project-alias-validation-source');
 	return value as string;
 }
 
-function inventoryLimit(value: unknown, maximum: number, label: string): number {
+function inventoryLimit(value: unknown, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
 		throw new RangeError(`Linked original project-alias ${label} limit is outside its supported bound.`);
 	}
 	return Number(value);
 }
 
-function createSecureBindingToken(): string {
+function createSecureBindingToken() {
 	const uuid = globalThis.crypto?.randomUUID?.();
 	if (!uuid) throw new Error('Secure random generation is required for a linked original project alias.');
 	return `binding_${uuid.replaceAll('-', '')}`;

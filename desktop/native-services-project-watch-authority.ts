@@ -124,7 +124,7 @@ export async function inspectFramescaperNativeWatchImport(
 	});
 }
 
-function assertProjectPortIdentity(project: FramescaperWatchProjectPort): void {
+function assertProjectPortIdentity(project: FramescaperWatchProjectPort) {
 	for (const [field, expected] of [
 		['schemaFamily', 'framescaper'], ['schemaVersion', 1],
 	] as const) {
@@ -188,11 +188,11 @@ function data(record: Readonly<Record<string, unknown>>, key: string): unknown {
 	return descriptor.value;
 }
 
-function identifier(value: unknown, label: string): string {
+function identifier(value: unknown, label: string) {
 	if (typeof value !== 'string' || !IDENTIFIER.test(value)) {
 		throw new TypeError(`Baseline watch ${label} is invalid.`);
 	}
 	return value;
 }
 
-function digest(value: string): string { return createHash('sha256').update(value).digest('hex'); }
+function digest(value: string) { return createHash('sha256').update(value).digest('hex'); }

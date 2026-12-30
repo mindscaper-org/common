@@ -131,7 +131,7 @@ export function createFreesoundImportService(runtime: FreesoundImportServiceRunt
 	const fetchJsonRequest = createRecoveringOnlineFetch(fetchRequest, { maximumBufferedBytes: MAXIMUM_JSON_BYTES });
 	const fetchOriginal = runtime.fetchOriginal ?? fetchRequest;
 
-	const requireEnabled = (): void => {
+	const requireEnabled = () => {
 		if (!runtime.enabled) throw new Error('Freesound is unavailable for this product.');
 	};
 
@@ -384,7 +384,7 @@ function normalizeWaveform(value: unknown, soundId: number): FreesoundSound['wav
 	return Object.freeze({ available: true, url });
 }
 
-function normalizeSoundId(value: unknown): number {
+function normalizeSoundId(value: unknown) {
 	const text = String(value);
 	if (!FREESOUND_SOUND_ID_PATTERN.test(text)) throw new TypeError('A valid Freesound sound ID is required.');
 	const id = Number(text);
@@ -413,35 +413,35 @@ function normalizeEnum<const Value extends string>(
 	return value as Value;
 }
 
-function boundedString(value: unknown, name: string, maximum: number): string {
+function boundedString(value: unknown, name: string, maximum: number) {
 	if (typeof value !== 'string') throw new TypeError(`${name} must be a string.`);
 	const normalized = value.trim();
 	if (normalized.length > maximum) throw new RangeError(`${name} is too long.`);
 	return normalized;
 }
 
-function requiredString(value: unknown, name: string, maximum: number): string {
+function requiredString(value: unknown, name: string, maximum: number) {
 	const normalized = boundedString(value, name, maximum);
 	if (!normalized) throw new TypeError(`${name} is required.`);
 	return normalized;
 }
 
-function nullableString(value: unknown, name: string, maximum: number): string | null {
+function nullableString(value: unknown, name: string, maximum: number) {
 	return value === null ? null : requiredString(value, name, maximum);
 }
 
-function positiveInteger(value: unknown): number {
+function positiveInteger(value: unknown) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number <= 0) throw new RangeError('A positive integer is required.');
 	return number;
 }
 
-function requiredPositiveInteger(value: unknown, name: string): number {
+function requiredPositiveInteger(value: unknown, name: string) {
 	try { return positiveInteger(value); }
 	catch (error) { throw new RangeError(`Invalid Freesound ${name}.`, { cause: error }); }
 }
 
-function requiredNonNegativeInteger(value: unknown, name: string): number {
+function requiredNonNegativeInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < 0) throw new RangeError(`Invalid Freesound ${name}.`);
 	return number;
@@ -453,7 +453,7 @@ function nullableNonNegativeInteger(value: unknown): number | null {
 	return Number.isSafeInteger(number) && number >= 0 ? number : null;
 }
 
-function requiredNonNegativeNumber(value: unknown, name: string): number {
+function requiredNonNegativeNumber(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number < 0) throw new RangeError(`Invalid Freesound ${name}.`);
 	return number;
@@ -464,7 +464,7 @@ function requiredBoolean(value: unknown, name: string): boolean {
 	return value;
 }
 
-function requiredHttpsUrl(value: unknown, name: string, hostname?: string): string {
+function requiredHttpsUrl(value: unknown, name: string, hostname?: string) {
 	const url = new URL(requiredString(value, name, 2_048));
 	if (url.protocol !== 'https:' || url.username || url.password || (hostname && url.hostname !== hostname)) {
 		throw new TypeError(`Invalid Freesound ${name}.`);
@@ -478,7 +478,7 @@ function requiredRecord(value: unknown, name: string): Record<string, unknown> {
 	return record;
 }
 
-function dataRecord(value: unknown): Record<string, unknown> | null {
+function dataRecord(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Record<string, unknown>
 		: null;

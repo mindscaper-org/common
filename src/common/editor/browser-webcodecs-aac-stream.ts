@@ -20,7 +20,7 @@ interface StreamedAacRequest {
 
 /** Fragmented MP4 keeps a persistent native AAC encoder and bounded sequential mux output. */
 export async function encodeBrowserAacStreamed(request: StreamedAacRequest): Promise<void> {
-	const assertCurrent = (): void => {
+	const assertCurrent = () => {
 		if (request.signal?.aborted) throw request.signal.reason ?? new DOMException('The AAC export was cancelled.', 'AbortError');
 	};
 	assertCurrent();
@@ -45,8 +45,8 @@ export async function encodeBrowserAacStreamed(request: StreamedAacRequest): Pro
 	output.setMetadataTags({ ...metadata, raw: { ...metadata.raw, scaf: sourceMetadata } });
 	let cancellation: Promise<void> | null = null;
 	let finalized = false;
-	const cancel = (): Promise<void> => cancellation ??= finalized ? Promise.resolve() : output.cancel().catch(() => undefined);
-	const onAbort = (): void => { void cancel(); };
+	const cancel = () => cancellation ??= finalized ? Promise.resolve() : output.cancel().catch(() => undefined);
+	const onAbort = () => { void cancel(); };
 	request.signal?.addEventListener('abort', onAbort, { once: true });
 	try {
 		await awaitNativeAacAbort(output.start(), request.signal);
@@ -55,7 +55,7 @@ export async function encodeBrowserAacStreamed(request: StreamedAacRequest): Pro
 		const unit = new Uint8Array(NATIVE_AAC_ACCESS_UNIT_FRAMES * request.channelCount * 4);
 		let bufferedBytes = 0;
 		let submittedFrames = 0;
-		const submitUnit = async (): Promise<void> => {
+		const submitUnit = async () => {
 			await activeEncoder.add(unit, submittedFrames);
 			submittedFrames += NATIVE_AAC_ACCESS_UNIT_FRAMES;
 			bufferedBytes = 0;

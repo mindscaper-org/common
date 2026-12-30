@@ -104,7 +104,7 @@ export function createTakeCompFlattenService(dependencies: TakeCompFlattenServic
 			() => assertOwned(ownership));
 	}
 
-	function assertOwned(ownership: Readonly<{ project: EditorProjectToken; task: EditorTaskScope }>): void {
+	function assertOwned(ownership: Readonly<{ project: EditorProjectToken; task: EditorTaskScope }>) {
 		ownership.task.assertCurrent();
 		dependencies.assertProject(ownership.project);
 	}

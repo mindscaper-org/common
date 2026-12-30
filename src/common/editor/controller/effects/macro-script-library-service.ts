@@ -49,17 +49,17 @@ export function createMacroScriptLibraryService(runtime: MacroScriptLibraryServi
 	return Object.freeze({ list, readOnly: isReadOnly, save, delete: remove, trust,
 		import: importFile, export: exportFile, blocked, flush: persistence.flush });
 
-	function isReadOnly(): boolean {
+	function isReadOnly() {
 		return runtime.state.macroScriptsReadOnly === true;
 	}
 
-	function assertWritable(): void {
+	function assertWritable() {
 		if (isReadOnly()) {
 			throw new RangeError('The macro script library is read-only because its saved data could not be loaded.');
 		}
 	}
 
-	function list(): readonly MacroScriptRecord[] {
+	function list() {
 		return listMacroScripts(runtime.state.macroScripts);
 	}
 
@@ -84,7 +84,7 @@ export function createMacroScriptLibraryService(runtime: MacroScriptLibraryServi
 		});
 	}
 
-	function exportFile(scriptId: string): string {
+	function exportFile(scriptId: string) {
 		const script = list().find((candidate) => candidate.id === String(scriptId ?? ''));
 		if (!script) throw new ReferenceError(`Macro program ${scriptId} does not exist.`);
 		return serializeMacroScriptEnvelope(script);
@@ -99,7 +99,7 @@ export function createMacroScriptLibraryService(runtime: MacroScriptLibraryServi
 	}
 
 	/** Empty program text cannot run. Legacy review metadata is retained only for compatibility. */
-	function blocked(source: string): boolean {
+	function blocked(source: string) {
 		return macroScriptSourceIsBlocked(list(), source);
 	}
 
@@ -109,7 +109,7 @@ export function createMacroScriptLibraryService(runtime: MacroScriptLibraryServi
 		return true;
 	}
 
-	function commit(next: MacroScriptLibraryState): void {
+	function commit(next: MacroScriptLibraryState) {
 		runtime.state.macroScripts = next;
 		runtime.publishDocumentSnapshot();
 		persistence.enqueue(next);

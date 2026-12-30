@@ -296,7 +296,7 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
 	return Array.from(digest, (value) => value.toString(16).padStart(2, '0')).join('');
 }
 
-function dataRecord(value: unknown): Record<string, unknown> | null {
+function dataRecord(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Record<string, unknown>
 		: null;
@@ -316,7 +316,7 @@ function defineRecordValue(
 	record: Record<string, ImportedMediaMetadataValue>,
 	key: string,
 	value: ImportedMediaMetadataValue,
-): void {
+) {
 	Object.defineProperty(record, key, {
 		value,
 		enumerable: true,
@@ -349,13 +349,13 @@ function boundedAttachmentText(
 	maximum: number,
 	path: string,
 	context: CanonicalizationContext,
-): string {
+) {
 	if (value.length <= maximum) return value;
 	pushWarning(context, `${path} exceeded the metadata string limit and was truncated.`);
 	return value.slice(0, maximum);
 }
 
-function pushWarning(context: CanonicalizationContext, warning: string): void {
+function pushWarning(context: CanonicalizationContext, warning: string) {
 	if (context.warnings.length < MAXIMUM_METADATA_WARNINGS - 1) {
 		context.warnings.push(warning);
 		return;
@@ -365,6 +365,6 @@ function pushWarning(context: CanonicalizationContext, warning: string): void {
 	}
 }
 
-function errorMessage(error: unknown): string {
+function errorMessage(error: unknown) {
 	return error instanceof Error && error.message ? error.message : String(error);
 }

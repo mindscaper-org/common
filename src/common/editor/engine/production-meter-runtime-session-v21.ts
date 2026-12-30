@@ -200,7 +200,7 @@ function readAnalyserFramesForWorker(analyser: AnalyserNode): Float32Array<Array
 	return buffer;
 }
 
-function analyserFrameCount(analyser: AnalyserNode): number {
+function analyserFrameCount(analyser: AnalyserNode) {
 	const frameCount = Number(analyser.fftSize) || 256;
 	if (!isSafeIntegerInRange(frameCount, 1, 256)) {
 		throw new RangeError('Production strip analyser frames must be bounded to 256.');
@@ -311,12 +311,12 @@ function nullableFinite(value: unknown): number | null | undefined {
 	return value === null ? null : finiteNumber(value) ?? undefined;
 }
 
-function decibel(value: unknown): number | null {
+function decibel(value: unknown) {
 	return typeof value === 'number' && (Number.isFinite(value) || value === Number.NEGATIVE_INFINITY)
 		? value : null;
 }
 
-function nullableDecibel(value: unknown): number | null | undefined {
+function nullableDecibel(value: unknown) {
 	return value === null ? null : decibel(value) ?? undefined;
 }
 

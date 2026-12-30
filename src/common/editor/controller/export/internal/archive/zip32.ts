@@ -63,7 +63,7 @@ export function inspectZip32Layout(entries: readonly Zip32EntryLayout[]): Zip32L
 	return entries.reduce(extendZip32Layout, EMPTY_ZIP32_LAYOUT);
 }
 
-function validateEntry(entry: Zip32EntryLayout): void {
+function validateEntry(entry: Zip32EntryLayout) {
 	if (!isFlatArchiveName(entry.fileName)) {
 		throw new TypeError('Archive entry names must be flat, nonempty, and cannot contain NUL characters.');
 	}
@@ -72,7 +72,7 @@ function validateEntry(entry: Zip32EntryLayout): void {
 	}
 }
 
-function isFlatArchiveName(fileName: string): boolean {
+function isFlatArchiveName(fileName: string) {
 	return Boolean(fileName)
 		&& fileName !== '.'
 		&& fileName !== '..'

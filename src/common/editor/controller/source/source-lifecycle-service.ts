@@ -53,7 +53,7 @@ export type {
 	SourceLifecycleWaveformPcmWindow,
 } from './internal/source-lifecycle-types.d.ts';
 
-function throwIfSourceLoadAborted(signal?: AbortSignal): void {
+function throwIfSourceLoadAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason;
 }
 
@@ -114,11 +114,11 @@ export function createSourceLifecycleService<
 		sourceBuffers.delete(sourceId);
 		return false;
 	}
-	function bufferHasDifferentStorage(buffer: Buffer | undefined, storageKey: string): boolean {
+	function bufferHasDifferentStorage(buffer: Buffer | undefined, storageKey: string) {
 		const key = buffer && typeof buffer === 'object' ? bufferStorageKeys.get(buffer) : undefined;
 		return key !== undefined && key !== storageKey;
 	}
-	async function activateProductAudioSource(project: Project, source: SourceLifecycleSource, signal?: AbortSignal, assertCurrent?: () => void): Promise<boolean> {
+	async function activateProductAudioSource(project: Project, source: SourceLifecycleSource, signal?: AbortSignal, assertCurrent?: () => void) {
 		return Boolean(await resolveProductAudioChunkProvider(runtime, project, source, {
 			signal, assertCurrent,
 			publish(provider) {
@@ -150,7 +150,7 @@ export function createSourceLifecycleService<
 		clipWaveformPcmWindows.clear();
 	}
 
-	async function invalidateSourceRuntime(sourceId: string): Promise<void> {
+	async function invalidateSourceRuntime(sourceId: string) {
 		sourceBuffers.delete(sourceId);
 		sourcePeaks.delete(sourceId);
 		for (const windows of [clipWaveformPcmWindows, clipWaveformPeakWindows]) {
@@ -393,7 +393,7 @@ export function createSourceLifecycleService<
 		for (const sourceId of excludedAudioSourceIds) usedSourceIds.delete(sourceId);
 		for (const sourceId of requiredSourceIds) usedSourceIds.add(sourceId);
 		const transientBuffers = new Map<string, Buffer>();
-		const retainReadyAudio = (id: string): boolean => {
+		const retainReadyAudio = (id: string) => {
 			const hasProvider = sourceChunkProviders.has(id);
 			if (selectedAudioSourceIds || !hasProvider) {
 				const buffer = sourceBuffers.get(id);
@@ -405,7 +405,7 @@ export function createSourceLifecycleService<
 			}
 			return hasProvider;
 		};
-		const retainDecodedBuffer = (source: SourceLifecycleSource, buffer: Buffer): void => {
+		const retainDecodedBuffer = (source: SourceLifecycleSource, buffer: Buffer) => {
 			const cached = cacheSourceBuffer(source.id, buffer, source.storageKey);
 			if (!cached || selectedAudioSourceIds || !sourceChunkProviders.has(source.id)) transientBuffers.set(source.id, buffer);
 		};

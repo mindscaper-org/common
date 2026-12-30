@@ -80,6 +80,6 @@ function evaluatePath(property: MotionPathProperty, position: Rational, curves: 
 	}) });
 }
 
-function evaluateCurve(curve: CompiledInterpolationCurve, position: Rational): number {
+function evaluateCurve(curve: CompiledInterpolationCurve, position: Rational) {
 	return curve.anchors.length === 1 ? curve.anchors[0].value : evaluateInterpolationCurveAtExactPosition(curve, position);
 }

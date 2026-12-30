@@ -189,7 +189,7 @@ export function createSoundscaperNativePluginProjectBinding(
 		}
 	}
 
-	function assertProject(): void {
+	function assertProject() {
 		if (!controller.project || typeof controller.project !== 'object') {
 			throw new Error('A project is required for native plug-in latency compensation.')
 		}
@@ -242,14 +242,14 @@ export function createSoundscaperNativePluginProjectBinding(
 		})
 	}
 
-	function pruneRemovedLocations(): void {
+	function pruneRemovedLocations() {
 		for (const [instanceId, location] of locations) {
 			if (!projectHasNativeEffectAtLocation(controller.project, location)) locations.delete(instanceId)
 		}
 	}
 }
 
-function projectHasNativeEffectAtLocation(project: unknown, location: EffectLocation): boolean {
+function projectHasNativeEffectAtLocation(project: unknown, location: EffectLocation) {
 	const tracks = (project as { readonly tracks?: unknown } | null)?.tracks
 	if (!Array.isArray(tracks)) return false
 	const track = tracks.find((candidate) => (

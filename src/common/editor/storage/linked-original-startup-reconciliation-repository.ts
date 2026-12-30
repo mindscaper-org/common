@@ -354,7 +354,7 @@ function collectRoots(
 	project: AudioEditorProjectCurrent,
 	roots: Set<string>,
 	maximumRoots: number,
-): void {
+) {
 	const sources = new Map(project.sources.map((source) => [String(source.id), source]));
 	for (const sourceId of collectProjectSourceIds(project) as Set<string>) {
 		const source = sources.get(sourceId);
@@ -413,7 +413,7 @@ function reconciliationPlan(
 	});
 }
 
-function assertStorageAlias(aliases: Map<string, string>, binding: LinkedOriginalBinding): void {
+function assertStorageAlias(aliases: Map<string, string>, binding: LinkedOriginalBinding) {
 	const identity = JSON.stringify([
 		binding.kind, binding.storageKey, binding.locatorId, binding.locatorRevision,
 		binding.mimeType, binding.byteLength, binding.sha256, binding.sourceShape,
@@ -429,7 +429,7 @@ function addReference(
 	references: Map<string, LinkedOriginalLocatorReference>,
 	binding: LinkedOriginalBinding,
 	maximumReferences: number,
-): void {
+) {
 	const key = locatorReferenceKey(binding.kind, binding.locatorId);
 	const current = references.get(key);
 	if (current && current.locatorRevision !== binding.locatorRevision) {
@@ -453,26 +453,26 @@ function dataField(value: object, field: string, label: string): unknown {
 	return descriptor.value;
 }
 
-function assertPlainObject(value: object, label: string): void {
+function assertPlainObject(value: object, label: string) {
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) {
 		throw new TypeError(`Linked-original startup ${label} must be a plain object.`);
 	}
 }
 
-function sourceReferenceKey(kind: LinkedOriginalKind, sourceId: string): string {
+function sourceReferenceKey(kind: LinkedOriginalKind, sourceId: string) {
 	return JSON.stringify([kind, sourceId]);
 }
 
-function locatorReferenceKey(kind: LinkedOriginalKind, locatorId: string): string {
+function locatorReferenceKey(kind: LinkedOriginalKind, locatorId: string) {
 	return JSON.stringify([kind, locatorId]);
 }
 
-function revisionKey(projectId: string, revision: number): string {
+function revisionKey(projectId: string, revision: number) {
 	return `${projectId}:${String(revision).padStart(12, '0')}`;
 }
 
-function boundedLimit(value: unknown, maximum: number, label: string): number {
+function boundedLimit(value: unknown, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
 		throw new RangeError(`Linked-original startup ${label} limit is invalid.`);
 	}

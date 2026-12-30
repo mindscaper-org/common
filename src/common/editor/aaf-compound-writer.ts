@@ -22,7 +22,7 @@ export function writeAafCompound(entries: readonly CompoundEntry[]): Uint8Array 
 		const list = children.get(parentId) ?? []; list.push(i); children.set(parentId, list);
 	});
 	const fat: number[] = [], blocks: { start: number; data: Uint8Array }[] = [];
-	function allocate(data: Uint8Array): number {
+	function allocate(data: Uint8Array) {
 		if (!data.length) return END;
 		const start = fat.length, count = Math.ceil(data.length / SECTOR);
 		if ((start + count + 1) * SECTOR > AAF_MAXIMUM_BYTES) throw new RangeError('AAF output exceeds the 512 MiB limit.');
@@ -50,7 +50,7 @@ export function writeAafCompound(entries: readonly CompoundEntry[]): Uint8Array 
 		list.sort(compare);
 		// Balanced ordered tree, with deepest nodes red to equalize black heights.
 		const redLevel = Math.floor(Math.log2(list.length + 1));
-		const tree = (lo: number, hi: number, level: number): number => {
+		const tree = (lo: number, hi: number, level: number) => {
 			if (lo > hi) return FREE;
 			const mid = Math.floor((lo + hi) / 2), id = list[mid], offset = id * 128;
 			dir.setUint32(offset + 68, tree(lo, mid - 1, level + 1), true);

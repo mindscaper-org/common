@@ -42,7 +42,7 @@ export async function openRexDecoder(input: Uint8Array, wasm: Uint8Array<ArrayBu
 	} catch (error) { api.rex_close(handle); throw error; }
 }
 
-function openNativeRex(api: RexExports, input: Uint8Array): number {
+function openNativeRex(api: RexExports, input: Uint8Array) {
 	const pointer = api.malloc(input.length);
 	if (!pointer) throw invalidRex('exceeds the decoder input memory budget');
 	try {

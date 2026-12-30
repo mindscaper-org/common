@@ -202,7 +202,7 @@ function closedSettingsRecord(value: unknown): Record<(typeof SETTING_KEYS)[numb
 	return record as Record<(typeof SETTING_KEYS)[number], number>;
 }
 
-function validateChannels(channels: readonly Float32Array[]): number {
+function validateChannels(channels: readonly Float32Array[]) {
 	if (!Array.isArray(channels) || channels.length === 0) {
 		throw new TypeError('Sound activation requires at least one audio channel.');
 	}
@@ -218,7 +218,7 @@ function validateChannels(channels: readonly Float32Array[]): number {
 	return frameCount;
 }
 
-function framePeak(channels: readonly Float32Array[], frame: number): number {
+function framePeak(channels: readonly Float32Array[], frame: number) {
 	let peak = 0;
 	for (const channel of channels) {
 		const sample = Math.abs(channel[frame] ?? 0);
@@ -227,7 +227,7 @@ function framePeak(channels: readonly Float32Array[], frame: number): number {
 	return peak;
 }
 
-function decibelsToAmplitude(decibels: number): number {
+function decibelsToAmplitude(decibels: number) {
 	return 10 ** (decibels / 20);
 }
 

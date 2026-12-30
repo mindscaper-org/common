@@ -86,7 +86,7 @@ export function createScapeOpenDecisionContinuation<Inspection extends ScapeOpen
 		return true;
 	}
 
-	function dispose(): void {
+	function dispose() {
 		if (disposed) return;
 		disposed = true;
 		if (pending) rejectPending(pending, abortError('The Scape open decision has been disposed.'), false);
@@ -116,7 +116,7 @@ export function createScapeOpenDecisionContinuation<Inspection extends ScapeOpen
 	}
 }
 
-function assertChoiceForKind(kind: ScapeOpenDecisionKind, choice: ScapeOpenDecisionChoice): void {
+function assertChoiceForKind(kind: ScapeOpenDecisionKind, choice: ScapeOpenDecisionChoice) {
 	const valid = choice === 'cancel'
 		|| (kind === 'recovery' && choice === 'copy')
 		|| (kind === 'compatibility' && choice === 'open-read-only')
@@ -133,6 +133,6 @@ export function isExpectedWorkspaceCancellation(error: unknown): boolean {
 		|| candidate.code === 'DISPOSED';
 }
 
-function abortError(message: string): DOMException {
+function abortError(message: string) {
 	return new DOMException(message, 'AbortError');
 }

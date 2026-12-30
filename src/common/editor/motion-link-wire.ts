@@ -24,7 +24,7 @@ function record(value: unknown, keys: readonly string[]): Record<string, unknown
 	if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== keys.length || keys.some((key) => !Object.hasOwn(value, key))) throw new TypeError('Malformed Motion link packet.');
 	return value as Record<string, unknown>;
 }
-function integer(value: unknown, maximum = Number.MAX_SAFE_INTEGER, minimum = 0): number {
+function integer(value: unknown, maximum = Number.MAX_SAFE_INTEGER, minimum = 0) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) throw new RangeError('Motion link packet number is outside its range.'); return value;
 }
 function chunk(value: unknown): ArrayBuffer {

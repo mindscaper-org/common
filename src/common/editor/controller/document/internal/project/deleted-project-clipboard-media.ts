@@ -67,7 +67,7 @@ export async function preserveDeletedProjectClipboardMedia(
 	}
 }
 
-function positiveInteger(value: unknown): number {
+function positiveInteger(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)) throw new Error('Linked clipboard audio geometry is invalid.');
 	return value;
 }

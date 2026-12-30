@@ -444,7 +444,7 @@ function optionalSafeIntegerRange(
 	minimum: number,
 	maximum: number,
 	field: string,
-): number | null {
+) {
 	return value === undefined ? null : safeIntegerRange(value, minimum, maximum, field);
 }
 
@@ -453,7 +453,7 @@ function safeIntegerRange(
 	minimum: number,
 	maximum: number,
 	field: string,
-): number {
+) {
 	if (typeof value !== 'number'
 		|| !Number.isSafeInteger(value)
 		|| value < minimum
@@ -463,14 +463,14 @@ function safeIntegerRange(
 	return value;
 }
 
-function nonNegativeSafeInteger(value: unknown, field: string): number {
+function nonNegativeSafeInteger(value: unknown, field: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
 		throw new RangeError(`${field} must be a finite non-negative safe integer.`);
 	}
 	return value;
 }
 
-function safeByteNumber(value: bigint, field: string): number {
+function safeByteNumber(value: bigint, field: string) {
 	if (value < 0n || value > MAXIMUM_SAFE_BYTES) {
 		throw new RangeError(`${field} exceeds the supported safe integer range.`);
 	}

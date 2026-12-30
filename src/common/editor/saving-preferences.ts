@@ -18,7 +18,7 @@ function record(value: unknown): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function boolean(value: unknown, fallback: boolean): boolean {
+function boolean(value: unknown, fallback: boolean) {
 	if (value === undefined) return fallback;
 	if (typeof value !== 'boolean') throw new TypeError('Saving preference must be boolean.');
 	return value;

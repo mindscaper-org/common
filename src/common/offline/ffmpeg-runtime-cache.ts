@@ -291,7 +291,7 @@ async function stageVerifiedRuntimeFile(
 	}
 }
 
-function validateRuntimeResponseHeaders(response: Response, file: VerifiedRuntimeFile): void {
+function validateRuntimeResponseHeaders(response: Response, file: VerifiedRuntimeFile) {
 	const declaredLength = response.headers.get('content-length');
 	if (declaredLength !== null && !hasEncodedWireRepresentation(response)) {
 		if (!/^\d+$/u.test(declaredLength) || Number(declaredLength) !== file.byteLength) {
@@ -304,7 +304,7 @@ function validateRuntimeResponseHeaders(response: Response, file: VerifiedRuntim
 	}
 }
 
-function runtimeContentTypeMatches(contentType: string, expectedContentType: string): boolean {
+function runtimeContentTypeMatches(contentType: string, expectedContentType: string) {
 	if (expectedContentType !== JAVASCRIPT_RUNTIME_CONTENT_TYPE) {
 		return contentType === expectedContentType.toLowerCase();
 	}
@@ -437,7 +437,7 @@ function normalizePointerUrl(value: string | URL): URL {
 	return url;
 }
 
-function publicPrefixFor(pointerUrl: URL): string {
+function publicPrefixFor(pointerUrl: URL) {
 	if (pointerUrl.href !== FFMPEG_RUNTIME_POINTER_URL) throw new Error('Runtime pointer policy is inconsistent.');
 	return FFMPEG_RUNTIME_PUBLIC_PREFIX;
 }
@@ -450,7 +450,7 @@ function descriptorUrl(path: string, pointerUrl: URL): URL {
 	return url;
 }
 
-function sameRelease(left: VerifiedRuntimeRelease, right: VerifiedRuntimeRelease): boolean {
+function sameRelease(left: VerifiedRuntimeRelease, right: VerifiedRuntimeRelease) {
 	return left.schemaVersion === right.schemaVersion
 		&& left.releaseId === right.releaseId
 		&& left.manifestSha256 === right.manifestSha256
@@ -483,7 +483,7 @@ function plainObject(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function exactKeys(value: Record<string, unknown>, expected: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, expected: readonly string[], label: string) {
 	const actual = Object.keys(value).sort();
 	const normalized = [...expected].sort();
 	if (!sameJsonRepresentation(actual, normalized)) {
@@ -491,14 +491,14 @@ function exactKeys(value: Record<string, unknown>, expected: readonly string[], 
 	}
 }
 
-function positiveSafeInteger(value: unknown, label: string): number {
+function positiveSafeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) {
 		throw new Error(`${label} must be a positive safe integer.`);
 	}
 	return Number(value);
 }
 
-function sha256Text(value: unknown, label: string): string {
+function sha256Text(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SHA256_PATTERN.test(value)) {
 		throw new Error(`${label} must be a lowercase SHA-256 digest.`);
 	}

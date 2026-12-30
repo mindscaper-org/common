@@ -65,7 +65,7 @@ export function createPresentationLocalization<Copy extends Readonly<Record<stri
 		return Object.freeze(forwardEditorCopyOrigin(facade, () => snapshot.copy)) as Readonly<Copy>;
 	}
 
-	function publish(locale: string, nextCopy: Readonly<Record<string, string>>): void {
+	function publish(locale: string, nextCopy: Readonly<Record<string, string>>) {
 		if (disposed) throw new Error('Presentation localization is disposed.');
 		publishedCopies.set(nextCopy, publishedCopy);
 		snapshot = Object.freeze({ locale, copy: nextCopy, revision: snapshot.revision + 1 });

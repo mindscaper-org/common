@@ -238,7 +238,7 @@ export class MediaAssetWriteRepository {
 		let maintenanceAborted = false;
 		let publicationStarted = false;
 		const maintenanceAbortReason = new DOMException('Media storage maintenance cancelled the write.', 'AbortError');
-		const throwIfMaintenanceAborted = (): void => {
+		const throwIfMaintenanceAborted = () => {
 			if (maintenanceAborted) throw maintenanceAbortReason;
 		};
 		const pending = new WriteBuffer(Math.min(expectedBytes, MEDIA_ASSET_STREAM_CHUNK_BYTES), async (bytes, signal) => {
@@ -247,7 +247,7 @@ export class MediaAssetWriteRepository {
 			throwIfMaintenanceAborted();
 			chunkIndex += 1;
 		});
-		const cleanup = (): Promise<void> => {
+		const cleanup = () => {
 			pending.release();
 			cleanupPromise ??= abortPreparedMediaAssetStaging(prepared);
 			return cleanupPromise;
@@ -486,19 +486,19 @@ export class MediaAssetWriteRepository {
 	}
 }
 
-function nonNegativeSafeInteger(value: unknown, message: string): number {
+function nonNegativeSafeInteger(value: unknown, message: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < 0) throw new RangeError(message);
 	return number;
 }
 
-function nonEmptyString(value: unknown, message: string): string {
+function nonEmptyString(value: unknown, message: string) {
 	const text = trimmedStringOr(value, '');
 	if (!text) throw new TypeError(message);
 	return text;
 }
 
-function nonNegativeInteger(value: unknown, fallback: number): number {
+function nonNegativeInteger(value: unknown, fallback: number) {
 	const number = Number(value);
 	return Number.isFinite(number) && number >= 0 ? Math.floor(number) : fallback;
 }

@@ -49,7 +49,7 @@ export default function AudiocomPanelContainer({
 	const [projectActionError, setProjectActionError] = useState('');
 	const [projectActionPending, setProjectActionPending] = useState(false);
 	const [publishItemId, setPublishItemId] = useState<string>();
-	const projectAction = (action: 'audio' | 'project'): void => {
+	const projectAction = (action: 'audio' | 'project') => {
 		if (!controller || projectActionPending || state.auth.status !== 'connected') return;
 		setProjectActionError(''); setProjectActionPending(true);
 		void (action === 'audio'

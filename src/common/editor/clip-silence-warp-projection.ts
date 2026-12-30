@@ -30,7 +30,7 @@ export function createClipSilenceWarpProjection(clip: ClipSilenceScanClip,
 	} : { startFrame: clip.sourceStartFrame, endFrame: clip.sourceStartFrame };
 	return { clip: sourceClip, bounds: sourceBounds, toTimeline };
 
-	function sourceNumber(frame: number, edge: 'start' | 'end'): number {
+	function sourceNumber(frame: number, edge: 'start' | 'end') {
 		const value = evaluator.sourceAtTimelineFrame(frame);
 		return edge === 'start' ? Math.ceil(value.num / value.den) : Math.floor(value.num / value.den);
 	}

@@ -136,7 +136,7 @@ function* spatialDenoiseRows(
 	// preserves the leaving row until the column totals have been updated.
 	const bufferedRows = Math.min(height, diameter + 1);
 	const horizontal = new Float64Array(width * bufferedRows);
-	const horizontalOffset = (y: number): number => (y % bufferedRows) * width;
+	const horizontalOffset = (y: number) => (y % bufferedRows) * width;
 	for (let y = 0; y <= radius && y < height; y += 1) {
 		throwIfAborted(options.signal);
 		spatialDenoiseHorizontalRow(frame, y, radius, diameter, horizontal, horizontalOffset(y));
@@ -170,7 +170,7 @@ function* spatialDenoiseRows(
 function spatialDenoiseHorizontalRow(
 	frame: GrayVideoFrameV1, y: number, radius: number, diameter: number,
 	horizontal: Float64Array, offset: number,
-): void {
+) {
 	const { width, samples } = frame;
 	const row = y * width;
 	let sum = 0;
@@ -235,15 +235,15 @@ function frameValue(value: unknown, name: string): GrayVideoFrameV1 {
 	return createGrayVideoFrameV1(value as GrayVideoFrameV1);
 }
 
-function pixel(frame: GrayVideoFrameV1, x: number, y: number): number {
+function pixel(frame: GrayVideoFrameV1, x: number, y: number) {
 	return frame.samples[y * frame.width + x];
 }
 
-function inside(frame: GrayVideoFrameV1, x: number, y: number): boolean {
+function inside(frame: GrayVideoFrameV1, x: number, y: number) {
 	return x >= 0 && y >= 0 && x <= frame.width - 1 && y <= frame.height - 1;
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, name: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`${name} is outside its integer bound.`);
 	}
@@ -257,7 +257,7 @@ function bounded(value: unknown, minimum: number, maximum: number, name: string)
 	return value === 0 ? 0 : value;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason instanceof Error) throw signal.reason;
 	throw new DOMException('The motion operation was aborted.', 'AbortError');

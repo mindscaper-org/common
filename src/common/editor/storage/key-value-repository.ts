@@ -353,7 +353,7 @@ export class KeyValueRepository {
 			counts.set(group, count);
 			return true;
 		}
-		function collect(value: unknown): void {
+		function collect(value: unknown) {
 			const match = prefixRecord(value, prefix, selectKey);
 			if (match) matches.push(match);
 		}
@@ -502,18 +502,18 @@ function prefixRecord(
 	});
 }
 
-function decodeKeySuffix(value: string): string {
+function decodeKeySuffix(value: string) {
 	try { return decodeProjectIdKey(value); }
 	catch { return value; }
 }
 
-function assertInventoryBound(count: number): void {
+function assertInventoryBound(count: number) {
 	if (count > MAXIMUM_KEY_VALUE_INVENTORY_RECORDS) {
 		throw new RangeError('Key/value inventory exceeds its complete-scan bound.');
 	}
 }
 
-function assertPrefixBound(count: number): void {
+function assertPrefixBound(count: number) {
 	if (count > MAXIMUM_KEY_VALUE_PREFIX_RECORDS) {
 		throw new RangeError('Key/value prefix inventory exceeds its result bound.');
 	}
@@ -530,7 +530,7 @@ function boundedDistinctKeys(keys: readonly string[], excludedKey: string): read
 	return Object.freeze([...keys]);
 }
 
-function sameStoredValue(value: unknown, expected: string): boolean {
+function sameStoredValue(value: unknown, expected: string) {
 	if (!value || typeof value !== 'object') return false;
 	const record = value as { readonly value?: unknown };
 	return canonicalKeyValueComparison(record.value) === expected;
@@ -540,6 +540,6 @@ function entryRecord(key: string, value: unknown) {
 	return { key, value: clone(value), generation: globalThis.crypto?.randomUUID?.() ?? null };
 }
 
-function entryGeneration(record: Readonly<{ generation?: unknown }> | null): string | null {
+function entryGeneration(record: Readonly<{ generation?: unknown }> | null) {
 	return typeof record?.generation === 'string' && record.generation.length > 0 ? record.generation : null;
 }

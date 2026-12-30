@@ -116,7 +116,7 @@ async function spawnFamily(
 	let processShutdown: Promise<void> | null = null;
 	const exitListeners = new Set<(code: number | null) => void>();
 	const exitWaiters = new Set<Readonly<{ resolve(): void; reject(error: Error): void }>>();
-	const onSpawn = (): void => {
+	const onSpawn = () => {
 		const pid = childPid(child.pid);
 		if (pid === null) return;
 		// Inference yields to the editor the user is driving. An operating system
@@ -190,7 +190,7 @@ async function spawnFamily(
 		for (const listener of exitListeners) listener(exitCode);
 	};
 
-	function fault(error: Error): void {
+	function fault(error: Error) {
 		if (protocolFailure === null) protocolFailure = error;
 		if (!ready) {
 			clearTimeoutImpl(handshakeTimer);
@@ -261,7 +261,7 @@ async function spawnFamily(
 		return job.termination;
 	}
 
-	function settleJob(job: ActiveJob, error: Error | null, result?: unknown): void {
+	function settleJob(job: ActiveJob, error: Error | null, result?: unknown) {
 		if (job.settled) return;
 		job.settled = true;
 		clearTerminationTimer(job);
@@ -272,7 +272,7 @@ async function spawnFamily(
 		} else job.resolve(result);
 	}
 
-	function settleTerminated(job: ActiveJob): void {
+	function settleTerminated(job: ActiveJob) {
 		if (job.settled) return;
 		job.settled = true;
 		clearTerminationTimer(job);
@@ -281,7 +281,7 @@ async function spawnFamily(
 		job.resolveTermination?.();
 	}
 
-	function clearTerminationTimer(job: ActiveJob): void {
+	function clearTerminationTimer(job: ActiveJob) {
 		if (job.terminationTimer === null) return;
 		clearTimeoutImpl(job.terminationTimer);
 		job.terminationTimer = null;
@@ -375,11 +375,11 @@ function inspectChild(value: AssistanceRuntimeFamilyElectronChild): AssistanceRu
 	return value;
 }
 
-function childPid(value: number | undefined): number | null {
+function childPid(value: number | undefined) {
 	return Number.isSafeInteger(value) && value !== undefined && value >= 1 ? value : null;
 }
 
-function validateOptions(options: AssistanceRuntimeFamilyElectronSpawnOptions): void {
+function validateOptions(options: AssistanceRuntimeFamilyElectronSpawnOptions) {
 	if (!options || typeof options.fork !== 'function' || typeof options.helperPath !== 'string'
 		|| !isAbsolute(options.helperPath) || resolve(options.helperPath) !== options.helperPath
 		|| options.helperPath.includes('\0')
@@ -398,7 +398,7 @@ function boundedMilliseconds(
 	fallback: number,
 	maximum: number,
 	label: string,
-): number {
+) {
 	const admitted = value ?? fallback;
 	if (!isSafeIntegerInRange(admitted, 1) || admitted > maximum) {
 		throw new RangeError(`The runtime-family ${label} is invalid.`);

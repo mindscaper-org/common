@@ -91,15 +91,15 @@ export function createMidiClipEventProjection(interchange: MidiClipInterchange |
 	};
 }
 
-function isReverseSetup(event: MidiFileEvent): boolean {
+function isReverseSetup(event: MidiFileEvent) {
 	return event.status === 255 && event.metaType === 9 || isMidiPatchSetup(event) || isMidiParameterSetup(event);
 }
 
-function isMidiParameterSetup(event: MidiFileEvent): boolean {
+function isMidiParameterSetup(event: MidiFileEvent) {
 	return (event.status & 240) === 176 && [6, 38, 96, 97, 98, 99, 100, 101].includes(event.data[0]);
 }
 
-function isMidiPatchSetup(event: MidiFileEvent): boolean {
+function isMidiPatchSetup(event: MidiFileEvent) {
 	return (event.status & 240) === 192
 		|| (event.status & 240) === 176 && [0, 32].includes(event.data[0]);
 }
@@ -116,7 +116,7 @@ function timingProjection<Value extends Readonly<{ frame: number }>>(values: rea
 	};
 }
 
-function lowerBound(values: readonly Readonly<{ frame: number }>[], frame: number): number {
+function lowerBound(values: readonly Readonly<{ frame: number }>[], frame: number) {
 	let low = 0, high = values.length;
 	while (low < high) {
 		const middle = Math.floor((low + high) / 2);
@@ -126,4 +126,4 @@ function lowerBound(values: readonly Readonly<{ frame: number }>[], frame: numbe
 	return low;
 }
 
-function byFrame(a: Readonly<{ frame: number }>, b: Readonly<{ frame: number }>): number { return a.frame - b.frame; }
+function byFrame(a: Readonly<{ frame: number }>, b: Readonly<{ frame: number }>) { return a.frame - b.frame; }

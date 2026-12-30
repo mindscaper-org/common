@@ -76,7 +76,7 @@ function snapshot(records: ReadonlyMap<string, unknown>, keys: readonly string[]
 	return keys.map((key) => ({ key, present: records.has(key), value: records.get(key) }));
 }
 
-function restore(records: Map<string, unknown>, states: readonly MemoryEntryState[]): void {
+function restore(records: Map<string, unknown>, states: readonly MemoryEntryState[]) {
 	for (const { key, present, value } of states) {
 		if (present) Map.prototype.set.call(records, key, value);
 		else Map.prototype.delete.call(records, key);

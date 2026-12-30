@@ -92,7 +92,7 @@ function currentRecord(
 	return record;
 }
 
-function sameBody(left: NativeProjectMediaBody, right: NativeProjectMediaBody): boolean {
+function sameBody(left: NativeProjectMediaBody, right: NativeProjectMediaBody) {
 	return left.kind === right.kind && left.encoding === right.encoding
 		&& left.bindingId === right.bindingId && left.sourceId === right.sourceId
 		&& left.storageKey === right.storageKey && left.mimeType === right.mimeType

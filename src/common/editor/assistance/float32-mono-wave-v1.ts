@@ -79,7 +79,7 @@ export function reviewAssistanceFloat32MonoWaveV1(
 	return Object.freeze({ sampleRate: expectedSampleRate, samples });
 }
 
-function assertFormat(view: DataView, offset: number, sampleRate: number): void {
+function assertFormat(view: DataView, offset: number, sampleRate: number) {
 	if (view.getUint16(offset, true) !== 3
 		|| view.getUint16(offset + 2, true) !== 1
 		|| view.getUint32(offset + 4, true) !== sampleRate
@@ -90,7 +90,7 @@ function assertFormat(view: DataView, offset: number, sampleRate: number): void 
 	}
 }
 
-function ascii(value: Uint8Array, offset: number, length: number): string {
+function ascii(value: Uint8Array, offset: number, length: number) {
 	let result = '';
 	for (let index = 0; index < length; index += 1) {
 		result += String.fromCharCode(value[offset + index]);

@@ -103,7 +103,7 @@ export function useFramescaperVideoProxyPreviewPressure(options: Readonly<{
 			countersRef.current.clear();
 			return;
 		}
-		const report = (): void => {
+		const report = () => {
 			const canvas = options.canvas.current;
 			if (!canvas) return;
 			// Resize/playback telemetry must not dismiss the user's current error.

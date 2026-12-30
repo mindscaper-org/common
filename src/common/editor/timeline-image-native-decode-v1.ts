@@ -162,7 +162,7 @@ function admit(
 	sourceByteLength: number,
 	durationMicroseconds: number,
 	maximumFileInputBytes: number,
-): void {
+) {
 	admitImageDecodeWorkload({
 		sourceByteLength,
 		width: metadata.width,
@@ -211,15 +211,15 @@ function normalizedRgba(value: unknown, width: number, height: number, index: nu
 	return snapshotCanonicalRgba8V1(value, width, height);
 }
 
-function positiveDuration(value: unknown): number | null {
+function positiveDuration(value: unknown) {
 	return Number.isSafeInteger(value) && Number(value) > 0 ? Number(value) : null;
 }
 
-function safeNumber(value: bigint, name: string): number {
+function safeNumber(value: bigint, name: string) {
 	if (value > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError(`${name} exceeds safe integers.`);
 	return Number(value);
 }
 
-function cancelled(signal: AbortSignal | undefined): void {
+function cancelled(signal: AbortSignal | undefined) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('Image decode was cancelled.', 'AbortError');
 }

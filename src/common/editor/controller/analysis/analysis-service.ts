@@ -444,7 +444,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 		});
 	}
 
-	function assertCurrent(task: EditorTaskScope, projectToken: EditorProjectToken, request?: AnalysisRequestSnapshot): void {
+	function assertCurrent(task: EditorTaskScope, projectToken: EditorProjectToken, request?: AnalysisRequestSnapshot) {
 		task.assertCurrent();
 		dependencies.assertProject(projectToken);
 		if (request) {
@@ -455,7 +455,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 
 	function begin(key: keyof AnalysisCopy): EditorTaskScope {
 		const task = lifetime.startTask('analysis', { scope: EDITOR_PROJECT_TASK_SCOPE });
-		const update = (): void => {
+		const update = () => {
 			dependencies.setProcessing(true);
 			setLocalizedStatus(dependencies.setStatus, copy, key);
 			dependencies.publish();
@@ -464,7 +464,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 		return task;
 	}
 
-	function finish(task: EditorTaskScope): void {
+	function finish(task: EditorTaskScope) {
 		if (finishedTasks.has(task)) return;
 		finishedTasks.add(task);
 		try {
@@ -478,16 +478,16 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 		}
 	}
 
-	function complete(task: EditorTaskScope, operation: () => void): void {
-		const update = (): void => { operation(); finish(task); };
+	function complete(task: EditorTaskScope, operation: () => void) {
+		const update = () => { operation(); finish(task); };
 		if (dependencies.batchPresentation) dependencies.batchPresentation(update); else update();
 	}
 
-	function handleTaskError(error: unknown): void {
+	function handleTaskError(error: unknown) {
 		if (!isAbortError(error) && !isEditorDisposedError(error)) dependencies.handleError(error);
 	}
 
-	function remember(request: AnalysisRepeatRequest): void {
+	function remember(request: AnalysisRepeatRequest) {
 		dependencies.state.lastAnalysisRequest = Object.freeze(request);
 	}
 }
@@ -502,7 +502,7 @@ function captureRequest(project: AnalysisProjectIdentity, scope: string, range: 
 	});
 }
 
-function assertLoudnessChannelAdmission(project: AnalysisProjectIdentity): void {
+function assertLoudnessChannelAdmission(project: AnalysisProjectIdentity) {
 	// Levels and loudness use this meter on the master render, including track scope.
 	const channelCount = Number(project.masterChannels ?? 2);
 	if (Number.isSafeInteger(channelCount) && channelCount > EBU_R128_MAXIMUM_CHANNELS) {
@@ -516,7 +516,7 @@ function levelsReport(scope: string, range: AnalysisRange) {
 	return Object.freeze({ type: 'levels', scope, ...range });
 }
 
-function isAbortError(error: unknown): boolean {
+function isAbortError(error: unknown) {
 	return isObjectValue(error) && 'name' in error && error.name === 'AbortError';
 }
 
@@ -530,7 +530,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 	return isNonArrayObject(value);
 }
 
-function contrastDifferenceDb(foreground: ContrastSelection, background: ContrastSelection): number {
+function contrastDifferenceDb(foreground: ContrastSelection, background: ContrastSelection) {
 	if (foreground.rmsAmplitude === 0 && background.rmsAmplitude === 0) return 0;
 	const decibels = (selection: ContrastSelection) => selection.rmsAmplitude === undefined
 		? selection.rmsDb : 20 * Math.log10(selection.rmsAmplitude);

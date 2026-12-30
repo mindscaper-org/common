@@ -72,7 +72,7 @@ async function* readExactChunks(
 	}
 }
 
-function throwIfAborted(signal: AbortSignal | null): void {
+function throwIfAborted(signal: AbortSignal | null) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('Capture publication was cancelled.', 'AbortError');

@@ -8,7 +8,7 @@ import { motionScalar, motionVector } from './motion-property.ts';
 import type { Rational } from './timeline-time.ts';
 
 type Group = Extract<MotionAeProperty, { kind: 'group' }>;
-function staticZero(property: MotionAeProperty | undefined, dimensions: number): boolean {
+function staticZero(property: MotionAeProperty | undefined, dimensions: number) {
 	return property?.kind === 'numeric' && property.value.length === dimensions && property.value.every(value => value === 0) && !property.keys.length && !property.expression?.enabled && !property.samples;
 }
 export function convertMotionAeMasks(layer: MotionAeLayer, rate: Rational, allocateId: () => string, report: MotionAeReportEntry[]): readonly MotionMask[] {

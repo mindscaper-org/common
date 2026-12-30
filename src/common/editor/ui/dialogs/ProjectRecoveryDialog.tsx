@@ -21,7 +21,7 @@ interface Props {
 }
 
 type Candidate = ProjectRecoveryUiInspection['candidates'][number];
-const canRecover = (candidate: Candidate | undefined): boolean => candidate?.status === 'usable' || candidate?.status === 'repairable';
+const canRecover = (candidate: Candidate | undefined) => candidate?.status === 'usable' || candidate?.status === 'repairable';
 
 /** Inspection is read-only; publication requires the exact candidate the user reviewed. */
 export default function ProjectRecoveryDialog({ actions, initialProjectId = '', copy, run, onClose }: Props) {
@@ -33,7 +33,7 @@ export default function ProjectRecoveryDialog({ actions, initialProjectId = '', 
 	const [recovering, setRecovering] = useState(false);
 	const [error, setError] = usePresentationFeedback(copy);
 	const [failureDiagnostic, setFailureDiagnostic] = useState('');
-	const reportFailure = useCallback((failure: unknown, key: string): void => {
+	const reportFailure = useCallback((failure: unknown, key: string) => {
 		setError({ key }); setFailureDiagnostic(thrownValueMessage(failure));
 	}, [setError]);
 	const admission = useRef(false);
@@ -68,7 +68,7 @@ export default function ProjectRecoveryDialog({ actions, initialProjectId = '', 
 	}, [actions, projectId, reportFailure, setError]);
 	const candidate = inspection?.candidates[candidateIndex];
 	const recoverable = canRecover(candidate);
-	const recover = (): void => {
+	const recover = () => {
 		if (admission.current || loading || !inspection || !recoverable) return;
 		admission.current = true;
 		setRecovering(true);
@@ -82,7 +82,7 @@ export default function ProjectRecoveryDialog({ actions, initialProjectId = '', 
 		usable: copy.projectRecoveryUsable, repairable: copy.projectRecoveryRepairable,
 		unavailable: copy.projectRecoveryUnavailable, unrecoverable: copy.projectRecoveryUnrecoverable,
 	};
-	const candidateLabel = (value: Candidate): string => [
+	const candidateLabel = (value: Candidate) => [
 		value.kind === 'current' ? copy.projectRecoveryCurrent : copy.projectRecoveryRevision.replace('{revision}', String(value.revision ?? '?')),
 		candidateStatus[value.status],
 	].join(' — ');

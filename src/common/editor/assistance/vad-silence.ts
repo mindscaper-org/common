@@ -60,11 +60,11 @@ export function voiceActivitySilenceProposals(
 		})));
 }
 
-function paddedAfter(frame: number, padding: number, bound: number): number {
+function paddedAfter(frame: number, padding: number, bound: number) {
 	return padding >= bound - frame ? bound : frame + padding;
 }
 
-function paddedBefore(frame: number, padding: number, bound: number): number {
+function paddedBefore(frame: number, padding: number, bound: number) {
 	return padding >= frame - bound ? bound : frame - padding;
 }
 
@@ -101,7 +101,7 @@ function normalizeTimeline(timeline: VoiceActivityFrameTimeline): Readonly<{
 	return Object.freeze({ start, end, segments: Object.freeze(segments) });
 }
 
-function nonNegativeInteger(value: unknown, label: string): number {
+function nonNegativeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`The ${label} must be a non-negative safe integer.`);
 	}

@@ -124,14 +124,14 @@ export function createDawprojectAudioClip(event: DawprojectAudioEvent, info: Daw
 	}
 	return { ...preserve(startFrame, durationFrames, sourceStartFrame, sourceDurationFrames), speedRatio };
 
-	function reportHeadTrim(seconds: number): void {
+	function reportHeadTrim(seconds: number) {
 		addDeliveryReportItem(draft, {
 			code: 'dawproject.clip-head-trimmed', disposition: 'converted', severity: 'warning',
 			scope: { kind: 'clip', id: clipId }, data: { seconds },
 			message: 'The clip started before the arrangement origin; the part before it is not imported.',
 		});
 	}
-	function reportExtent(requestedFrames: number, availableFrames: number): void {
+	function reportExtent(requestedFrames: number, availableFrames: number) {
 		addDeliveryReportItem(draft, {
 			code: 'dawproject.clip-extent-converted', disposition: 'converted', severity: 'warning',
 			scope: { kind: 'clip', id: clipId }, data: { looped: event.looped, requestedFrames, availableFrames },

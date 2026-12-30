@@ -152,7 +152,7 @@ export function readStoredLinkedOriginalProvisionalRootInventory(
 	const pairs: LinkedOriginalProvisionalRootPair[] = [];
 	const orphanRootKeys: string[] = [];
 	return readStoredRoots(roots, maximumRecordsValue, (root, advance, reject) => {
-		const collect = (binding: LinkedOriginalBinding | null): void => {
+		const collect = (binding: LinkedOriginalBinding | null) => {
 			if (!binding) orphanRootKeys.push(root.key);
 			else pairs.push(rootPair(root, binding));
 			advance();
@@ -284,7 +284,7 @@ function storedRoot(value: unknown, primaryKey: IDBValidKey): LinkedOriginalProv
 	return root;
 }
 
-function optionalStoredBinding(value: unknown, key: string): LinkedOriginalBinding | null {
+function optionalStoredBinding(value: unknown, key: string) {
 	return value === null || value === undefined
 		? null
 		: storedBinding(value, key);
@@ -367,14 +367,14 @@ function linkedOriginalKind(value: unknown): LinkedOriginalKind {
 	return value;
 }
 
-function bindingToken(value: unknown): string {
+function bindingToken(value: unknown) {
 	if (typeof value !== 'string' || !OPAQUE_TOKEN_PATTERN.test(value)) {
 		throw new TypeError('A valid linked original provisional-root binding token is required.');
 	}
 	return value;
 }
 
-function inventoryLimit(value: unknown): number {
+function inventoryLimit(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1
 		|| Number(value) > MAX_LINKED_ORIGINAL_PROVISIONAL_ROOTS) {
 		throw new RangeError(
@@ -384,7 +384,7 @@ function inventoryLimit(value: unknown): number {
 	return Number(value);
 }
 
-function nextInventoryCount(current: number, maximum: number): number {
+function nextInventoryCount(current: number, maximum: number) {
 	const count = current + 1;
 	if (count > maximum) {
 		throw new RangeError('Linked original provisional-root inventory exceeds its record limit.');

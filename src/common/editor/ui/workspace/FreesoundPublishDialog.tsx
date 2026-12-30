@@ -82,7 +82,7 @@ export default function FreesoundPublishDialog({
 		setError(null);
 	}, [item]);
 
-	const submit = (event: FormEvent<HTMLFormElement>): void => {
+	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		setPending(true);
 		setError(null);
@@ -167,11 +167,11 @@ export default function FreesoundPublishDialog({
 	</AudioEditorDialogShell>;
 }
 
-function parseTags(value: string): string[] {
+function parseTags(value: string) {
 	return value.split(/[,\s]+/u).map((tag) => tag.trim()).filter(Boolean);
 }
 
-function licenseLabel(copy: Readonly<Record<string, string>>, license: FreesoundPublishLicense): string {
+function licenseLabel(copy: Readonly<Record<string, string>>, license: FreesoundPublishLicense) {
 	return {
 		cc0: copy.licenseCc0,
 		'cc-by': copy.licenseAttribution,
@@ -182,7 +182,7 @@ function licenseLabel(copy: Readonly<Record<string, string>>, license: Freesound
 function taxonomyLabel(
 	copy: Readonly<Record<string, string>>,
 	option: (typeof FREESOUND_BROAD_SOUND_TAXONOMY)[number],
-): string {
+) {
 	const key = TAXONOMY_COPY_KEY_BY_ID[option.id as keyof typeof TAXONOMY_COPY_KEY_BY_ID];
 	return copy[key] || `${option.category} — ${option.subcategory}`;
 }

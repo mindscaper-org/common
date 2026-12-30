@@ -88,7 +88,7 @@ function exactOutputClaim(
 async function assertCurrentProject(
 	read: () => PromiseLike<unknown> | unknown,
 	fence: AssistanceWorkflowFenceV1,
-): Promise<void> {
+) {
 	const value = await read();
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('Guided reaction retention requires current project authority.');

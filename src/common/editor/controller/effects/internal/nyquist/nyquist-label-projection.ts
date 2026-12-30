@@ -27,7 +27,7 @@ export function nyquistLabelTimelineRange(project: NyquistHostProject, label: Ny
 		? Math.ceil((geometry.timelineStartFrame - first) / loop.periodFrames) * loop.periodFrames : 0;
 	return [Math.max(0, first + shift), Math.max(0, Math.max(from, until) + shift)];
 
-	function projectFrame(sourceFrame: number): number {
+	function projectFrame(sourceFrame: number) {
 		if (clip!.warpMap != null) {
 			const outer = evaluateAudioWarpMapAtSource(clip!.warpMap, sourceFrame);
 			if (clip!.anchor === 'musical' && project.tempoMap) {

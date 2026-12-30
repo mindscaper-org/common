@@ -16,7 +16,7 @@ export interface ProjectOwnedFeatureActionFacadeDependencies {
 export function createProjectOwnedFeatureActionFacades(
 	dependencies: ProjectOwnedFeatureActionFacadeDependencies,
 ) {
-	const requireDialogue = (): void => {
+	const requireDialogue = () => {
 		if (!dependencies.capabilities.audioWarp) throw new RangeError(`${dependencies.product.name} does not support dialogue alignment.`);
 	};
 	type Dialogue = ProjectOwnedFeatureActionFacadeDependencies['dialogueAlignmentService'];

@@ -22,12 +22,12 @@ interface BiquadSection {
 	readonly a1: number; readonly a2: number;
 }
 
-function parameter(value: unknown, fallback: number, minimum: number, maximum: number): number {
+function parameter(value: unknown, fallback: number, minimum: number, maximum: number) {
 	const number = typeof value === 'number' || typeof value === 'string' ? Number(value) : Number.NaN;
 	return Number.isFinite(number) ? clampNumber(number, minimum, maximum) : fallback;
 }
 
-function line(points: readonly AudacityGraphPoint[]): string {
+function line(points: readonly AudacityGraphPoint[]) {
 	return points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${Number(point.x.toFixed(4))} ${Number(point.y.toFixed(4))}`).join(' ');
 }
 

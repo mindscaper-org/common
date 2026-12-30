@@ -23,8 +23,8 @@ export function createControllerDocumentScope<
 	state: ControllerDocumentState<Project, History>,
 	projectGeneration: Pick<EditorProjectGeneration, 'capture' | 'assertCurrent'>,
 ): ControllerDocumentScope<Project> {
-	const get = (): Project | null => state.project;
-	const set = (project: Project | null): void => { state.project = project; };
+	const get = () => state.project;
+	const set = (project: Project | null) => { state.project = project; };
 	const requireCurrent = (): Project => {
 		const project = get();
 		if (!project) throw new Error('The document services require an open project.');
@@ -34,7 +34,7 @@ export function createControllerDocumentScope<
 		const project = requireCurrent();
 		return projectGeneration.capture(project.id);
 	};
-	const assertCurrent = (token: EditorProjectToken): void => {
+	const assertCurrent = (token: EditorProjectToken) => {
 		projectGeneration.assertCurrent(token);
 		if (get()?.id !== token.projectId) throw new EditorProjectChangedError();
 	};

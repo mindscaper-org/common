@@ -2,7 +2,7 @@
 
 import { normalizeStandardModulationParams, type StandardModulationOptions, type TremoloParams } from './modulation-definition.ts';
 
-function waveformValue(waveform: TremoloParams['waveform'], phase: number): number {
+function waveformValue(waveform: TremoloParams['waveform'], phase: number) {
 	switch (waveform) {
 		case 'sine': return -Math.cos(2 * Math.PI * phase);
 		case 'triangle': return 1 - 4 * Math.abs(phase - 0.5);
@@ -27,7 +27,7 @@ export function createTremoloProcessor({ sampleRate, channelCount, params = {} }
 	if (!Number.isInteger(channelCount) || channelCount < 1 || channelCount > 32) throw new RangeError('Invalid channel count.');
 	let settings = normalizeStandardModulationParams('tremolo', params);
 	let phase = 0;
-	function reset(): void {
+	function reset() {
 		phase = settings.phase / 360;
 		phase -= Math.floor(phase);
 	}

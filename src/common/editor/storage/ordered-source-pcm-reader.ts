@@ -217,12 +217,12 @@ function invalidFrameCount(): Error {
 	return new PcmStorageCorruptionError('The stored audio source frame count does not match its metadata.', 'PCM_RECORD_GEOMETRY');
 }
 
-function requireCompleteReplacements(expected: number | undefined, actual: number): void {
+function requireCompleteReplacements(expected: number | undefined, actual: number) {
 	if (expected !== undefined && actual !== expected) {
 		throw new Error('A derived source is missing stored replacement chunks.');
 	}
 }
 
-function replacementExtentError(): Error {
+function replacementExtentError() {
 	return new Error('A derived source replacement points beyond its base source.');
 }

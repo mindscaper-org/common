@@ -9,7 +9,7 @@ export type VisualInspectorNumberDrafts = Readonly<Partial<Record<VisualInspecto
 export function completeVisualInspectorNumberDraft(
 	draft: FramescaperVisualInspectorDraft, values: VisualInspectorNumberDrafts,
 ): FramescaperVisualInspectorDraft {
-	const number = (field: VisualInspectorNumberField, fallback: number): number => {
+	const number = (field: VisualInspectorNumberField, fallback: number) => {
 		const text = values[field];
 		if (text === undefined) return fallback;
 		const parsed = Number(text);

@@ -35,7 +35,7 @@ export function scheduleProjectAutomationLanesV21(
 	const activeLanes = [];
 	let retainedEvents = 0;
 	let batchedEventCount = 0;
-	const accountForBatches = (count: number): void => {
+	const accountForBatches = (count: number) => {
 		batchedEventCount += count;
 		if (batchedEventCount > MAXIMUM_AUTOMATION_REPLAY_EVENTS_V21) {
 			throw new RangeError('Project automation exceeds its bounded batched event replay.');

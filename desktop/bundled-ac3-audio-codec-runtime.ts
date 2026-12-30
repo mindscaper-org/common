@@ -61,7 +61,7 @@ function ac3EncodeGeometry({ sampleRate, channelCount, settings, input }: Extrac
 	return { sampleRate, channelCount, bitrateKbps: settings.bitrateKbps, frameCount: input.byteLength / (4 * channelCount) };
 }
 
-function minimumAc3Bytes({ frameCount, sampleRate, bitrateKbps }: Ac3EncodeGeometry): number {
+function minimumAc3Bytes({ frameCount, sampleRate, bitrateKbps }: Ac3EncodeGeometry) {
 	const packets = Math.ceil((frameCount + AC3_ENCODER_DELAY) / AC3_FRAME_SAMPLES);
 	const minimumPacketBytes = 2 * Math.floor(bitrateKbps * 1000 * AC3_FRAME_SAMPLES / (16 * sampleRate));
 	return packets * minimumPacketBytes;

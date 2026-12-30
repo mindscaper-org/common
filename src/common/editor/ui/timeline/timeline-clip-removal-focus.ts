@@ -6,7 +6,7 @@ export function createTimelineClipRemovalFocus(readRoot: () => HTMLElement | nul
 	let orderedClips: readonly HTMLElement[] = [];
 	return Object.freeze({ remember, restore });
 
-	function remember(target: HTMLElement): void {
+	function remember(target: HTMLElement) {
 		const root = readRoot();
 		if (!root?.contains(target) || !target.hasAttribute('data-clip-id') || target.getAttribute('role') !== 'group') return;
 		focused = target;
@@ -36,6 +36,6 @@ export function createTimelineClipRemovalFocus(readRoot: () => HTMLElement | nul
 	}
 }
 
-function clipGroups(root: HTMLElement): HTMLElement[] {
+function clipGroups(root: HTMLElement) {
 	return [...root.querySelectorAll<HTMLElement>('[data-clip-id]')].filter(clip => clip.getAttribute('role') === 'group');
 }

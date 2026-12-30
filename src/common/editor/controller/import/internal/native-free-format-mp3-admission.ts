@@ -40,7 +40,7 @@ export async function nativeFreeFormatMp3Admission(file: Blob, offset: number, s
 	return null;
 }
 
-function freeHeader(bytes: Uint8Array): boolean {
+function freeHeader(bytes: Uint8Array) {
 	return bytes.length >= 4 && bytes[0] === 255 && bytes[1] === 251 && bytes[2] >> 4 === 0
 		&& (bytes[2] >> 2 & 3) !== 3 && (bytes[3] & 3) !== 2;
 }

@@ -96,6 +96,6 @@ export function binauralSourcesForAuthoredAdm(
 	]);
 }
 
-function refused(refusal: BinauralRefusal): Readonly<{ plan: null; refusal: BinauralRefusal }> {
+function refused(refusal: BinauralRefusal) {
 	return Object.freeze({ plan: null, refusal });
 }

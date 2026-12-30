@@ -251,7 +251,7 @@ function normalizeModel(value: unknown): Readonly<{
 		artifactSha256s: Object.freeze(artifacts) });
 }
 
-function normalizeTranscriptClaim(value: unknown): void {
+function normalizeTranscriptClaim(value: unknown) {
 	const claim = exactRecord(value, [
 		'claimVersion', 'claimId', 'jobId', 'role', 'mediaType', 'byteLength', 'sha256',
 	], 'accepted transcript output claim');
@@ -315,7 +315,7 @@ function createTranscriptLabelCommands(
 	return Object.freeze([Object.freeze({ type: 'track/remove', trackId: existing.id as string }), add]);
 }
 
-function legacyTrackWithinSelection(track: Readonly<Record<string, unknown>>, authority: NormalizedAuthority): boolean {
+function legacyTrackWithinSelection(track: Readonly<Record<string, unknown>>, authority: NormalizedAuthority) {
 	return Array.isArray(track.labels) && track.labels.length > 0 && track.labels.every((value: unknown) => {
 		const label = dataRecord(value);
 		return label && Number.isSafeInteger(label.startFrame) && Number.isSafeInteger(label.endFrame)
@@ -323,18 +323,18 @@ function legacyTrackWithinSelection(track: Readonly<Record<string, unknown>>, au
 	});
 }
 
-function projectFrame(sourceFrame: number, authority: NormalizedAuthority): number {
+function projectFrame(sourceFrame: number, authority: NormalizedAuthority) {
 	return localAssistanceSourceFrameToTimelineFrame(sourceFrame, authority);
 }
 
-function ownedTranscriptTrack(track: Readonly<Record<string, unknown>>, assetId: string): boolean {
+function ownedTranscriptTrack(track: Readonly<Record<string, unknown>>, assetId: string) {
 	const extensions = dataRecord(track.opaqueExtensions);
 	const extension = dataRecord(extensions?.[TRACK_EXTENSION_KEY]);
 	return extension?.schemaVersion === 1 && extension.assetId === assetId
 		&& Object.keys(extension).length === 2;
 }
 
-function transcriptIdentityDigest(fence: AssistanceSelectionFence): string {
+function transcriptIdentityDigest(fence: AssistanceSelectionFence) {
 	return bytesToHex(sha256(UTF8.encode(JSON.stringify({
 		sourceId: fence.sourceId,
 		sourceSha256: fence.sourceSha256,
@@ -351,7 +351,7 @@ function compoundOrdinaryCommand(commands: readonly AudioEditorCommand[]): Reado
 		: Object.freeze({ type: 'batch', commands });
 }
 
-function validateDependencies(value: LocalAssistanceTranscriptAcceptanceDependencies): void {
+function validateDependencies(value: LocalAssistanceTranscriptAcceptanceDependencies) {
 	if (!value || typeof value !== 'object' || typeof value.currentAuthority !== 'function'
 		|| typeof value.captureProject !== 'function' || typeof value.assertProject !== 'function'
 		|| typeof value.commit !== 'function' || !value.store || typeof value.store !== 'object'
@@ -362,7 +362,7 @@ function validateDependencies(value: LocalAssistanceTranscriptAcceptanceDependen
 	}
 }
 
-function sameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): boolean {
+function sameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence) {
 	return sameJsonRepresentation(left, right);
 }
 
@@ -404,7 +404,7 @@ function boundedText(value: unknown, maximum: number, label: string): string {
 	return value;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }

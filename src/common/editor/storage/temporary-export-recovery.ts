@@ -39,7 +39,7 @@ export function createTemporaryExportRecoveryLoop(
 			},
 		);
 	};
-	const arm = (at: number): void => {
+	const arm = (at: number) => {
 		scheduled = true;
 		const delay = clamp(Math.ceil(at - now()), 1, MAX_TIMER_DELAY_MS);
 		schedule(() => {

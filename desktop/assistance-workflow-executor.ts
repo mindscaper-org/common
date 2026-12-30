@@ -271,7 +271,7 @@ function claimsForSlots<Claim extends Readonly<{ stageId: string; slotId: string
 	claims: readonly Claim[],
 	stageId: string,
 	slots: readonly Readonly<{ slotId: string }>[],
-): readonly Claim[] {
+) {
 	return Object.freeze(slots.flatMap(({ slotId }) => {
 		return claims.filter((candidate) => candidate.stageId === stageId
 			&& candidate.slotId === slotId);
@@ -321,7 +321,7 @@ function assertExactClaimIds(
 	value: unknown,
 	claims: readonly Readonly<{ claimId: string }>[],
 	direction: 'input' | 'output',
-): void {
+) {
 	if (!Array.isArray(value) || value.length !== claims.length
 		|| value.some((claimId, index) => claimId !== claims[index]!.claimId)) {
 		throw new TypeError(`The assistance workflow custody ${direction} claims do not match the stage.`);
@@ -407,14 +407,14 @@ function exactOpenRecord(value: unknown, label: string): Record<string, unknown>
 	return value as Record<string, unknown>;
 }
 
-function exactKeys(record: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(record: Record<string, unknown>, keys: readonly string[], label: string) {
 	if (Object.keys(record).length !== keys.length
 		|| Object.keys(record).some((key) => !keys.includes(key))) {
 		throw new TypeError(`The assistance workflow ${label} schema keys are invalid.`);
 	}
 }
 
-function assertOwnedStageRegistryComplete(): void {
+function assertOwnedStageRegistryComplete() {
 	const derived = new Set<string>();
 	for (const workflowId of ASSISTANCE_WORKFLOW_IDS) {
 		for (const stage of assistanceWorkflowStageGraph(workflowId)) {

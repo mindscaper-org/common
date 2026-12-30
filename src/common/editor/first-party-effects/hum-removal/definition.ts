@@ -42,7 +42,7 @@ export function normalizeHumRemovalParams(params: Readonly<Record<string, unknow
 	return { frequency: value('frequency'), harmonics: value('harmonics'), bandwidth: value('bandwidth'), reduction: value('reduction') };
 }
 
-function validateRate(sampleRate: number): void {
+function validateRate(sampleRate: number) {
 	if (!Number.isFinite(sampleRate) || sampleRate < 8000 || sampleRate > 384000) {
 		throw new RangeError('The sample rate must be between 8000 and 384000 Hz.');
 	}

@@ -346,7 +346,7 @@ function buildClip(authored: TimelineInterchangeClip, source: Readonly<Record<st
 		shortened: sourceDurationFrames < statedSourceCount };
 }
 
-function ticks(time: Rational, rate: Rational, policy: 'point' | 'enclosingEnd' = 'point'): number {
+function ticks(time: Rational, rate: Rational, policy: 'point' | 'enclosingEnd' = 'point') {
 	const value = multiplyRationals(time, rate);
 	return roundRational(value.num, value.den, policy === 'enclosingEnd' ? 'enclosingEnd' : 'point');
 }

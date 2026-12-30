@@ -19,14 +19,14 @@ export function renderEarInWorker(
 	return new Promise((resolve, reject) => {
 		let worker: EarWorkerPort | undefined;
 		let settled = false;
-		const finish = (error?: unknown, output?: readonly Float32Array[]): void => {
+		const finish = (error?: unknown, output?: readonly Float32Array[]) => {
 			if (settled) return;
 			settled = true;
 			signal.removeEventListener('abort', abort);
 			worker?.terminate();
 			if (output) resolve(output); else reject(error);
 		};
-		const abort = (): void => finish(signal.reason ?? new DOMException('The EBU EAR render was cancelled.', 'AbortError'));
+		const abort = () => finish(signal.reason ?? new DOMException('The EBU EAR render was cancelled.', 'AbortError'));
 		try {
 			worker = createWorker();
 			signal.addEventListener('abort', abort, { once: true });

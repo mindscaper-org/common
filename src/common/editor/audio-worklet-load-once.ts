@@ -12,8 +12,8 @@ export function createAudioWorkletLoadOnce(
 	const loadedContexts = new WeakSet<BaseAudioContext>();
 	const pendingLoads = new WeakMap<BaseAudioContext, Promise<void>>();
 
-	const isLoaded = (context: BaseAudioContext): boolean => loadedContexts.has(context);
-	const ensure = async (context: BaseAudioContext): Promise<void> => {
+	const isLoaded = (context: BaseAudioContext) => loadedContexts.has(context);
+	const ensure = async (context: BaseAudioContext) => {
 		if (loadedContexts.has(context)) return;
 		let pending = pendingLoads.get(context);
 		if (!pending) {

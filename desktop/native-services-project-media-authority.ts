@@ -539,14 +539,14 @@ function v14ExecutionResult(value: unknown, fingerprint: string): NativeMediaV14
 	return result as NativeMediaV14ExecutionResult;
 }
 
-function opaqueGrant(jobId: string, sourceId: string, sha256: string): string {
+function opaqueGrant(jobId: string, sourceId: string, sha256: string) {
 	return createHash('sha256').update(`${jobId}\0${sourceId}\0${sha256}`).digest('hex').slice(0, 40);
 }
-function safeAdd(left: number, right: number): number {
+function safeAdd(left: number, right: number) {
 	const value = left + right;
 	if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('Selected V14 staged byte accounting overflowed.');
 	return value;
 }
-function clearLoadedBodies(value: Pick<LoadedBodies, 'sources' | 'timings'>): void {
+function clearLoadedBodies(value: Pick<LoadedBodies, 'sources' | 'timings'>) {
 	for (const body of value.timings) body.bytes.fill(0);
 }

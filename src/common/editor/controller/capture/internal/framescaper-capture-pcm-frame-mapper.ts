@@ -13,7 +13,7 @@ export function createFramescaperCapturePcmFrameMapper(): FramescaperCapturePcmF
 	let sharedStartFrame: number | null = null;
 	let firstRawFrame: number | null = null;
 
-	function start(value: number): void {
+	function start(value: number) {
 		if (sharedStartFrame !== null) throw new Error('Capture PCM frame mapper can start only once.');
 		sharedStartFrame = nonNegativeInteger(value, 'Capture PCM shared start frame');
 	}
@@ -31,12 +31,12 @@ export function createFramescaperCapturePcmFrameMapper(): FramescaperCapturePcmF
 	return Object.freeze({ start, map });
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function exactSum(left: number, right: number): number {
+function exactSum(left: number, right: number) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError('Capture PCM shared frame position exceeds the safe range.');
 	return result;

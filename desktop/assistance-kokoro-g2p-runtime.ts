@@ -92,7 +92,7 @@ export function createAssistanceKokoroOfflinePhonemizerV1(
 	const start = options.spawn ?? spawn;
 	let cached: { readonly digest: string; readonly manifest: Manifest } | null = null;
 	let timer: ReturnType<typeof setTimeout> | null = null;
-	const clearCache = (): void => { cached = null; if (timer) clearTimeout(timer); timer = null; };
+	const clearCache = () => { cached = null; if (timer) clearTimeout(timer); timer = null; };
 	return async (request) => {
 		try {
 			request.signal?.throwIfAborted();
@@ -119,7 +119,7 @@ export function createAssistanceKokoroOfflinePhonemizerV1(
 	};
 }
 
-function targetFor(platform: string, architecture: string): string {
+function targetFor(platform: string, architecture: string) {
 	const operatingSystem = platform === 'darwin' ? 'mac' : platform === 'win32' ? 'win' : platform;
 	const target = `${operatingSystem}-${architecture}`;
 	if (!TARGETS.has(target)) throw new TypeError('The offline Kokoro G2P target is unsupported.');
@@ -209,7 +209,7 @@ async function captureManifestArchive(path: string): Promise<(() => Promise<void
 	}
 }
 
-function samePhysicalSnapshot(before: BigIntStats, after: BigIntStats): boolean {
+function samePhysicalSnapshot(before: BigIntStats, after: BigIntStats) {
 	return before.dev === after.dev && before.ino === after.ino && before.size === after.size
 		&& before.mtimeNs === after.mtimeNs && before.ctimeNs === after.ctimeNs;
 }
@@ -378,7 +378,7 @@ async function invoke(
 			if (error) { rejectPromise(error); return; }
 			resolvePromise(Buffer.concat(stdout, stdoutBytes));
 		};
-		const stop = (error: Error): void => {
+		const stop = (error: Error) => {
 			if (terminal || settled) return;
 			terminal = error;
 			try { child.kill('SIGTERM'); } catch { /* Force timer still bounds termination. */ }
@@ -388,7 +388,7 @@ async function invoke(
 				forceTimer = setTimeout(() => finish(terminal), KILL_GRACE_MS);
 			}, KILL_GRACE_MS);
 		};
-		const abort = (): void => stop(signal?.reason instanceof Error
+		const abort = () => stop(signal?.reason instanceof Error
 			? signal.reason : new DOMException('Offline Kokoro G2P cancelled.', 'AbortError'));
 		const timeout = setTimeout(() => stop(new Error('Offline Kokoro G2P timed out.')), duration);
 		signal?.addEventListener('abort', abort, { once: true });
@@ -437,7 +437,7 @@ function reviewResponse(bytes: Uint8Array): readonly string[] {
 	return Object.freeze([...root.chunks] as string[]);
 }
 
-function payloadPath(value: unknown): string {
+function payloadPath(value: unknown) {
 	if (typeof value !== 'string') {
 		throw new TypeError('The offline Kokoro G2P payload path is invalid.');
 	}

@@ -92,7 +92,7 @@ async function assembleSampleBlockChunk(
 	return { index: chunkIndex, frames, channels };
 }
 
-function firstOverlappingBlock(blocks: readonly SampleBlockReference[], offset: number): number {
+function firstOverlappingBlock(blocks: readonly SampleBlockReference[], offset: number) {
 	let low = 0, high = blocks.length;
 	while (low < high) {
 		const middle = Math.floor((low + high) / 2), block = blocks[middle];

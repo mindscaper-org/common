@@ -27,7 +27,7 @@ export async function decodeBrowserMatroskaAudio<Native = never>(file: Blob, opt
 	signal?.throwIfAborted();
 	const input = new Input({ source: new BlobSource(file, { maxCacheSize: 4 * 1024 * 1024, useStreamReader: false }),
 		formats: [MATROSKA] });
-	const dispose = (): void => input.dispose();
+	const dispose = () => input.dispose();
 	signal?.addEventListener('abort', dispose, { once: true });
 	try {
 		try { await raceAbortableRead(() => input.getFormat(), signal); }

@@ -100,7 +100,7 @@ export function createBrowserFfmpegRuntimeManager(
 	return Object.freeze({ read, install, resolveCoreBaseUrl });
 }
 
-function normalizeBaseUrl(value: string): string {
+function normalizeBaseUrl(value: string) {
 	const normalized = String(value).replace(/\/+$/u, '');
 	if (!normalized) throw new TypeError('FFmpeg core base URL is required.');
 	return normalized;

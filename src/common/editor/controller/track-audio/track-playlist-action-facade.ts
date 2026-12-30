@@ -28,7 +28,7 @@ export function createTrackPlaylistActionFacade(dependencies: Dependencies) {
 		if (track.audioFreeze) throw new RangeError('Unfreeze the track before changing playlists.');
 		return project;
 	}
-	async function prepare(trackId: string): Promise<void> {
+	async function prepare(trackId: string) {
 		const project = requireTrack(trackId), generation = dependencies.captureGeneration?.();
 		await dependencies.prepare();
 		if (generation) dependencies.assertGeneration?.(generation);

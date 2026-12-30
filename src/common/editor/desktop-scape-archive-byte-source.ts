@@ -123,7 +123,7 @@ async function readExactDesktopRange(
 	let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
 	let cancelled = false;
 
-	const cancelTransport = (reason: unknown): void => {
+	const cancelTransport = (reason: unknown) => {
 		if (cancelled) return;
 		let cancellation: PromiseLike<unknown> | unknown;
 		try {
@@ -142,7 +142,7 @@ async function readExactDesktopRange(
 			// best-effort cancellation cannot replace the first transport failure.
 		}
 	};
-	const onAbort = (): void => {
+	const onAbort = () => {
 		if (!admitted || !signal) return;
 		const reason = markTerminal(scapeAbortReason(signal));
 		cancelTransport(reason);
@@ -253,7 +253,7 @@ function assertResponse(value: unknown): asserts value is DesktopReadResponse {
 	}
 }
 
-function rangeHeader(request: ScapeArchiveByteReadRequest, total?: number): string {
+function rangeHeader(request: ScapeArchiveByteReadRequest, total?: number) {
 	const range = `bytes=${request.offset}-${request.offset + request.length - 1}`;
 	return total === undefined ? range : `${range.replace('=', ' ')}/${total}`;
 }
@@ -265,7 +265,7 @@ function readHeader(response: DesktopReadResponse, name: string): string | null 
 	return response.headers.get(name);
 }
 
-function readContentLength(response: DesktopReadResponse): number {
+function readContentLength(response: DesktopReadResponse) {
 	const value = readHeader(response, 'Content-Length');
 	if (value === null || !/^\d+$/u.test(value)) {
 		throw new Error('Desktop Scape range read requires an exact Content-Length.');

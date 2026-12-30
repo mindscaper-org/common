@@ -367,7 +367,7 @@ function createMutableLevel(blockSize: number, buckets: number, channels: number
 	};
 }
 
-function replaceEmptyExtrema(level: MutableLevel): void {
+function replaceEmptyExtrema(level: MutableLevel) {
 	for (const band of ['low', 'mid', 'high'] as const) {
 		for (const channel of level.bands[band]) {
 			for (let bucket = 0; bucket < channel.minimums.length; bucket += 1) {
@@ -386,14 +386,14 @@ function mapBands<T, U>(bands: FrequencyWaveformBands<readonly T[]>, map: (value
 	};
 }
 
-function validateGeometry(sampleRate: number, channelCount: number): void {
+function validateGeometry(sampleRate: number, channelCount: number) {
 	if (!Number.isSafeInteger(sampleRate) || sampleRate < 1 || sampleRate > 768_000) {
 		throw new RangeError('The sample rate must be an integer between 1 and 768000 Hz.');
 	}
 	frequencyWaveformVisualChannelCount(channelCount);
 }
 
-function validateChannels(channels: readonly Float32Array[], expectedChannels: number): number {
+function validateChannels(channels: readonly Float32Array[], expectedChannels: number) {
 	if (channels.length !== expectedChannels || expectedChannels < 1) {
 		throw new RangeError('Frequency waveform channel count changed.');
 	}
@@ -406,11 +406,11 @@ function validateChannels(channels: readonly Float32Array[], expectedChannels: n
 	return frames;
 }
 
-function finiteSample(value: number | undefined): number {
+function finiteSample(value: number | undefined) {
 	return finiteNumberOr(value, 0);
 }
 
-function integerInRange(value: number, minimum: number, maximum: number, name: string): number {
+function integerInRange(value: number, minimum: number, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
 		throw new RangeError(`Invalid frequency waveform ${name}.`);
 	}

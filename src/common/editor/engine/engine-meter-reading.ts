@@ -169,6 +169,6 @@ function createStereoScopePoints(left: Float32Array, right: Float32Array): {
 		? null : clampNumber(cross / denominator, -1, 1) };
 }
 
-function boundedCount(value: number, maximum: number): number {
+function boundedCount(value: number, maximum: number) {
 	return isSafeIntegerInRange(value, 1) && value <= maximum ? value : 256;
 }

@@ -53,7 +53,7 @@ export async function runCheckTasks(
 	return states;
 }
 
-function validateTasks(tasks: readonly CheckTask[]): void {
+function validateTasks(tasks: readonly CheckTask[]) {
 	const byId = new Map(tasks.map(task => [task.id, task]));
 	if (byId.size !== tasks.length) throw new Error('Duplicate check-all task id.');
 	const visited = new Set<string>();

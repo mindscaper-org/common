@@ -21,7 +21,7 @@ import type { EngineProject } from './types.ts';
 class MissedHandoff extends Error {}
 
 /** Resolve the running clock at the future audible boundary, including loop wrap. */
-function playbackFrameAt(engine: EngineRuntimeHost, time: number): number {
+function playbackFrameAt(engine: EngineRuntimeHost, time: number) {
 	const elapsed = Math.floor(Math.max(0, time - engine.playbackStartTime) * engine.sampleRate * engine.playbackRate);
 	if (isPlaybackLoopEnabled(engine) && engine.loop.endFrame > engine.loop.startFrame) {
 		const initial = Math.max(0, engine.loop.endFrame - engine.playbackStartFrame);
@@ -43,14 +43,14 @@ export async function refreshPlayingProject(engine: EngineRuntimeHost, project: 
 	const release = ownProjectRefresh(engine, cancel);
 	const signal = controller.signal;
 	options.signal?.addEventListener('abort', cancel, { once: true });
-	const naturallyEnded = (): boolean => engine.state === 'stopped' && engine.graph === null
+	const naturallyEnded = () => engine.state === 'stopped' && engine.graph === null
 		&& originalGraph?.abortController.signal.aborted === true;
-	const current = (): void => {
+	const current = () => {
 		throwIfAborted(signal); throwIfAborted(options.signal);
 		if (engine.disposed || engine.scrubGeneration !== generation || options.isCurrent?.() === false
 			|| (engine.graph !== originalGraph && !naturallyEnded())) throw createAbortError();
 	};
-	const commitStopped = (position: number): void => {
+	const commitStopped = (position: number) => {
 		current(); prepared.dispose(); release();
 		engine.loadProject(project, sources, { ...options, preserveLoudnessMeasurement: true });
 		engine.positionFrame = Math.min(position, engine.playbackDurationFrames);

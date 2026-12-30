@@ -103,7 +103,7 @@ export function normalizeMeterSettings(value: unknown, defaults: Readonly<MeterS
 	return { position, style, type, dbRange, ebuScale, ebuUnit, ebuLiveValue };
 }
 
-function meterChoice<Value>(value: unknown, choices: readonly Value[], fallback: Value): Value {
+function meterChoice<Value>(value: unknown, choices: readonly Value[], fallback: Value) {
 	return choices.includes(value as Value) ? value as Value : fallback;
 }
 
@@ -127,7 +127,7 @@ export function formatDbtp(value: number | null | undefined): string {
 	return formatMeterNumber(value, 'dBTP');
 }
 
-function formatMeterNumber(value: number | null | undefined, suffix: string): string {
+function formatMeterNumber(value: number | null | undefined, suffix: string) {
 	return isFiniteNumber(value)
 		? `${String(value.toFixed(1)).replace('-', '−')} ${suffix}`
 		: `— ${suffix}`;

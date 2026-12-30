@@ -566,5 +566,5 @@ function committedInventory(transaction: Transaction): NativeMediaImageSequenceI
 	return transaction.inventory.reference;
 }
 
-function sameReference(left: Reference, right: Reference): boolean { return JSON.stringify(left) === JSON.stringify(right); }
-function transferKey(transactionId: string, asset: AssetKind, offset: number, streamId: string): string { return `${transactionId}:${asset}:${offset}:${streamId}`; }
+function sameReference(left: Reference, right: Reference) { return JSON.stringify(left) === JSON.stringify(right); }
+function transferKey(transactionId: string, asset: AssetKind, offset: number, streamId: string) { return `${transactionId}:${asset}:${offset}:${streamId}`; }

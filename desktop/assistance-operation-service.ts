@@ -152,7 +152,7 @@ export function createAssistanceOperationService(options: AssistanceOperationSer
 		return Object.freeze(choices);
 	}
 
-	function assertOwnedJob(jobId: string): void {
+	function assertOwnedJob(jobId: string) {
 		if (!jobs.has(jobId)) throw new Error('The assistance operation job is unknown or released.');
 	}
 
@@ -356,7 +356,7 @@ export function createAssistanceOperationService(options: AssistanceOperationSer
 		}) });
 	}
 
-	async function dispose(): Promise<void> {
+	async function dispose() {
 		await Promise.all([...jobs].map((jobId) => release(jobId)));
 	}
 
@@ -387,7 +387,7 @@ function progressEmitter(
 ): (phase: AssistanceOperationProgress['phase'], completed?: number, total?: number) => void {
 	const tracker = new AssistanceOperationProgressTracker(request);
 	let sequence = 0;
-	return (phase, completed, total): void => {
+	return (phase, completed, total) => {
 		const progress = tracker.accept({
 			contractVersion: ASSISTANCE_OPERATION_CONTRACT_VERSION,
 			jobId: request.jobId, operation: request.operation, sequence, phase,
@@ -398,7 +398,7 @@ function progressEmitter(
 	};
 }
 
-function modelChoiceEvidenceUnavailable(error: unknown): boolean {
+function modelChoiceEvidenceUnavailable(error: unknown) {
 	if (!(error instanceof Error)) return false;
 	return /is not installed|does not match the current catalog entry|failed its integrity check/u
 		.test(error.message);

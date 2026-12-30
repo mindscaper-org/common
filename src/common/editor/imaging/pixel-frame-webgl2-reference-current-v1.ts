@@ -38,7 +38,7 @@ const SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength'
 const RESIZABLE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'resizable')!.get!;
 const SET = NativeFloat.prototype.set;
 
-function same(a: LinearKernelDescriptorV1, b: LinearKernelDescriptorV1): boolean {
+function same(a: LinearKernelDescriptorV1, b: LinearKernelDescriptorV1) {
 	return a.width === b.width && a.height === b.height && a.primaries === b.primaries;
 }
 function descriptor(value: unknown): LinearKernelDescriptorV1 {

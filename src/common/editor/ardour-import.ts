@@ -135,16 +135,16 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 		tracks, buses, master, ...ardourMetadata(root, time, sampleRate, issues), media: [...media.values()], issues };
 }
 
-function integer(value: string | undefined, label: string, minimum = 0): number {
+function integer(value: string | undefined, label: string, minimum = 0) {
 	if (!value || !/^\d+$/u.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) < minimum) throw new RangeError(`Ardour ${label} must be a safe integer.`);
 	return Number(value);
 }
-function numeric(value: string | undefined, fallback: number): number {
+function numeric(value: string | undefined, fallback: number) {
 	if (value === undefined) return fallback;
 	if (!value.trim() || !Number.isFinite(Number(value))) throw new RangeError('Ardour control must be finite.');
 	return Number(value);
 }
-function required(node: XmlElement, name: string): string {
+function required(node: XmlElement, name: string) {
 	const value = node.attributes[name];
 	if (!value) throw new SyntaxError(`Ardour ${node.name} requires ${name}.`);
 	return value;

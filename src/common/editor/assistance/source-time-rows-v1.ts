@@ -57,7 +57,7 @@ export function createAssistanceSourceTimeRowChunksV1(
 	let rows: AssistanceSourceTimeRowV1[] = [];
 	let rowCount = 0;
 	let prior: AssistanceSourceTimeRowV1 | null = null;
-	const flush = (): void => {
+	const flush = () => {
 		if (rows.length < 1) return;
 		const bytes = new Uint8Array(rows.length * ROW_BYTES);
 		const view = new DataView(bytes.buffer);
@@ -231,7 +231,7 @@ function validateDecoded(
 	sourceFrames: Uint32Array,
 	presentationTicks: BigUint64Array,
 	timelineFrames: BigUint64Array,
-): void {
+) {
 	if (sourceFrames.length < 2 || presentationTicks.length !== sourceFrames.length
 		|| timelineFrames.length !== sourceFrames.length) {
 		throw new RangeError('Source-time rows have invalid aggregate geometry.');
@@ -286,7 +286,7 @@ function reviewRow(value: unknown, label: string): AssistanceSourceTimeRowV1 {
 			`${label} timeline frame`) });
 }
 
-function writeRow(view: DataView, offset: number, row: AssistanceSourceTimeRowV1): void {
+function writeRow(view: DataView, offset: number, row: AssistanceSourceTimeRowV1) {
 	view.setUint32(offset, row.sourceFrame, true);
 	view.setBigUint64(offset + 4, BigInt(row.presentationTick), true);
 	view.setBigUint64(offset + 12, BigInt(row.timelineFrame), true);
@@ -298,7 +298,7 @@ function isChunk(value: unknown): value is Record<string, unknown> & AssistanceS
 		&& (value as Record<string, unknown>).kind === 'source-time-rows');
 }
 
-function encodeBase64(bytes: Uint8Array): string {
+function encodeBase64(bytes: Uint8Array) {
 	let text = '';
 	for (let offset = 0; offset < bytes.length; offset += 32_768) {
 		const end = Math.min(bytes.length, offset + 32_768);
@@ -317,7 +317,7 @@ function decodeBase64(value: string): Uint8Array {
 	return bytes;
 }
 
-function lowerBound(values: Uint32Array, target: number): number {
+function lowerBound(values: Uint32Array, target: number) {
 	let low = 0;
 	let high = values.length;
 	while (low < high) {
@@ -328,7 +328,7 @@ function lowerBound(values: Uint32Array, target: number): number {
 	return low;
 }
 
-function lowerBoundBigInt(values: BigUint64Array, target: bigint): number {
+function lowerBoundBigInt(values: BigUint64Array, target: bigint) {
 	let low = 0;
 	let high = values.length;
 	while (low < high) {
@@ -339,20 +339,20 @@ function lowerBoundBigInt(values: BigUint64Array, target: bigint): number {
 	return low;
 }
 
-function tick(value: unknown, label: string): string {
+function tick(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^(?:0|[1-9]\d*)$/u.test(value)
 		|| BigInt(value) > MAXIMUM_TICK) throw new RangeError(`The ${label} is invalid.`);
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function safeAdd(left: number, right: number): number {
+function safeAdd(left: number, right: number) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError('Source-time row count overflowed.');
 	return result;

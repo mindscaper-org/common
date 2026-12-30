@@ -144,7 +144,7 @@ function createCatalogOriginalCustodySchema(
 	database: IDBDatabase,
 	_abortUpgrade: (error: unknown) => void,
 	transaction: IDBTransaction,
-): void {
+) {
 	const assets = transaction.objectStore('mediaAssets');
 	if (!assets.indexNames.contains(MEDIA_ASSET_SHA256_INDEX_NAME)) {
 		assets.createIndex(MEDIA_ASSET_SHA256_INDEX_NAME, 'sha256', { unique: false });
@@ -155,19 +155,19 @@ function createCatalogOriginalCustodySchema(
 	roots.createIndex(CATALOG_ORIGINAL_SCOPE_INDEX_NAME, 'scope', { unique: false });
 }
 
-function createSourceTokenReferenceIndex(database: IDBDatabase, _abortUpgrade: (error: unknown) => void, transaction: IDBTransaction): void {
+function createSourceTokenReferenceIndex(database: IDBDatabase, _abortUpgrade: (error: unknown) => void, transaction: IDBTransaction) {
 	if (database.objectStoreNames.contains('sources')) {
 		transaction.objectStore('sources').createIndex(SOURCE_TOKEN_REFERENCE_INDEX_NAME, SOURCE_TOKEN_REFERENCE_INDEX_NAME);
 	}
 }
 
-function createEncodedCaptureReferenceIndexes(database: IDBDatabase, _abortUpgrade: (error: unknown) => void, transaction: IDBTransaction): void {
+function createEncodedCaptureReferenceIndexes(database: IDBDatabase, _abortUpgrade: (error: unknown) => void, transaction: IDBTransaction) {
 	if (!database.objectStoreNames.contains('analysis')) return;
 	const analysis = transaction.objectStore('analysis');
 	for (const keyPath of [ENCODED_CAPTURE_TOKEN_INDEX, ENCODED_CAPTURE_OPFS_PATH_INDEX]) analysis.createIndex(keyPath, keyPath);
 }
 
-function createSourceChunkGeometryIndex(database: IDBDatabase, _abortUpgrade: (error: unknown) => void, transaction: IDBTransaction): void {
+function createSourceChunkGeometryIndex(database: IDBDatabase, _abortUpgrade: (error: unknown) => void, transaction: IDBTransaction) {
 	if (!database.objectStoreNames.contains('sourceChunks')) return;
 	transaction.objectStore('sourceChunks').createIndex(SOURCE_CHUNK_GEOMETRY_INDEX_NAME, [...SOURCE_CHUNK_GEOMETRY_KEY_PATH]);
 }

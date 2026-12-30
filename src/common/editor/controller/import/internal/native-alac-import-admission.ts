@@ -19,7 +19,7 @@ export async function nativeAlacImportAdmission(file: Blob, signal?: AbortSignal
 	const geometry = description ? readAlacSampleDescription(description) : null;
 	if (!geometry) return null;
 	const input = new Input({ source: new BlobSource(file), formats: [MP4] });
-	const retire = (): void => input.dispose();
+	const retire = () => input.dispose();
 	signal?.addEventListener('abort', retire, { once: true });
 	try {
 		const tracks = await input.getTracks(); signal?.throwIfAborted();

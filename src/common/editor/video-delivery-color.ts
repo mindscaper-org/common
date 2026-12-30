@@ -59,7 +59,7 @@ export function videoDeliveryColorChannels(value: unknown): VideoDeliveryColorCh
 		? value.slice(2)
 		: value.startsWith('#') ? value.slice(1) : null;
 	if (hex === null || (hex.length !== 6 && hex.length !== 8) || !/^[0-9a-f]+$/iu.test(hex)) return null;
-	const channel = (index: number): number => Number.parseInt(hex.slice(index * 2, index * 2 + 2), 16) / 255;
+	const channel = (index: number) => Number.parseInt(hex.slice(index * 2, index * 2 + 2), 16) / 255;
 	return Object.freeze({
 		red: channel(0),
 		green: channel(1),

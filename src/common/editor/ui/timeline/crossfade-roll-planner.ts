@@ -200,7 +200,7 @@ export function planCrossfadeRoll({
 	return Object.freeze({ appliedDeltaFrames, command, previews });
 }
 
-function isProperCrossfade(outgoing: CrossfadeRollClip, incoming: CrossfadeRollClip): boolean {
+function isProperCrossfade(outgoing: CrossfadeRollClip, incoming: CrossfadeRollClip) {
 	if (outgoing.id === incoming.id || !validClip(outgoing) || !validClip(incoming)) return false;
 	const outgoingEnd = outgoing.timelineStartFrame + outgoing.durationFrames;
 	const incomingEnd = incoming.timelineStartFrame + incoming.durationFrames;
@@ -209,7 +209,7 @@ function isProperCrossfade(outgoing: CrossfadeRollClip, incoming: CrossfadeRollC
 		&& outgoingEnd < incomingEnd;
 }
 
-function validClip(clip: CrossfadeRollClip): boolean {
+function validClip(clip: CrossfadeRollClip) {
 	return clip.kind === 'audio'
 		&& Number.isSafeInteger(clip.timelineStartFrame)
 		&& clip.timelineStartFrame >= 0
@@ -229,12 +229,12 @@ function rangesOverlap(
 	leftEnd: number,
 	rightStart: number,
 	rightEnd: number,
-): boolean {
+) {
 	return leftStart < rightEnd && leftEnd > rightStart;
 }
 
 /** Relation expansion and warped/musical edge authority belong to the controller trim path. */
-function rollEligible(clip: CrossfadeRollClip): boolean {
+function rollEligible(clip: CrossfadeRollClip) {
 	return clip.groupId == null
 		&& clip.avLinkId == null
 		&& clip.warpMap == null
@@ -244,7 +244,7 @@ function rollEligible(clip: CrossfadeRollClip): boolean {
 function sameRollAuthority(
 	indexed: CrossfadeRollClip | undefined,
 	original: CrossfadeRollClip,
-): boolean {
+) {
 	if (!indexed) return false;
 	return indexed.id === original.id
 		&& indexed.kind === original.kind
@@ -297,7 +297,7 @@ function hasAppliedDelta(
 	outgoing: CrossfadeRollClip,
 	incoming: CrossfadeRollClip,
 	appliedDeltaFrames: number,
-): boolean {
+) {
 	const originalOverlap = outgoing.timelineStartFrame + outgoing.durationFrames
 		- incoming.timelineStartFrame;
 	const previewOverlap = outgoingPreview.timelineStartFrame + outgoingPreview.durationFrames

@@ -231,10 +231,10 @@ function failedSnapshot(error: unknown): ParameterSnapshot {
 	});
 }
 
-function normalizedValue(value: number): boolean {
+function normalizedValue(value: number) {
 	return Number.isFinite(value) && value >= 0 && value <= 1;
 }
 
-function formatValue(value: number): string {
+function formatValue(value: number) {
 	return `${(value * 100).toFixed(1).replace(/\.0$/u, '')}%`;
 }

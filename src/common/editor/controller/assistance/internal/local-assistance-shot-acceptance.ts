@@ -302,7 +302,7 @@ function normalizeModels(value: unknown, detector: LocalAssistanceShotDetector):
 	}
 }
 
-function validateClaim(value: unknown): void {
+function validateClaim(value: unknown) {
 	const claim = exactRecord(value,
 		['claimVersion', 'claimId', 'jobId', 'role', 'mediaType', 'byteLength', 'sha256'],
 		'shot output claim');
@@ -370,7 +370,7 @@ function normalizeAuthority(value: LocalAssistanceSelectedVideoAuthority): Norma
 	});
 	return Object.freeze({ fence, sampleRate, sequenceRate,
 		sequenceStartFrame, sequenceEndFrame, sourceStartFrame, sourceEndFrame, sourceFrameCount,
-		mapSourceBoundary: (sourceFrame): number | null => (
+		mapSourceBoundary: (sourceFrame) => (
 			mapLocalAssistanceSelectedVideoSourceBoundary(value, sourceFrame)
 		),
 		timelineAnnotations: Object.freeze(project.timelineAnnotations as TimelineAnnotationV11[]),
@@ -397,11 +397,11 @@ function owned(annotation: TimelineAnnotationV11, ownership: DataRecord): boolea
 	return STABLE_OWNERSHIP_FIELDS.every((key) => sameJsonRepresentation(value[key], ownership[key]));
 }
 
-function fenceDigest(fence: AssistanceSelectionFence): string {
+function fenceDigest(fence: AssistanceSelectionFence) {
 	return bytesToHex(sha256(UTF8.encode(JSON.stringify(fence))));
 }
 
-function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): void {
+function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence) {
 	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
@@ -430,26 +430,26 @@ function exactRecord(value: unknown, fields: readonly string[], label: string): 
 	return record;
 }
 
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, label: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	const result = integer(value, minimum, label);
 	if (result > maximum) throw new RangeError(`The ${label} is invalid.`);
 	return result;
 }
 
-function safeAdd(left: number, right: number, label: string): number {
+function safeAdd(left: number, right: number, label: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The ${label} is invalid.`);
 	return result;
 }
 
-function assertDependencies(value: LocalAssistanceShotAcceptanceDependencies): void {
+function assertDependencies(value: LocalAssistanceShotAcceptanceDependencies) {
 	if (!value || typeof value !== 'object' || typeof value.currentAuthority !== 'function'
 		|| typeof value.captureProject !== 'function' || typeof value.assertProject !== 'function'
 		|| typeof value.commit !== 'function') {

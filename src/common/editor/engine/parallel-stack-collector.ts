@@ -158,7 +158,7 @@ export class ParallelStackCollector {
 	}
 }
 
-function validatePlanePorts(ports: readonly (readonly number[])[], planeCount: number, unique: boolean): void {
+function validatePlanePorts(ports: readonly (readonly number[])[], planeCount: number, unique: boolean) {
 	if (ports.length > 256) throw new RangeError('Too many parallel stack ports.');
 	const seen = new Set<number>();
 	for (const port of ports) {

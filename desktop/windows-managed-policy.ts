@@ -87,7 +87,7 @@ async function managedRegistryKeysAreAbsent(executable: string, product: string,
 	}
 }
 
-function registryScript(product: string): string {
+function registryScript(product: string) {
 	return `$ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 function Read-Policy($hive) {

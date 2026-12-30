@@ -27,17 +27,17 @@ interface BextProjectLike {
 
 const UINT64_MAX = 18_446_744_073_709_551_615n;
 
-function objectValue(value: unknown): Readonly<Record<string, unknown>> {
+function objectValue(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: {};
 }
 
-function textValue(value: unknown): string {
+function textValue(value: unknown) {
 	return value == null ? '' : String(value);
 }
 
-function originationTimeValue(value: unknown): string {
+function originationTimeValue(value: unknown) {
 	const text = textValue(value).replace(/^(\d{2})[\x20-\x7e](\d{2})[\x20-\x7e](\d{2})$/u, '$1:$2:$3');
 	// A native time input omits zero seconds from an ordinary HH:MM entry.
 	return /^(?:[01]\d|2[0-3]):[0-5]\d$/u.test(text) ? `${text}:00` : text;
@@ -49,7 +49,7 @@ function optionalNumber(value: unknown): number | null {
 	return finiteNumberOr(number, null);
 }
 
-function timeReferenceValue(value: unknown): string {
+function timeReferenceValue(value: unknown) {
 	const text = textValue(value).trim();
 	if (!/^\d+$/u.test(text)) return text;
 	try {

@@ -10,10 +10,10 @@ export default function MatchEqGraph({ reference, reports, copy }: Readonly<{
 	reports: readonly MatchEqPreviewReport[] | null;
 	copy: Readonly<Record<string, string>>;
 }>) {
-	const text = (key: string): string => canonicalCopyValue(key, copy);
+	const text = (key: string) => canonicalCopyValue(key, copy);
 	const report = reports?.length === 1 ? reports[0] : null;
-	const x = (frequency: number): number => 40 + Math.log(frequency / 20) / Math.log(1000) * 560;
-	const spectrum = (profile: MatchEqProfile): string => profile.bands
+	const x = (frequency: number) => 40 + Math.log(frequency / 20) / Math.log(1000) * 560;
+	const spectrum = (profile: MatchEqProfile) => profile.bands
 		.map((db, index) => `${x(MATCH_EQ_FREQUENCIES[index])},${20 - Math.max(-60, db) * 2}`).join(' ');
 	if (!reference) return null;
 	return <figure className="audio-editor-match-eq-graph">

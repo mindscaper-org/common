@@ -45,7 +45,7 @@ export function createAiDenoiseKernelForProvider(runtimeValue: unknown, modelPat
 	const now = options.now ?? (() => performance.now());
 	const denoisers: Denoiser[] = [];
 	let retained = false, closed = false, sequence = 0;
-	const dispose = (): void => {
+	const dispose = () => {
 		if (closed) return;
 		closed = true;
 		for (const denoiser of denoisers) disposeSherpaNativeV1(denoiser);
@@ -98,7 +98,7 @@ export function createAiDenoiseKernelForProvider(runtimeValue: unknown, modelPat
 		});
 	} finally { if (!retained) dispose(); }
 }
-function validateAudio(value: { samples: Float32Array; sampleRate: number }, frames: number): void {
+function validateAudio(value: { samples: Float32Array; sampleRate: number }, frames: number) {
 	if (value?.sampleRate !== 48000 && !(frames === 0 && value?.sampleRate === 0) || !(value.samples instanceof Float32Array)
 		|| value.samples.length !== frames || !value.samples.every(Number.isFinite)) throw new TypeError('The denoiser returned invalid streaming audio.');
 }

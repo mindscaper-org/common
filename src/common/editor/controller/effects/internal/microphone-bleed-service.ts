@@ -64,8 +64,8 @@ export function createMicrophoneBleedService(deps: Dependencies) {
 		if (clips.some(track => !track.length)) throw createLocalizedError(Error, deps.copy, 'microphoneBleedSelectionRequired');
 		if (settings.maximumReductionDb === 0) return { changedClipCount: 0 };
 		const task = deps.lifetime.startTask('microphone-bleed', { scope: EDITOR_PROJECT_TASK_SCOPE });
-		const cancel = (): void => { task.abort(signal?.reason); };
-		const assertCurrent = (): void => {
+		const cancel = () => { task.abort(signal?.reason); };
+		const assertCurrent = () => {
 			task.assertCurrent(); signal?.throwIfAborted(); deps.assertProject(token);
 			const current = deps.getProject();
 			if (current.id !== project.id || current.revision !== revision) throw new EditorProjectChangedError();

@@ -60,7 +60,7 @@ export async function withMediaAssetOpfsStartupNamespace<Result>(
 			if (await isMediaDatabase(database)) databases.push(database);
 			else if (!await isNonBinaryDatabase(database, profiles)) { complete = false; break; }
 		}
-		const unchanged = async (): Promise<boolean> => !stale && sameInventory(inventory,
+		const unchanged = async () => !stale && sameInventory(inventory,
 			await readInventory(() => Reflect.apply(enumerate, factory, [])));
 		if (complete && databases.includes(current) && await unchanged()) {
 			consuming = true;
@@ -101,7 +101,7 @@ async function readInventory(enumerate: () => Promise<IDBDatabaseInfo[]>): Promi
 	} catch { return null; }
 }
 
-function sameInventory(left: Inventory, right: Inventory | null): boolean {
+function sameInventory(left: Inventory, right: Inventory | null) {
 	return right !== null && left.length === right.length
 		&& left.every((entry, index) => entry.name === right[index]?.name && entry.version === right[index]?.version);
 }
@@ -131,7 +131,7 @@ async function openExisting(open: (name: string) => IDBOpenDBRequest, name: stri
 	});
 }
 
-async function isMediaDatabase(database: IDBDatabase): Promise<boolean> {
+async function isMediaDatabase(database: IDBDatabase) {
 	return hasEditorMediaStoreInventory(database) && transact(database, EDITOR_MEDIA_STORE_NAMES, 'readonly',
 		stores => matchesEditorMediaStoreLayout(database.version, stores));
 }
@@ -146,7 +146,7 @@ async function isNonBinaryDatabase(database: IDBDatabase, profiles: readonly Med
 	return false;
 }
 
-function sameStores(database: IDBDatabase, names: readonly string[]): boolean {
+function sameStores(database: IDBDatabase, names: readonly string[]) {
 	return database.objectStoreNames.length === names.length && names.every(name => database.objectStoreNames.contains(name));
 }
 

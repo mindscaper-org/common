@@ -258,7 +258,7 @@ function assertVideoFallbackReport(
 
 function assertExactRenderedFallbackSet(
 	projection: VideoRenderedFallbackDeliveryProjection<object>,
-): void {
+) {
 	const renderedFallbacks = projection.featureRequirementsReport?.items
 		.filter((item) => item.disposition === 'rendered-fallback') ?? [];
 	const expectedCount = Number(Boolean(projection.audioRenderedFallback))
@@ -294,7 +294,7 @@ function videoFallbackIntegritySelector(
 function matchesFallback(
 	item: ProjectFeatureRequirementsReportItem | undefined,
 	metadata: ProjectFeatureVideoRenderedFallbackMetadata,
-): boolean {
+) {
 	return Boolean(item
 		&& item.requirementId === metadata.requirementId
 		&& item.featureId === metadata.featureId

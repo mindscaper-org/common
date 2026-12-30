@@ -34,7 +34,7 @@ export async function captureVideoProxyOriginalLease(
 	const releaseDescriptor = Object.getOwnPropertyDescriptor(value, 'release');
 	const rawRelease = isDataPropertyDescriptor(releaseDescriptor)
 		? releaseDescriptor.value : null;
-	const releaseInvalid = async (): Promise<void> => {
+	const releaseInvalid = async () => {
 		if (typeof rawRelease !== 'function') throw new TypeError('A video proxy original lease requires a release function.');
 		await Reflect.apply(rawRelease, rawTarget, []) as Awaitable<void>;
 	};
@@ -138,7 +138,7 @@ function string(value: unknown, name: string): string {
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }

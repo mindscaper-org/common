@@ -2,13 +2,13 @@
 
 type WebLocation = Readonly<Pick<Location, 'origin' | 'protocol'>>;
 
-function apiBaseUrl(location: WebLocation | undefined): string {
+function apiBaseUrl(location: WebLocation | undefined) {
 	return location && ['http:', 'https:'].includes(location.protocol)
 		? location.origin
 		: 'https://soundscaper.org';
 }
 
-function assertSoundId(soundId: number): void {
+function assertSoundId(soundId: number) {
 	if (!Number.isSafeInteger(soundId) || soundId <= 0) throw new TypeError('A valid Freesound sound ID is required.');
 }
 

@@ -132,7 +132,7 @@ export function assertProjectRevisionPublicationCapacity(
 	});
 }
 
-function maximumDocumentBytes(options: ProjectRevisionPublicationOptions): number {
+function maximumDocumentBytes(options: ProjectRevisionPublicationOptions) {
 	if (!isPlainObject(options)) {
 		throw new TypeError('Project publication options must be a plain object.');
 	}
@@ -162,7 +162,7 @@ function isKnownByteEstimate(value: unknown): value is number {
 	return isFiniteNumber(value) && value >= 0;
 }
 
-function boundedUtf8ByteLength(value: string, maximumBytes: number): number {
+function boundedUtf8ByteLength(value: string, maximumBytes: number) {
 	if (value.length > maximumBytes) {
 		throw new RangeError('Project publication document exceeds its byte limit.');
 	}
@@ -194,10 +194,10 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 		&& Object.getPrototypeOf(value) === Object.prototype;
 }
 
-function isHighSurrogate(value: number): boolean {
+function isHighSurrogate(value: number) {
 	return value >= 0xd800 && value <= 0xdbff;
 }
 
-function isLowSurrogate(value: number): boolean {
+function isLowSurrogate(value: number) {
 	return value >= 0xdc00 && value <= 0xdfff;
 }

@@ -134,7 +134,7 @@ export async function withProjectedImageDevelopMaskCoverageV1<Result>(binding: R
 	} finally { wipe(pixels); if (projectedBacking) wipeBacking(projectedBacking); }
 }
 
-async function copyAlpha(source: Uint8Array, target: Uint8Array, extract: boolean, check: () => void): Promise<void> {
+async function copyAlpha(source: Uint8Array, target: Uint8Array, extract: boolean, check: () => void) {
 	const count = extract ? target.length : source.length;
 	for (let start = 0; start < count; start += CHUNK_PIXELS) {
 		check(); const end = Math.min(count, start + CHUNK_PIXELS);
@@ -144,5 +144,5 @@ async function copyAlpha(source: Uint8Array, target: Uint8Array, extract: boolea
 		if (end < count) { await new Promise<void>(resolve => { setTimeout(resolve, 0); }); check(); }
 	}
 }
-function wipe(bytes: Uint8Array): void { if (Number(Reflect.apply(BUFFER_SIZE, bytes.buffer, []))) Reflect.apply(FILL, bytes, [0]); }
-function wipeBacking(backing: ArrayBuffer): void { if (Number(Reflect.apply(BUFFER_SIZE, backing, []))) Reflect.apply(FILL, new Uint8Array(backing), [0]); }
+function wipe(bytes: Uint8Array) { if (Number(Reflect.apply(BUFFER_SIZE, bytes.buffer, []))) Reflect.apply(FILL, bytes, [0]); }
+function wipeBacking(backing: ArrayBuffer) { if (Number(Reflect.apply(BUFFER_SIZE, backing, []))) Reflect.apply(FILL, new Uint8Array(backing), [0]); }

@@ -48,7 +48,7 @@ export async function resizeRgba8NearestAsyncV1(pixels: Uint8Array | Uint8Clampe
 }
 
 function copyRows(pixels: Uint8Array | Uint8ClampedArray, output: Uint8Array, sourceWidth: number, sourceHeight: number,
-	targetWidth: number, targetHeight: number, start: number, end: number): void {
+	targetWidth: number, targetHeight: number, start: number, end: number) {
 	for (let y = start; y < end; y += 1) {
 		const sourceY = Math.min(sourceHeight - 1, Math.floor(y * sourceHeight / targetHeight));
 		for (let x = 0; x < targetWidth; x += 1) {
@@ -75,10 +75,10 @@ function admit(pixels: Uint8Array | Uint8ClampedArray, sourceWidth: number, sour
 	cancelled(signal);
 }
 
-function dimension(value: number): void {
+function dimension(value: number) {
 	if (!isSafeIntegerInRange(value, 1) || value > MAXIMUM_SIDE) throw new RangeError('Pixel resize dimension is outside its bounded domain.');
 }
 
-async function task(signal?: AbortSignal): Promise<void> {
+async function task(signal?: AbortSignal) {
 	cancelled(signal); await new Promise<void>(resolve => { setTimeout(resolve, 0); }); cancelled(signal);
 }

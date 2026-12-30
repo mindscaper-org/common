@@ -20,7 +20,7 @@ export function assertVorbisPacketDecoder(channelCount: number): void {
 const CANONICAL_SIX_CHANNEL_PLANES = [0, 2, 1, 5, 3, 4] as const;
 
 /** Firefox exposes Vorbis FL,FC,FR,BL,BR,LFE; native PCM uses FL,FR,FC,LFE,BL,BR. */
-function needsVorbisSpeakerOrder(channelCount: number): boolean {
+function needsVorbisSpeakerOrder(channelCount: number) {
 	const userAgent = globalThis.navigator?.userAgent;
 	// The maintained Firefox 157 backend already emits canonical planes.
 	const revision = typeof userAgent === 'string' ? /\bFirefox\/(\d+)/u.exec(userAgent) : null;

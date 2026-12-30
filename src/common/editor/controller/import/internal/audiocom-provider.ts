@@ -30,7 +30,7 @@ export function selectedAudiocomApiOrigin(value: unknown = DEFAULT_AUDIOCOM_PROV
 	return canonicalOrigin(value).origin;
 }
 
-function providerOrigin(value: unknown, location?: Pick<Location, 'origin' | 'protocol'>): string {
+function providerOrigin(value: unknown, location?: Pick<Location, 'origin' | 'protocol'>) {
 	const url = canonicalOrigin(value);
 	const localEditor = location?.protocol === 'soundscaper-app:' || /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/u.test(location?.origin ?? '');
 	if (url.protocol === 'http:' && !localEditor) throw new Error('Invalid audio provider origin.');

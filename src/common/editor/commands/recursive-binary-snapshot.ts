@@ -70,10 +70,10 @@ function binaryBytes(value: object): Uint8Array | null {
 	return Object.hasOwn(value, BINARY_BYTES) ? (value as BinarySnapshot)[BINARY_BYTES] : null;
 }
 
-function binaryKind(value: object): BinaryKind | null {
+function binaryKind(value: object) {
 	return Object.hasOwn(value, BINARY_KIND) ? (value as BinarySnapshot)[BINARY_KIND] : null;
 }
 
-function record(value: object): DataRecord {
+function record(value: object) {
 	return value as DataRecord;
 }

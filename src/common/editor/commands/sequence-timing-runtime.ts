@@ -109,7 +109,7 @@ function conformVideoPlacement(clip: DataRecord, rate: RationalRate, sampleRate:
 	return resolvedEnd - resolvedStart;
 }
 
-function ownsClip(clip: DataRecord, sequenceId: string, primarySequenceId: string): boolean {
+function ownsClip(clip: DataRecord, sequenceId: string, primarySequenceId: string) {
 	return clip.kind === 'video' && String(clip.sequenceId ?? primarySequenceId) === sequenceId;
 }
 
@@ -173,12 +173,12 @@ function recordArray(value: unknown, name: string): DataRecord[] {
 	return value.map((item) => record(item, name));
 }
 
-function nonEmptyString(value: unknown, name: string): string {
+function nonEmptyString(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 
-function safeSum(left: number, right: number): number {
+function safeSum(left: number, right: number) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError('A clip range exceeds the safe integer range.');
 	return result;

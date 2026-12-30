@@ -71,7 +71,7 @@ function buildClipGainChain(context: BaseAudioContext): ClipGainChain {
 	return { input: fadeInGain, fadeInGain, fadeOutGain, clipGain };
 }
 
-function connectClipGainChain(chain: ClipGainChain, destination: AudioNode): void {
+function connectClipGainChain(chain: ClipGainChain, destination: AudioNode) {
 	connect(chain.fadeInGain, chain.fadeOutGain);
 	connect(chain.fadeOutGain, chain.clipGain);
 	connect(chain.clipGain, destination);

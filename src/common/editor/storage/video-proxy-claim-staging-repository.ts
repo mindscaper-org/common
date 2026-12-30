@@ -303,7 +303,7 @@ export class VideoProxyClaimStagingRepository {
 	}
 }
 
-function assertCurrentClaim(value: unknown, expected: Readonly<VideoProxyClaimRecord>): void {
+function assertCurrentClaim(value: unknown, expected: Readonly<VideoProxyClaimRecord>) {
 	if (!sameVideoProxyClaim(value, expected)) throw new Error('The video proxy claim generation changed.');
 }
 
@@ -318,11 +318,11 @@ async function loadOpfsBody(opfs: OpfsRepository, path: string): Promise<Blob> {
 	}
 }
 
-function assertDigest(actual: Uint8Array, expected: string): void {
+function assertDigest(actual: Uint8Array, expected: string) {
 	if (bytesToHex(actual) !== expected) throw new Error('The claimed video proxy body failed digest verification.');
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('Video proxy claim staging was cancelled.', 'AbortError');

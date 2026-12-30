@@ -294,7 +294,7 @@ export function createLabelService(dependencies: LabelServiceDependencies): Read
 		project: LabelProjectDocument;
 		projectToken: EditorProjectToken;
 		task: EditorTaskScope;
-	}>): void {
+	}>) {
 		ownership.task.assertCurrent();
 		dependencies.projectGeneration.assertCurrent(ownership.projectToken);
 		if (dependencies.getProject() !== ownership.project) throw new EditorProjectChangedError();

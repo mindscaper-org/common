@@ -41,13 +41,13 @@ export async function uploadNativeCloudProject(transport: Transport, file: File,
 			|| prepared.missing.some((hash: unknown) => typeof hash !== 'string' || !blocks.has(hash.toLowerCase()))) throw new Error('Invalid prepared native project.');
 		const query = new URLSearchParams({ project: prepared.projectId, snapshot: prepared.snapshotId });
 		let cleanup: Promise<void> | undefined;
-		const cancel = (): Promise<void> => cleanup ??= transport.request(`projects?${query}`, {
+		const cancel = () => cleanup ??= transport.request(`projects?${query}`, {
 			method: 'DELETE', signal: AbortSignal.timeout(10000),
 		}).then(async response => { await response.body?.cancel(); }).catch(() => undefined);
-		const aborted = (): void => { void cancel(); };
+		const aborted = () => { void cancel(); };
 		signal?.addEventListener('abort', aborted, { once: true });
 		try {
-			const part = async (bytes: Uint8Array<ArrayBuffer>, hash?: string): Promise<void> => {
+			const part = async (bytes: Uint8Array<ArrayBuffer>, hash?: string) => {
 				signal?.throwIfAborted();
 				const params = new URLSearchParams(query); params.set('phase', 'part'); if (hash) params.set('hash', hash);
 				const response = await transport.request(`projects?${params}`, { method: 'POST', signal, body: new Blob([bytes]),

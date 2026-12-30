@@ -49,7 +49,7 @@ export default function SoundscaperVampAnalyzerSurface({
 	// Our own label commit advances the document revision. Keep its dialog alive
 	// until the success callback closes it; a different activation retires it.
 	const session = publication?.owner === owner ? publication.session : currentSession;
-	const publishLabels = async (result: VampAnalysisResult, name: string): Promise<void> => {
+	const publishLabels = async (result: VampAnalysisResult, name: string) => {
 		if (session === null) return;
 		const pending = { owner, session };
 		setPublication(pending);
@@ -59,7 +59,7 @@ export default function SoundscaperVampAnalyzerSurface({
 			throw error;
 		}
 	};
-	const publishMidi = async (result: VampAnalysisResult, name: string, signal: AbortSignal): Promise<void> => {
+	const publishMidi = async (result: VampAnalysisResult, name: string, signal: AbortSignal) => {
 		if (session === null) return;
 		const pending = { owner, session };
 		setPublication(pending);

@@ -136,7 +136,7 @@ function unchanged<Project>(project: Project): ProjectFeatureVideoRenderedFallba
 
 function qualifyingFallback(
 	report: ProjectFeatureRequirementsReport | null | undefined,
-): QualifiedFallback | null {
+) {
 	return selectSingleProjectFeatureRenderedFallback(report, {
 		kind: 'video',
 		admittedRoles: ['project-video-render-v1', 'video-clip-render-v1'],

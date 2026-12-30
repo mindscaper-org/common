@@ -90,7 +90,7 @@ export function createFramescaperCaptureAdminInterlock(): FramescaperCaptureAdmi
 		});
 	}
 
-	function nextGeneration(): number {
+	function nextGeneration() {
 		generation += 1;
 		if (!Number.isSafeInteger(generation)) throw new RangeError('Framescaper capture interlock generation is exhausted.');
 		return generation;
@@ -136,7 +136,7 @@ function normalizeAdminRequest(
 	return Object.freeze({ kind: value.kind, projectId: stableId(value.projectId) });
 }
 
-function conflicts(adminProjectId: string | null, captureProjectId: string): boolean {
+function conflicts(adminProjectId: string | null, captureProjectId: string) {
 	return adminProjectId === null || adminProjectId === captureProjectId;
 }
 

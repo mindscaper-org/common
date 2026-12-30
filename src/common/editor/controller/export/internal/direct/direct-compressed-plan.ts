@@ -212,7 +212,7 @@ export function captureCanonicalCompressedPlanSnapshot(plan: DirectCompressedPla
 function exactDirectCompressedPlan(
 	plan: DirectCompressedPlan,
 	descriptor: DirectCompressedDescriptor,
-): boolean {
+) {
 	const outputs = plan?.outputs;
 	const render = plan?.render;
 	const renderStrategy = directAudioRenderStrategy(plan);
@@ -365,7 +365,7 @@ export function compressedStagingByteLength(
 	);
 }
 
-function canonicalOutput(output: unknown, extension: string): boolean {
+function canonicalOutput(output: unknown, extension: string) {
 	if (!isRecord(output)) return false;
 	const fileName = output.fileName;
 	const suffix = `.${extension}`;
@@ -377,7 +377,7 @@ function canonicalOutput(output: unknown, extension: string): boolean {
 		&& !fileName.includes('\0') && !fileName.includes('/') && !fileName.includes('\\');
 }
 
-function canonicalRange(range: Readonly<Record<string, unknown>>): boolean {
+function canonicalRange(range: Readonly<Record<string, unknown>>) {
 	return sameKeys(range, ['startFrame', 'endFrame', 'durationFrames'])
 		&& safeIntegerInRange(range.startFrame, 0, Number.MAX_SAFE_INTEGER)
 		&& safeIntegerInRange(range.endFrame, 0, Number.MAX_SAFE_INTEGER)
@@ -386,7 +386,7 @@ function canonicalRange(range: Readonly<Record<string, unknown>>): boolean {
 		&& range.durationFrames === Number(range.endFrame) - Number(range.startFrame);
 }
 
-function coreFingerprint(plan: DirectCompressedPlan): string {
+function coreFingerprint(plan: DirectCompressedPlan) {
 	const render = plan.render!;
 	return jsonValue({
 		format: plan.format, mimeType: plan.mimeType,
@@ -431,7 +431,7 @@ function canonicalEncoding(
 		&& jsonValue(encoding.channelMapping) === jsonValue(plan.channelMapping);
 }
 
-function planFingerprint(plan: DirectCompressedPlan): string {
+function planFingerprint(plan: DirectCompressedPlan) {
 	return jsonValue({
 		mode: plan.mode, format: plan.format, mimeType: plan.mimeType,
 		sampleRate: plan.sampleRate, channelCount: plan.channelCount,
@@ -445,11 +445,11 @@ function planFingerprint(plan: DirectCompressedPlan): string {
 	});
 }
 
-function safeIntegerInRange(value: unknown, minimum: number, maximum: number): boolean {
+function safeIntegerInRange(value: unknown, minimum: number, maximum: number) {
 	return Number.isSafeInteger(value) && Number(value) >= minimum && Number(value) <= maximum;
 }
 
-function multiplySafe(...values: readonly number[]): number {
+function multiplySafe(...values: readonly number[]) {
 	let result = 1;
 	for (const value of values) {
 		if (!Number.isSafeInteger(value) || value < 0 || (value && result > Math.floor(Number.MAX_SAFE_INTEGER / value))) {
@@ -460,7 +460,7 @@ function multiplySafe(...values: readonly number[]): number {
 	return result;
 }
 
-function addSafe(left: number, right: number): number {
+function addSafe(left: number, right: number) {
 	if (!Number.isSafeInteger(left) || left < 0 || !Number.isSafeInteger(right) || right < 0
 		|| left > Number.MAX_SAFE_INTEGER - right) {
 		throw new RangeError('Direct compressed-audio render geometry exceeds JavaScript safe integers.');
@@ -468,7 +468,7 @@ function addSafe(left: number, right: number): number {
 	return left + right;
 }
 
-function ceilScaledFrames(frames: number, outputRate: number, inputRate: number): number {
+function ceilScaledFrames(frames: number, outputRate: number, inputRate: number) {
 	if (!safeIntegerInRange(frames, 0, Number.MAX_SAFE_INTEGER)
 		|| !safeIntegerInRange(outputRate, 1, Number.MAX_SAFE_INTEGER)
 		|| !safeIntegerInRange(inputRate, 1, Number.MAX_SAFE_INTEGER)) {
@@ -481,7 +481,7 @@ function ceilScaledFrames(frames: number, outputRate: number, inputRate: number)
 	return Number(result);
 }
 
-function exactPreRollFrames(rangeStartFrame: number, sampleRate: number): number {
+function exactPreRollFrames(rangeStartFrame: number, sampleRate: number) {
 	if (!safeIntegerInRange(rangeStartFrame, 0, Number.MAX_SAFE_INTEGER)
 		|| !safeIntegerInRange(sampleRate, 1, Number.MAX_SAFE_INTEGER)) {
 		throw new RangeError('Direct compressed-audio pre-roll geometry is invalid.');
@@ -510,13 +510,13 @@ function safeRecordEnvelope(value: Readonly<Record<string, unknown>>): boolean {
 	return true;
 }
 
-function sameKeys(value: Readonly<Record<string, unknown>>, fields: readonly string[]): boolean {
+function sameKeys(value: Readonly<Record<string, unknown>>, fields: readonly string[]) {
 	const keys = Reflect.ownKeys(value).sort((left, right) => compareCodeUnits(String(left), String(right)));
 	return keys.length === fields.length
 		&& [...fields].sort(compareCodeUnits).every((field, index) => field === keys[index]);
 }
 
-function jsonValue(value: unknown): string {
+function jsonValue(value: unknown) {
 	return serializeCanonicalValue(cloneCanonicalValue(value));
 }
 

@@ -68,7 +68,7 @@ export function encodeImageExifTiffForColorSpaceV1(colorSpace: 1 | 65535, value:
 	finally { for (const entry of [...root, ...exif]) entry.data.fill(0); }
 }
 
-function capture(root: Entry[], exif: Entry[], facts: Readonly<ImageExifMetadataV1>): void {
+function capture(root: Entry[], exif: Entry[], facts: Readonly<ImageExifMetadataV1>) {
 	ascii(root, 0x010f, facts.cameraMake); ascii(root, 0x0110, facts.cameraModel); ascii(exif, 0xa434, facts.lensModel);
 	for (const [tag, value] of [[0x829a, facts.exposureSeconds], [0x829d, facts.aperture], [0x920a, facts.focalLengthMm]] as const) {
 		if (value !== null) exif.push(rational(tag, value));
@@ -84,7 +84,7 @@ function capture(root: Entry[], exif: Entry[], facts: Readonly<ImageExifMetadata
 		ascii(exif, 0x9291, subsecond);
 	}
 }
-function ascii(entries: Entry[], tag: number, value: string | null): void {
+function ascii(entries: Entry[], tag: number, value: string | null) {
 	if (value !== null) {
 		const data = Uint8Array.from(`${value}\0`, character => character.charCodeAt(0));
 		entries.push({ tag, type: 2, count: data.length, data });
@@ -114,10 +114,10 @@ function rational(tag: number, value: number): Entry {
 	}
 	throw new RangeError('Exif numeric fact cannot be represented as a bounded unsigned rational.');
 }
-function unsigned(value: unknown, maximum: number): number {
+function unsigned(value: unknown, maximum: number) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > maximum) throw new RangeError('Exif write option exceeds its unsigned integer bounds.');
 	return value;
 }
-function aligned(size: number): number { return size + size % 2; }
-function directorySize(count: number): number { return 2 + 12 * count + 4; }
-function byTag(left: Entry, right: Entry): number { return left.tag - right.tag; }
+function aligned(size: number) { return size + size % 2; }
+function directorySize(count: number) { return 2 + 12 * count + 4; }
+function byTag(left: Entry, right: Entry) { return left.tag - right.tag; }

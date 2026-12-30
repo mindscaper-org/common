@@ -259,7 +259,7 @@ function playableSource(source: DataRecord): MulticameraPlayableSource | null {
 	}
 }
 
-function fitsOutputRange(output: MulticameraOutputRange, source: MulticameraPlayableSource | null, offset: number): boolean {
+function fitsOutputRange(output: MulticameraOutputRange, source: MulticameraPlayableSource | null, offset: number) {
 	return source !== null && resolveMulticameraMemberRange(output.groupSource, offset,
 		source.sampleFrameCount, output.sampleRate, source.timing).kind === 'admitted';
 }
@@ -303,7 +303,7 @@ function string(value: unknown): string | null {
 	return isNonEmptyString(value) ? value : null;
 }
 
-function integer(value: unknown, minimum: number): number | null {
+function integer(value: unknown, minimum: number) {
 	return Number.isSafeInteger(value) && Number(value) >= minimum ? Number(value) : null;
 }
 

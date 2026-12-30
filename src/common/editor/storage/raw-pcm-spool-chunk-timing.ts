@@ -73,23 +73,23 @@ export function normalizeTimedRawPcmSpoolChunk(
 	});
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveInteger(value: unknown, maximum: number, name: string) {
 	const result = positiveInteger(value, name);
 	if (result > maximum) throw new RangeError(`${name} exceeds its strict bound.`);
 	return result;
 }
 
-function boundedNonNegativeInteger(value: unknown, maximum: number, name: string): number {
+function boundedNonNegativeInteger(value: unknown, maximum: number, name: string) {
 	const result = nonNegativeInteger(value, name);
 	if (result > maximum) throw new RangeError(`${name} exceeds its strict bound.`);
 	return result;

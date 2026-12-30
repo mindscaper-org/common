@@ -66,7 +66,7 @@ export function pasteMotionKeyframes(value: MotionProperty, clipboardValue: unkn
 }
 
 function numericCurves(property: Exclude<MotionProperty, MotionPathProperty>): readonly (CompiledInterpolationCurve | null)[] { return property.kind === 'scalar' ? [property.curve] : property.curves; }
-function withCurves(property: Exclude<MotionProperty, MotionPathProperty>, curves: readonly (CompiledInterpolationCurve | null)[]): MotionProperty { return normalizeMotionProperty(property.kind === 'scalar' ? { ...property, curve: curves[0] } : { ...property, curves }); }
+function withCurves(property: Exclude<MotionProperty, MotionPathProperty>, curves: readonly (CompiledInterpolationCurve | null)[]) { return normalizeMotionProperty(property.kind === 'scalar' ? { ...property, curve: curves[0] } : { ...property, curves }); }
 function position(value: Rational): Rational { const result = motionRational(value, 'keyframe position'); if (result.num < 0) throw new RangeError('Motion keyframe positions must be non-negative.'); return result; }
 function positions(values: readonly Rational[]): ReadonlySet<string> {
 	const valuesArray = motionArray(values, 4096, 'selected keyframes', 1).map((value) => position(motionRational(value, 'selected keyframe'))); const set = new Set(valuesArray.map(keyId));

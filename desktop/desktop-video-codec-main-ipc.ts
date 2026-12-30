@@ -52,7 +52,7 @@ export function registerDesktopVideoCodecMainIpc<Owner extends object>(
 	validateOptions(options);
 	const registered: string[] = [];
 	let disposed = false;
-	const bind = (channel: string, listener: (event: unknown, ...arguments_: unknown[]) => unknown): void => {
+	const bind = (channel: string, listener: (event: unknown, ...arguments_: unknown[]) => unknown) => {
 		options.handle(channel, listener);
 		registered.push(channel);
 	};
@@ -142,7 +142,7 @@ function outputRead(value: unknown) {
 	});
 }
 
-function idRequest(value: unknown, action: string): string {
+function idRequest(value: unknown, action: string) {
 	return operationId(closedRecord(value, ['operationId'], action).operationId);
 }
 
@@ -162,7 +162,7 @@ function closedRecord(value: unknown, fields: readonly string[], action: string)
 	return value as Record<string, unknown>;
 }
 
-function operationId(value: unknown): string {
+function operationId(value: unknown) {
 	if (typeof value !== 'string' || !OPERATION_ID.test(value)) throw new TypeError('Desktop video operation ID is invalid.');
 	return value;
 }
@@ -172,14 +172,14 @@ function inputRole(value: unknown): 'video' | 'audio' {
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum || value > maximum) {
 		throw new RangeError(`Desktop video IPC ${label} is invalid.`);
 	}
 	return value;
 }
 
-function assertCall(arguments_: readonly unknown[], count: number, action: string): void {
+function assertCall(arguments_: readonly unknown[], count: number, action: string) {
 	if (arguments_.length !== count) throw new TypeError(`Desktop video IPC ${action} requires ${count} arguments.`);
 }
 
@@ -188,7 +188,7 @@ function owned<Owner extends object>(value: Owner): Owner {
 	return value;
 }
 
-function validateOptions<Owner extends object>(options: DesktopVideoCodecMainIpcOptions<Owner>): void {
+function validateOptions<Owner extends object>(options: DesktopVideoCodecMainIpcOptions<Owner>) {
 	if (!options || typeof options !== 'object' || !options.channels
 		|| typeof options.handle !== 'function' || typeof options.removeHandler !== 'function'
 		|| typeof options.ownerFor !== 'function' || !options.service

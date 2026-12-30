@@ -47,7 +47,7 @@ export function preparePixelFrameWebGl2MaskNodeUniformsCurrentV1(node: Readonly<
 		supported = node.falloff === 0 || Math.fround(node.falloff) > 0;
 	} else if (node.kind === 'color-range') {
 		kind = 6;
-		const decode = (v: number): number => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+		const decode = (v: number) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
 		p0 = tuple([decode(node.color.r), decode(node.color.g), decode(node.color.b), node.radius]);
 		p1 = tuple([node.falloff, 0, 0, 0]); supported = (node.radius === 0 || Math.fround(node.radius) > 0)
 			&& (node.falloff === 0 || Math.fround(node.falloff) > 0);

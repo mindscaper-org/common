@@ -76,7 +76,7 @@ export async function renderVideoPreviewStraightRgba(
 	return Object.freeze({ width: frame.width, height: frame.height, pixels });
 }
 
-function flipRows(pixels: Uint8Array, width: number, height: number): void {
+function flipRows(pixels: Uint8Array, width: number, height: number) {
 	if (height < 2) return;
 	const rowBytes = width * 4, row = new Uint8Array(rowBytes);
 	try {

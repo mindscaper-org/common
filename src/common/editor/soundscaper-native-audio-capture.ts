@@ -183,21 +183,21 @@ function revoke(current: CaptureRoute, reason: string): void {
 	current.leases.clear();
 }
 
-function configureChannels(node: AudioNode, value: unknown): void {
+function configureChannels(node: AudioNode, value: unknown) {
 	const channelCount = boundedChannelCount(value);
 	node.channelCount = channelCount;
 	node.channelCountMode = 'explicit';
 	node.channelInterpretation = 'discrete';
 }
 
-function boundedChannelCount(value: unknown): number {
+function boundedChannelCount(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 32) {
 		throw new RangeError('Native capture channel count must be between 1 and 32.');
 	}
 	return Number(value);
 }
 
-function boundedSampleRate(value: unknown): number {
+function boundedSampleRate(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 8_000 || Number(value) > 768_000) {
 		throw new RangeError('Native capture sample rate is outside its supported range.');
 	}

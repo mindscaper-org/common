@@ -23,7 +23,7 @@ interface Options {
 export async function executeLocalAssistanceTaskBatch(options: Options): Promise<LocalAssistanceGuidedSnapshot> {
 	let current: LocalAssistanceGuidedSessionStore | null = null;
 	let last = INITIAL_LOCAL_ASSISTANCE_GUIDED_SNAPSHOT;
-	const cancel = (): void => {
+	const cancel = () => {
 		void current?.dispose().catch(() => undefined);
 		void options.batch.dispose().catch(() => undefined);
 	};

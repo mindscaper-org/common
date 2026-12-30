@@ -77,7 +77,7 @@ async function verify(file: File, container: Request['container']) {
 	} finally { candidate.close(); }
 }
 
-async function run({ port, file, mode, container }: Request): Promise<void> {
+async function run({ port, file, mode, container }: Request) {
 	if (mode === 'verify') {
 		port.postMessage({ type: 'complete', geometry: await verify(file, container) });
 		return;

@@ -76,7 +76,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 		return track.effects || [];
 	}
 
-	function normalizeRackEffect(effect: ControllerRackEffect): ControllerRackEffect {
+	function normalizeRackEffect(effect: ControllerRackEffect) {
 		return normalizeEffect(effect) as ControllerRackEffect;
 	}
 
@@ -268,13 +268,13 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 	function requireWritableGesture(
 		adapter: ReturnType<typeof createRackGestureAdapter>,
 		identity: string,
-	): void {
+	) {
 		if (!state.readOnly) return;
 		adapter.revoke(identity);
 		throw createLocalizedError(Error, copy, 'projectReadOnly');
 	}
 
-	function revokeWriteAuthority(): void {
+	function revokeWriteAuthority() {
 		const errors: unknown[] = [];
 		for (const adapter of [rackGestureAdapter, parametricEqGestureAdapter]) {
 			try {
@@ -321,7 +321,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 		scope: string,
 		targetId: string | null,
 		effectId: string,
-	): number | false {
+	) {
 		return rackGestureAdapter.cancel(effectGestureKey(scope, targetId, effectId));
 	}
 
@@ -357,7 +357,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 		scope: string,
 		targetId: string | null,
 		effectId: string,
-	): number | false {
+	) {
 		return parametricEqGestureAdapter.cancel(effectGestureKey(scope, targetId, effectId));
 	}
 
@@ -485,7 +485,7 @@ function rackCommand(
 	scope: RackEffectScope,
 	targetId: string | null,
 	payload: CommandObject,
-): AudioEditorCommand {
+) {
 	return {
 		type,
 		scope,

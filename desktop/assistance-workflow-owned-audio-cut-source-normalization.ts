@@ -124,7 +124,7 @@ function normalizeWordAlignment(value: unknown, request: AssistanceWorkflowV1): 
 	return Object.freeze({ ...wrapper, alignment });
 }
 
-function assertTranscriptAuthority(transcript: AssistanceTranscript, request: AssistanceWorkflowV1): void {
+function assertTranscriptAuthority(transcript: AssistanceTranscript, request: AssistanceWorkflowV1) {
 	const matches = request.fence.sourceRanges.filter(({ mediaKind, sourceId, sourceSampleRate }) =>
 		mediaKind === 'audio' && sourceId === transcript.sourceId
 		&& sourceSampleRate === transcript.sampleRate);
@@ -170,7 +170,7 @@ function assertRawExtent(
 	range: AssistanceWorkflowSourceRangeV1,
 	rawRate: number,
 	label: string,
-): void {
+) {
 	const maximum = Number(scaleSampleFrame(range.sourceEndFrame - range.sourceStartFrame,
 		range.sourceSampleRate!, rawRate, 'point'));
 	if (rows.some(({ startSample, sampleCount }) => startSample + sampleCount > maximum)) {
@@ -182,7 +182,7 @@ function assertAlignmentExtent(
 	words: readonly Readonly<{ endSample: number }>[],
 	range: AssistanceWorkflowSourceRangeV1,
 	rawRate: number,
-): void {
+) {
 	const maximum = Number(scaleSampleFrame(range.sourceEndFrame - range.sourceStartFrame,
 		range.sourceSampleRate!, rawRate, 'point'));
 	if (words.some(({ endSample }) => endSample > maximum)) {
@@ -248,7 +248,7 @@ function normalizeSpeakerWrappedResult(value: unknown) {
 	return Object.freeze({ kind: 'speaker-turns', ...normalized });
 }
 
-function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, keys: readonly string[], label: string) {
 	return openRecord(value, keys, label, keys);
 }
 
@@ -266,11 +266,11 @@ function openRecord(
 	return row;
 }
 
-function hasOwn(value: unknown, key: string): boolean {
+function hasOwn(value: unknown, key: string) {
 	return isNonArrayObject(value) && Object.hasOwn(value, key);
 }
 
-function addFrames(left: number, right: number): number {
+function addFrames(left: number, right: number) {
 	const value = left + right;
 	if (!Number.isSafeInteger(value)) throw new RangeError('Transcript source timing exceeds safe frames.');
 	return value;

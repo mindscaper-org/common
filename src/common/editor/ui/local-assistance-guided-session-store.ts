@@ -164,15 +164,15 @@ export function createLocalAssistanceGuidedSessionStore(
 			return released;
 		}) : null;
 
-	const emit = (): void => listeners.forEach((listener) => listener());
-	const update = (change: Partial<LocalAssistanceGuidedSnapshot>): void => {
+	const emit = () => listeners.forEach((listener) => listener());
+	const update = (change: Partial<LocalAssistanceGuidedSnapshot>) => {
 		snapshot = freezeSnapshot({ ...snapshot, ...change });
 		emit();
 	};
-	const releaseRetainedJobs = (): void => {
+	const releaseRetainedJobs = () => {
 		custodyReleases?.releaseLater([...retainedJobs.keys()]);
 	};
-	const selectSurface = (surface: LocalAssistanceDialogSurface): void => {
+	const selectSurface = (surface: LocalAssistanceDialogSurface) => {
 		if (surface !== 'guided' && surface !== 'advanced') {
 			throw new TypeError('The Local Assistance surface is unsupported.');
 		}
@@ -321,7 +321,7 @@ export function createLocalAssistanceGuidedSessionStore(
 				unavailableReason: null, error: 'The Guided workflow returned no result.' });
 		}
 	};
-	const run = async (): Promise<void> => {
+	const run = async () => {
 		if (running) return running;
 		running = execute().finally(() => { running = null; });
 		return running;
@@ -361,7 +361,7 @@ export function createLocalAssistanceGuidedSessionStore(
 					: 'Guided review failed and native custody remains pending for retry.' });
 		}
 	};
-	const setReviewChoiceSelected = (choiceId: string, selected: boolean): void => {
+	const setReviewChoiceSelected = (choiceId: string, selected: boolean) => {
 		if (snapshot.phase !== 'review-ready' || !snapshot.review) {
 			throw new Error('The Guided review is not open.');
 		}
@@ -377,15 +377,15 @@ export function createLocalAssistanceGuidedSessionStore(
 			.filter(({ id }) => ids.has(id)).map(({ id }) => id)) });
 	};
 	const setReframeCrop = (sourceFrame: number,
-		crop: Readonly<{ left: number; top: number; right: number; bottom: number }>): void => {
+		crop: Readonly<{ left: number; top: number; right: number; bottom: number }>) => {
 		const draft = openReframeDraft(snapshot);
 		update({ reframeDraft: setLocalAssistanceGuidedReframeCropV1(draft, sourceFrame, crop) });
 	};
-	const setHighlightTitle = (proposalId: string, title: string): void => {
+	const setHighlightTitle = (proposalId: string, title: string) => {
 		const draft = openHighlightDraft(snapshot);
 		update({ highlightDraft: setLocalAssistanceGuidedHighlightTitleV1(draft, proposalId, title) });
 	};
-	const setHighlightTrim = (proposalId: string, startFrame: number, endFrame: number): void => {
+	const setHighlightTrim = (proposalId: string, startFrame: number, endFrame: number) => {
 		const draft = openHighlightDraft(snapshot);
 		update({ highlightDraft: setLocalAssistanceGuidedHighlightTrimV1(
 			highlightOriginal(snapshot.review!), draft, proposalId, startFrame, endFrame,
@@ -393,7 +393,7 @@ export function createLocalAssistanceGuidedSessionStore(
 		) });
 	};
 	const setHighlightCrop = (proposalId: string, sourceFrame: number,
-		crop: Readonly<{ left: number; top: number; right: number; bottom: number }>): void => {
+		crop: Readonly<{ left: number; top: number; right: number; bottom: number }>) => {
 		const draft = openHighlightDraft(snapshot);
 		update({ highlightDraft: setLocalAssistanceGuidedHighlightCropV1(
 			draft, proposalId, sourceFrame, crop, snapshot.highlightSourceTimeAuthority,
@@ -431,12 +431,12 @@ export function createLocalAssistanceGuidedSessionStore(
 				error: error instanceof Error ? error.message : 'Guided result acceptance failed.' });
 		}
 	};
-	const accept = (): Promise<void> => {
+	const accept = () => {
 		if (accepting) return accepting;
 		accepting = executeAcceptance().finally(() => { accepting = null; });
 		return accepting;
 	};
-	const cancel = async (): Promise<void> => {
+	const cancel = async () => {
 		if (!running || !snapshot.canCancel || !workflow) return;
 		cancelRequested = true;
 		controller?.abort(new GuidedCancelledError());
@@ -545,7 +545,7 @@ function isUnsupportedAcceptance(value: unknown): value is Readonly<{ reason: st
 		&& typeof (value as Readonly<Record<string, unknown>>).reason === 'string');
 }
 
-function isAccepted(value: unknown, selectedIds: readonly string[]): boolean {
+function isAccepted(value: unknown, selectedIds: readonly string[]) {
 	if (!value || typeof value !== 'object') return false;
 	const row = value as Readonly<Record<string, unknown>>;
 	return row.outcome === 'accepted' && Array.isArray(row.selectedIds)

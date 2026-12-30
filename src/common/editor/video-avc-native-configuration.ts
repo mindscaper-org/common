@@ -3,7 +3,7 @@
 function requireOwned(condition: unknown): asserts condition {
 	if (!condition) throw new Error('Owned AVC native configuration does not match its key packet.');
 }
-function same(a: Uint8Array, b: Uint8Array): boolean {
+function same(a: Uint8Array, b: Uint8Array) {
 	return a.length === b.length && a.every((byte, index) => byte === b[index]);
 }
 

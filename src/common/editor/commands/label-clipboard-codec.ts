@@ -70,7 +70,7 @@ function exactRecord(value: unknown, fields: readonly string[]): Record<string, 
 	return value as Record<string, unknown>;
 }
 
-function integer(value: unknown, minimum: number, field: string): number {
+function integer(value: unknown, minimum: number, field: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum) throw new RangeError(`Label clipboard ${field} is invalid.`);
 	return value;
 }

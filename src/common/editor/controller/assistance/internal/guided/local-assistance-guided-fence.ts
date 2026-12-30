@@ -65,7 +65,7 @@ export function createLocalAssistanceGuidedAggregateFenceV1(options: Readonly<{
 function assertCompatibleAuthorities(
 	project: Record<string, unknown>,
 	values: readonly LocalAssistanceGuidedPrimitiveFence[],
-): void {
+) {
 	const first = values[0];
 	if (first.projectId !== project.id || first.schemaFamily !== project.schemaFamily
 		|| first.schemaVersion !== project.schemaVersion
@@ -170,7 +170,7 @@ function sourceRangeInventory(
 function assertForwardOccurrence(
 	occurrence: Record<string, unknown>,
 	kind: 'audio' | 'video',
-): void {
+) {
 	if (occurrence.reversed === true
 		|| typeof occurrence.speedRatio === 'number' && occurrence.speedRatio <= 0
 		|| kind === 'audio' && (occurrence.speedRatio !== 1 || occurrence.warpMap != null
@@ -192,7 +192,7 @@ function transcriptDigest(
 }
 
 function hash(value: unknown): string { return hashJson(canonicalJson(value)); }
-function hashJson(value: string): string {
+function hashJson(value: string) {
 	return bytesToHex(sha256(new TextEncoder().encode(value)));
 }
 function canonicalJson(value: unknown): string {
@@ -205,7 +205,7 @@ function canonicalJson(value: unknown): string {
 	)).join(',')}}`;
 }
 
-function records(value: unknown): Record<string, unknown>[] {
+function records(value: unknown) {
 	return Array.isArray(value) ? value.filter((item): item is Record<string, unknown> => (
 		isNonArrayObject(item)
 	)) : [];
@@ -216,10 +216,10 @@ function record(value: unknown, label: string): Record<string, unknown> {
 	}
 	return value as Record<string, unknown>;
 }
-function liveSource(source: Record<string, unknown>): boolean {
+function liveSource(source: Record<string, unknown>) {
 	return source.live === true || source.liveCapture === true || source.captureState === 'live';
 }
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError('Aggregate digest authority is invalid.');
 	}
@@ -231,7 +231,7 @@ function identifier(value: unknown, label: string): string {
 	}
 	return value;
 }
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The aggregate ${label} is invalid.`);
 	}

@@ -240,7 +240,7 @@ function decodeOneShot(
 			)
 		));
 	}
-	const invokeDecode = (input: number, output: number): number => {
+	const invokeDecode = (input: number, output: number) => {
 		if (request.format === 'mp3' || request.format === 'mp2') {
 			return reviewed.invoke(
 				input, request.input.byteLength, geometry.frameCount, geometry.sampleRate,
@@ -428,7 +428,7 @@ function invoke(
 	}
 }
 
-function allocate(reviewed: ReviewedExports, byteLength: number): number {
+function allocate(reviewed: ReviewedExports, byteLength: number) {
 	const pointer = reviewed.allocate(byteLength);
 	if (!Number.isSafeInteger(pointer) || pointer <= 0
 		|| pointer + byteLength > reviewed.memory.buffer.byteLength) {
@@ -438,7 +438,7 @@ function allocate(reviewed: ReviewedExports, byteLength: number): number {
 	return pointer;
 }
 
-function initialize(exportsValue: WebAssembly.Exports, descriptor: PayloadDescriptor): void {
+function initialize(exportsValue: WebAssembly.Exports, descriptor: PayloadDescriptor) {
 	exportedFunction(exportsValue, '_initialize')();
 	const abi = exportedFunction(exportsValue, `${descriptor.prefix}_abi_version`)();
 	if (abi !== (descriptor.abiVersion ?? 1)) {
@@ -472,7 +472,7 @@ async function fetchPayload(_format: BrowserDedicatedAudioFormat, url: URL): Pro
 	return new Uint8Array(await response.arrayBuffer());
 }
 
-async function verifyPayload(payload: Uint8Array, descriptor: PayloadDescriptor): Promise<void> {
+async function verifyPayload(payload: Uint8Array, descriptor: PayloadDescriptor) {
 	if (!(payload instanceof Uint8Array) || payload.byteLength !== descriptor.byteLength) {
 		throw new DedicatedAudioCodecError('The reviewed codec payload has an unexpected byte length.');
 	}
@@ -482,7 +482,7 @@ async function verifyPayload(payload: Uint8Array, descriptor: PayloadDescriptor)
 	if (actual !== descriptor.sha256) throw new DedicatedAudioCodecError('The reviewed codec payload digest is invalid.');
 }
 
-function validateFinitePcm(input: Uint8Array): void {
+function validateFinitePcm(input: Uint8Array) {
 	const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
 	for (let offset = 0; offset < input.byteLength; offset += Float32Array.BYTES_PER_ELEMENT) {
 		if (!Number.isFinite(view.getFloat32(offset, true))) {
@@ -495,7 +495,7 @@ function validateFinitePcm(input: Uint8Array): void {
  * Opus carries a bitrate and Audacity's VBR Mode, which selects a constant rate,
  * an unconstrained variable rate, or a variable rate held inside the target.
  */
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
 		throw new RangeError(`Dedicated audio ${label} must be a positive integer.`);
 	}

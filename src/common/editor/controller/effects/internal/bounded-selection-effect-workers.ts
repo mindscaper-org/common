@@ -13,14 +13,14 @@ export function createBoundedSelectionEffectWorkerService(runtime: SelectionEffe
 	let secondary: ReturnType<typeof createSelectionEffectWorkerService> | null = null;
 	let batch: AbortController | null = null;
 	let ordinary: AbortController | null = null;
-	function cancelBatch(reason: Error): void {
+	function cancelBatch(reason: Error) {
 		batch?.abort(reason); batch = null; ordinary?.abort(reason); ordinary = null;
 		primary.cancelWorkers(reason); secondary?.cancelWorkers(reason);
 	}
 	const runSelectionEffectWorker: typeof primary.runSelectionEffectWorker = (request, options = {}) => {
 		if (batch) cancelBatch(new WorkerRequestCancelledError()); else ordinary?.abort(new WorkerRequestCancelledError());
 		const owner = new AbortController(); ordinary = owner;
-		const forwardAbort = (): void => owner.abort(options.signal?.reason);
+		const forwardAbort = () => owner.abort(options.signal?.reason);
 		options.signal?.addEventListener('abort', forwardAbort, { once: true }); if (options.signal?.aborted) forwardAbort();
 		// The signal fences a resumed WASM preflight; the race releases UI ownership before that shared load completes.
 		return racePendingOwner(primary.runSelectionEffectWorker(request, { ...options, signal: owner.signal }), owner.signal).finally(() => {
@@ -33,9 +33,9 @@ export function createBoundedSelectionEffectWorkerService(runtime: SelectionEffe
 		if (!requests.length) return [];
 		if (batch || ordinary) cancelBatch(new WorkerRequestCancelledError());
 		const owner = new AbortController(); batch = owner;
-		const abort = (): void => owner.abort(options.signal?.reason);
+		const abort = () => owner.abort(options.signal?.reason);
 		options.signal?.addEventListener('abort', abort, { once: true }); if (options.signal?.aborted) abort();
-		const assertCurrent = (): void => {
+		const assertCurrent = () => {
 			if (owner.signal.aborted) throw owner.signal.reason;
 			options.assertCurrent?.();
 		};

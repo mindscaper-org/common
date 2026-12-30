@@ -58,7 +58,7 @@ export async function decodeDesktopVox(file: File, options: Readonly<{
 	} finally { await send({ type: 'delete', operationId }); }
 }
 
-function assertVoxWave(bytes: Uint8Array, sampleRate: number, dataBytes: number): void {
+function assertVoxWave(bytes: Uint8Array, sampleRate: number, dataBytes: number) {
 	const ascii = new TextDecoder('ascii');
 	const view = dataViewOf(bytes);
 	if (ascii.decode(bytes.subarray(0, 4)) !== 'RIFF' || ascii.decode(bytes.subarray(8, 16)) !== 'WAVEfmt '

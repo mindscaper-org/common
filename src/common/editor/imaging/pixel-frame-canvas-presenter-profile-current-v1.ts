@@ -158,12 +158,12 @@ class Pixels {
 	}
 }
 
-function clear(target: Geometry, failures: unknown[]): void {
+function clear(target: Geometry, failures: unknown[]) {
 	try { target.width(0); } catch (error) { append(failures, error); }
 	try { target.height(0); } catch (error) { append(failures, error); }
 }
-function append(failures: unknown[], error: unknown): void { if (!failures.some(value => Object.is(value, error))) failures.push(error); }
-function throwFailures(failures: readonly unknown[]): void {
+function append(failures: unknown[], error: unknown) { if (!failures.some(value => Object.is(value, error))) failures.push(error); }
+function throwFailures(failures: readonly unknown[]) {
 	if (failures.length === 1) throw failures[0];
 	if (failures.length > 1) throw new AggregateError(failures, 'Display P3 presentation and retirement failed.', { cause: failures[0] });
 }

@@ -99,10 +99,10 @@ export default function TextToSpeechDialog({
 
 	useEffect(() => () => { generation.current?.abort(); }, []);
 
-	const edit = (change: Partial<TextToSpeechDialogState>): void => {
+	const edit = (change: Partial<TextToSpeechDialogState>) => {
 		setState((current) => ({ ...current, ...change, phase: 'ready', reviewed: null, error: null, failureCode: null }));
 	};
-	const close = (): void => {
+	const close = () => {
 		if (state.phase === 'accepting') return;
 		generation.current?.abort();
 		onClose();
@@ -130,12 +130,12 @@ export default function TextToSpeechDialog({
 			if (generation.current === controller) generation.current = null;
 		}
 	};
-	const cancel = (): void => {
+	const cancel = () => {
 		generation.current?.abort();
 		generation.current = null;
 		setState((current) => ({ ...current, phase: 'ready', reviewed: null, error: null, failureCode: null }));
 	};
-	const accept = async (): Promise<void> => {
+	const accept = async () => {
 		if (!port || state.phase !== 'preview' || !state.reviewed || acceptancePending.current
 			|| state.placement === 'regenerate-selected' && replacementLocked) return;
 		acceptancePending.current = true;
@@ -287,7 +287,7 @@ function canGenerate(state: TextToSpeechDialogState): boolean {
 		&& Number.isFinite(state.speed) && state.speed >= 0.5 && state.speed <= 2;
 }
 
-function languageLabel(language: string, copy: Copy): string {
+function languageLabel(language: string, copy: Copy) {
 	const labels: Readonly<Record<string, readonly [string, string]>> = {
 		a: ['americanEnglish', 'American English'],
 		b: ['britishEnglish', 'British English'],
@@ -303,10 +303,10 @@ function languageLabel(language: string, copy: Copy): string {
 	return label ? text(copy, label[0], label[1]) : language;
 }
 
-function text(copy: Copy, key: string, fallback: string): string {
+function text(copy: Copy, key: string, fallback: string) {
 	return copy[`ui.textToSpeech.${key}`] || fallback;
 }
 
-function failureMessage(value: unknown): string {
+function failureMessage(value: unknown) {
 	return value instanceof Error && value.message ? value.message : 'Text to Speech could not finish.';
 }

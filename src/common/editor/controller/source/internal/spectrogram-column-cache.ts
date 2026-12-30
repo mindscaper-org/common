@@ -27,7 +27,7 @@ export function createSpectrogramColumnCache(budget: number) {
 	const namespaces = new Map<string, Namespace>();
 	const recent = new Set<Entry>();
 	let bytes = 0;
-	const remove = (entry: Entry): void => {
+	const remove = (entry: Entry) => {
 		recent.delete(entry);
 		entry.namespace.entries.delete(entry.centerFrame);
 		bytes -= entry.bytes;

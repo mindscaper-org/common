@@ -163,7 +163,7 @@ export function createVideoEffectService(runtime: VideoEffectServiceRuntime) {
 		key: string,
 		gesture: VideoEffectGestureSession,
 		effect: ControllerVideoEffect,
-	): void {
+	) {
 		try {
 			assertProject(gesture.project);
 		} catch (error) {
@@ -254,7 +254,7 @@ export function createVideoEffectService(runtime: VideoEffectServiceRuntime) {
 		}, { selectClipId: clipId });
 	}
 
-	function cancelVideoEffectGesture(clipId: string, effectId: string): boolean {
+	function cancelVideoEffectGesture(clipId: string, effectId: string) {
 		const removed = state.videoEffectGestures.delete(videoEffectGestureKey(clipId, effectId));
 		if (removed) publishDocumentSnapshot();
 		return removed;

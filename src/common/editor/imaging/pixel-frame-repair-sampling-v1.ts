@@ -56,4 +56,4 @@ export function blendRepairSampleV1(output: Uint8Array<ArrayBuffer>, offset: num
 	output[offset + 2] = encodeRepairLinearByteV1(clamp(beforeBlue + weight * (clamp(sample.blue) - beforeBlue)));
 }
 
-function clamp(value: number): number { return clampNumber(value, 0, 1); }
+function clamp(value: number) { return clampNumber(value, 0, 1); }

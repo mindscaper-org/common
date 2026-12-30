@@ -9,8 +9,8 @@ export function bindListeningMediaReadiness(
 	const listeners = new AbortController();
 	let active = true;
 	const ready = new Set<string>();
-	const beginLoad = (): void => { if (active && isCurrentPlayer()) ready.clear(); };
-	const restoreGain = (event: Event): void => {
+	const beginLoad = () => { if (active && isCurrentPlayer()) ready.clear(); };
+	const restoreGain = (event: Event) => {
 		if (!active || !isCurrentPlayer() || ready.has(event.type)) return;
 		ready.add(event.type);
 		player.volume = readCurrentGain();

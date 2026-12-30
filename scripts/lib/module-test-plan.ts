@@ -33,8 +33,8 @@ export interface ModuleTestPlan {
 	readonly qualitySharedChecks?: 'soundscaper';
 }
 
-const sorted = (values: Iterable<string>): string[] => [...new Set(values)].sort();
-const matches = (file: string, patterns: readonly string[]): boolean => patterns.some(pattern => matchesModulePattern(file, pattern));
+const sorted = (values: Iterable<string>) => [...new Set(values)].sort();
+const matches = (file: string, patterns: readonly string[]) => patterns.some(pattern => matchesModulePattern(file, pattern));
 
 /** Select semantic owners before the existing runner partitions execution work. */
 export function planModuleTests(options: ModuleTestPlanOptions): ModuleTestPlan {

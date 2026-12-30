@@ -170,7 +170,7 @@ function outerAtTimelineFrame(context: AudioWarpEditContext, timelineFrame: numb
 	return outer;
 }
 
-function wholeSourceFrame(context: AudioWarpEditContext, value: Rational, timelineFrame: number): number {
+function wholeSourceFrame(context: AudioWarpEditContext, value: Rational, timelineFrame: number) {
 	if (value.num % value.den !== 0) {
 		const nearest = nearestWholeSourceFrame(context, timelineFrame);
 		throw new RangeError([

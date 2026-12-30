@@ -233,7 +233,7 @@ function silentControlAssignments(
 	}));
 }
 
-function controlAssignmentId(trackId: string, occupied: Set<string>): string {
+function controlAssignmentId(trackId: string, occupied: Set<string>) {
 	let id = `mix-render-control:${trackId}`;
 	while (occupied.has(id)) id += ':';
 	occupied.add(id); return id;
@@ -297,14 +297,14 @@ function laneSurvivesMixSnapshot(
 	return strip.kind === 'mixer-node' && nodeIds.has(String(strip.id));
 }
 
-function laneTargetsTrack(value: unknown, trackId: string): boolean {
+function laneTargetsTrack(value: unknown, trackId: string) {
 	const address = dataRecord(dataRecord(value, 'automation lane').address, 'automation lane address');
 	if (address.kind !== 'strip' && address.kind !== 'effect') return false;
 	const strip = dataRecord(address.strip, 'automation lane strip');
 	return strip.kind === 'track' && strip.id === trackId;
 }
 
-function laneTargetsEffect(value: unknown): boolean {
+function laneTargetsEffect(value: unknown) {
 	return dataRecord(dataRecord(value, 'automation lane').address, 'automation lane address').kind === 'effect';
 }
 

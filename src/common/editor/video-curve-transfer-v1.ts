@@ -44,7 +44,7 @@ function transfer(curves: readonly (readonly Point[])[], scale: bigint): Uint8Ar
 	return bytes;
 }
 
-function sample(byte: number, points: readonly Point[], scale: bigint): number {
+function sample(byte: number, points: readonly Point[], scale: bigint) {
 	const position = BigInt(byte) * scale;
 	let right = 1;
 	while (right < points.length - 1 && 255n * points[right]!.x < position) right++;

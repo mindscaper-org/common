@@ -445,7 +445,7 @@ function groupWithRegions(group: TakeCompGroup, compRegions: readonly TakeCompRe
 	return nextGroup;
 }
 
-function assertIdentityLimit(count: number): void {
+function assertIdentityLimit(count: number) {
 	if (count > TAKE_COMP_MAXIMUM_ENTITIES) {
 		throw new RangeError(`Take comp domain exceeds ${TAKE_COMP_MAXIMUM_ENTITIES} identities.`);
 	}
@@ -455,7 +455,7 @@ function validateRegionGeometry(
 	group: Pick<TakeCompGroup, 'id' | 'startSample' | 'endSample'>,
 	region: TakeCompRegion,
 	previous: TakeCompRegion | undefined,
-): void {
+) {
 	const { id, startSample, endSample } = region;
 	if (endSample <= startSample) throw new RangeError(`Comp region ${id} must have positive extent.`);
 	if (startSample < group.startSample || endSample > group.endSample) {
@@ -465,7 +465,7 @@ function validateRegionGeometry(
 	if (previous && startSample < previous.endSample) throw new RangeError('Comp regions must not overlap.');
 }
 
-function assertFreshIdentity(group: TakeCompGroup, value: string, additionallyReserved?: string): void {
+function assertFreshIdentity(group: TakeCompGroup, value: string, additionallyReserved?: string) {
 	if (value === additionallyReserved || group.id === value
 		|| group.lanes.some(({ id }) => id === value)
 		|| group.takes.some(({ id }) => id === value)
@@ -474,7 +474,7 @@ function assertFreshIdentity(group: TakeCompGroup, value: string, additionallyRe
 	}
 }
 
-function assertExtent(group: TakeCompGroup, startSample: number, endSample: number, name: string): void {
+function assertExtent(group: TakeCompGroup, startSample: number, endSample: number, name: string) {
 	if (endSample <= startSample) throw new RangeError(`${name} must have positive extent.`);
 	if (startSample < group.startSample || endSample > group.endSample) {
 		throw new RangeError(`${name} must remain within take group ${group.id}.`);
@@ -485,7 +485,7 @@ function compareIds(left: string, right: string): number {
 	return left < right ? -1 : left > right ? 1 : 0;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}

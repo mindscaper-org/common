@@ -254,7 +254,7 @@ export function createNativeRealtimeSender(options: NativeRealtimeSenderOptions)
 
 	// Throwing out of a port handler would only strand the peer, so a cause the
 	// sender decides on is kept for its supervisor instead of being dropped.
-	const closeOnError = (error: unknown, reason: NativeRealtimeCloseReason): void => {
+	const closeOnError = (error: unknown, reason: NativeRealtimeCloseReason) => {
 		lastError = asProtocolError(error);
 		lifecycle.close(reason);
 	};

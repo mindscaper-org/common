@@ -198,25 +198,25 @@ function ceilingRatio(numerator: bigint, denominator: bigint): bigint {
 	return (numerator + denominator - 1n) / denominator;
 }
 
-function outputIndex(value: unknown, outputFrameCount: number): number {
+function outputIndex(value: unknown, outputFrameCount: number) {
 	const index = nonNegativeSafeInteger(value, 'video retime output frame index');
 	if (index >= outputFrameCount) throw new RangeError('Video retime output frame index is outside its range.');
 	return index;
 }
 
-function safeSum(left: number, right: number, name: string): number {
+function safeSum(left: number, right: number, name: string) {
 	const result = BigInt(left) + BigInt(right);
 	if (result > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return Number(result);
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must be non-negative.`);
 	return result;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
@@ -231,6 +231,6 @@ function greatestCommonDivisor(left: bigint, right: bigint): bigint {
 	return left || 1n;
 }
 
-function absoluteBigInt(value: bigint): bigint {
+function absoluteBigInt(value: bigint) {
 	return value < 0n ? -value : value;
 }

@@ -307,7 +307,7 @@ function sourceIdentities(value: unknown): ReadonlyMap<string, string> {
 	return result;
 }
 
-function laneTargetsRackEffect(lane: AutomationLaneV21, trackId: string, effectIds: ReadonlySet<string>): boolean {
+function laneTargetsRackEffect(lane: AutomationLaneV21, trackId: string, effectIds: ReadonlySet<string>) {
 	const { address } = lane;
 	return address.kind === 'effect' && address.strip.kind === 'track'
 		&& address.strip.id === trackId && effectIds.has(address.effectId);
@@ -435,7 +435,7 @@ function hashCanonical(value: unknown): string {
 	return bytesToHex(sha256(TEXT_ENCODER.encode(canonicalJson(value))));
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} must be a lowercase SHA-256 digest.`);
 	return value;
 }
@@ -445,14 +445,14 @@ function stableId(value: unknown, name: string): string {
 	return value;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a nonnegative safe integer.`);
 	}

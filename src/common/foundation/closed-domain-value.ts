@@ -72,14 +72,14 @@ export function readClosedDomainField(record: ClosedDomainRecord, field: string,
 	return descriptor.value;
 }
 
-function assertOwnDataProperty(value: object, field: string, name: string): void {
+function assertOwnDataProperty(value: object, field: string, name: string) {
 	const descriptor = Object.getOwnPropertyDescriptor(value, field);
 	if (!descriptor || !Object.hasOwn(descriptor, 'value') || descriptor.enumerable !== true) {
 		throw new TypeError(`${name}.${field} must be an enumerable own data property.`);
 	}
 }
 
-function arrayIndex(value: string, length: number): boolean {
+function arrayIndex(value: string, length: number) {
 	if (!/^(?:0|[1-9]\d*)$/u.test(value)) return false;
 	const index = Number(value);
 	return Number.isSafeInteger(index) && index >= 0 && index < length && String(index) === value;

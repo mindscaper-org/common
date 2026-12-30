@@ -419,7 +419,7 @@ function reviewAudioTagRanges(value: unknown, video: ReviewedVideo): readonly Re
 /** Normalize shot-segment density to one at an average shot length of five seconds. */
 function shotStructureScore(
 	edges: readonly number[], start: number, end: number, sampleRate: number,
-): number {
+) {
 	const segments = 1 + edges.filter((edge) => edge > start && edge < end).length;
 	return quantize(Math.min(1, segments * 5 * sampleRate / (end - start)));
 }
@@ -477,7 +477,7 @@ function nearest(values: readonly number[], target: number): number {
 	return target - left <= right - target ? left : right;
 }
 
-function nearestAuthorityTimeline(authority: ReviewedAssistanceSourceTimeRowsV1, target: number): number {
+function nearestAuthorityTimeline(authority: ReviewedAssistanceSourceTimeRowsV1, target: number) {
 	const low = authority.firstAtOrAfterTimeline(target);
 	if (low === 0) return authority.first.timelineFrame;
 	if (low === authority.rowCount) return authority.last.timelineFrame;
@@ -486,7 +486,7 @@ function nearestAuthorityTimeline(authority: ReviewedAssistanceSourceTimeRowsV1,
 	return target - left <= right - target ? left : right;
 }
 
-function sourceAtTimeline(authority: ReviewedAssistanceSourceTimeRowsV1, timelineFrame: number): number {
+function sourceAtTimeline(authority: ReviewedAssistanceSourceTimeRowsV1, timelineFrame: number) {
 	const index = authority.firstAtOrAfterTimeline(timelineFrame);
 	const exact = index < authority.rowCount ? authority.row(index) : undefined;
 	if (!exact || exact.timelineFrame !== timelineFrame) {
@@ -509,12 +509,12 @@ function maximumOverlapScore(
 	ranges: readonly Readonly<{ start: number; end: number; score: number }>[],
 	start: number,
 	end: number,
-): number {
+) {
 	return ranges.reduce((maximum, range) => overlaps(start, end, range.start, range.end)
 		? Math.max(maximum, range.score) : maximum, 0);
 }
 
-function overlaps(leftStart: number, leftEnd: number, rightStart: number, rightEnd: number): boolean {
+function overlaps(leftStart: number, leftEnd: number, rightStart: number, rightEnd: number) {
 	return Math.max(leftStart, rightStart) < Math.min(leftEnd, rightEnd);
 }
 
@@ -540,12 +540,12 @@ function admittedCandidate<T>(
 	known: ReadonlySet<string>,
 	seen: ReadonlyMap<string, T>,
 	label: string,
-): string {
+) {
 	const id = stableId(value, `highlight ${label} candidate ID`);
 	if (!known.has(id) || seen.has(id)) throw new TypeError(`Highlight ${label} scores have ambiguous authority.`);
 	return id;
 }
 
-function quantize(value: number): number {
+function quantize(value: number) {
 	return Math.round(value * 1_000_000_000_000) / 1_000_000_000_000;
 }

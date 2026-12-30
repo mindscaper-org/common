@@ -340,7 +340,7 @@ function hasFrozenTimingReferenceFields(value: object): boolean {
 	}
 }
 
-function timingStorageKey(value: unknown): string {
+function timingStorageKey(value: unknown) {
 	if (typeof value !== 'string' || !value.startsWith(STORAGE_PREFIX)
 		|| !DIGEST.test(value.slice(STORAGE_PREFIX.length))) {
 		throw new TypeError('A digest-addressed timing asset storage key is required.');
@@ -348,7 +348,7 @@ function timingStorageKey(value: unknown): string {
 	return value;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !DIGEST.test(value)) throw new TypeError(`A lowercase SHA-256 ${label} digest is required.`);
 	return value;
 }
@@ -366,6 +366,6 @@ function positiveInt64(value: unknown, name: string): bigint {
 	return result;
 }
 
-function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
+function equalBytes(left: Uint8Array, right: Uint8Array) {
 	return left.byteLength === right.byteLength && left.every((value, index) => value === right[index]);
 }

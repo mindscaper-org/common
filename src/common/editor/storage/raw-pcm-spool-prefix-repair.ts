@@ -27,7 +27,7 @@ export async function restoreRawPcmAcknowledgedPrefix(
 function assertRawPcmAcknowledgedPrefix(
 	current: RawPcmSpoolRecord,
 	acknowledged: RawPcmSpoolRecord,
-): void {
+) {
 	if (current.state !== 'capturing' || acknowledged.state !== 'capturing'
 		|| current.chunkCount !== acknowledged.chunkCount + 1
 		|| current.frameCount <= acknowledged.frameCount

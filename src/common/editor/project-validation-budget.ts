@@ -144,7 +144,7 @@ function admitUint8Array(value: Uint8Array): void {
 	probeBinarySlice(TYPED_ARRAY_SLICE, value);
 }
 
-function admitArrayBuffer(value: ArrayBuffer): void {
+function admitArrayBuffer(value: ArrayBuffer) {
 	if (Object.getPrototypeOf(value) !== ArrayBuffer.prototype) {
 		throw new TypeError('Audio editor project ArrayBuffer values must use the ordinary binary prototype.');
 	}
@@ -155,7 +155,7 @@ function admitArrayBuffer(value: ArrayBuffer): void {
 	probeBinarySlice(ARRAY_BUFFER_SLICE, value);
 }
 
-function probeBinarySlice(method: (this: object, ...args: unknown[]) => unknown, value: object): void {
+function probeBinarySlice(method: (this: object, ...args: unknown[]) => unknown, value: object) {
 	try {
 		Reflect.apply(method, value, [0, 0]);
 	} catch (error) {
@@ -163,7 +163,7 @@ function probeBinarySlice(method: (this: object, ...args: unknown[]) => unknown,
 	}
 }
 
-function intrinsicByteLength(getter: (this: object) => number, value: object): number {
+function intrinsicByteLength(getter: (this: object) => number, value: object) {
 	try {
 		return Reflect.apply(getter, value, []);
 	} catch (error) {
@@ -191,7 +191,7 @@ function requiredMethod(target: object, key: string): (this: object, ...args: un
 	return method as (this: object, ...args: unknown[]) => unknown;
 }
 
-function admitJsonScalar(value: unknown): void {
+function admitJsonScalar(value: unknown) {
 	if (typeof value === 'string' || typeof value === 'boolean') return;
 	if (isFiniteNumber(value)) return;
 	throw new TypeError('Audio editor projects must contain only JSON-serializable scalar values.');
@@ -202,7 +202,7 @@ function admitArray(
 	value: unknown[],
 	depth: number,
 	budget: ValidationStructureBudget,
-): void {
+) {
 	if (Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError('Audio editor project arrays must use the ordinary Array prototype.');
 	}
@@ -244,7 +244,7 @@ function admitObject(
 	}
 }
 
-function assertCanonicalArrayProperties(value: unknown[]): void {
+function assertCanonicalArrayProperties(value: unknown[]) {
 	for (const key of Reflect.ownKeys(value)) {
 		if (key === 'length') continue;
 		if (typeof key !== 'string' || !isCanonicalArrayIndex(key, value.length)) {
@@ -256,7 +256,7 @@ function assertCanonicalArrayProperties(value: unknown[]): void {
 	}
 }
 
-function isCanonicalArrayIndex(value: string, length: number): boolean {
+function isCanonicalArrayIndex(value: string, length: number) {
 	const index = Number(value);
 	return Number.isInteger(index) && index >= 0 && index < length && String(index) === value;
 }
@@ -265,7 +265,7 @@ function enterContainer(
 	stack: StructureWork[],
 	value: object,
 	budget: ValidationStructureBudget,
-): void {
+) {
 	if (budget.active.has(value)) throw new TypeError('Cyclic audio editor project values are not supported.');
 	budget.active.add(value);
 	stack.push({ kind: 'leave', value });
@@ -276,7 +276,7 @@ function scheduleVisit(
 	value: unknown,
 	depth: number,
 	budget: ValidationStructureBudget,
-): void {
+) {
 	if (depth > budget.limits.maximumTraversalDepth) {
 		throw new RangeError('The audio editor project validation exceeds its structural traversal depth limit.');
 	}
@@ -287,13 +287,13 @@ function scheduleVisit(
 	stack.push({ kind: 'visit', value, depth });
 }
 
-function assertChildrenFit(childCount: number, budget: ValidationStructureBudget): void {
+function assertChildrenFit(childCount: number, budget: ValidationStructureBudget) {
 	if (childCount > budget.limits.maximumTraversalNodes - budget.nodes) {
 		throw new ProjectTraversalNodeLimitError('The audio editor project validation exceeds its structural traversal node limit.');
 	}
 }
 
-function assertNoToJsonHook(value: Record<string, unknown>): void {
+function assertNoToJsonHook(value: Record<string, unknown>) {
 	const descriptor = projectDataPropertyDescriptor(value, 'toJSON');
 	if (!descriptor) return;
 	const candidate = dataPropertyValue(descriptor, 'toJSON');

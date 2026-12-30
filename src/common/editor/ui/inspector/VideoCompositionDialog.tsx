@@ -108,11 +108,11 @@ function VideoCompositionDialogSession({
 						? label(copy, 'videoCompositionNoSelection', 'Select exactly one timeline video clip.')
 						: '';
 
-	const updateText = (key: TextDraftKey, value: string): void => {
+	const updateText = (key: TextDraftKey, value: string) => {
 		setDraft((current) => ({ ...current, [key]: value }));
 		setError('');
 	};
-	const commit = (composition: unknown, success: PresentationFeedback): void => {
+	const commit = (composition: unknown, success: PresentationFeedback) => {
 		if (!model.clipId || !model.composition || disabled) return;
 		try {
 			if (videoClipCompositionsEqual(model.composition, composition)) return;
@@ -131,7 +131,7 @@ function VideoCompositionDialogSession({
 			setError({ key: 'videoCompositionApplyFailed', fallback: 'The composition could not be applied. Refresh the project and try again.' });
 		}
 	};
-	const applyDraft = (): void => {
+	const applyDraft = () => {
 		try {
 			commit(
 				parseVideoCompositionDraft(draft, model.composition ?? undefined),
@@ -141,11 +141,11 @@ function VideoCompositionDialogSession({
 			setError({ key: 'videoCompositionInvalid', fallback: 'Check that every composition value is within its displayed range.' });
 		}
 	};
-	const apply = (event: FormEvent<HTMLFormElement>): void => {
+	const apply = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		applyDraft();
 	};
-	const reset = (): void => {
+	const reset = () => {
 		if (disabled) return;
 		setDraft(createVideoCompositionDraft(DEFAULT_VIDEO_CLIP_COMPOSITION));
 		setError('');
@@ -238,7 +238,7 @@ function VideoCompositionDialogSession({
 	</AudioEditorDialogShell>;
 }
 
-function leavesCompositionDialog(relatedTarget: EventTarget | null): boolean {
+function leavesCompositionDialog(relatedTarget: EventTarget | null) {
 	if (!(relatedTarget instanceof Element)) return true;
 	return relatedTarget.closest('[data-video-composition-dialog]') === null;
 }
@@ -296,6 +296,6 @@ function CheckField({
 	</label>;
 }
 
-function label(copy: Readonly<Record<string, string>>, key: string, fallback: string): string {
+function label(copy: Readonly<Record<string, string>>, key: string, fallback: string) {
 	return copy[key] || fallback;
 }

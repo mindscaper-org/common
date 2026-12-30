@@ -115,6 +115,6 @@ export async function publishBlenderTracks(runtime: BlenderPublicationRuntime, r
 	}
 }
 
-function cleanName(value: string | undefined, fallback: string): string {
+function cleanName(value: string | undefined, fallback: string) {
 	return value?.replace(/\p{Cc}/gu, ' ').trim().slice(0, 1024) || fallback;
 }

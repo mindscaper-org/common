@@ -157,7 +157,7 @@ export function parseVideoCompositionDraft(
 	const read = (
 		key: Exclude<keyof VideoCompositionDraft, 'flipHorizontal' | 'flipVertical' | 'blendMode'>,
 		name: string, initial: number | undefined, scale = 1, offset = 0,
-	): number => initial !== undefined && draft[key] === initialDraft?.[key]
+	) => initial !== undefined && draft[key] === initialDraft?.[key]
 		? initial : numberText(draft[key], name) / scale + offset;
 	return normalizeVideoClipComposition({
 		schemaVersion: 1,
@@ -268,14 +268,14 @@ function selectionClipIds(selection: DataRecord | null): readonly string[] | nul
 		: null;
 }
 
-function numberText(value: string, name: string): number {
+function numberText(value: string, name: string) {
 	if (!value.trim()) throw new TypeError(`${name} must be a finite number.`);
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new TypeError(`${name} must be a finite number.`);
 	return number;
 }
 
-function displayNumber(value: number): string {
+function displayNumber(value: number) {
 	if (!Number.isFinite(value)) return String(value);
 	const rounded = Number(value.toPrecision(12));
 	return String(rounded === 0 ? 0 : rounded);
@@ -289,7 +289,7 @@ function dataRecords(value: unknown): readonly DataRecord[] {
 	return Array.isArray(value) ? value.map(dataRecord).filter((item): item is DataRecord => item !== null) : [];
 }
 
-function clipsOverlap(left: DataRecord, right: DataRecord): boolean {
+function clipsOverlap(left: DataRecord, right: DataRecord) {
 	const leftStart = clipStartFrame(left);
 	const rightStart = clipStartFrame(right);
 	const leftEnd = leftStart + clipFrameCount(left);
@@ -298,10 +298,10 @@ function clipsOverlap(left: DataRecord, right: DataRecord): boolean {
 		&& Math.max(leftStart, rightStart) < Math.min(leftEnd, rightEnd);
 }
 
-function clipStartFrame(clip: DataRecord): number {
+function clipStartFrame(clip: DataRecord) {
 	return Number(clip.sequenceStartFrame ?? clip.timelineStartFrame);
 }
 
-function clipFrameCount(clip: DataRecord): number {
+function clipFrameCount(clip: DataRecord) {
 	return Number(clip.sequenceFrameCount ?? clip.durationFrames);
 }

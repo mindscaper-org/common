@@ -157,7 +157,7 @@ async function currentManifest(
 function assertEvidenceIdentity(
 	expected: FramescaperCaptureSessionManifestV1,
 	current: FramescaperCaptureSessionManifestV1,
-): void {
+) {
 	if (!sameManifestEvidence(expected, current)) {
 		throw new Error('Capture manifest evidence changed before publication.');
 	}
@@ -170,14 +170,14 @@ function assertEvidenceIdentity(
 function assertFinalizationIntent(
 	manifest: FramescaperCaptureSessionManifestV1,
 	provenance: FramescaperCaptureRecoveryProvenance,
-): void {
+) {
 	const decided = manifest.recoveryDecision;
 	if (decided !== null && decided !== recoveryDecision(provenance)) {
 		throw new Error('Capture recovery decision changed before publication retry.');
 	}
 }
 
-function assertNoInvalidStreams(manifest: FramescaperCaptureSessionManifestV1): void {
+function assertNoInvalidStreams(manifest: FramescaperCaptureSessionManifestV1) {
 	if (manifest.streams.some(({ playability }) => playability === 'invalid')) {
 		throw new Error('An invalid capture stream cannot enter canonical publication.');
 	}
@@ -193,7 +193,7 @@ function recoveryDecision(
 	}
 }
 
-function forwardTimestamp(manifest: FramescaperCaptureSessionManifestV1, value: number): number {
+function forwardTimestamp(manifest: FramescaperCaptureSessionManifestV1, value: number) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('Capture publication lifecycle time must be non-negative.');
 	}

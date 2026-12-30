@@ -169,7 +169,7 @@ function directAudacityProgramme(project: MasterControlProject, allowNativeClipG
 	return emittingTracks.length && hasDirectProgrammeRoutes(mixer, tracks) ? { emittingTracks, tracks } : null;
 }
 
-function audacityTrackGainFits(gain: number): boolean {
+function audacityTrackGainFits(gain: number) {
 	return Number.isFinite(gain) && gain >= 0 && gain <= AUP4_EDITOR_TRACK_GAIN_LIMIT;
 }
 
@@ -225,7 +225,7 @@ function hasDirectProgrammeRoutes(mixer: unknown, tracks: ReadonlyMap<string, Di
 	return seen.has('master');
 }
 
-function hasUnverifiedProcessing(owner: RackOwner | undefined): boolean {
+function hasUnverifiedProcessing(owner: RackOwner | undefined) {
 	const opaque = owner?.opaqueExtensions;
 	return opaque?.effects != null || opaque?.aup4WaveTracks != null || opaque?.aup4WaveClips != null || opaque?.aup4WaveClip != null
 		|| Boolean(owner?.effectsActive !== false

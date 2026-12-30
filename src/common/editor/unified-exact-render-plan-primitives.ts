@@ -63,7 +63,7 @@ export function deepFreezeExactRenderValue<Value>(value: Value): Value {
 	return Object.freeze(value);
 }
 
-function gcd(left: number, right: number): number {
+function gcd(left: number, right: number) {
 	while (right !== 0) [left, right] = [right, left % right];
 	return left;
 }

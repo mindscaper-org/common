@@ -131,7 +131,7 @@ export function createVideoProxyTimingProbes(
 	].filter((probe): probe is VideoTimingProbePort => Boolean(probe));
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) {
 		throw signal.reason ?? new DOMException('Existing video proxy validation was cancelled.', 'AbortError');
 	}

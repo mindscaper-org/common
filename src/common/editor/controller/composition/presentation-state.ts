@@ -24,7 +24,7 @@ export function createControllerPresentationState(dependencies: {
 	readonly updateTaskProgress: (progress: number) => void;
 }) {
 	const { state, copy, publishDocument, publishTelemetry } = dependencies;
-	function setStatus(message: string, status = 'info', localization?: LocalizedPresentationMessage): void {
+	function setStatus(message: string, status = 'info', localization?: LocalizedPresentationMessage) {
 		const identity = localization ? freezePresentationMessage(localization) : !message ? Object.freeze({ key: 'ready' }) : undefined;
 		state.status = { message: identity && dependencies.formatMessage ? dependencies.formatMessage(identity) : message || copy.ready, state: status, ...(!!identity && { localization: identity }) };
 		publishDocument();

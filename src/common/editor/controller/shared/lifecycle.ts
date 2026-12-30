@@ -111,7 +111,7 @@ interface ActiveTask {
 	readonly controller: AbortController;
 }
 
-function supersededTaskError(): DOMException {
+function supersededTaskError() {
 	return new DOMException('The editor task was superseded.', 'AbortError');
 }
 

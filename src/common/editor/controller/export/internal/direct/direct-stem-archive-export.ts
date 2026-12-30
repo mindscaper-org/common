@@ -288,7 +288,7 @@ function assertPreparedPlan(
 	return expected;
 }
 
-function sameContract(left: DirectStemArchiveContract, right: DirectStemArchiveContract): boolean {
+function sameContract(left: DirectStemArchiveContract, right: DirectStemArchiveContract) {
 	if (left.kind === 'exact-native-pcm') {
 		return right.kind === 'exact-native-pcm'
 			&& sameDirectNativeStemArchiveContract(left, right);
@@ -308,7 +308,7 @@ function sameContract(left: DirectStemArchiveContract, right: DirectStemArchiveC
 		));
 }
 
-function assertReady(options: DirectStemArchiveStreamOptions): void {
+function assertReady(options: DirectStemArchiveStreamOptions) {
 	options.signal.throwIfAborted();
 	options.assertCurrent();
 	assertPreparedPlan(options.destination, options.plan);
@@ -373,7 +373,7 @@ async function createDirectSequentialStemArchive(
 	});
 }
 
-function zipInputByteLength(input: Zip32StreamInput | null | undefined): number {
+function zipInputByteLength(input: Zip32StreamInput | null | undefined) {
 	if (input instanceof Blob) return input.size;
 	if (input instanceof ArrayBuffer) return input.byteLength;
 	if (ArrayBuffer.isView(input)) return input.byteLength;
@@ -415,7 +415,7 @@ function validEntryByteLength(
 	contract: DirectStemArchiveContract,
 	inputByteLength: number,
 	reportedByteLength: number | undefined,
-): boolean {
+) {
 	if (reportedByteLength !== undefined && reportedByteLength !== inputByteLength) return false;
 	return contract.kind === 'exact-native-pcm'
 		? inputByteLength === contract.entryByteLength
@@ -467,7 +467,7 @@ function combineErrors(primary: unknown, cleanup: unknown, message: string): Agg
 	return new AggregateError([primaryError, normalizeError(cleanup)], `${primaryError.message} ${message}`);
 }
 
-function normalizeError(error: unknown): Error {
+function normalizeError(error: unknown) {
 	return error instanceof Error ? error : new Error(String(error));
 }
 
@@ -487,7 +487,7 @@ function archiveContainerLabel(contract: DirectStemArchiveContract): string {
 	return directSevenZipContract(contract) ? SEVEN_ZIP_CONTAINER_LABEL : ZIP_CONTAINER_LABEL;
 }
 
-function sameZip32Layout(left: Zip32Layout, right: Zip32Layout): boolean {
+function sameZip32Layout(left: Zip32Layout, right: Zip32Layout) {
 	return left.eligible === right.eligible
 		&& left.entryCount === right.entryCount
 		&& left.localByteLength === right.localByteLength

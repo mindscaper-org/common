@@ -16,12 +16,12 @@ function externalAndBarrelFindings(file: string, content: string): string[] {
 	const failures: string[] = [];
 	const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : file.endsWith('.jsx') ? ts.ScriptKind.JSX : ts.ScriptKind.TS;
 	const source = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true, kind);
-	const check = (value: ts.Node | undefined): void => {
+	const check = (value: ts.Node | undefined) => {
 		if (value && ts.isStringLiteralLike(value) && FORBIDDEN_EXTERNAL.test(value.text)) {
 			failures.push(`${file} imports presentation or Electron code: ${value.text}.`);
 		}
 	};
-	const visit = (node: ts.Node): void => {
+	const visit = (node: ts.Node) => {
 		if (ts.isImportDeclaration(node)) check(node.moduleSpecifier);
 		if (ts.isExportDeclaration(node) && node.moduleSpecifier) {
 			check(node.moduleSpecifier);

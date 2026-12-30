@@ -295,7 +295,7 @@ function assertCustodyCorrelation(
 	execution: AssistanceWorkflowStageExecutionV1,
 	claim: AssistanceWorkflowInputClaimV1 | AssistanceWorkflowOutputClaimV1,
 	direction: 'input' | 'output',
-): void {
+) {
 	if (!assistanceWorkflowCustodyCorrelatesClaimV1(token, {
 		workflowId: execution.request.workflowId,
 		jobId: execution.request.jobId,
@@ -366,6 +366,6 @@ function slot(
 	return Object.freeze({ slotId, body, ...(!!optional && { optional: true }) });
 }
 
-function digest(bytes: Uint8Array): string {
+function digest(bytes: Uint8Array) {
 	return createHash('sha256').update(bytes).digest('hex');
 }

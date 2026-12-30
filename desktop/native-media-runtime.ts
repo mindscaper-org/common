@@ -341,7 +341,7 @@ function unavailableRuntime(
 function assertSameDescriptor(
 	expected: FramescaperMediaHostDescriptor,
 	actual: FramescaperMediaHostDescriptor,
-): void {
+) {
 	if (actual.target !== expected.target || actual.runtime !== expected.runtime
 		|| actual.path !== expected.path || actual.byteLength !== expected.byteLength
 		|| actual.sha256 !== expected.sha256 || actual.hostVersion !== expected.hostVersion

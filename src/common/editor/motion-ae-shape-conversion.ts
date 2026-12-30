@@ -15,7 +15,7 @@ const paints = ['ADBE Vector Graphic - Fill', 'ADBE Vector Graphic - Stroke'];
 function reportEntry(scopeId: string, status: MotionAeReportEntry['status'], code: string, message: string): MotionAeReportEntry {
 	return { scopeId, propertyPath: rootName, status, code, message };
 }
-function rateNumber(rate: Rational): number {
+function rateNumber(rate: Rational) {
 	const value = normalizeRational(rate), result = value.num / value.den;
 	if (result <= 0 || result > 1000) throw new RangeError('AE shape frame rate is outside its bound.'); return result;
 }

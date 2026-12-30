@@ -56,7 +56,7 @@ function views(mailbox: SharedParallelStackEffectMailbox): MailboxViews {
 	return result;
 }
 
-function effectOffset(mailbox: SharedParallelStackEffectMailbox, index: number): number {
+function effectOffset(mailbox: SharedParallelStackEffectMailbox, index: number) {
 	if (!Number.isSafeInteger(index) || index < 0 || index >= mailbox.effectCount) {
 		throw new RangeError('Invalid parallel effect mailbox index.');
 	}

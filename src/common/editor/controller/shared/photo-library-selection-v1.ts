@@ -149,6 +149,6 @@ function readModifiers(value: PhotoLibrarySelectionModifiersV1): Readonly<{ togg
 	}
 	return Object.freeze({ toggle: input.toggle === true, range: input.range === true });
 }
-function sameIds(left: readonly string[], right: readonly string[]): boolean {
+function sameIds(left: readonly string[], right: readonly string[]) {
 	return left.length === right.length && left.every((id, index) => id === right[index]);
 }

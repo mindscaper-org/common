@@ -340,7 +340,7 @@ export function soundscaperNativeServicesStoreFor(
 function sameSnapshot(
 	current: SoundscaperNativeServicesSnapshot,
 	next: SoundscaperNativeServicesSnapshot,
-): boolean {
+) {
 	return current.enabled === next.enabled
 		&& current.quarantined === next.quarantined
 		&& current.payloadAvailable === next.payloadAvailable
@@ -353,6 +353,6 @@ function sameSnapshot(
 		&& sameList(current.enabledPluginFormats, next.enabledPluginFormats);
 }
 
-function sameList(current: readonly string[], next: readonly string[]): boolean {
+function sameList(current: readonly string[], next: readonly string[]) {
 	return current.length === next.length && current.every((value, index) => value === next[index]);
 }

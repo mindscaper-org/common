@@ -164,7 +164,7 @@ function aiffId3Wave(tag: Uint8Array): Blob {
 	return new Blob([bytes], { type: 'audio/wav' });
 }
 
-function writeAscii(bytes: Uint8Array, offset: number, value: string): void {
+function writeAscii(bytes: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) {
 		bytes[offset + index] = value.charCodeAt(index);
 	}
@@ -195,7 +195,7 @@ function parseAiffComments(bytes: Uint8Array): AiffComment[] {
 	return comments;
 }
 
-function ascii(bytes: Uint8Array, start: number, end: number): string {
+function ascii(bytes: Uint8Array, start: number, end: number) {
 	return String.fromCharCode(...bytes.subarray(start, end));
 }
 

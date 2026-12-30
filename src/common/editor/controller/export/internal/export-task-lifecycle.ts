@@ -45,7 +45,7 @@ export function beginExportTask(options: ExportTaskOptions): ExportTaskOperation
 		signal: task.signal,
 		abort: () => { options.lifetime.cancelTask('export'); },
 	});
-	const assertCurrent = (): void => {
+	const assertCurrent = () => {
 		options.throwIfAborted(abort.signal);
 		task.assertCurrent();
 		options.projectGeneration.assertCurrent(projectToken);
@@ -54,7 +54,7 @@ export function beginExportTask(options: ExportTaskOptions): ExportTaskOperation
 		}
 	};
 	let finished = false;
-	const finish = (progress?: Readonly<{ finish(): unknown }>): void => {
+	const finish = (progress?: Readonly<{ finish(): unknown }>) => {
 		if (finished) return;
 		finished = true;
 		try {

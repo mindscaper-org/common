@@ -146,7 +146,7 @@ function workspaceShortcutTargetDisposition(
 
 function isNativeEditableShortcut(
 	event: Pick<KeyboardEventLike, 'altKey' | 'code' | 'ctrlKey' | 'key' | 'metaKey' | 'shiftKey'>,
-): boolean {
+) {
 	const key = keyboardShortcutEventKey(event).toLowerCase();
 	if (event.altKey) return true;
 	if (!event.ctrlKey && !event.metaKey) {
@@ -342,11 +342,11 @@ export function handleEditorToolbarBlur(event: ReactFocusEvent<HTMLElement>): vo
 	setEditorToolbarTabStop(focusables, 0, editorToolbarActiveTabIndex(focusables));
 }
 
-function editorToolbarActiveTabIndex(focusables: readonly HTMLElement[]): number {
+function editorToolbarActiveTabIndex(focusables: readonly HTMLElement[]) {
 	return Math.max(0, ...focusables.map((element) => Number.parseInt(element.getAttribute('tabindex') || '-1', 10)));
 }
 
-function setEditorToolbarTabStop(focusables: readonly HTMLElement[], activeIndex: number, tabIndex: number): void {
+function setEditorToolbarTabStop(focusables: readonly HTMLElement[], activeIndex: number, tabIndex: number) {
 	focusables.forEach((element, index) => { element.tabIndex = index === activeIndex ? tabIndex : -1; });
 }
 

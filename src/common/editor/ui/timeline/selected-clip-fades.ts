@@ -113,7 +113,7 @@ function changesForClip(clip: ClipFadeTarget, edit: SelectedClipFadeEdit, sample
 	};
 }
 
-function changed(clip: ClipFadeTarget, changes: SelectedClipFadeChanges): boolean {
+function changed(clip: ClipFadeTarget, changes: SelectedClipFadeChanges) {
 	return (['fadeInFrames', 'fadeOutFrames', 'fadeInShape', 'fadeOutShape'] as const).some(field => (
 		Object.hasOwn(changes, field) && changes[field] !== (field.endsWith('Frames') ? clip[field] ?? 0 : clip[field])
 	));

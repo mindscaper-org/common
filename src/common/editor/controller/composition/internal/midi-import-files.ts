@@ -36,10 +36,10 @@ interface MidiImportRuntime {
 export function createMidiImportFiles(scope: MidiImportRuntime,
 	service: () => Promise<Readonly<Pick<MidiService, 'importDocument'>>>) {
 	const requests = new Set<{ project: ImportProject | null }>();
-	function assertCurrent(context: { project: ImportProject | null }): void {
+	function assertCurrent(context: { project: ImportProject | null }) {
 		if (scope.getProject() !== context.project) throw new EditorProjectChangedError();
 	}
-	function followSelection(before: ImportProject, after: ImportProject): void {
+	function followSelection(before: ImportProject, after: ImportProject) {
 		for (const context of requests) if (context.project === before) context.project = after;
 	}
 	async function importFiles(fileList: readonly MidiImportFile[] | FileList | null | undefined, options: MidiImportOptions = {}): Promise<unknown> {
@@ -142,14 +142,14 @@ function terminatesImportBatch(error: unknown): boolean {
 	return false;
 }
 
-function readMidiBytes(file: MidiImportFile, signal?: AbortSignal): Promise<ArrayBuffer> {
+function readMidiBytes(file: MidiImportFile, signal?: AbortSignal) {
 	return raceAbortableRead(() => {
 		if (typeof file.arrayBuffer !== 'function') throw new TypeError('MIDI import requires readable file bytes.');
 		return file.arrayBuffer();
 	}, signal);
 }
 
-function readAllegroText(file: MidiImportFile, signal?: AbortSignal): Promise<string> {
+function readAllegroText(file: MidiImportFile, signal?: AbortSignal) {
 	return raceAbortableRead(async () => {
 		if (typeof file.arrayBuffer === 'function') {
 			const bytes = await file.arrayBuffer();

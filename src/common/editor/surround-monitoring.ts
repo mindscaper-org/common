@@ -96,7 +96,7 @@ export function connectSurroundMonitoring(
 	merger.connect(destination);
 	return 'stereo-fallback';
 
-	function connectRoute(inputChannel: number, outputChannel: number, gainValue: number): void {
+	function connectRoute(inputChannel: number, outputChannel: number, gainValue: number) {
 		const gain = context.createGain();
 		gain.gain.setValueAtTime(gainValue, context.currentTime);
 		nodes.push(gain);

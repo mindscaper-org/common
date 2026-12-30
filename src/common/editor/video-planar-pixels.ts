@@ -70,4 +70,4 @@ export function videoRgbaI420Pixels(rgba: Uint8Array, width: number, height: num
 			: encodeVideoChannel(decodeVideoChannel(rgba[at + c]! / 255, contract.encoding) * alpha, 'rec709');
 	}, target);
 }
-function code(value: number, minimum: number, maximum: number): number { return clamp(Math.round(value), minimum, maximum); }
+function code(value: number, minimum: number, maximum: number) { return clamp(Math.round(value), minimum, maximum); }

@@ -33,7 +33,7 @@ export function createMotionWebGlCompositor(canvas: HTMLCanvasElement | Offscree
 			if (typeof limit !== 'number' || width > limit || height > limit) throw new RangeError('Motion composition exceeds this WebGL2 texture size; use the CPU compositor.');
 			const textures: WebGLTexture[] = []; const framebuffers: WebGLFramebuffer[] = [];
 			let closed = false; let front = 0;
-			const close = (): void => { if (!closed) { closed = true; for (const fbo of framebuffers) gl.deleteFramebuffer(fbo); for (const texture of textures) gl.deleteTexture(texture); } };
+			const close = () => { if (!closed) { closed = true; for (const fbo of framebuffers) gl.deleteFramebuffer(fbo); for (const texture of textures) gl.deleteTexture(texture); } };
 			try {
 				for (let i = 0; i < 3; i++) {
 					const texture = gl.createTexture(); if (!texture) throw new Error('Motion WebGL2 texture allocation failed.'); textures.push(texture);
@@ -77,16 +77,16 @@ export function createMotionWebGlCompositor(canvas: HTMLCanvasElement | Offscree
 				dispose() { close(); targets.delete(target); },
 			};
 			targets.add(target); return target;
-			function assertTarget(): void { assertActive(); if (closed) throw new Error('Motion WebGL2 composition target is disposed.'); }
-			function upload(surface: MotionSurface): void {
+			function assertTarget() { assertActive(); if (closed) throw new Error('Motion WebGL2 composition target is disposed.'); }
+			function upload(surface: MotionSurface) {
 				gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
 				gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, gl.RGBA, gl.FLOAT, surface.pixels);
 			}
 		},
 		dispose() { if (!disposed) { for (const target of [...targets]) target.dispose(); disposed = true; gl.deleteVertexArray(vao); gl.deleteProgram(program); } },
 	} };
-	function assertActive(): void { if (disposed) throw new Error('Motion WebGL2 compositor is disposed.'); if (gl.isContextLost()) throw new Error('Motion WebGL2 context was lost; retry with the CPU compositor.'); }
-	function assertHealthy(): void { assertActive(); const error = gl.getError(); if (error !== gl.NO_ERROR) throw new Error(`Motion WebGL2 failed (${error}); retry with the CPU compositor.`); }
+	function assertActive() { if (disposed) throw new Error('Motion WebGL2 compositor is disposed.'); if (gl.isContextLost()) throw new Error('Motion WebGL2 context was lost; retry with the CPU compositor.'); }
+	function assertHealthy() { assertActive(); const error = gl.getError(); if (error !== gl.NO_ERROR) throw new Error(`Motion WebGL2 failed (${error}); retry with the CPU compositor.`); }
 }
 
 function createProgram(gl: WebGL2RenderingContext): WebGLProgram {

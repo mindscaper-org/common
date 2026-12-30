@@ -6,7 +6,7 @@ import { isMidiClip } from '../../../midi-model.ts';
 import type { ControllerClip, ControllerSource } from '../track-domain-types.ts';
 
 /** Keep authored mono voices raw; their extracted channel level belongs to clip gain. */
-function retainsMonoMidiSource(clip: ControllerClip, source: ControllerSource): boolean {
+function retainsMonoMidiSource(clip: ControllerClip, source: ControllerSource) {
 	return source.channelCount === 1 && isMidiClip(clip);
 }
 

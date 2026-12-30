@@ -426,12 +426,12 @@ function primitivePrepared(
 function assertHandle(
 	handle: LocalAssistanceAggregateCustodyHandle,
 	direction: 'input' | 'output', jobId: string, stageId: string, slotId: string,
-): AssistanceWorkflowClaimV1 {
+) {
 	return assertSlottedCustodyClaim(handle, direction, jobId, stageId, slotId,
 		'Aggregate custody returned an uncorrelated slotted claim.');
 }
 
-function bindingKey(stageId: string, slotId: string): string { return `${stageId}\0${slotId}`; }
+function bindingKey(stageId: string, slotId: string) { return `${stageId}\0${slotId}`; }
 
 function normalizeModel(model: LocalAssistanceModel): LocalAssistanceModel {
 	if (!model || typeof model !== 'object' || !MODEL_ID.test(model.modelId)
@@ -445,7 +445,7 @@ function normalizeModel(model: LocalAssistanceModel): LocalAssistanceModel {
 	return model;
 }
 
-function optionalModelEnabled(stageId: string, settings: AssistanceWorkflowSettingsV1): boolean {
+function optionalModelEnabled(stageId: string, settings: AssistanceWorkflowSettingsV1) {
 	if (stageId !== 'detect-shots') return false;
 	return (settings.workflowId === 'mark-cuts' && settings.mode === 'accurate')
 		|| (settings.workflowId === 'index-video' && settings.shotMode === 'accurate');
@@ -468,7 +468,7 @@ function externalReason(slotId: string): LocalAssistanceGuidedPreparationUnavail
 	return 'source-custody-unavailable';
 }
 
-function assertDependencies(value: LocalAssistanceGuidedPreparationDependencies): void {
+function assertDependencies(value: LocalAssistanceGuidedPreparationDependencies) {
 	if (!value || typeof value !== 'object' || typeof value.getProject !== 'function'
 		|| typeof value.getSelectedClipId !== 'function' || typeof value.captureProject !== 'function'
 		|| typeof value.assertProject !== 'function' || typeof value.preflightStorage !== 'function'

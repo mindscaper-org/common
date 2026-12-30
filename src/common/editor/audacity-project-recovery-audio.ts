@@ -84,7 +84,7 @@ export function countAudacityNonFinitePrefixes(lengths: readonly number[], range
 		}
 		countThrough(end);
 		if (index === requests.length) break;
-		function countThrough(boundary: number): void {
+		function countThrough(boundary: number) {
 			for (; frame < boundary; frame++) if (!Number.isFinite(view.getFloat32((frame - start) * 4, true))) count++;
 		}
 	}

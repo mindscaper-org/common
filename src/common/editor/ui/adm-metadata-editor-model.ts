@@ -87,7 +87,7 @@ function appendStripChannels(
 	stripId: string,
 	name: string,
 	channelCount: number,
-): void {
+) {
 	for (let sourceChannel = 0; sourceChannel < channelCount; sourceChannel += 1) output.push({
 		stripKind,
 		stripId,
@@ -233,12 +233,12 @@ function defaultBedChannel(
 function sameSourceChannel(
 	left: Pick<AdmEditorSourceChannel, 'stripKind' | 'stripId' | 'sourceChannel'>,
 	right: Pick<AdmEditorSourceChannel, 'stripKind' | 'stripId' | 'sourceChannel'>,
-): boolean {
+) {
 	return left.stripKind === right.stripKind && left.stripId === right.stripId && left.sourceChannel === right.sourceChannel;
 }
 
 /** Project names are broader than ADM names; constrain only newly generated defaults. */
-function defaultAdmName(value: string, fallback: string): string {
+function defaultAdmName(value: string, fallback: string) {
 	const encoder = new TextEncoder();
 	let name = '', bytes = 0;
 	for (const original of value.trim()) {

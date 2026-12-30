@@ -86,7 +86,7 @@ export function createExternalFfmpegShotOutputParser(limits: Readonly<{
 	let finished = false;
 	const boundaries: RawBoundary[] = [];
 
-	const invalid = (message: string): ExternalFfmpegShotOutputError => (
+	const invalid = (message: string) => (
 		new ExternalFfmpegShotOutputError('metadata-invalid', message)
 	);
 	const finishPending = (): void => {
@@ -251,14 +251,14 @@ class BoundedLineStream {
 function percentage(
 	value: string | undefined,
 	invalid: (message: string) => ExternalFfmpegShotOutputError,
-): number {
+) {
 	if (!validDecimal(value)) throw invalid('FFmpeg emitted a malformed scene score.');
 	const result = Number(value);
 	if (result < 0 || result > 100) throw invalid('FFmpeg scene score falls outside zero through 100.');
 	return result;
 }
 
-function validDecimal(value: string | undefined): boolean {
+function validDecimal(value: string | undefined) {
 	return typeof value === 'string' && DECIMAL.test(value) && Number.isFinite(Number(value));
 }
 
@@ -266,7 +266,7 @@ function positiveSafeInteger(
 	value: string | undefined,
 	label: string,
 	invalid: (message: string) => ExternalFfmpegShotOutputError,
-): number {
+) {
 	const result = Number(value);
 	if (!isSafeIntegerInRange(result, 1)) throw invalid(`${label} is invalid.`);
 	return result;
@@ -276,20 +276,20 @@ function nonNegativeSafeInteger(
 	value: string | undefined,
 	label: string,
 	invalid: (message: string) => ExternalFfmpegShotOutputError,
-): number {
+) {
 	const result = Number(value);
 	if (!isSafeIntegerInRange(result, 0)) throw invalid(`${label} is invalid.`);
 	return result;
 }
 
-function boundedLimit(value: unknown, maximum: number, label: string): number {
+function boundedLimit(value: unknown, maximum: number, label: string) {
 	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`External FFmpeg shot ${label} limit is invalid.`);
 	}
 	return Number(value);
 }
 
-function outputInvalid(message: string): ExternalFfmpegShotOutputError {
+function outputInvalid(message: string) {
 	return new ExternalFfmpegShotOutputError('metadata-invalid', message);
 }
 

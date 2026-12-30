@@ -97,14 +97,14 @@ const LICENSE_FILTERS: readonly FreesoundLicenseFilter[] = Object.freeze(['all',
 const SORTS: readonly FreesoundSort[] = Object.freeze(['relevance', 'newest', 'rating', 'downloads']);
 
 
-function fill(template: string, replacements: Readonly<Record<string, string | number>>): string {
+function fill(template: string, replacements: Readonly<Record<string, string | number>>) {
 	return Object.entries(replacements).reduce(
 		(value, [key, replacement]) => value.replaceAll(`{${key}}`, String(replacement)),
 		template,
 	);
 }
 
-function licenseLabel(copy: Readonly<Record<string, string>>, license: FreesoundLicenseFilter): string {
+function licenseLabel(copy: Readonly<Record<string, string>>, license: FreesoundLicenseFilter) {
 	return {
 		all: copy.licenseAll,
 		commercial: copy.licenseCommercial,
@@ -112,7 +112,7 @@ function licenseLabel(copy: Readonly<Record<string, string>>, license: Freesound
 	}[license];
 }
 
-function sortLabel(copy: Readonly<Record<string, string>>, sort: FreesoundSort): string {
+function sortLabel(copy: Readonly<Record<string, string>>, sort: FreesoundSort) {
 	return {
 		relevance: copy.sortRelevance,
 		newest: copy.sortNewest,

@@ -4,7 +4,7 @@ import { NYQUIST_BUNDLED_PLUGIN_CATALOG } from '../../nyquist/plugins/catalog.js
 interface ControlOption { readonly value: number; readonly label: string; readonly symbol?: string | null }
 interface Control { readonly variable?: string | null; readonly label: string; readonly unit: string; readonly options: readonly ControlOption[] }
 const bundled = new Set(NYQUIST_BUNDLED_PLUGIN_CATALOG.map(plugin => plugin.id));
-function controlKey(pluginId: string, control: Control, index: number): string {
+function controlKey(pluginId: string, control: Control, index: number) {
 	return `${pluginId.replace(/^nyquist:/u, '')}.control.${control.variable ?? `note-${index}`}`;
 }
 /** Inventory derives from the pinned metadata while executable source stays untouched. */

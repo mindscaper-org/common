@@ -77,13 +77,13 @@ class AudioRangeBlob extends Blob {
 		} });
 	}
 }
-function relative(value: number, size: number): number {
+function relative(value: number, size: number) {
 	const integer = Number.isNaN(value) ? 0 : Math.trunc(value);
 	return integer < 0 ? Math.max(size + integer, 0) : Math.min(integer, size);
 }
 
 /** Ordinary selected compressed audio shares bounded range transport, without a linked locator. */
-function assertDesktopSelectedAudioReadProfile(descriptor: AudioRangeDescriptor): void {
+function assertDesktopSelectedAudioReadProfile(descriptor: AudioRangeDescriptor) {
 	const extensions: Readonly<Record<string, string>> = { wav: 'audio/wav', rf64: 'audio/rf64', aif: 'audio/aiff', aiff: 'audio/aiff',
 		aac: 'audio/aac', ac3: 'audio/ac3', flac: 'audio/flac', m4a: 'audio/mp4', mp2: 'audio/mpeg', mp3: 'audio/mpeg',
 		oga: 'audio/ogg', ogg: 'audio/ogg', opus: 'audio/ogg; codecs=opus', wv: 'audio/x-wavpack' };

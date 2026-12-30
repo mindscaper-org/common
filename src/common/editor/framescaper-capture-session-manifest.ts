@@ -327,7 +327,7 @@ function normalizeStorage(value: unknown): FramescaperCaptureStorageV1 {
 	throw new TypeError('Framescaper capture storage kind is invalid.');
 }
 
-function storageHasData(storage: FramescaperCaptureStorageV1): boolean {
+function storageHasData(storage: FramescaperCaptureStorageV1) {
 	return storage.kind === 'encoded-media' ? storage.packetCount > 0 : storage.frameCount > 0;
 }
 
@@ -355,7 +355,7 @@ function assertStateDecision(
 	state: FramescaperCaptureManifestState,
 	decision: FramescaperCaptureRecoveryDecision | null,
 	streams: readonly FramescaperCaptureStreamManifestV1[],
-): void {
+) {
 	if (state === 'capturing' && decision !== null) {
 		throw new Error('An active Framescaper capture cannot have a recovery decision.');
 	}
@@ -444,43 +444,43 @@ function playability(value: unknown): FramescaperCapturePlayability {
 	return value;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	return stableText(value, name, 256);
 }
 
-function stableText(value: unknown, name: string, maximumLength: number): string {
+function stableText(value: unknown, name: string, maximumLength: number) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()
 		|| value !== value.normalize('NFC') || value.length > maximumLength
 		|| /[\u0000-\u001f\u007f]/u.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-function sha256(value: unknown, name: string): string {
+function sha256(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function nullableNonNegativeInteger(value: unknown, name: string): number | null {
+function nullableNonNegativeInteger(value: unknown, name: string) {
 	return value === null ? null : nonNegativeInteger(value, name);
 }
 
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveInteger(value: unknown, maximum: number, name: string) {
 	const result = positiveInteger(value, name);
 	if (result > maximum) throw new RangeError(`${name} exceeds its strict bound.`);
 	return result;
 }
 
-function boundedNonNegativeInteger(value: unknown, maximum: number, name: string): number {
+function boundedNonNegativeInteger(value: unknown, maximum: number, name: string) {
 	const result = nonNegativeInteger(value, name);
 	if (result > maximum) throw new RangeError(`${name} exceeds its strict bound.`);
 	return result;

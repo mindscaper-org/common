@@ -9,7 +9,7 @@ import type { AudioEditorCommand } from '../../commands/protocol.ts';
 import type { LabeledAudioRegion } from '../../labeled-audio-regions.ts';
 import { generateAudioEditorSignal } from '../../generators.js';
 import { createAudioTrackChannelCounter } from '../../project-audio-factory.js';
-import { resolveSelectionRange, type SelectionRange } from '../../selection-range.ts';
+import { resolveSelectionRange } from '../../selection-range.ts';
 import { generatorSelectionRestriction } from '../../generator-selection-admission.ts';
 import { FILE_VALIDATION_COPY } from '../../../i18n/editor-file-validation-copy.ts';
 import { generatorName, normalizeProjectSampleRate } from '../shared/app-helpers.ts';
@@ -23,7 +23,7 @@ import {
 import type { AudioBufferLike } from '../source/source-audio.ts';
 import { publishGeneratedAudioSource } from './internal/generated-source-publication.ts';
 import { projectForAudioGeneratorCommands, type AudioGeneratorSelection, type AudioGeneratorTrack,
-	type AudioGeneratorClip, type AudioGeneratorProject, type AudioGeneratorDocument } from './internal/generator-project-view.ts';
+	type AudioGeneratorProject, type AudioGeneratorDocument } from './internal/generator-project-view.ts';
 import { createLabeledAudioSilence } from './internal/labeled-audio-silence.ts';
 import { prepareGeneratorRangeReplacement } from './internal/generator-range-replacement.ts';
 import { generatorChannelGroups } from './internal/generator-channel-groups.ts';
@@ -310,7 +310,7 @@ export function createAudioGeneratorService<Context, Target extends AudioGenerat
 						// Retain every earlier publisher's rollback boundary until the complete edit commits.
 						if (index + 1 < groups.length) return publishGroup(index + 1);
 						const primary = preparedGroups.find(item => item.trackId === targetTrack?.id) ?? preparedGroups[0];
-						const publish = (): void => {
+						const publish = () => {
 							dependencies.commit(preparedGroups.length === 1 ? primary.command
 								: { type: 'batch', commands: preparedGroups.map(item => item.command) },
 							{ selectTrackId: primary.trackId, selectClipId: primary.clipId });
@@ -386,20 +386,20 @@ export function createAudioGeneratorService<Context, Target extends AudioGenerat
 		return Object.freeze({ generation: ++operationGeneration, project, projectToken, task });
 	}
 
-	function assertOwnership(ownership: OperationOwnership): void {
+	function assertOwnership(ownership: OperationOwnership) {
 		ownership.task.assertCurrent();
 		dependencies.projectGeneration.assertCurrent(ownership.projectToken);
 		if (dependencies.getProject() !== ownership.project) throw new EditorProjectChangedError();
 	}
 
-	function assertActiveProjectScope(ownership: OperationOwnership): void {
+	function assertActiveProjectScope(ownership: OperationOwnership) {
 		ownership.task.assertCurrent();
 		dependencies.projectGeneration.assertCurrent(ownership.projectToken);
 		if (dependencies.getProject().id !== ownership.project.id) throw new EditorProjectChangedError();
 	}
 
 	function markProcessing(): true {
-		const update = (): void => {
+		const update = () => {
 			dependencies.setEffectProcessing(true);
 			setLocalizedStatus(dependencies.setStatus, dependencies.copy, "generatingAudio");
 			dependencies.publish();
@@ -408,7 +408,7 @@ export function createAudioGeneratorService<Context, Target extends AudioGenerat
 		return true;
 	}
 
-	function finishOperation(ownership: OperationOwnership, processing: boolean): void {
+	function finishOperation(ownership: OperationOwnership, processing: boolean) {
 		ownership.task.finish();
 		if (processing && ownership.generation === operationGeneration) {
 			dependencies.setEffectProcessing(false);
@@ -417,20 +417,20 @@ export function createAudioGeneratorService<Context, Target extends AudioGenerat
 	}
 }
 
-function activeSelection(project: AudioGeneratorDocument): SelectionRange | null {
+function activeSelection(project: AudioGeneratorDocument) {
 	return resolveSelectionRange(project);
 }
 
 function findTrack(
 	project: AudioGeneratorDocument,
 	trackId: string | null | undefined,
-): AudioGeneratorTrack | null {
+) {
 	return project.tracks.find((track) => track.id === trackId) ?? null;
 }
 
 function findClip(
 	project: AudioGeneratorProject,
 	clipId: string | null | undefined,
-): AudioGeneratorClip | null {
+) {
 	return project.clips.find((clip) => clip.id === clipId) ?? null;
 }

@@ -244,14 +244,14 @@ async function matchStashedFileBody(cache: SharedFileStashCache, url: string, re
 	}
 }
 
-function isInterruptedCacheRead(error: unknown): boolean {
+function isInterruptedCacheRead(error: unknown) {
 	return error instanceof DOMException && (error.name === 'AbortError' || error.name === 'UnknownError');
 }
 
 async function cancelStashedFileBodies(
 	matches: readonly SharedFileBodyMatch[],
 	reason: unknown,
-): Promise<void> {
+) {
 	await Promise.all(matches.map(async (match) => {
 		if ('error' in match) return;
 		await match.response?.body?.cancel(reason).catch(() => undefined);
@@ -308,7 +308,7 @@ async function readStashedFileBody(
 	const chunks: ArrayBuffer[] = [];
 	let byteLength = 0;
 	let cancelled = false;
-	const cancel = async (reason: unknown): Promise<void> => {
+	const cancel = async (reason: unknown) => {
 		if (cancelled) return;
 		cancelled = true;
 		await reader.cancel(reason).catch(() => undefined);
@@ -349,7 +349,7 @@ async function deleteSharedFileBodies(
 	cache: SharedFileStashCache,
 	token: string,
 	count: number,
-): Promise<void> {
+) {
 	const total = isSafeIntegerInRange(count, 1)
 		? Math.min(count, SHARED_FILES_LIMITS.maximumFiles)
 		: SHARED_FILES_LIMITS.maximumFiles;
@@ -394,7 +394,7 @@ function sharedFilesAddress(href: string | null | undefined): URL | null {
 	}
 }
 
-function stripSharedFilesParameters(address: URL, replaceAddress: (value: string) => void): void {
+function stripSharedFilesParameters(address: URL, replaceAddress: (value: string) => void) {
 	address.searchParams.delete(SHARED_FILES_TOKEN_PARAMETER);
 	address.searchParams.delete(SHARED_FILES_ERROR_PARAMETER);
 	try {
@@ -406,7 +406,7 @@ function stripSharedFilesParameters(address: URL, replaceAddress: (value: string
 }
 
 /** Rewrites the address of the open document without adding a history entry. */
-function replaceDocumentAddress(address: string): void {
+function replaceDocumentAddress(address: string) {
 	const history = globalThis.history as History | undefined;
 	history?.replaceState?.(history.state ?? null, '', address);
 }
@@ -431,7 +431,7 @@ function collection(
 	return Object.freeze({ status, files: Object.freeze(files) });
 }
 
-function reportError(report: (error: unknown) => void, error: unknown): void {
+function reportError(report: (error: unknown) => void, error: unknown) {
 	try {
 		report(error);
 	} catch {
@@ -439,6 +439,6 @@ function reportError(report: (error: unknown) => void, error: unknown): void {
 	}
 }
 
-function defaultReport(error: unknown): void {
+function defaultReport(error: unknown) {
 	console.error('Files shared with the editor could not be opened:', error);
 }

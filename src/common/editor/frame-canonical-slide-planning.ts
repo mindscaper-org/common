@@ -261,7 +261,7 @@ function planAudioSlide(
 	};
 }
 
-function mapVideoSourceBoundary(item: FrameCanonicalTrimParticipant, boundary: number): number {
+function mapVideoSourceBoundary(item: FrameCanonicalTrimParticipant, boundary: number) {
 	const video = item.video!;
 	return safeAdd(video.sourceIn, roundRational(
 		BigInt(boundary - video.sequenceStart) * BigInt(video.sourceEnd - video.sourceIn),

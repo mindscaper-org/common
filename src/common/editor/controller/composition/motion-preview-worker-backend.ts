@@ -32,7 +32,7 @@ export function createMotionPreviewWorkerBackend(port: MotionPreviewWorkerPort, 
 		if (message.type === 'error') { const error = new Error(message.message); error.name = message.name; request.reject(error); }
 		else request.resolve(message);
 	};
-	const onFailure = (): void => failAll(new MotionPreviewWorkerUnavailableError('The motion preview worker stopped or could not load.'));
+	const onFailure = () => failAll(new MotionPreviewWorkerUnavailableError('The motion preview worker stopped or could not load.'));
 	port.addEventListener('message', onMessage); port.addEventListener('error', onFailure); port.addEventListener('messageerror', onFailure);
 	return {
 		async setProject(project, provider, signal, decoder) {
@@ -72,7 +72,7 @@ export function createMotionPreviewWorkerBackend(port: MotionPreviewWorkerPort, 
 			try { port.postMessage(message); } catch (error) { failAll(new MotionPreviewWorkerUnavailableError(asError(error).message)); }
 		});
 	}
-	async function provide(message: Extract<MotionPreviewWorkerResponse, { type: 'asset' | 'footage' }>): Promise<void> {
+	async function provide(message: Extract<MotionPreviewWorkerResponse, { type: 'asset' | 'footage' }>) {
 		const request = pending.get(message.requestId);
 		try {
 			if (!request) throw new DOMException('The requested preview frame was cancelled.', 'AbortError');
@@ -97,4 +97,4 @@ export function createMotionPreviewWorkerBackend(port: MotionPreviewWorkerPort, 
 		port.removeEventListener('message', onMessage); port.removeEventListener('error', onFailure); port.removeEventListener('messageerror', onFailure); port.terminate();
 	}
 }
-function asError(value: unknown): Error { return value instanceof Error ? value : new Error(String(value)); }
+function asError(value: unknown) { return value instanceof Error ? value : new Error(String(value)); }

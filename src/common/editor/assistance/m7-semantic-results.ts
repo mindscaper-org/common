@@ -331,11 +331,11 @@ function bpm(value: unknown, label: string): number {
 	return value;
 }
 
-function exactVersion(value: unknown, expected: number, label: string): void {
+function exactVersion(value: unknown, expected: number, label: string) {
 	if (value !== expected) throw new TypeError(`The ${label} schema version is unsupported.`);
 }
 
-function exactRate(value: unknown, expected: number, label: string): void {
+function exactRate(value: unknown, expected: number, label: string) {
 	if (value !== expected) throw new RangeError(`The ${label} sample rate must be exactly ${expected}.`);
 }
 
@@ -370,14 +370,14 @@ function boundedText(value: unknown, maximum: number, label: string): string {
 	return value;
 }
 
-function candidateId(value: unknown, label: string): string {
+function candidateId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !CANDIDATE_ID.test(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value;
 }
 
-function safeInteger(value: unknown, minimum: number, maximum: number, label: string): number {
+function safeInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is outside its safe integer bound.`);
 	}

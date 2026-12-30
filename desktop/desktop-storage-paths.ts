@@ -65,6 +65,6 @@ export function resolveDesktopStoragePaths(
 	});
 }
 
-function xdgBase(value: string | undefined, fallback: string): string {
+function xdgBase(value: string | undefined, fallback: string) {
 	return typeof value === 'string' && !value.includes('\0') && isAbsolute(value) ? value : fallback;
 }

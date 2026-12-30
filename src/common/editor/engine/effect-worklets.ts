@@ -12,7 +12,7 @@ import { loadPffftWasmModule } from '../pffft-wasm-loader.js';
 import { isParametricEqType, projectEffectRacks } from './project-effects.ts';
 import type { EngineEffect, EngineProject } from './types.ts';
 import { ensureNativePluginRealtimeWorklet } from '../native-plugin-realtime-node.js';
-import { createAudioWorkletLoadOnce, type AudioWorkletLoadOnce } from '../audio-worklet-load-once.ts';
+import { createAudioWorkletLoadOnce } from '../audio-worklet-load-once.ts';
 import { ensureAutoTuneWorklet } from './auto-tune-node.ts';
 import { prepareAiDenoise, preloadAiDenoiseWorklet, projectUsesAiDenoise } from './ai-denoise-node.ts';
 
@@ -118,7 +118,7 @@ export async function ensureProjectWorklets(
 	await Promise.all(loads);
 }
 
-async function ensureAudacityWorkletReady(context: BaseAudioContext): Promise<void> {
+async function ensureAudacityWorkletReady(context: BaseAudioContext) {
 	if (audacityReadyContexts.has(context)) return;
 	let pending = audacityReadyLoads.get(context);
 	if (!pending) {
@@ -186,7 +186,7 @@ export function warmAudacityWorklet(
 			finish();
 			return;
 		}
-		node.port.onmessage = ({ data }: MessageEvent<unknown>): void => {
+		node.port.onmessage = ({ data }: MessageEvent<unknown>) => {
 			if (!data || typeof data !== 'object' || !('type' in data)) return;
 			const message = data as Readonly<Record<string, unknown>>;
 			if (message.type === 'status' && message.status === 'ready') finish();
@@ -196,7 +196,7 @@ export function warmAudacityWorklet(
 					: 'The Audacity real-time processor failed to initialize.',
 			));
 		};
-		node.onprocessorerror = (): void => finish(new Error('The Audacity AudioWorklet processor failed to initialize.'));
+		node.onprocessorerror = () => finish(new Error('The Audacity AudioWorklet processor failed to initialize.'));
 		node.port.start?.();
 	});
 }
@@ -223,7 +223,7 @@ export async function ensureParametricEqWorklet(context: BaseAudioContext): Prom
 
 function workletModuleLoadOnce(
 	moduleUrl: () => URL | string | Promise<URL | string>,
-): AudioWorkletLoadOnce {
+) {
 	return createAudioWorkletLoadOnce((context) => Promise.resolve()
 			.then(moduleUrl)
 			.then((url) => context.audioWorklet.addModule(String(url))));

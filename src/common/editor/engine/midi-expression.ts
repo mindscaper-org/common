@@ -153,7 +153,7 @@ export function midiNoteSoundEnd(note: MidiNote, timeline: MidiExpressionTimelin
 	return Math.min(end, timeline.stops[firstFrameAfter(timeline.stops, note.startFrame)] ?? Number.POSITIVE_INFINITY);
 }
 
-function firstFrameAfter(frames: readonly number[], frame: number): number {
+function firstFrameAfter(frames: readonly number[], frame: number) {
 	let low = 0, high = frames.length;
 	while (low < high) {
 		const middle = (low + high) >>> 1;

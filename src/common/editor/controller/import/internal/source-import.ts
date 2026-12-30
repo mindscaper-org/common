@@ -530,7 +530,7 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 	return importVideoFile;
 }
 
-function importedVideoMimeType(type: string, name: string): string {
+function importedVideoMimeType(type: string, name: string) {
 	if (/^video\/matroska(?:;|$)/iu.test(type)) return 'video/x-matroska';
 	if (type.startsWith('video/')) return type;
 	if (/\.mkv$/iu.test(name)) return 'video/x-matroska';
@@ -539,7 +539,7 @@ function importedVideoMimeType(type: string, name: string): string {
 	return 'video/mp4';
 }
 
-function throwIfImportAborted(signal?: AbortSignal): void {
+function throwIfImportAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('Video import was cancelled.', 'AbortError');

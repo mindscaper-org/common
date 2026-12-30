@@ -266,7 +266,7 @@ export function loudnessNormalizationGainFactor(decision: LoudnessNormalizationD
 	return 10 ** (decision.gainDb / 20);
 }
 
-function validateTarget(target: LoudnessNormalizationTarget): void {
+function validateTarget(target: LoudnessNormalizationTarget) {
 	if (!Number.isFinite(target.integratedLufs)) {
 		throw new TypeError('A loudness target requires a finite integrated value in LUFS.');
 	}
@@ -309,6 +309,6 @@ function finiteOrNull(value: unknown): number | null {
 }
 
 /** The unsigned gap between two values, or null when either is missing. */
-function difference(left: number | null, right: number | null): number | null {
+function difference(left: number | null, right: number | null) {
 	return left === null || right === null ? null : Math.abs(left - right);
 }

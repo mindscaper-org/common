@@ -36,7 +36,7 @@ export function createAup4GroupNumberMap(project: {
 	}
 	return result;
 
-	function add(id: GroupId | null | undefined): void {
+	function add(id: GroupId | null | undefined) {
 		if ((typeof id === 'number' && Number.isSafeInteger(id) && id >= 0) || (typeof id === 'string' && id.length)) groupIds.add(id);
 	}
 }

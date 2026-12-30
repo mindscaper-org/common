@@ -62,6 +62,6 @@ export function desktopDownloadEnvironmentForHeaders(headers: Headers): DesktopD
 	return { platform: os, architecture: arch };
 }
 
-function hint(headers: Headers, name: string): string {
+function hint(headers: Headers, name: string) {
 	return (headers.get(name) ?? '').replaceAll('"', '').trim().toLowerCase();
 }

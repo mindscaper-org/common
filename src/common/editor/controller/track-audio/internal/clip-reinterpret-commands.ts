@@ -22,7 +22,7 @@ export function reinterpretedClipCommands(trackId: string, clip: ControllerClip,
 	replacement: ControllerSource): AudioEditorCommand[] {
 	assertClipCanReinterpret(clip);
 	const originalFrames = BigInt(original.frameCount), replacementFrames = BigInt(replacement.frameCount);
-	const sourceFrame = (frame: number): number => {
+	const sourceFrame = (frame: number) => {
 		const numerator = BigInt(frame) * replacementFrames;
 		if (numerator % originalFrames) throw new RangeError('Reinterpret requires complete PCM frames at every clip trim boundary.');
 		return roundRational(numerator, originalFrames, 'point');
@@ -30,7 +30,7 @@ export function reinterpretedClipCommands(trackId: string, clip: ControllerClip,
 	const durationFrames = Math.max(1, roundRational(BigInt(clip.durationFrames) * replacementFrames * BigInt(original.sampleRate),
 		originalFrames * BigInt(replacement.sampleRate), 'point'));
 	if (!Number.isSafeInteger(durationFrames + clip.timelineStartFrame)) throw new RangeError('Reinterpreted clip duration exceeds the safe frame range.');
-	const timelineFrame = (frame: number): number => clampUpperFirst(roundRational(BigInt(frame) * BigInt(durationFrames), BigInt(clip.durationFrames), 'point'), 0, durationFrames);
+	const timelineFrame = (frame: number) => clampUpperFirst(roundRational(BigInt(frame) * BigInt(durationFrames), BigInt(clip.durationFrames), 'point'), 0, durationFrames);
 	const envelope = Array.isArray(clip.envelope) ? clip.envelope as readonly Readonly<{ frame: number; value: number }>[] : undefined;
 	const scaledEnvelope = envelope ? [...new Map(envelope.map(point => {
 		const frame = timelineFrame(point.frame); return [frame, { ...point, frame }] as const;

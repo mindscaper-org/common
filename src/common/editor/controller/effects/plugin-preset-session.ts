@@ -24,7 +24,7 @@ export function createPluginPresetSession(dependencies: {
 }) {
 	let active = true;
 	let operation = 0;
-	const current = (): boolean => active && dependencies.isCurrent?.() !== false;
+	const current = () => active && dependencies.isCurrent?.() !== false;
 	return {
 		activate(): void { active = true; },
 		dispose(): void { active = false; operation++; },

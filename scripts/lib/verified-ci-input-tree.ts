@@ -90,7 +90,7 @@ export function fileDigest(path: string): string {
 	return hash.digest('hex');
 }
 
-function inside(root: string, path: string): boolean {
+function inside(root: string, path: string) {
 	const child = relative(resolve(root), resolve(path));
 	return child === '' || !isAbsolute(child) && child !== '..' && !child.startsWith(`..${sep}`);
 }

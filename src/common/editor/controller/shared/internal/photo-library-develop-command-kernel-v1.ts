@@ -157,6 +157,6 @@ export function capturePhotoDevelopContextForProfileV1<Profile extends PhotoDeve
 		Reflect.apply(CHECK, signal, []); return captured;
 	} catch (error) { Reflect.apply(CHECK, signal, []); throw error; }
 }
-function admitProfile(value: PhotoDevelopProfileV1): void {
+function admitProfile(value: PhotoDevelopProfileV1) {
 	if (value !== 'legacy2' && value !== 'current3' && value !== 'current4') throw new TypeError('Unsupported Develop authoring profile.');
 }

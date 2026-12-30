@@ -74,7 +74,7 @@ export function createNativeMediaHelperWorker(options: NativeMediaHelperWorkerOp
 function transferredPortCount(
 	kind: NativeMediaHelperPoolJobKind,
 	grant: HelperJobGrant<NativeMediaHelperPoolJobKind>,
-): number {
+) {
 	if (kind === 'probe-video-source') return 0;
 	if (kind === 'media-proxy') {
 		const proxy = grant as HelperMediaProxyJobGrant;

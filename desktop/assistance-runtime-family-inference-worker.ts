@@ -9,7 +9,6 @@ import { fileURLToPath } from 'node:url';
 import {
 	validateAssistanceRuntimeFamilyJobRequestV1,
 	type AssistanceRuntimeFamilyAdmittedJob,
-	type AssistanceRuntimeFamilyJobRequestV1,
 } from './assistance-runtime-family-job-contract.ts';
 import {
 	serializeAssistanceRuntimeFamilyWireErrorV1,
@@ -62,7 +61,7 @@ export async function runAssistanceRuntimeFamilyInferenceWorkerV1(
 		})
 		: unavailableAssistanceRuntimeFamilyWorkerAdapter);
 	let sequence = 0;
-	const send = (message: unknown): void => {
+	const send = (message: unknown) => {
 		options.post(validateAssistanceRuntimeFamilyProcessMessageV1(message, request));
 	};
 	try {
@@ -129,7 +128,7 @@ function validateAdmittedJob(value: AssistanceRuntimeFamilyAdmittedJob): Assista
 	return Object.freeze({ ...request, descriptor });
 }
 
-function requestFrom(value: AssistanceRuntimeFamilyAdmittedJob): AssistanceRuntimeFamilyJobRequestV1 {
+function requestFrom(value: AssistanceRuntimeFamilyAdmittedJob) {
 	return validateAssistanceRuntimeFamilyJobRequestV1({
 		protocolVersion: value?.protocolVersion, jobId: value?.jobId,
 		familyId: value?.familyId, task: value?.task,
@@ -163,7 +162,7 @@ function bindResidentOnnxThread(port: NonNullable<typeof parentPort>, initial: A
 	let busy = false;
 	let closed = false;
 	let currentJobId: string | null = null;
-	async function close(code = 0): Promise<void> {
+	async function close(code = 0) {
 		closed = true;
 		let exitCode = code;
 		try { await cache.dispose(); }

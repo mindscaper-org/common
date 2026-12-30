@@ -281,10 +281,10 @@ async function directoryIdentity(path: string): Promise<Identity> {
 	if (!details.isDirectory()) throw new Error('Blender export directory is not a regular directory');
 	return { dev: details.dev, ino: details.ino };
 }
-function sameIdentity(actual: Identity | Stats, expected: Identity): boolean {
+function sameIdentity(actual: Identity | Stats, expected: Identity) {
 	return actual.dev === expected.dev && actual.ino === expected.ino;
 }
-function completeWave(prefix: Uint8Array, size: number): boolean {
+function completeWave(prefix: Uint8Array, size: number) {
 	if (prefix.byteLength < 12) return false;
 	const bytes = Buffer.from(prefix);
 	if (bytes.toString('ascii', 8, 12) !== 'WAVE') return false;

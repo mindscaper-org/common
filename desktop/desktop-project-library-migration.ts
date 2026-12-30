@@ -118,6 +118,6 @@ async function optionalEntry(path: string) {
 	catch (error) { if (missing(error)) return null; throw error; }
 }
 
-function missing(error: unknown): boolean {
+function missing(error: unknown) {
 	return error instanceof Error && 'code' in error && error.code === 'ENOENT';
 }

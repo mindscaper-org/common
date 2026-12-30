@@ -39,7 +39,7 @@ export function nativeRgbaFramePackV1ByteLength(value: NativeRgbaFramePackV1Shap
 	return Number(byteLength);
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The RGBA frame-pack ${label} is outside its closed domain.`);
 	}

@@ -295,7 +295,7 @@ export function localAssistanceSelectedVideoSourceTimeRowsV1(
 
 function reviewedDescriptor(
 	value: LocalAssistanceSelectedVideoSourceTimeDescriptorV1,
-): LocalAssistanceSelectedVideoSourceTimeDescriptorV1 {
+) {
 	return REVIEWED_ROWS.has(value) ? value
 		: reviewLocalAssistanceSelectedVideoSourceTimeDescriptorV1(value);
 }
@@ -303,7 +303,7 @@ function reviewedDescriptor(
 function sourceTimescale(
 	authority: LocalAssistanceSelectedVideoAuthority,
 	sourceStartFrame: number,
-): number {
+) {
 	const tick = readLocalAssistanceSelectedVideoSourceBoundaryTick(authority, sourceStartFrame);
 	if (tick === null) throw new RangeError('Selected-video source-time authority lost its start tick.');
 	return tick.timescale;
@@ -318,7 +318,7 @@ function rational(value: unknown, label: string): Readonly<{ num: number; den: n
 		den: integer(row.den, 1, `${label} denominator`) });
 }
 
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The selected-video ${label} is invalid.`);
 	}
@@ -332,7 +332,7 @@ function identifier(value: unknown, label: string): string {
 	return value;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[a-f\d]{64}$/u.test(value)) {
 		throw new TypeError(`The selected-video ${label} is invalid.`);
 	}

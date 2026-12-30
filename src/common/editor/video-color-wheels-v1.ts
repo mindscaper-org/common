@@ -82,7 +82,7 @@ function grade(params: ColorWheelsParamsV1): VideoColorGradeV1 {
 }
 export function colorWheelsGradeV1(value: unknown): VideoColorGradeV1 { return grade(normalizeColorWheelsParamsV1(value)); }
 
-function neutral(params: ColorWheelsParamsV1): boolean {
+function neutral(params: ColorWheelsParamsV1) {
 	return COLOR_WHEEL_GROUPS_V1.every(group => params[`${group}Saturation`] === 0 && params[`${group}Luminance`] === 0);
 }
 
@@ -92,7 +92,7 @@ export function prepareColorWheelsEffectV1(value: unknown): Readonly<PreparedCol
 	PREPARED.set(prepared, { live: true, table }); return prepared;
 }
 
-function transfer(grade: VideoColorGradeV1): Uint8Array<ArrayBuffer> {
+function transfer(grade: VideoColorGradeV1) {
 	return scalarTransfer(prepareScalarColorWheelsGradeV1(grade));
 }
 function scalarTransfer(prepared: ScalarColorWheelsGradeV1): Uint8Array<ArrayBuffer> {

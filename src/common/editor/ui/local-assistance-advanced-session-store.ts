@@ -147,7 +147,7 @@ export function createLocalAssistanceAdvancedWorkflowSessionStore(
 				error: 'Local assistance could not load its selected-media inventory.' });
 		}
 	};
-	const unavailableSelection = (): void => update({ phase: 'selection-required',
+	const unavailableSelection = () => update({ phase: 'selection-required',
 		sources: EMPTY_SOURCES, models: EMPTY_MODELS, unavailableReason: 'selection-required', error: null });
 	const selectSource = (sourceId: string): void => {
 		const change = selectLocalAssistanceSource(snapshot, sourceId);
@@ -178,7 +178,7 @@ export function createLocalAssistanceAdvancedWorkflowSessionStore(
 		cleanupStore.discard();
 		update(change);
 	};
-	const setConsent = (consent: boolean): void => {
+	const setConsent = (consent: boolean) => {
 		update(localAssistanceConsentChange(consent));
 	};
 
@@ -290,12 +290,12 @@ export function createLocalAssistanceAdvancedWorkflowSessionStore(
 				error: 'The Advanced workflow returned no validated result.' });
 		}
 	};
-	const run = async (): Promise<void> => {
+	const run = async () => {
 		if (running) return running;
 		running = execute().finally(() => { running = null; });
 		return running;
 	};
-	const cancel = async (): Promise<void> => {
+	const cancel = async () => {
 		if (!running || !snapshot.canCancel || !workflow) return;
 		cancelRequested = true;
 		update({ phase: 'cancelling' });

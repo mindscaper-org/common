@@ -37,7 +37,7 @@ interface ReceivedTimecode {
 	readonly timestamp: number;
 }
 
-function validLtcChannel(channel: number): boolean {
+function validLtcChannel(channel: number) {
 	return Number.isInteger(channel) && channel >= 0 && channel < 32;
 }
 
@@ -64,11 +64,11 @@ export function createTimecodeSyncSession(d: Dependencies) {
 	let lastSend: { seconds: number; time: number; playing: boolean; speed: number } | null = null;
 	let quarterAt = 0, quarterPiece = 0, quarterBytes: number[] = [];
 
-	function publish(update: Partial<TimecodeSyncSnapshot>): void {
+	function publish(update: Partial<TimecodeSyncSnapshot>) {
 		snapshot = Object.freeze({ ...snapshot, ...update });
 		for (const listener of listeners) listener();
 	}
-	function fail(error: unknown): void {
+	function fail(error: unknown) {
 		publish({ error: thrownValueMessage(error), locked: false });
 		void configure(DEFAULT_TIMECODE_SYNC_SETTINGS, true).catch(() => {});
 	}
@@ -92,7 +92,7 @@ export function createTimecodeSyncSession(d: Dependencies) {
 			for (const result of results) if (result.status === 'rejected') throw result.reason;
 		}
 	}
-	function canChase(ownedProjectId: string | null): boolean {
+	function canChase(ownedProjectId: string | null) {
 		const position = d.read();
 		return position.projectId === ownedProjectId && !position.blocked && !position.receiveBlocked;
 	}

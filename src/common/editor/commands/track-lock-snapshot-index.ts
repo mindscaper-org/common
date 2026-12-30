@@ -17,7 +17,7 @@ function record(value: unknown): value is DataRecord {
 function optionalId(value: unknown): string | null {
 	return isNonEmptyString(value) ? value : null;
 }
-function append<K, V>(map: Map<K, V[]>, key: K, value: V): void {
+function append<K, V>(map: Map<K, V[]>, key: K, value: V) {
 	const values = map.get(key);
 	if (values) values.push(value); else map.set(key, [value]);
 }

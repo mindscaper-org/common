@@ -11,7 +11,7 @@ export interface AepTextDocument {
 function numbers(value: AepTextValue | undefined, count?: number): readonly number[] {
 	if (!Array.isArray(value) || (count !== undefined && value.length !== count) || value.some(item => typeof item !== 'number')) throw new TypeError('AEP text numeric array is malformed.'); return value as readonly number[];
 }
-function number(value: AepTextValue | undefined, fallback?: number): number {
+function number(value: AepTextValue | undefined, fallback?: number) {
 	if (value === undefined && fallback !== undefined) return fallback;
 	if (typeof value !== 'number') throw new TypeError('AEP text numeric field is missing.'); return value;
 }

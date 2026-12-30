@@ -125,7 +125,7 @@ async function readDisposition(scope: MediaAssetOpfsStartupNamespace, current: I
 	return 'remove';
 }
 
-async function leaseCurrent(database: IDBDatabase, snapshot: MediaAssetPathLeaseSnapshot, lease: Lease): Promise<boolean> {
+async function leaseCurrent(database: IDBDatabase, snapshot: MediaAssetPathLeaseSnapshot, lease: Lease) {
 	return transact(database, MEDIA_ASSET_STAGING_STORE_NAME, 'readonly', async stores => {
 		const store = stores[MEDIA_ASSET_STAGING_STORE_NAME];
 		const [state, row]: unknown[] = await Promise.all([request(store.get(MEDIA_ASSET_STAGING_STATE_KEY)), request(store.get(lease.key))]);
@@ -133,7 +133,7 @@ async function leaseCurrent(database: IDBDatabase, snapshot: MediaAssetPathLease
 	});
 }
 
-function matchingMetadata(value: unknown, lease: Lease): boolean {
+function matchingMetadata(value: unknown, lease: Lease) {
 	if (!value || typeof value !== 'object') return false;
 	try {
 		return ownData(value, 'sourceId') === lease.sourceId && ownData(value, 'storage') === 'opfs' && ownData(value, 'path') === lease.path;
@@ -149,7 +149,7 @@ function distinctLeases(leases: readonly Lease[]): boolean {
 	return true;
 }
 
-function sameRecord(value: unknown, expected: Readonly<Record<string, unknown>>): boolean {
+function sameRecord(value: unknown, expected: Readonly<Record<string, unknown>>) {
 	if (!value || typeof value !== 'object') return false;
 	try {
 		const keys = Reflect.ownKeys(value), wanted = Reflect.ownKeys(expected);

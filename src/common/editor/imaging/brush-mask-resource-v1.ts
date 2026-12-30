@@ -95,7 +95,7 @@ function admitReference(value: unknown): Readonly<BrushMaskResourceReferenceV1> 
 	}
 	return canonical;
 }
-function dimension(value: unknown): number {
+function dimension(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1, 1024)) throw new RangeError('Brush dimensions require integers from 1 through 1024.');
 	return value;
 }
@@ -109,7 +109,7 @@ function captureSignal(input: Readonly<Record<string, unknown>>): AbortSignal | 
 	}
 	return value as AbortSignal;
 }
-function check(signal: AbortSignal | undefined): void { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal | undefined) { if (signal !== undefined) Reflect.apply(CHECK, signal, []); }
 function copyBytes(value: unknown, length: number): Uint8Array<ArrayBuffer> {
 	if (Reflect.apply(TAG, value, []) !== 'Uint8Array') throw new TypeError('Brush bytes require a native Uint8Array.');
 	for (const key of ['buffer', 'byteLength', 'byteOffset', 'length']) if (Object.hasOwn(value as object, key)) throw new TypeError('Brush byte geometry may not be shadowed.');
@@ -120,7 +120,7 @@ function copyBytes(value: unknown, length: number): Uint8Array<ArrayBuffer> {
 	}
 	const copy = new NativeBytes(length); Reflect.apply(SET, copy, [new NativeBytes(buffer)]); return copy;
 }
-function digest(bytes: Uint8Array<ArrayBuffer>): string {
+function digest(bytes: Uint8Array<ArrayBuffer>) {
 	const hashed = sha256(bytes); try { return bytesToHex(hashed); } finally { Reflect.apply(FILL, hashed, [0]); }
 }
-function wipe(bytes: Uint8Array<ArrayBuffer>, backing: ArrayBuffer): void { if (Reflect.apply(SIZE, backing, []) > 0) Reflect.apply(FILL, bytes, [0]); }
+function wipe(bytes: Uint8Array<ArrayBuffer>, backing: ArrayBuffer) { if (Reflect.apply(SIZE, backing, []) > 0) Reflect.apply(FILL, bytes, [0]); }

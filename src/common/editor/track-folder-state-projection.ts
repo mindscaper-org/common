@@ -295,7 +295,7 @@ function canonicalTrackStates(value: unknown): readonly CanonicalTrackState[] {
 	});
 }
 
-function booleanDataProperty(value: DataRecord, key: string, name: string): boolean {
+function booleanDataProperty(value: DataRecord, key: string, name: string) {
 	const property = requiredDataProperty(value, key, name);
 	if (typeof property !== 'boolean') throw new TypeError(`${name}.${key} must be a boolean.`);
 	return property;

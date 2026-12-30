@@ -213,11 +213,11 @@ function blocked(
 	});
 }
 
-function evenFloor(value: number): number {
+function evenFloor(value: number) {
 	return value - value % 2;
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) <= 0) {
 		throw new NativeMediaProxyError(`A proxy source ${label} must be a positive safe integer.`);
 	}

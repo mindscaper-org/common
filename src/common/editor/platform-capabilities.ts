@@ -357,7 +357,7 @@ function detectDesktopAdapter(
 	};
 }
 
-function hasMethods(value: unknown, methods: readonly string[]): boolean {
+function hasMethods(value: unknown, methods: readonly string[]) {
 	return methods.every((method) => hasMethod(value, method));
 }
 

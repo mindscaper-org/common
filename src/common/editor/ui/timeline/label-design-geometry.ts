@@ -131,7 +131,7 @@ export function moveLabelRange(
 
 
 /** Two small heaps keep overlap packing O(n log n), including dense cue sheets. */
-function heapPush(heap: Array<{ key: number; row: number }>, value: { key: number; row: number }): void {
+function heapPush(heap: Array<{ key: number; row: number }>, value: { key: number; row: number }) {
 	let index = heap.length;
 	heap.push(value);
 	while (index > 0) {

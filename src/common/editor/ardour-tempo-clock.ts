@@ -15,13 +15,13 @@ export interface ArdourTempoPoint {
 	readonly bpm: number;
 }
 
-function rounded(value: number): number {
+function rounded(value: number) {
 	const result = value < 0 ? -Math.round(-value) : Math.round(value);
 	if (!Number.isSafeInteger(result)) throw new RangeError('Ardour tempo projection is out of range.');
 	return result;
 }
 
-function superclockOnSegment(point: ArdourTempoPoint, tick: number): number {
+function superclockOnSegment(point: ArdourTempoPoint, tick: number) {
 	const quarters = (tick - point.tick) / ARDOUR_TICKS_PER_QUARTER;
 	const linear = point.period * quarters;
 	// Ardour integrates the reciprocal of the linear tempo in quarter-note space.
@@ -39,9 +39,9 @@ export function createArdourTempoClock(points: readonly ArdourTempoPoint[]) {
 		}
 		return points[low];
 	};
-	const superclockAt = (tick: number): number => superclockOnSegment(segment('tick', tick), tick);
-	const atTick = (tick: number): Rational => divideRationals(superclockAt(tick), ARDOUR_SUPERCLOCK_RATE);
-	const tickAt = (time: Rational): number => {
+	const superclockAt = (tick: number) => superclockOnSegment(segment('tick', tick), tick);
+	const atTick = (tick: number) => divideRationals(superclockAt(tick), ARDOUR_SUPERCLOCK_RATE);
+	const tickAt = (time: Rational) => {
 		const superclock = multiplyRationals(time, ARDOUR_SUPERCLOCK_RATE);
 		const value = superclock.num / superclock.den;
 		const point = segment('superclock', value);
@@ -49,7 +49,7 @@ export function createArdourTempoClock(points: readonly ArdourTempoPoint[]) {
 		const quarters = point.omega ? Math.expm1(point.omega * elapsed) / (point.period * point.omega) : elapsed / point.period;
 		return rounded(point.tick + quarters * ARDOUR_TICKS_PER_QUARTER);
 	};
-	const frameAt = (tick: number, sampleRate: number, originTick = 0): number => roundRational(
+	const frameAt = (tick: number, sampleRate: number, originTick = 0) => roundRational(
 		(BigInt(superclockAt(tick)) - BigInt(superclockAt(originTick))) * BigInt(sampleRate), ARDOUR_SUPERCLOCK_RATE, 'point');
 	return { points, superclockAt, atTick, tickAt, frameAt };
 }

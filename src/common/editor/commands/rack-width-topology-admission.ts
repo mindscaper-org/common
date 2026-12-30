@@ -72,7 +72,7 @@ function record(value: unknown): value is Readonly<Record<string, unknown>> {
 function records(value: unknown): boolean {
 	return value === undefined || (Array.isArray(value) && value.every(record));
 }
-function owner(value: unknown): boolean {
+function owner(value: unknown) {
 	return record(value) && (value.effectsActive === undefined || typeof value.effectsActive === 'boolean')
 		&& (value.effects === undefined || (Array.isArray(value.effects) && value.effects.every(effect => record(effect)
 			&& (effect.enabled === undefined || typeof effect.enabled === 'boolean')

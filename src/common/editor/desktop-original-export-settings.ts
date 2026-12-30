@@ -168,7 +168,7 @@ function videoSettings(extension: string, video: DataRecord, sources: readonly D
 		...(!!audio && { audioLayout: audio.channelCount === 1 ? 'mono' : audio.channelCount === 2 ? 'stereo' : 'preserve' }) });
 }
 
-function matchesEncodedContainer(format: string, bytes: Uint8Array): boolean {
+function matchesEncodedContainer(format: string, bytes: Uint8Array) {
 	if (format === 'flac') return flacOffset(bytes) !== null;
 	if (format === 'wavpack') return ascii(bytes, 0, 4) === 'wvpk';
 	if (format === 'aac-m4a') return ascii(bytes, 4, 4) === 'ftyp' && hasAacSampleEntry(bytes);
@@ -258,11 +258,11 @@ function id3Offset(bytes: Uint8Array): number | null {
 	return 10 + size + (bytes[5] & 0x10 ? 10 : 0);
 }
 
-function ascii(bytes: Uint8Array, offset: number, count: number): string {
+function ascii(bytes: Uint8Array, offset: number, count: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + count));
 }
 
-function positiveInteger(value: unknown): number | null {
+function positiveInteger(value: unknown) {
 	return typeof value === 'number' && isSafeIntegerInRange(value, 1) ? value : null;
 }
 

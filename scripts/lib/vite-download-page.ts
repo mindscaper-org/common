@@ -30,7 +30,7 @@ export function localDownloadPagePlugin(productId: DesktopDownloadProductId, fet
 	};
 }
 
-async function respond(request: Request, response: ServerResponse, fetchImpl: typeof fetch): Promise<void> {
+async function respond(request: Request, response: ServerResponse, fetchImpl: typeof fetch) {
 	const handler = /^\/download\/audacity(?:\/|$)/u.test(new URL(request.url).pathname)
 		? handleAudacityDownloadRequest : handleDownloadPageRequest;
 	const result = await handler(request, fetchImpl);

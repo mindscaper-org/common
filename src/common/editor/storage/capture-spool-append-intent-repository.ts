@@ -153,7 +153,7 @@ function normalizeIdentity(value: CaptureSpoolAppendIdentity): CaptureSpoolAppen
 	});
 }
 
-function appendIntentKey(value: CaptureSpoolAppendIdentity): string {
+function appendIntentKey(value: CaptureSpoolAppendIdentity) {
 	return `${KEY_PREFIX}${value.storageKind}:${encodeProjectIdKey(value.projectId)}:${encodeURIComponent(value.spoolId)}`;
 }
 
@@ -207,7 +207,7 @@ function assertCanonicalData(value: unknown, name: string): void {
 	}
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }

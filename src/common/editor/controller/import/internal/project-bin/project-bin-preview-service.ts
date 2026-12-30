@@ -259,7 +259,7 @@ export function createProjectBinPreviewService(
 
 	async function retireFailedPreview(
 		task: EditorTaskScope, projectToken: EditorProjectToken, expected: ProjectBinPreview | null,
-	): Promise<void> {
+	) {
 		try { assertCurrent(task, projectToken); } catch { return; }
 		if (expected && dependencies.getPreview() === expected) await stopProjectBinPreview();
 	}
@@ -316,12 +316,12 @@ export function createProjectBinPreviewService(
 		dependencies.publish();
 	}
 
-	function assertCurrent(task: EditorTaskScope, projectToken: EditorProjectToken): void {
+	function assertCurrent(task: EditorTaskScope, projectToken: EditorProjectToken) {
 		task.assertCurrent();
 		dependencies.assertProject(projectToken);
 	}
 
-	function assertPreviewAvailable(): void {
+	function assertPreviewAvailable() {
 		if (dependencies.previewBlocked?.()) {
 			throw new DOMException('Project Bin playback is blocked while the editor is busy.', 'AbortError');
 		}

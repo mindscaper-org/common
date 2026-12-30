@@ -152,7 +152,7 @@ export function createWebVcrCroppedVideoTrack(options: Readonly<{
 		throw new Error('Web VCR video ended unexpectedly.');
 	}
 
-	async function disposePipeline(reason: unknown): Promise<void> {
+	async function disposePipeline(reason: unknown) {
 		controller.abort(reason);
 		await Promise.allSettled([
 			Promise.resolve().then(() => reader.cancel(reason)),
@@ -182,6 +182,6 @@ function openCropPipeline(runtime: WebVcrVideoFrameCropRuntime, source: BrowserC
 	}
 }
 
-function stopGenerator(generator: WebVcrTrackGenerator | null): void {
+function stopGenerator(generator: WebVcrTrackGenerator | null) {
 	try { generator?.stop(); } catch { /* Generator teardown is idempotent. */ }
 }

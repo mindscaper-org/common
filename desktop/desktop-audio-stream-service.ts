@@ -65,7 +65,7 @@ export function createDesktopAudioStreamService<Owner extends object>(options: R
 		const settled = operation.catch((error: unknown) => { cleanups.delete(session); throw error; });
 		cleanups.set(session, settled); return settled;
 	};
-	const cleanupSessions = async (entries: readonly (readonly [string, Session<Owner>])[]): Promise<void> => {
+	const cleanupSessions = async (entries: readonly (readonly [string, Session<Owner>])[]) => {
 		const results = await Promise.allSettled(entries.map(([id, session]) => cleanup(id, session)));
 		const failures = results.flatMap((result) => result.status === 'rejected' ? [result.reason as unknown] : []);
 		if (failures.length) throw new AggregateError(failures, 'Desktop audio session teardown failed.', { cause: failures[0] });

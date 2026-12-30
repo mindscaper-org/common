@@ -130,7 +130,7 @@ function bridgeState(value: unknown): BridgeState {
 	return BRIDGES.get(value)!;
 }
 
-function refreshBridgeState(state: BridgeState): void {
+function refreshBridgeState(state: BridgeState) {
 	const token = videoTimingRegistryToken();
 	if (state.registryToken === token) return;
 	state.registryToken = token;

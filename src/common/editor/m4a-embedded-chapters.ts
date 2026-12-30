@@ -150,7 +150,7 @@ function children(bytes: Uint8Array, start: number, end: number): Box[] {
 	return boxes;
 }
 
-function writeSize(bytes: Uint8Array, box: Box, size: number): void {
+function writeSize(bytes: Uint8Array, box: Box, size: number) {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
 	if (box.headerSize === 16) view.setBigUint64(box.start + 8, BigInt(size));
 	else {
@@ -159,7 +159,7 @@ function writeSize(bytes: Uint8Array, box: Box, size: number): void {
 	}
 }
 
-function patchSampleOffsets(bytes: Uint8Array, parent: Box, mediaStart: number, delta: number): void {
+function patchSampleOffsets(bytes: Uint8Array, parent: Box, mediaStart: number, delta: number) {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
 	for (const box of children(bytes, parent.start + parent.headerSize, parent.end)) {
 		if (CONTAINERS.has(box.type)) patchSampleOffsets(bytes, box, mediaStart, delta);
@@ -174,7 +174,7 @@ function patchSampleOffsets(bytes: Uint8Array, parent: Box, mediaStart: number, 
 	}
 }
 
-function patchFragmentOffsets(bytes: Uint8Array, mediaStart: number, delta: number): void {
+function patchFragmentOffsets(bytes: Uint8Array, mediaStart: number, delta: number) {
 	const root = readBox(bytes, 0, bytes.length);
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
 	for (const box of children(bytes, root.headerSize, root.end)) {
@@ -190,7 +190,7 @@ function patchFragmentOffsets(bytes: Uint8Array, mediaStart: number, delta: numb
 	}
 }
 
-function patchOffset(view: DataView, offset: number, width: number, mediaStart: number, delta: number): void {
+function patchOffset(view: DataView, offset: number, width: number, mediaStart: number, delta: number) {
 	const original = width === 8 ? view.getBigUint64(offset) : BigInt(view.getUint32(offset));
 	if (original < BigInt(mediaStart)) return;
 	const shifted = original + BigInt(delta);

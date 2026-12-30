@@ -410,7 +410,7 @@ export class SourceRecordRepository {
 	}
 }
 
-function sourceIsDurablyReferenced(sourceId: string, projects: unknown[], revisions: unknown[], validate?: (project: unknown) => boolean): boolean {
+function sourceIsDurablyReferenced(sourceId: string, projects: unknown[], revisions: unknown[], validate?: (project: unknown) => boolean) {
 	const retained = new Set<string>();
 	for (const project of projects) collectProjectStorageKeys(project, retained, validate);
 	for (const revision of revisions) {
@@ -421,7 +421,7 @@ function sourceIsDurablyReferenced(sourceId: string, projects: unknown[], revisi
 	return retained.has(sourceId);
 }
 
-function detachChunk(record: SourceChunkRecord, ownsRecord: boolean): SourceChunkRecord {
+function detachChunk(record: SourceChunkRecord, ownsRecord: boolean) {
 	// IndexedDB returns detached data. Older typed payload views still need an exact buffer.
 	return ownsRecord && !ArrayBuffer.isView(record.payload) ? record : cloneChunk(record) as SourceChunkRecord;
 }

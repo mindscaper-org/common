@@ -358,7 +358,7 @@ function record(value: unknown, name: string): Carrier {
 	return value as Carrier;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, name: string): number {
+function integer(value: unknown, minimum: number, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Object.is(value, -0) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`${name} must be an integer from ${minimum} to ${maximum}.`);
 	}

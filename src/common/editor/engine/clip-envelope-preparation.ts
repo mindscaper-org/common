@@ -40,7 +40,7 @@ function evaluateCurve(clip: EngineClip, duration: number): Evaluator {
 	return evaluate;
 }
 
-function samePoints(previous: readonly EngineEnvelopePoint[], current: readonly EngineEnvelopePoint[]): boolean {
+function samePoints(previous: readonly EngineEnvelopePoint[], current: readonly EngineEnvelopePoint[]) {
 	if (previous.length !== current.length) return false;
 	return previous.every((point, index) => Object.is(point.frame, current[index]?.frame)
 		&& Object.is(point.value, current[index]?.value));

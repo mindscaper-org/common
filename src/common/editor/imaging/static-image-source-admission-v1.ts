@@ -128,7 +128,7 @@ function gif(bytes: Uint8Array): readonly [number, number] {
 	return refuse('Truncated GIF.');
 }
 
-function subblocks(bytes: Uint8Array, start: number, budget: MetadataBudget, metadata: boolean): number {
+function subblocks(bytes: Uint8Array, start: number, budget: MetadataBudget, metadata: boolean) {
 	let offset = start;
 	while (offset < bytes.length) {
 		budget.addRecord(); const length = bytes[offset++]; if (length === 0) return offset;
@@ -175,7 +175,7 @@ function bmp(bytes: Uint8Array): readonly [number, number] {
 	if (header >= 108 && view.getUint32(70, true) !== 0x73524742) refuse('BMP colour profile is not sRGB.');
 	return [view.getInt32(18, true), Math.abs(view.getInt32(22, true))];
 }
-function uint24(bytes: Uint8Array, offset: number): number { return bytes[offset] | bytes[offset + 1] << 8 | bytes[offset + 2] << 16; }
-function ascii(bytes: Uint8Array, offset: number, length: number): string { range(bytes, offset, length); return String.fromCharCode(...bytes.subarray(offset, offset + length)); }
-function range(bytes: Uint8Array, offset: number, length: number): void { if (offset < 0 || length < 0 || offset > bytes.length - length) refuse('Truncated photo container.'); }
+function uint24(bytes: Uint8Array, offset: number) { return bytes[offset] | bytes[offset + 1] << 8 | bytes[offset + 2] << 16; }
+function ascii(bytes: Uint8Array, offset: number, length: number) { range(bytes, offset, length); return String.fromCharCode(...bytes.subarray(offset, offset + length)); }
+function range(bytes: Uint8Array, offset: number, length: number) { if (offset < 0 || length < 0 || offset > bytes.length - length) refuse('Truncated photo container.'); }
 function refuse(message: string): never { throw new RangeError(message); }

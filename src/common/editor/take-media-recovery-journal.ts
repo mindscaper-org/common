@@ -309,7 +309,7 @@ function normalizeBinding(value: unknown, name: string): NormalizedTakeMediaPubl
 function assertGloballyDistinct(
 	journalId: string,
 	binding: NormalizedTakeMediaPublicationBinding,
-): void {
+) {
 	if ([binding.groupId, binding.laneId, binding.takeId, binding.mediaId].includes(journalId)) {
 		throw new RangeError('Take media journal and media identities must be globally distinct.');
 	}
@@ -318,7 +318,7 @@ function assertGloballyDistinct(
 function assertCurrentGeneration(
 	journal: TakeMediaPublicationJournal,
 	currentGeneration: number,
-): void {
+) {
 	if (journal.binding.generation !== currentGeneration) {
 		throw new Error(
 			`Stale take media journal generation ${journal.binding.generation}; current generation is ${currentGeneration}.`,
@@ -329,7 +329,7 @@ function assertCurrentGeneration(
 function assertBindingEvidence(
 	expected: NormalizedTakeMediaPublicationBinding,
 	actual: NormalizedTakeMediaPublicationBinding,
-): void {
+) {
 	if (actual.generation !== expected.generation) {
 		throw new Error('Take media evidence generation does not match its journal.');
 	}
@@ -345,7 +345,7 @@ function assertBindingEvidence(
 	}
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()
 		|| value !== value.normalize('NFC') || /[\u0000-\u001f\u007f]/u.test(value)) {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
@@ -356,7 +356,7 @@ function stableId(value: unknown, name: string): string {
 	return value;
 }
 
-function sha256(value: unknown, name: string): string {
+function sha256(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError(`${name} must be a canonical lowercase SHA-256 digest.`);
 	}

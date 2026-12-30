@@ -182,7 +182,7 @@ function assertCustodyBlocked(row: NativeQueueRecordV3): void {
 	}
 }
 
-function inputFingerprints(value: unknown): void {
+function inputFingerprints(value: unknown) {
 	if (!Array.isArray(value) || value.length > 4_096) throw new RangeError('Input fingerprints are invalid.');
 	const ids = new Set<string>();
 	for (const item of value) {
@@ -191,14 +191,14 @@ function inputFingerprints(value: unknown): void {
 		if (ids.has(id)) throw new RangeError('Input fingerprint source IDs must be unique.'); ids.add(id);
 	}
 }
-function reservations(value: unknown): void {
+function reservations(value: unknown) {
 	const row = record(value, 'reservations');
 	exactKeys(row, ['cpuCores', 'processTreeRssBytes', 'scratchBytes', 'minimumFreeBytes', 'hardwareBackend']);
 	if (integer(row.cpuCores, 'cpuCores') < 1 || Number(row.cpuCores) > 1_024) throw new RangeError('CPU reservation is invalid.');
 	for (const key of ['processTreeRssBytes', 'scratchBytes', 'minimumFreeBytes'] as const) integer(row[key], key);
 	if (row.hardwareBackend !== null) text(row.hardwareBackend, FAILURE, 'hardwareBackend');
 }
-function exactKeys(row: Record<string, unknown>, fields: readonly string[]): void {
+function exactKeys(row: Record<string, unknown>, fields: readonly string[]) {
 	const keys = Reflect.ownKeys(row);
 	if (keys.length !== fields.length || keys.some((key) => typeof key !== 'string' || !fields.includes(key))) {
 		throw new TypeError('Native queue V3 record has missing or unsupported fields.');
@@ -208,11 +208,11 @@ function member<Value extends string>(value: unknown, values: readonly Value[], 
 	if (typeof value !== 'string' || !(values as readonly string[]).includes(value)) throw new TypeError(`${name} is invalid.`);
 	return value as Value;
 }
-function integer(value: unknown, name: string): number {
+function integer(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative integer.`);
 	return Number(value);
 }
-function text(value: unknown, pattern: RegExp, name: string): string {
+function text(value: unknown, pattern: RegExp, name: string) {
 	if (typeof value !== 'string' || !pattern.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }

@@ -49,7 +49,7 @@ export async function prepareTrimManagedPcm(project: Data, plan: TrimMediaPlan, 
 
 	return { supported, linked, write, canRebind, discard, discardUnused };
 
-	async function hasLinkedBinding(id: string, key: string): Promise<boolean> {
+	async function hasLinkedBinding(id: string, key: string) {
 		return Boolean(await store.getLinkedOriginalBinding(projectId, id)
 			|| (key !== id && await store.getLinkedOriginalBinding(projectId, key)));
 	}
@@ -129,7 +129,7 @@ export async function prepareTrimManagedPcm(project: Data, plan: TrimMediaPlan, 
 			&& sameStoredSourceIdentity(pcmRecord(replacement, key), candidate.replacement);
 	}
 
-	async function discard(key: string): Promise<void> {
+	async function discard(key: string) {
 		const candidate = candidates.get(key);
 		if (!candidate) return;
 		await store.discardSourceIfCurrent(candidate.replacement);
@@ -156,7 +156,7 @@ function pcmRecord(value: unknown, key: string): StorageRecord | null {
 	return value;
 }
 
-function sameGeometry(record: StorageRecord, geometry: PcmGeometry): boolean {
+function sameGeometry(record: StorageRecord, geometry: PcmGeometry) {
 	return record.frameCount === geometry.frameCount && record.sampleRate === geometry.sampleRate
 		&& record.channelCount === geometry.channelCount && record.chunkFrames === geometry.chunkFrames
 		&& record.chunkCount === Math.ceil(geometry.frameCount / geometry.chunkFrames);
@@ -184,7 +184,7 @@ async function streamRetainedPcm(input: SourcePcmReadSession, geometry: PcmGeome
 	ready();
 }
 
-function equalSamples(left: Float32Array, right: Float32Array): boolean {
+function equalSamples(left: Float32Array, right: Float32Array) {
 	if (left.length !== right.length) return false;
 	const target = new Uint32Array(right.buffer, right.byteOffset, right.length);
 	return new Uint32Array(left.buffer, left.byteOffset, left.length).every((bits, index) => bits === target[index]);
@@ -201,6 +201,6 @@ export async function withTrimCleanup<T>(operation: () => Promise<T> | T, cleanu
 	return result;
 }
 
-function trimCleanupFailure(error: unknown, cleanupError: unknown): AggregateError {
+function trimCleanupFailure(error: unknown, cleanupError: unknown) {
 	return new AggregateError([error, cleanupError], 'Media trimming and its cleanup did not both complete.', { cause: error });
 }

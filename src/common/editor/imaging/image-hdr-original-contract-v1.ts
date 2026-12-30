@@ -86,7 +86,7 @@ function normalizeInput(value: unknown): Readonly<ImageHdrOriginalInputV1> {
 		alignmentError: finite(field(input, 'alignmentError', NAME), 0, 1, 'HDR alignment error'),
 		alignmentSupport: integer(field(input, 'alignmentSupport', NAME), 0, width * height, 'HDR alignment support') });
 }
-function id(value: unknown): string {
+function id(value: unknown) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('HDR provenance requires bounded stable source identities.');
 	return value;
 }

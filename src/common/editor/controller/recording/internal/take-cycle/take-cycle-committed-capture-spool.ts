@@ -96,7 +96,7 @@ export async function passEvidenceFromStoredCapture(
 	return Object.freeze(evidence);
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	throw signal.reason instanceof Error ? signal.reason : new DOMException('Take cycle capture aborted.', 'AbortError');
 }

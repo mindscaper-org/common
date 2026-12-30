@@ -242,7 +242,7 @@ function deferral(jobId: string, reason: NativeQueueDeferralReason): NativeQueue
 	return Object.freeze({ jobId, reason });
 }
 
-function clampConcurrency(value: number | undefined): number {
+function clampConcurrency(value: number | undefined) {
 	if (value === undefined) return NATIVE_QUEUE_DEFAULT_CONCURRENCY;
 	if (!Number.isSafeInteger(value)) {
 		throw new NativeQueueAdmissionError('Native queue concurrency must be a safe integer.');
@@ -250,7 +250,7 @@ function clampConcurrency(value: number | undefined): number {
 	return clampUpperFirst(value, NATIVE_QUEUE_MINIMUM_CONCURRENCY, NATIVE_QUEUE_MAXIMUM_CONCURRENCY);
 }
 
-function nonNegativeInteger(value: unknown, label: string): number {
+function nonNegativeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < 0) {
 		throw new NativeQueueAdmissionError(`Native queue capacity ${label} must be a non-negative safe integer.`);
 	}

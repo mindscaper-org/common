@@ -46,7 +46,7 @@ export function createFileSubprojectReader(runtime: SubprojectFileRuntime, repor
 		return document.project.id === expectedId ? document.project : null;
 	}
 
-	function digest(project: SubprojectDocument, descendants: readonly string[], title?: string): string {
+	function digest(project: SubprojectDocument, descendants: readonly string[], title?: string) {
 		const assetProof = references.get(project)?.assetProof;
 		return subprojectContentDigest(project, assetProof === undefined ? descendants : [assetProof, ...descendants], title);
 	}

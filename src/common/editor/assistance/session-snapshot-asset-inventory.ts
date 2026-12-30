@@ -19,7 +19,7 @@ export function replaceSessionSnapshotAssistanceInventory(
 	project: Record<string, unknown>, assets: readonly Readonly<AssistanceAssetReferenceV1>[],
 ): void {
 	const byId = new Map(assets.map(asset => [asset.id, asset]));
-	function replace(view: Record<string, unknown>, snapshotId: string | null): void {
+	function replace(view: Record<string, unknown>, snapshotId: string | null) {
 		view.assistanceAssets = normalizeAssistanceAssetReferencesV1(view.assistanceAssets).map(original => {
 			const updated = byId.get(scopedAssetId(snapshotId, original.id));
 			if (!updated) throw new ReferenceError('A snapshot assistance asset is missing.');
@@ -30,7 +30,7 @@ export function replaceSessionSnapshotAssistanceInventory(
 	for (const snapshot of readSessionSnapshots(project)) replace(snapshot.state, snapshot.id);
 }
 
-function scopedAssetId(snapshotId: string | null, assetId: string): string {
+function scopedAssetId(snapshotId: string | null, assetId: string) {
 	return `snapshot-asset:${bytesToHex(sha256(new TextEncoder().encode(JSON.stringify([snapshotId, assetId]))))}`;
 }
 

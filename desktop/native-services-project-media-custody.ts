@@ -94,7 +94,7 @@ function bodies(value: readonly unknown[]): readonly Readonly<FramescaperNativeP
 		.map(framescaperNativeProjectBody));
 }
 
-function assertFramescaperProjectIdentity(value: unknown, label: string): void {
+function assertFramescaperProjectIdentity(value: unknown, label: string) {
 	const identity = readProjectSchemaIdentity(value);
 	if (identity.schemaFamily !== FRAMESCAPER_PROJECT_SCHEMA_FAMILY
 		|| identity.schemaVersion !== PROJECT_SCHEMA_VERSION) {

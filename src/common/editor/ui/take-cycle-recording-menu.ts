@@ -97,6 +97,6 @@ function dataRecords(value: unknown): readonly DataRecord[] {
 	return Array.isArray(value) ? value.map(dataRecord).filter((item): item is DataRecord => item !== null) : [];
 }
 
-function nonNegativeSafeInteger(value: unknown): boolean {
+function nonNegativeSafeInteger(value: unknown) {
 	return Number.isSafeInteger(value) && Number(value) >= 0;
 }

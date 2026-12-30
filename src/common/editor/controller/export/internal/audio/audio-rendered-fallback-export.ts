@@ -301,7 +301,7 @@ export function audioRenderedFallbackRenderSources(
 function matchesFallback(
 	item: ProjectFeatureRequirementsReportItem | undefined,
 	metadata: ProjectFeatureAudioRenderedFallbackMetadata,
-): boolean {
+) {
 	return Boolean(item
 		&& item.requirementId === metadata.requirementId
 		&& item.featureId === metadata.featureId
@@ -392,7 +392,7 @@ function audioSourceDescriptor(project: unknown, sourceId: string): AudioSourceD
 	return descriptor as AudioSourceDescriptor;
 }
 
-function sameSourceDescriptor(left: AudioSourceDescriptor, right: AudioSourceDescriptor): boolean {
+function sameSourceDescriptor(left: AudioSourceDescriptor, right: AudioSourceDescriptor) {
 	return left.channelCount === right.channelCount
 		&& left.frameCount === right.frameCount
 		&& left.chunkFrames === right.chunkFrames
@@ -423,6 +423,6 @@ function optionalOwnData(record: RecordValue, key: PropertyKey, name: string): u
 	return ownData(record, key, name);
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason;
 }

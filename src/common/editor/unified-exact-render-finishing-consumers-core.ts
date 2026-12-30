@@ -373,7 +373,7 @@ function requireAnalysis(
 	bytes: Uint8Array<ArrayBuffer> | VideoMotionAnalysisBodyV1,
 	source: UnifiedExactRenderPlanSource,
 	stack: VideoProcessorStackV1,
-): VideoMotionAnalysisBodyV1 {
+) {
 	return requireVideoMotionAnalysisBodyV1(reference, bytes, {
 		inputSha256: source.contentSha256,
 		processorStack: stack,
@@ -448,17 +448,17 @@ function stableId(value: unknown, name: string): string {
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason instanceof Error) throw signal.reason;
 	throw new DOMException('The V13 finishing operation was aborted.', 'AbortError');

@@ -349,7 +349,7 @@ export function createProjectBinService(
 		return project.clips.filter((clip) => sourceIds.has(clip.sourceId)).map((clip) => clip.id);
 	}
 
-	function projectBinInstanceCount(clipId: string, options: Readonly<{ forRemoval?: boolean }> = {}): number {
+	function projectBinInstanceCount(clipId: string, options: Readonly<{ forRemoval?: boolean }> = {}) {
 		dependencies.lifetime.assertActive();
 		const project = dependencies.getProject();
 		if (options.forRemoval) return binSourceTimelineRemovalIds(project.clips, projectBinSourceIds(clipId, project)).length;
@@ -508,14 +508,14 @@ function previewDependencies(
 	};
 }
 
-function collectClipTransformIds(project: ProjectBinProject, activeClipId: string): string[] {
+function collectClipTransformIds(project: ProjectBinProject, activeClipId: string) {
 	return (collectLegacyClipTransformIds as (
 		project: ProjectBinProject,
 		activeClipId: string,
 	) => string[])(project, activeClipId);
 }
 
-function collectRelatedClipIds(project: ProjectBinProject, clipIds: readonly string[]): string[] {
+function collectRelatedClipIds(project: ProjectBinProject, clipIds: readonly string[]) {
 	return (collectLegacyRelatedClipIds as (
 		project: ProjectBinProject,
 		clipIds: readonly string[],

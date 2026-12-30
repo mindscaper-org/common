@@ -55,7 +55,7 @@ export function validateDedicatedAudioOutput(
 function admittedMp3Bitrate(
 	bitrateKbps: number | null,
 	request: DedicatedAudioEncodeRequest,
-): boolean {
+) {
 	if (Object.hasOwn(request.settings, 'bitrateKbps')) {
 		return bitrateKbps === request.settings.bitrateKbps;
 	}
@@ -66,7 +66,7 @@ function admittedMp3Bitrate(
 function sameGeometry(
 	geometry: Readonly<{ frameCount: number; channelCount: number; sampleRate: number }>,
 	request: DedicatedAudioEncodeRequest,
-): boolean {
+) {
 	return geometry.frameCount === request.frameCount
 		&& geometry.channelCount === request.channelCount
 		&& geometry.sampleRate === request.sampleRate;

@@ -206,7 +206,7 @@ export function buildProjectGraph(
 	const busLatencies = pdcPlan.busLatencyFrames;
 	const maximumBusLatency = pdcPlan.maximumBusLatencyFrames;
 	const anySolo = respectMuteSolo && [...tracks, ...groups, ...sends].some((channel) => channel.solo);
-	const connectTerminal = (output: AudioNode, scope: 'track' | 'group' | 'send', id: string, channelCount: number): void => {
+	const connectTerminal = (output: AudioNode, scope: 'track' | 'group' | 'send', id: string, channelCount: number) => {
 		if (admProgrammeRouter) admProgrammeRouter.routeTerminal(scope, id, output, channelCount);
 		else connect(output, masterInput);
 	};
@@ -473,7 +473,7 @@ function registerStripParam(
 	param: AudioParam,
 	latencyFrames: number,
 	transformValue?: (value: number) => number,
-): void {
+) {
 	// Lightweight render/test contexts may expose only the static AudioParam
 	// surface used by the existing graph. A lane-free graph must keep working
 	// without upgrading those parameters into scheduled targets.

@@ -43,7 +43,7 @@ export async function readStoredRecordingRecoveryRows(analysis: IDBObjectStore):
 	const [recordings, takes] = await Promise.all([read(RECORDING_RECOVERY_KEY_PREFIX), read(TAKE_CYCLE_RECOVERY_KEY_PREFIX)]);
 	return recordings.concat(takes);
 }
-function damagedShape(value: unknown, validate?: (project: unknown) => boolean): boolean {
+function damagedShape(value: unknown, validate?: (project: unknown) => boolean) {
 	const project = record(value);
 	if (!project) return false;
 	if (validate) { try { if (!validate(value)) return true; } catch { return true; } }

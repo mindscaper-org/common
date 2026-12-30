@@ -240,7 +240,7 @@ function exactBody(bodies: readonly unknown[], storageKey: string, kind: string)
 	return Object.freeze({ byteLength: Number(body.byteLength), sha256: body.sha256 });
 }
 
-function assertFramescaperIdentity(value: unknown, label: string): void {
+function assertFramescaperIdentity(value: unknown, label: string) {
 	const identity = readProjectSchemaIdentity(value);
 	if (identity.schemaFamily !== FRAMESCAPER_PROJECT_SCHEMA_FAMILY
 		|| identity.schemaVersion !== PROJECT_SCHEMA_VERSION) {
@@ -248,13 +248,13 @@ function assertFramescaperIdentity(value: unknown, label: string): void {
 	}
 }
 
-function safeAdd(left: number, right: number): number {
+function safeAdd(left: number, right: number) {
 	if (!Number.isSafeInteger(left) || !Number.isSafeInteger(right) || left < 0 || right < 0
 		|| left > Number.MAX_SAFE_INTEGER - right) throw new RangeError('Image-sequence byte accounting overflowed.');
 	return left + right;
 }
 
-function safeProduct(...values: number[]): number {
+function safeProduct(...values: number[]) {
 	return values.reduce((total, value) => {
 		if (!isSafeIntegerInRange(value, 0) || (value !== 0 && total > Number.MAX_SAFE_INTEGER / value)) {
 			throw new RangeError('Image-sequence byte accounting overflowed.');
@@ -263,12 +263,12 @@ function safeProduct(...values: number[]): number {
 	}, 1);
 }
 
-function safeBigInt(value: bigint, label: string): number {
+function safeBigInt(value: bigint, label: string) {
 	if (value > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError(`The ${label} exceeds the safe integer domain.`);
 	return Number(value);
 }
 
-function safeSignedBigInt(value: bigint, label: string): number {
+function safeSignedBigInt(value: bigint, label: string) {
 	if (value < BigInt(Number.MIN_SAFE_INTEGER) || value > BigInt(Number.MAX_SAFE_INTEGER)) {
 		throw new RangeError(`The ${label} exceeds the safe integer domain.`);
 	}

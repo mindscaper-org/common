@@ -319,14 +319,14 @@ function optionalTime(reader: VampPeerReader): { seconds: number; nanoseconds: n
 	return present === 0 ? null : Object.freeze({ seconds: reader.signed64(), nanoseconds: reader.signed32() });
 }
 
-function integer(value: number, minimum: number, maximum: number, label: string): number {
+function integer(value: number, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
 		throw new RangeError(`Invalid Vamp peer ${label}.`);
 	}
 	return value;
 }
 
-function safeWide(value: bigint): number {
+function safeWide(value: bigint) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number)) throw new RangeError('The Vamp peer returned an unsafe wide integer.');
 	return number;

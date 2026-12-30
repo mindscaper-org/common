@@ -105,7 +105,7 @@ export function fadeOverlayGeometry(
 	const width = Math.max(0, (end - start) * scale);
 	const fadeIn = Math.min(duration, clip.fadeInFrames ?? 0);
 	const fadeOut = Math.min(duration, clip.fadeOutFrames ?? 0);
-	const handleX = (frame: number): number | null => frame < start || frame > end ? null : (frame - start) * scale;
+	const handleX = (frame: number) => frame < start || frame > end ? null : (frame - start) * scale;
 	const curves: FadeCurveGeometry[] = [];
 	for (const edge of ['in', 'out'] as const) {
 		const fadeFrames = edge === 'in' ? fadeIn : fadeOut;

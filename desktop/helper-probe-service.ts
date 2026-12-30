@@ -225,7 +225,7 @@ class HelperProbeRefusalError extends Error {
 	}
 }
 
-function probeRefusal(code: HelperProbeFailureCode, message: string): HelperProbeRefusalError {
+function probeRefusal(code: HelperProbeFailureCode, message: string) {
 	return new HelperProbeRefusalError(code, message);
 }
 

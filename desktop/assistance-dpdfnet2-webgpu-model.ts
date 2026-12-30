@@ -123,7 +123,7 @@ export async function stageDpdfNet2WebGpuModel(source: string): Promise<DpdfNet2
 		throw error;
 	}
 	const path = join(directory, 'model.onnx');
-	const dispose = async (): Promise<void> => rm(directory, { recursive: true, force: true, maxRetries: 3 });
+	const dispose = async () => rm(directory, { recursive: true, force: true, maxRetries: 3 });
 	try { await writeFile(path, bytes, stagedModelWriteOptions); }
 	catch (error) {
 		try { await dispose(); }
@@ -134,7 +134,7 @@ export async function stageDpdfNet2WebGpuModel(source: string): Promise<DpdfNet2
 	return Object.freeze({ path, dispose });
 }
 
-function isScratchCapacityError(error: unknown): boolean {
+function isScratchCapacityError(error: unknown) {
 	return error instanceof Error && 'code' in error && (error.code === 'ENOSPC' || error.code === 'EDQUOT');
 }
 
@@ -142,7 +142,7 @@ export async function authenticateDpdfNet2WebGpuModel(path: string): Promise<voi
 	assertLoweredModel(await readExactModel(path, DPDFNET2_WEBGPU_MODEL_BYTES));
 }
 
-function assertLoweredModel(bytes: Buffer): void {
+function assertLoweredModel(bytes: Buffer) {
 	if (bytes.length !== DPDFNET2_WEBGPU_MODEL_BYTES || createHash('sha256').update(bytes).digest('hex') !== LOWERED_DIGEST) {
 		throw new Error('The derived DPDFNet2 WebGPU artifact failed authentication.');
 	}

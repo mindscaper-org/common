@@ -156,7 +156,7 @@ async function verifyRangeDigest(
 	source: LinkedOriginalRangeByteSource,
 	expectedSha256: string,
 	signal?: AbortSignal,
-): Promise<void> {
+) {
 	const digest = sha256.create();
 	for (let offset = 0; offset < source.size;) {
 		throwIfAborted(signal);

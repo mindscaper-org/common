@@ -30,12 +30,12 @@ function clip(value: Row): boolean {
 		&& optionalNumber(value.timelineStartFrame) && optionalNumber(value.durationFrames);
 }
 
-function track(value: Row): boolean {
+function track(value: Row) {
 	return typeof value.id === 'string' && (value.clipIds === undefined
 		|| (Array.isArray(value.clipIds) && value.clipIds.every((id: unknown) => typeof id === 'string')));
 }
 
-function rows(value: unknown, accept: (value: Row) => boolean): boolean {
+function rows(value: unknown, accept: (value: Row) => boolean) {
 	return Array.isArray(value) && value.every((item: unknown) => row(item) && accept(item));
 }
 

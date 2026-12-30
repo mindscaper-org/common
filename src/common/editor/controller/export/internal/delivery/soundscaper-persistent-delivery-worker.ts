@@ -83,7 +83,7 @@ export function createSoundscaperPersistentDeliveryWorker(
 	let wakeRequested = false;
 	let pumping: Promise<void> | null = null;
 
-	const wake = (): Promise<void> => {
+	const wake = () => {
 		if (disposed) return Promise.resolve();
 		wakeRequested = true;
 		pumping ??= Promise.resolve().then(async () => {
@@ -327,7 +327,7 @@ export function createSoundscaperPersistentDeliveryWorker(
 		return Object.freeze(entries);
 	}
 
-	async function release(claim: SoundscaperPersistentDeliveryClaimCapability): Promise<void> {
+	async function release(claim: SoundscaperPersistentDeliveryClaimCapability) {
 		await Promise.resolve(claim.release()).catch(() => undefined);
 	}
 
@@ -379,11 +379,11 @@ function admittedMember(entry: PersistentDeliveryWorkerEntry) {
 	return validateSoundscaperPersistentDeliveryBatchMemberV1(entry.batchMember);
 }
 
-function isAbort(error: unknown): boolean {
+function isAbort(error: unknown) {
 	return Boolean(error && typeof error === 'object' && (error as Readonly<{ name?: unknown }>).name === 'AbortError');
 }
 
-function failureCode(error: unknown): string {
+function failureCode(error: unknown) {
 	const name = error && typeof error === 'object' && typeof (error as Readonly<{ name?: unknown }>).name === 'string'
 		? (error as Readonly<{ name: string }>).name : 'render';
 	return `ordinary-export-${name.toLowerCase().replace(/[^a-z0-9._-]+/gu, '-').slice(0, 96)}`;

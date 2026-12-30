@@ -70,18 +70,18 @@ function tableOfContents(chapterIds: readonly string[]): Uint8Array<ArrayBuffer>
 	return [contentsFrame('chapters', children, true), ...groups];
 }
 
-function contentsFrame(id: string, children: readonly string[], topLevel: boolean): Uint8Array<ArrayBuffer> {
+function contentsFrame(id: string, children: readonly string[], topLevel: boolean) {
 	return frame('CTOC', concatenate([
 		terminated(id), Uint8Array.of(topLevel ? 3 : 1, children.length),
 		...children.map(terminated),
 	]));
 }
 
-function frame(id: string, payload: Uint8Array): Uint8Array<ArrayBuffer> {
+function frame(id: string, payload: Uint8Array) {
 	return concatenate([textEncoder.encode(id), synchsafe(payload.length), Uint8Array.of(0, 0), payload]);
 }
 
-function terminated(value: string): Uint8Array<ArrayBuffer> {
+function terminated(value: string) {
 	return concatenate([textEncoder.encode(value), Uint8Array.of(0)]);
 }
 

@@ -511,7 +511,7 @@ function assertExactBindings(
 	claims: readonly AssistanceWorkflowClaimV1[],
 	records: ReadonlyMap<string, InputRecord | OutputRecord>,
 	direction: 'input' | 'output',
-): void {
+) {
 	if (claims.length !== records.size) {
 		throw new TypeError(`The workflow ${direction} custody inventory is incomplete or unreferenced.`);
 	}
@@ -529,7 +529,7 @@ function assertExactBindings(
 function assertRepeatedInputOrder(
 	claims: readonly AssistanceWorkflowClaimV1[],
 	records: ReadonlyMap<string, InputRecord | OutputRecord>,
-): void {
+) {
 	const bindings = new Set(claims.map(({ stageId, slotId }) => bindingKey(stageId, slotId)));
 	for (const binding of bindings) {
 		const expected = claims.filter(({ stageId, slotId }) => bindingKey(stageId, slotId) === binding);
@@ -543,18 +543,18 @@ function assertRepeatedInputOrder(
 	}
 }
 
-function sameCustody(left: AssistanceWorkflowCustodyClaimV1, right: AssistanceWorkflowCustodyClaimV1): boolean {
+function sameCustody(left: AssistanceWorkflowCustodyClaimV1, right: AssistanceWorkflowCustodyClaimV1) {
 	return JSON.stringify(left) === JSON.stringify(right);
 }
 
-function bindingKey(stageId: unknown, slotId: unknown): string {
+function bindingKey(stageId: unknown, slotId: unknown) {
 	if (typeof stageId !== 'string' || typeof slotId !== 'string') {
 		throw new TypeError('Workflow custody stage and slot identities are required.');
 	}
 	return `${stageId}\0${slotId}`;
 }
 
-function inputBindingKey(stageId: unknown, slotId: unknown, claimId: unknown): string {
+function inputBindingKey(stageId: unknown, slotId: unknown, claimId: unknown) {
 	return `${bindingKey(stageId, slotId)}\0${opaqueId(claimId)}`;
 }
 
@@ -566,7 +566,7 @@ function inputRecordsForBinding(
 		.map(([, record]) => record);
 }
 
-function opaqueId(value: unknown): string {
+function opaqueId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f\d]{40}$/u.test(value)) {
 		throw new TypeError('The workflow custody job ID is invalid.');
 	}

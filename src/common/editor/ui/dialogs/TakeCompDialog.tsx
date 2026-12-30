@@ -154,20 +154,20 @@ export default function TakeCompDialog({
 		: model.blockReason === 'locked'
 			? copy.takeCompLocked
 			: model.blockReason === 'busy' ? copy.takeCompBusy : '';
-	const selectGroup = (nextGroupId: string): void => {
+	const selectGroup = (nextGroupId: string) => {
 		operationState.reset();
 		setStatus('');
 		setError('');
 		setGroupId(nextGroupId);
 	};
-	const selectTake = (nextTakeId: string): void => {
+	const selectTake = (nextTakeId: string) => {
 		const range = reconcileTakePromotionRange(takePromotionBounds(group, nextTakeId), promotionStart, promotionEnd);
 		setTakeId(nextTakeId);
 		setPromotionStart(range.startSample);
 		setPromotionEnd(range.endSample);
 	};
 
-	const perform = (name: string, operation: () => unknown, success: PresentationFeedback = { key: 'takeCompOperationComplete' }, readOperation = false): void => {
+	const perform = (name: string, operation: () => unknown, success: PresentationFeedback = { key: 'takeCompOperationComplete' }, readOperation = false) => {
 		operationState.perform(name, operation, {
 			onStart: () => { setError(''); },
 			onSuccess: () => {
@@ -178,7 +178,7 @@ export default function TakeCompDialog({
 			},
 		}, { allowWhenBlocked: readOperation && !auditionDisabled });
 	};
-	const close = (): void => {
+	const close = () => {
 		run(() => controller.actions.takeComp.stopAudition());
 		onClose();
 	};
@@ -406,7 +406,7 @@ function boundaryValue(
 	drafts: BoundaryDrafts,
 	regionId: string,
 	edge: 'start' | 'end',
-): number {
+) {
 	const draft = drafts[regionId];
 	if (draft) return draft[edge];
 	const region = group.compRegions.find(({ id }) => id === regionId);
@@ -420,11 +420,11 @@ function sharedBoundaryDrafts(group: TakeCompDialogGroupModel | null): Readonly<
 	])));
 }
 
-function sharedBoundaryKey(leftRegionId: string, rightRegionId: string): string {
+function sharedBoundaryKey(leftRegionId: string, rightRegionId: string) {
 	return `${leftRegionId}\u0000${rightRegionId}`;
 }
 
-function formatExtent(copy: Readonly<Record<string, string>>, start: number, end: number): string {
+function formatExtent(copy: Readonly<Record<string, string>>, start: number, end: number) {
 	return formatLocalizedTemplate(copy.takeCompExtent, { start, end });
 }
 

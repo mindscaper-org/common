@@ -28,7 +28,7 @@ const scope = globalThis as unknown as {
 
 scope.addEventListener('message', ({ data }) => { void respond(data); });
 
-async function respond(job: Job): Promise<void> {
+async function respond(job: Job) {
 	try {
 		scope.postMessage({ requestId: job.requestId, type: 'result', result: await transcode(job) });
 	} catch (error) {

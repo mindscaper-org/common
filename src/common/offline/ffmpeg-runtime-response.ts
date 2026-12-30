@@ -80,7 +80,7 @@ async function readResponseChunk(
 	throwIfAborted(signal);
 	let rejectAbort: (error: unknown) => void = () => undefined;
 	const aborted = new Promise<never>((_resolve, reject) => { rejectAbort = reject; });
-	const onAbort = (): void => {
+	const onAbort = () => {
 		try {
 			throwIfAborted(signal);
 		} catch (error) {

@@ -103,7 +103,7 @@ export async function prepareVideoVisual(input: Readonly<{
 		timingIndex: timing?.index,
 	};
 
-	function assertCurrent(message: string): void {
+	function assertCurrent(message: string) {
 		if (!isCurrent()) throw new DOMException(message, 'AbortError');
 	}
 }

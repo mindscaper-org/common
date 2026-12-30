@@ -98,7 +98,7 @@ function validateSnap(value: unknown): void {
 	projectSafeInteger(snap.opaqueType, 0, 'snap.opaqueType');
 }
 
-function validateTimeDisplay(value: unknown): void {
+function validateTimeDisplay(value: unknown) {
 	const display = projectRecord(value, 'project.timeDisplay');
 	projectString(display.format, 'timeDisplay.format');
 }
@@ -141,7 +141,7 @@ function validateSelection(value: unknown, sampleRate: number): void {
 	if (maximum <= minimum) throw new RangeError('Selection frequency range must have a positive width.');
 }
 
-function validateLoop(value: unknown): void {
+function validateLoop(value: unknown) {
 	const loop = projectRecord(value, 'project.loop');
 	const enabled = projectBoolean(loop.enabled, 'loop.enabled');
 	const start = projectSafeInteger(loop.startFrame, 0, 'loop.startFrame');

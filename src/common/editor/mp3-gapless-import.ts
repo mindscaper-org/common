@@ -47,6 +47,6 @@ export async function inspectMp3GaplessGeometry(file: Blob): Promise<Mp3GaplessG
 	return Object.freeze({ sampleRate, encodedFrames, sourceFrames, leadingFrames });
 }
 
-function text(bytes: Uint8Array, offset: number, count: number): string {
+function text(bytes: Uint8Array, offset: number, count: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + count));
 }

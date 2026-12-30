@@ -65,7 +65,7 @@ export function createSelectionEffectOwnership(d: SelectionEffectOwnerPorts) {
 			d.assertProject(owner.project);
 		},
 		finish(owner: SelectionEffectOwnership): void {
-			const finish = (): void => {
+			const finish = () => {
 				if (taskIsCurrent(owner)) {
 					d.state.audacityEffectProcessing = false;
 					if (projectIsCurrent(owner)) d.publishDocumentSnapshot();

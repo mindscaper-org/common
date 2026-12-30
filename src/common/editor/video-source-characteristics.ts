@@ -252,7 +252,7 @@ function normalizeStartTimecode(value: unknown, rate?: SequenceRationalRate): Vi
 	return Object.freeze({ ...timecode, dropFrame });
 }
 
-function greatestCommonDivisor(left: number, right: number): number {
+function greatestCommonDivisor(left: number, right: number) {
 	let a = left;
 	let b = right;
 	while (b) {
@@ -263,7 +263,7 @@ function greatestCommonDivisor(left: number, right: number): number {
 	return a || 1;
 }
 
-function rejectUnknownKeys(value: Record<string, unknown>, allowed: readonly string[], name: string): void {
+function rejectUnknownKeys(value: Record<string, unknown>, allowed: readonly string[], name: string) {
 	for (const key of Object.keys(value)) {
 		if (!allowed.includes(key)) throw new RangeError(`${name} carries the unsupported key ${key}.`);
 	}
@@ -302,11 +302,11 @@ function optionalLanguage(value: unknown, name: string): string | null {
 	return value;
 }
 
-function optionalBoundedInteger(value: unknown, name: string, maximum: number): number | null {
+function optionalBoundedInteger(value: unknown, name: string, maximum: number) {
 	return value == null ? null : boundedInteger(value, name, maximum);
 }
 
-function boundedInteger(value: unknown, name: string, maximum: number, minimum = 1): number {
+function boundedInteger(value: unknown, name: string, maximum: number, minimum = 1) {
 	if (!Number.isSafeInteger(value)) throw new TypeError(`${name} must be a safe integer.`);
 	const result = Number(value);
 	if (result < minimum || result > maximum) throw new RangeError(`${name} is out of range.`);

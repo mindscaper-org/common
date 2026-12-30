@@ -23,7 +23,7 @@ export function useMatchEqSelection({ effects, project, reportKey, params, run, 
 	const [source, setSource] = useState<'original' | 'corrected'>('corrected');
 	const [analysis, setAnalysis] = useState<Readonly<{ project: object | null; key: string; reports: readonly MatchEqPreviewReport[] }> | null>(null);
 	const reports = analysis?.project === project && analysis.key === reportKey ? analysis.reports : null;
-	const remember = (result: unknown): void => {
+	const remember = (result: unknown) => {
 		const next = matchEqPreviewReports(result);
 		if (next) setAnalysis({ project, key: reportKey, reports: next });
 	};
@@ -31,13 +31,13 @@ export function useMatchEqSelection({ effects, project, reportKey, params, run, 
 		source, reports,
 		reference: (params.reference ?? null) as MatchEqProfile | null,
 		remember,
-		onSource: (next: 'original' | 'corrected'): void => { effects.cancelPreview(); setSource(next); },
-		onLearn: (): void => { void run(() => effects.previewSelection({ type: 'match-eq', params, matchEq: { captureReference: true } }), result => {
+		onSource: (next: 'original' | 'corrected') => { effects.cancelPreview(); setSource(next); },
+		onLearn: () => { void run(() => effects.previewSelection({ type: 'match-eq', params, matchEq: { captureReference: true } }), result => {
 			const next = matchEqPreviewReports(result);
 			if (next?.length === 1) { updateParams({ reference: next[0].analysis.profile }); setAnalysis(null); }
 		}); },
-		onAnalyze: (): void => { void run(() => effects.previewSelection({ type: 'match-eq', params, matchEq: { analyzeOnly: true } }), remember); },
-		onEdit: (): void => {
+		onAnalyze: () => { void run(() => effects.previewSelection({ type: 'match-eq', params, matchEq: { analyzeOnly: true } }), remember); },
+		onEdit: () => {
 			if (reports?.length !== 1 || !reports[0]?.analysis.curve.length) return;
 			const points = reports[0].analysis.curve;
 			void run(async () => { effects.cancelPreview(); await effects.setSelectionType('audacity-filter-curve-eq');

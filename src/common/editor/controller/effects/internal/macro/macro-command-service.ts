@@ -232,7 +232,7 @@ export function createMacroCommandService(runtime: MacroCommandServiceRuntime) {
 		}> | undefined;
 	}
 
-	async function generateAudio(generator: NonNullable<ReturnType<typeof audacity41GeneratorStep>>): Promise<void> {
+	async function generateAudio(generator: NonNullable<ReturnType<typeof audacity41GeneratorStep>>) {
 		const generate = generatorAction();
 		if (!generate) throw new RangeError('Audacity audio generation is unavailable.');
 		const abort = new AbortController();
@@ -456,7 +456,7 @@ export function createMacroCommandService(runtime: MacroCommandServiceRuntime) {
 	}
 }
 
-function actionPath(action: Exclude<Audacity41EditorAction, { kind: 'select-time' | 'project-file' }>): string {
+function actionPath(action: Exclude<Audacity41EditorAction, { kind: 'select-time' | 'project-file' }>) {
 	if (action.kind === 'action') return action.path;
 	if (action.kind === 'select-track') return 'timeline.selectTrack';
 	if (action.kind === 'edit-tracks') return 'edit.commit';
@@ -472,11 +472,11 @@ function resolveAction(actions: Readonly<Record<string, unknown>> | null | undef
 	return typeof target === 'function' ? target as (...args: unknown[]) => unknown : null;
 }
 
-function isNyquistCommand(step: Audacity41NativeStep): boolean {
+function isNyquistCommand(step: Audacity41NativeStep) {
 	return 'command' in step && step.command.startsWith('command://effects/apply/Effect_Nyquist_');
 }
 
-function has(params: Readonly<Record<string, unknown>>, name: string): boolean {
+function has(params: Readonly<Record<string, unknown>>, name: string) {
 	return Object.hasOwn(params, name);
 }
 

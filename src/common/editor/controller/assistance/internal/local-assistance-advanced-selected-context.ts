@@ -69,7 +69,7 @@ export function createLocalAssistanceAdvancedSelectedContextPreparation<
 	dependencies: LocalAssistanceAdvancedSelectedContextDependencies & Readonly<{ selected: Selected }>,
 ): Readonly<Selected> {
 	assertDependencies(dependencies);
-	function hasTimelineProject(value: unknown = dependencies.getProject()): boolean {
+	function hasTimelineProject(value: unknown = dependencies.getProject()) {
 		try {
 			const identity = readProjectSchemaIdentity(value);
 			return isTimelineProjectSchemaFamily(identity.schemaFamily) && identity.schemaVersion === PROJECT_SCHEMA_VERSION;
@@ -201,7 +201,7 @@ export function createLocalAssistanceAdvancedSelectedContextPreparation<
 
 function assertDependencies(
 	value: LocalAssistanceAdvancedSelectedContextDependencies,
-): void {
+) {
 	if (!value || typeof value !== 'object' || typeof value.getProject !== 'function'
 		|| typeof value.selectionFenceForSource !== 'function'
 		|| (value.loadTranscriptBody !== undefined && typeof value.loadTranscriptBody !== 'function')

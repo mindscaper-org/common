@@ -42,7 +42,7 @@ export function createLocalAssistanceTranscriptCleanupStore(
 	options: TranscriptCleanupStoreOptions,
 ): LocalAssistanceTranscriptCleanupStore {
 	let epoch = 0;
-	const available = (): boolean => {
+	const available = () => {
 		const acceptance = options.acceptance();
 		return acceptance !== null
 			&& localAssistanceTranscriptCleanupPortAvailable(options.preparation)

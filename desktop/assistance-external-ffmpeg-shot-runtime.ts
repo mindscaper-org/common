@@ -156,7 +156,7 @@ function inspectAdmission(admission: ExternalFfmpegRuntimeAdmission | null): Ins
 	return Object.freeze({ status: 'available', admission, pair });
 }
 
-function hasRequiredCapabilities(value: unknown): boolean {
+function hasRequiredCapabilities(value: unknown) {
 	if (!plainObject(value)) return false;
 	const capabilities = value;
 	for (const key of ['encoders', 'decoders', 'muxers', 'demuxers', 'filters']) {
@@ -206,7 +206,7 @@ function signalOptions(signal: AbortSignal | undefined): Readonly<{ readonly sig
 	return Object.freeze(signal ? { signal } : {});
 }
 
-function throwIfCancelled(signal: AbortSignal | undefined): void {
+function throwIfCancelled(signal: AbortSignal | undefined) {
 	if (!signal?.aborted) return;
 	throw signal.reason ?? new Error('External FFmpeg shot detection was cancelled.');
 }
@@ -227,13 +227,13 @@ function invalidationReason(
 		: 'identity-changed';
 }
 
-async function sha256File(path: string): Promise<string> {
+async function sha256File(path: string) {
 	return await sha256ExternalFfmpegRegularFile(path, {
 		notRegularFile: () => new Error('The admitted external FFmpeg path is not a regular file.'),
 	});
 }
 
-function validateOptions(options: ExternalFfmpegAssistanceShotRuntimeOptions): void {
+function validateOptions(options: ExternalFfmpegAssistanceShotRuntimeOptions) {
 	if (!plainObject(options)
 		|| Object.keys(options).some((key) => !OPTION_KEYS.has(key))
 		|| !plainObject(options.preferences)

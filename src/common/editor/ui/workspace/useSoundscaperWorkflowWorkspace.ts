@@ -83,7 +83,7 @@ export function useSoundscaperWorkflowWorkspace(input: Readonly<{
 	return useMemo(() => {
 		if (input.productId !== 'soundscaper') return null;
 		const freeze = input.controller.actions.audioFreeze;
-		const refresh = (): void => {
+		const refresh = () => {
 			if (mounted.current) setRevision((current) => current + 1);
 		};
 		const ownsGesture = (token: unknown): boolean => {
@@ -96,7 +96,7 @@ export function useSoundscaperWorkflowWorkspace(input: Readonly<{
 			return false;
 		};
 		const clearGestureAfterSuccess = (token: unknown, result: unknown): unknown => {
-			const clear = (): void => {
+			const clear = () => {
 				if (activeGesture.current === token) activeGesture.current = null;
 				refresh();
 			};

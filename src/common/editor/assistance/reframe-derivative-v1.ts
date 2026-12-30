@@ -269,21 +269,21 @@ function exactRecord<const Field extends string>(
 	return result;
 }
 
-function id(value: unknown, label: string): string {
+function id(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z\d][A-Za-z\d._:-]{0,255}$/u.test(value)) {
 		throw new TypeError(`The accepted Reframe ${label} ID is invalid.`);
 	}
 	return value;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError(`The accepted Reframe ${label} digest is invalid.`);
 	}
 	return value;
 }
 
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The accepted Reframe ${label} is invalid.`);
 	}

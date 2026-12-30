@@ -100,7 +100,7 @@ export async function readWaveformPeakWindow(
 	};
 }
 
-function validateOptions(options: WaveformPeakWindowOptions): void {
+function validateOptions(options: WaveformPeakWindowOptions) {
 	if (!Number.isFinite(options.pixelWidth) || options.pixelWidth <= 0) {
 		throw new RangeError('A waveform peak window requires a positive finite pixel width.');
 	}

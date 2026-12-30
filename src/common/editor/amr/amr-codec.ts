@@ -124,7 +124,7 @@ export function createAmrEncodeSession(codec: ReturnType<typeof bindAmrCodec>, f
 		}
 	}
 
-	function close(): void {
+	function close() {
 		if (closed) return;
 		closed = true;
 		codec.close();

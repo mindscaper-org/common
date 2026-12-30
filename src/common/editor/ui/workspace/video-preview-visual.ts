@@ -35,6 +35,6 @@ export function resolveVideoPreviewVisual(
 function matchingSourceVisual(
 	visual: VideoPreviewVisual | null | undefined,
 	sourceId: string,
-): VideoPreviewVisual | null {
+) {
 	return visual?.source?.id === sourceId ? visual : null;
 }

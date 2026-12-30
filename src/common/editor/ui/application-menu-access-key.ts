@@ -71,7 +71,7 @@ export function createApplicationMenuAccessKeyController(
 	let altPress: AltPressState = 'idle';
 	let options = initialOptions;
 
-	const cancel = (): void => {
+	const cancel = () => {
 		altPress = 'idle';
 	};
 
@@ -107,7 +107,7 @@ export function createApplicationMenuAccessKeyController(
 		options.focusFileMenu();
 	};
 
-	const onKeyUp = (event: ApplicationMenuAccessKeyEvent): void => {
+	const onKeyUp = (event: ApplicationMenuAccessKeyEvent) => {
 		if (event.key !== 'Alt') return;
 		const activate = altPress === 'armed'
 			&& hasNoAccessKeyModifiers(event);
@@ -125,6 +125,6 @@ export function createApplicationMenuAccessKeyController(
 	};
 }
 
-function hasNoAccessKeyModifiers(event: ApplicationMenuAccessKeyEvent): boolean {
+function hasNoAccessKeyModifiers(event: ApplicationMenuAccessKeyEvent) {
 	return !event.shiftKey && !event.ctrlKey && !event.metaKey;
 }

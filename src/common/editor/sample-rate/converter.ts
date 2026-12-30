@@ -91,7 +91,7 @@ export function createSampleRateConverter(inputRate: number, outputRate: number,
 		}
 	}
 
-	function close(): void {
+	function close() {
 		if (closed) return;
 		closed = true;
 		native?.close();
@@ -121,7 +121,7 @@ function open(channels: number, ratio: number, inputCapacity: number, outputCapa
 		throw new RangeError('libsamplerate could not reserve bounded PCM buffers.');
 	}
 
-	function close(): void {
+	function close() {
 		api.free(output);
 		api.free(input);
 		api.src_delete(state);

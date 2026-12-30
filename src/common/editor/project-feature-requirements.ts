@@ -71,12 +71,12 @@ function objectValue(value: unknown, name: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function assertClosedKeys(value: Record<string, unknown>, allowed: ReadonlySet<string>, name: string): void {
+function assertClosedKeys(value: Record<string, unknown>, allowed: ReadonlySet<string>, name: string) {
 	const unexpected = Object.keys(value).find((key) => !allowed.has(key));
 	if (unexpected) throw new TypeError(`${name} contains an unsupported field: ${unexpected}.`);
 }
 
-function boundedString(value: unknown, name: string, maximumLength: number): string {
+function boundedString(value: unknown, name: string, maximumLength: number) {
 	if (typeof value !== 'string' || !value || value !== value.trim()) {
 		throw new TypeError(`${name} must be a non-empty canonical string.`);
 	}
@@ -87,7 +87,7 @@ function boundedString(value: unknown, name: string, maximumLength: number): str
 	return value;
 }
 
-function normalizeRequirementId(value: unknown): string {
+function normalizeRequirementId(value: unknown) {
 	const id = boundedString(
 		value,
 		'requirement.id',
@@ -97,7 +97,7 @@ function normalizeRequirementId(value: unknown): string {
 	return id;
 }
 
-function normalizeFeatureId(value: unknown, name = 'requirement.featureId'): string {
+function normalizeFeatureId(value: unknown, name = 'requirement.featureId') {
 	const featureId = boundedString(value, name, PROJECT_FEATURE_REQUIREMENTS_LIMITS.maximumFeatureIdLength);
 	if (!FEATURE_ID_PATTERN.test(featureId)) {
 		throw new TypeError(`${name} must be a canonical namespaced feature ID.`);
@@ -105,7 +105,7 @@ function normalizeFeatureId(value: unknown, name = 'requirement.featureId'): str
 	return featureId;
 }
 
-function normalizeSourceId(value: unknown): string {
+function normalizeSourceId(value: unknown) {
 	return boundedString(
 		value,
 		'requirement.fallback.sourceId',
@@ -363,7 +363,7 @@ function validateVideoClipFallback(
 function resolveVideoClipDurationFrames(
 	target: ProjectTimelineClipReference,
 	options: NormalizeProjectFeatureRequirementsOptions,
-): number {
+) {
 	if (Number.isSafeInteger(target.durationFrames) && Number(target.durationFrames) > 0) {
 		return Number(target.durationFrames);
 	}
@@ -382,7 +382,7 @@ function resolveVideoClipDurationFrames(
 	}, target as Readonly<Record<string, unknown>>).durationFrames;
 }
 
-function sameRationalRate(left: unknown, right: unknown): boolean {
+function sameRationalRate(left: unknown, right: unknown) {
 	if (left === right) return true;
 	if (!left || typeof left !== 'object' || Array.isArray(left)
 		|| !right || typeof right !== 'object' || Array.isArray(right)) return false;

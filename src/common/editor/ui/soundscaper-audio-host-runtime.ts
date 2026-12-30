@@ -162,32 +162,32 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 			value.preferredInputChannelCount, value.recordingSampleRate,
 			isNativeAudioStreamingBackend(value.host) ? inputChannelCount(value) : 0].join('|');
 	}
-	function inputChannelCount(value: AudioHostPreferences, report = inventory): number {
+	function inputChannelCount(value: AudioHostPreferences, report = inventory) {
 		const input = report?.backend === value.host ? selectedDevice(report, 'input', value.preferredInputDeviceId) : null;
 		const deviceId = input ? nativeAudioDeviceId(value.host, 'audio-input', input.handle) : value.preferredInputDeviceId;
 		return Math.min(nativeAudioInputChannelDemand(value.preferredInputChannelCount, deviceId,
 			controller.getSnapshot().recordingInputs?.routes), input?.channelCount || 2);
 	}
-	function busy(): boolean {
+	function busy() {
 		const value = controller.getSnapshot();
 		return value.recording === true || value.recordingStarting === true || value.recordingFinishing === true
 			|| value.recordingScheduling === true || Boolean(value.scheduledRecording);
 	}
-	function publish(patch: Partial<SoundscaperAudioHostSnapshot>): void {
+	function publish(patch: Partial<SoundscaperAudioHostSnapshot>) {
 		if (disposed) return;
 		snapshot = Object.freeze({ ...snapshot, ...patch });
 		for (const listener of listeners) listener();
 	}
-	function assertActive(): void { if (disposed) throw new AudioHostError('closed', 'The audio host workspace has closed.'); }
-	function clearRecordingInputOverride(): void {
+	function assertActive() { if (disposed) throw new AudioHostError('closed', 'The audio host workspace has closed.'); }
+	function clearRecordingInputOverride() {
 		releaseRecordingInputOverride?.();
 		releaseRecordingInputOverride = null;
 	}
-	function assertCanReplaceDevices(): void {
+	function assertCanReplaceDevices() {
 		assertActive();
 		if (busy()) throw new AudioHostError('recording-active', 'Stop recording or cancel scheduled recording before changing audio devices.');
 	}
-	function publishFailure(error: unknown): void {
+	function publishFailure(error: unknown) {
 		publish({ error: thrownValueMessage(error), failureCode: error instanceof AudioHostError ? error.code : 'operation' });
 	}
 	function enqueue(operation: () => Promise<void>, propagateFailure = false): Promise<void> {
@@ -207,7 +207,7 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 		queue = propagateFailure ? run.catch(() => undefined) : run;
 		return run;
 	}
-	async function settleInputReplacement(outcome: Parameters<MicrophoneMeterInputReplacement['finish']>[0]): Promise<void> {
+	async function settleInputReplacement(outcome: Parameters<MicrophoneMeterInputReplacement['finish']>[0]) {
 		const current = inputReplacement;
 		if (outcome === 'disposed') {
 			const attached = inputAttachment; inputReplacement = null; inputAttachment = null;
@@ -220,7 +220,7 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 		}
 		await current.finish(outcome);
 	}
-	async function readAvailability(): Promise<void> {
+	async function readAvailability() {
 		availability = await audioHostOperation('availability', () => bridge.nativeAudioHelperAvailability());
 		assertActive();
 		const nativeHosts = availability.payload.status === 'available' && !availability.quarantined
@@ -483,7 +483,7 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 		}
 		return failures.length > (unavailable ? 1 : 0) ? new AudioHostError('session-open', failures.join('\n')) : unavailable;
 	}
-	async function openBoundRequests(requests: readonly NativeAudioSessionOpenRequestV1[]): Promise<void> {
+	async function openBoundRequests(requests: readonly NativeAudioSessionOpenRequestV1[]) {
 		const refused = await openRequests(requests, true);
 		if (refused) throw new AudioHostError('session-open', refused.message);
 	}
@@ -497,7 +497,7 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 		}
 		return null;
 	}
-	async function bindSession(sessionId: string): Promise<void> {
+	async function bindSession(sessionId: string) {
 		await audioHostOperation('session-open', () => bridge.bindNativeAudioSession({ sessionId, queueCapacity: 8 }));
 		assertActive();
 		const session = sessions.get(sessionId);
@@ -537,7 +537,7 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 		await setInventory('asio', report, { preferredInputDeviceId: '', preferredOutputDeviceId: '' });
 		throw new AudioHostError('session-open', failure);
 	}
-	async function setInventory(host: string, value: NativeAudioInventoryReport | null, defaults?: NativeAudioDeviceDefaults): Promise<void> {
+	async function setInventory(host: string, value: NativeAudioInventoryReport | null, defaults?: NativeAudioDeviceDefaults) {
 		suppressChanges = true;
 		try { await controller.actions.audioDevices.setHostInventory(host, value, defaults); }
 		finally { suppressChanges = false; }

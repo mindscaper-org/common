@@ -157,7 +157,7 @@ function verifyCopiedPictures(
 	output: readonly string[],
 	runs: readonly TrimMediaRange[],
 	frameCount: number,
-): void {
+) {
 	if (output.length !== frameCount) {
 		throw new Error(`The trimmed video contains ${output.length} of ${frameCount} expected pictures.`);
 	}

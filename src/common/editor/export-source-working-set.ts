@@ -144,19 +144,19 @@ function unavailablePcm(): never {
 	throw new Error('Export memory estimation must not read PCM.');
 }
 
-function pcmBytes(frames: number, channels: number): number {
+function pcmBytes(frames: number, channels: number) {
 	const bytes = frames * channels * Float32Array.BYTES_PER_ELEMENT;
 	if (!isSafeIntegerInRange(bytes, 0)) throw new RangeError('Export source PCM byte size exceeds the safe integer range.');
 	return bytes;
 }
 
-function addBytes(left: number, right: number): number {
+function addBytes(left: number, right: number) {
 	const bytes = left + right;
 	if (!Number.isSafeInteger(bytes)) throw new RangeError('Export source working set exceeds the safe integer range.');
 	return bytes;
 }
 
-function positiveInteger(value: unknown, field: string): number {
+function positiveInteger(value: unknown, field: string) {
 	const number = nonNegativeInteger(value, field);
 	if (!number) throw new RangeError(`${field} must be positive.`);
 	return number;

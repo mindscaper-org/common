@@ -18,7 +18,7 @@ export function freezeProjectFeatureReportMetadata<Value>(value: Value): Value {
 	return value;
 }
 
-function deepFreeze(value: object, seen: WeakSet<object>): void {
+function deepFreeze(value: object, seen: WeakSet<object>) {
 	if (seen.has(value)) return;
 	seen.add(value);
 	for (const child of Object.values(value)) {

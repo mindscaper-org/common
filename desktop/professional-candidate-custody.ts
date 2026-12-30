@@ -15,7 +15,7 @@ export async function collectProfessionalCandidates(
 	admitLeaf: (path: string, metadata: Stats) => boolean,
 ): Promise<readonly string[]> {
 	const output: string[] = [];
-	async function visit(directory: string, depth: number): Promise<void> {
+	async function visit(directory: string, depth: number) {
 		if (depth > 16) return;
 		const entries = await readdir(directory, { withFileTypes: true });
 		entries.sort((left, right) => left.name.localeCompare(right.name, 'en'));

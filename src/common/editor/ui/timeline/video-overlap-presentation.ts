@@ -62,7 +62,7 @@ export function analyzeVideoClipOverlaps(clips: readonly VideoOverlapClip[]): Vi
 		longest = [...longest, index].sort((left, right) => ordered[right].end - ordered[left].end).slice(0, 3);
 		longestEnds.push(longest);
 	}
-	const hasThirdClip = (start: number, end: number, left: number, right: number): boolean => {
+	const hasThirdClip = (start: number, end: number, left: number, right: number) => {
 		let low = 0;
 		let high = ordered.length;
 		while (low < high) {

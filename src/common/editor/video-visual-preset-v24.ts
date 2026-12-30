@@ -63,7 +63,7 @@ function field(record: Readonly<Record<string, unknown>>, key: string): unknown 
 	return readClosedDomainField(record, key, 'video visual preset');
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !STABLE_ID.test(value)) throw new TypeError(`${name} must be a stable ID.`);
 	return value;
 }
@@ -76,7 +76,7 @@ function safeName(value: unknown): string {
 	return value;
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError('A video visual preset authored state must be a lowercase SHA-256.');
 	}

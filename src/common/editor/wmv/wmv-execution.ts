@@ -100,13 +100,13 @@ export async function executeBundledVideoExport(request: BundledVideoExecutionRe
 			audioOffset += frames;
 		}
 	}
-	function append(bytes: Uint8Array<ArrayBuffer>): void {
+	function append(bytes: Uint8Array<ArrayBuffer>) {
 		if (!(bytes instanceof Uint8Array) || bytes.byteLength > WMV_MAXIMUM_OUTPUT_PACKET_BYTES) invalidResponse();
 		totalBytes += bytes.byteLength;
 		if (totalBytes > WMV_MAXIMUM_BYTES) throw new RangeError('Legacy video export exceeds its 512 MiB limit.');
 		if (bytes.byteLength) chunks.push(bytes);
 	}
-	function assertCurrent(): void {
+	function assertCurrent() {
 		signal.throwIfAborted();
 		request.assertCurrent?.();
 	}

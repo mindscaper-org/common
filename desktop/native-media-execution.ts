@@ -130,7 +130,7 @@ function operationKind(value: unknown): NativeMediaExecutionJobKind {
 	return value as NativeMediaExecutionJobKind;
 }
 
-function planFingerprint(value: unknown): string {
+function planFingerprint(value: unknown) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new NativeMediaExecutionError(
 			'plan-mismatch',
@@ -160,7 +160,7 @@ function backendAttempts(plan: NativeMediaBackendPlanV1): readonly string[] {
 	return Object.freeze([...plan.attempts]);
 }
 
-function invalidBackendPlan(): NativeMediaExecutionError {
+function invalidBackendPlan() {
 	return new NativeMediaExecutionError(
 		'backend-plan-invalid',
 		'A native media backend plan admits at most one known hardware attempt and one native CPU fallback.',

@@ -31,12 +31,12 @@ export async function createAudacitySqlitePageReader(source: AudacityPageSource,
 	const pageCount = Math.floor(source.byteLength / pageSize);
 	if (usable < 480 || pageCount > 32_000_000) throw new AudacitySqlitePageError('SQLite recovery page budget exceeded.');
 	const free = new Uint8Array(Math.ceil((pageCount + 1) / 8));
-	const isFree = (id: number): boolean => Boolean(free[id >>> 3] & (1 << (id & 7)));
-	const markFree = (id: number): void => {
+	const isFree = (id: number) => Boolean(free[id >>> 3] & (1 << (id & 7)));
+	const markFree = (id: number) => {
 		if (!validPage(id) || isFree(id)) throw new AudacitySqlitePageError('Invalid SQLite freelist; refusing to resurrect deleted audio.');
 		free[id >>> 3] = free[id >>> 3] | (1 << (id & 7));
 	};
-	function validPage(id: number): boolean { return isSafeIntegerInRange(id, 1) && id <= pageCount; }
+	function validPage(id: number) { return isSafeIntegerInRange(id, 1) && id <= pageCount; }
 	async function page(id: number): Promise<Uint8Array> {
 		if (!validPage(id)) throw new AudacitySqlitePageError('SQLite page pointer is outside the source.');
 		const bytes = await source.read((id - 1) * pageSize, pageSize);
@@ -133,7 +133,7 @@ export async function createAudacitySqlitePageReader(source: AudacityPageSource,
 	}
 }
 
-function serialSize(serial: number): number {
+function serialSize(serial: number) {
 	if ([0, 8, 9].includes(serial)) return 0;
 	if (serial >= 1 && serial <= 4) return serial;
 	if (serial === 5) return 6;
@@ -141,7 +141,7 @@ function serialSize(serial: number): number {
 	if (serial >= 12) return Math.floor((serial - 12) / 2);
 	throw new AudacitySqlitePageError('Invalid SQLite serial type.');
 }
-function varint(bytes: Uint8Array, cursor: { offset: number }): number {
+function varint(bytes: Uint8Array, cursor: { offset: number }) {
 	let result = 0;
 	for (let index = 0; index < 9; index++) {
 		const byte = bytes[cursor.offset++];

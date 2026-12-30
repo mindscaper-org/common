@@ -158,11 +158,11 @@ export function createClipResampleService(
 	async function resampleClip(
 		clipId: string | null = dependencies.getSelectedClipId(),
 		request: ClipResampleRequest = {},
-	): Promise<string | null> {
+	) {
 		return rewriteClip(clipId, request, false);
 	}
 
-	async function reinterpretClip(clipId: string | null = dependencies.getSelectedClipId(), request: ClipResampleRequest = {}): Promise<string | null> {
+	async function reinterpretClip(clipId: string | null = dependencies.getSelectedClipId(), request: ClipResampleRequest = {}) {
 		return rewriteClip(clipId, request, true);
 	}
 
@@ -255,16 +255,16 @@ export function createClipResampleService(
 		}
 	}
 
-	function assertOwned(ownership: Readonly<{ task: EditorTaskScope; project: EditorProjectToken }>): void {
+	function assertOwned(ownership: Readonly<{ task: EditorTaskScope; project: EditorProjectToken }>) {
 		ownership.task.assertCurrent();
 		dependencies.assertProject(ownership.project);
 	}
 
-	function projectIsCurrent(token: EditorProjectToken): boolean {
+	function projectIsCurrent(token: EditorProjectToken) {
 		return isCurrentAssertion(() => dependencies.assertProject(token));
 	}
 
-	function taskIsCurrent(task: EditorTaskScope): boolean {
+	function taskIsCurrent(task: EditorTaskScope) {
 		return isCurrentAssertion(() => task.assertCurrent());
 	}
 }

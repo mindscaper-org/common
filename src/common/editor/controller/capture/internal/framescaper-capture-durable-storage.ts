@@ -417,7 +417,7 @@ function encodedStorageMatches(
 	stream: FramescaperCaptureStreamManifestV1,
 	storage: Extract<FramescaperCaptureStreamManifestV1['storage'], { readonly kind: 'encoded-media' }>,
 	record: EncodedCaptureSpoolRecord,
-): boolean {
+) {
 	return record.projectId === manifest.projectFence.projectId
 		&& record.sessionId === manifest.sessionId
 		&& record.streamId === stream.streamId
@@ -436,7 +436,7 @@ function rawPcmStorageMatches(
 	storage: Extract<FramescaperCaptureStreamManifestV1['storage'], { readonly kind: 'raw-pcm' }>,
 	record: RawPcmSpoolRecord,
 	owner: RawPcmOwnerV1,
-): boolean {
+) {
 	return record.projectId === manifest.projectFence.projectId
 		&& record.spoolId === storage.spoolId
 		&& record.spoolToken === storage.spoolToken
@@ -453,7 +453,7 @@ function storageStateMatches(
 	manifestState: FramescaperCaptureSessionManifestV1['state'],
 	spoolState: EncodedCaptureSpoolRecord['state'] | RawPcmSpoolRecord['state'],
 	hasData: boolean,
-): boolean {
+) {
 	if (manifestState === 'capturing') return spoolState === 'capturing' || spoolState === 'sealed';
 	if (manifestState === 'discarded') return spoolState !== 'adopted';
 	if (manifestState === 'committed' && spoolState === 'deleting') return true;
@@ -461,7 +461,7 @@ function storageStateMatches(
 	return spoolState === 'sealed' || spoolState === 'adopted';
 }
 
-function frameTimeMicroseconds(frames: number, sampleRate: number): number {
+function frameTimeMicroseconds(frames: number, sampleRate: number) {
 	return Math.round(frames * 1_000_000 / sampleRate);
 }
 

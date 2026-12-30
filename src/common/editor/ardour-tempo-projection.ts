@@ -8,7 +8,7 @@ import { validateSampleLockedTempoBeatAuthority, validateTempoInverseRationalClo
 const MAXIMUM_TEMPO_EVENTS = 4096;
 const GRID_ERROR_SECONDS = 0.001;
 
-function curvatureError(point: ArdourTempoPoint, start: number, end: number): number {
+function curvatureError(point: ArdourTempoPoint, start: number, end: number) {
 	const slope = (tick: number) => point.period / (1 + point.period * point.omega * (tick - point.tick) / ARDOUR_TICKS_PER_QUARTER);
 	const span = (end - start) / ARDOUR_TICKS_PER_QUARTER;
 	const maximumPeriod = Math.max(slope(start), slope(end));

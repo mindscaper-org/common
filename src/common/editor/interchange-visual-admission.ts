@@ -60,7 +60,7 @@ export function reportInterchangeVisualOmissions(
 	return sealDeliveryReport(draft);
 }
 
-function isUnsupportedVisual(clip: DataRecord): boolean {
+function isUnsupportedVisual(clip: DataRecord) {
 	return clip.kind === 'image' || clip.kind === 'still' || clip.kind === 'generator';
 }
 

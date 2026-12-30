@@ -19,7 +19,7 @@ interface Context {
 }
 const getRuntime = createStaffPadRuntimeLoader(loadStaffPadWasm);
 const yieldToWorker = () => new Promise<void>(resolve => { setTimeout(resolve, 0); });
-function checkCancelled(context: Context): void {
+function checkCancelled(context: Context) {
 	if (context.isCancelled?.()) throw new DOMException('Automatic pitch correction rendering was cancelled.', 'AbortError');
 }
 

@@ -242,7 +242,7 @@ export async function withImageDevelopFrameCore<Result>(value: unknown,
 	return owner ? owner.run(execute, () => retirementOrder()) : execute();
 }
 
-function geometry(frame: ImageDevelopFramePixels, geometry: Readonly<ImageGeometryV1>, signal: AbortSignal | undefined, limits: PixelFrameLimitsV1): Promise<ImageDevelopFramePixels> {
+function geometry(frame: ImageDevelopFramePixels, geometry: Readonly<ImageGeometryV1>, signal: AbortSignal | undefined, limits: PixelFrameLimitsV1) {
 	return stage(accept => withGeometryPixelFrameV1({ frame, geometry, signal }, accept, { limits }));
 }
 
@@ -260,7 +260,7 @@ async function stage(run: (accept: (frame: ImageDevelopFrameStageInput) => void)
 	} catch (error) { if (staged.buffer) wipe(staged.buffer); throw error; }
 }
 
-function wipe(buffer: ArrayBuffer): void {
+function wipe(buffer: ArrayBuffer) {
 	if (Number(Reflect.apply(BUFFER_SIZE, buffer, [])) > 0) new Uint8Array(buffer).fill(0);
 }
 

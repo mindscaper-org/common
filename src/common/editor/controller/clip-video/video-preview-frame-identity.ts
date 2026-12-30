@@ -112,7 +112,7 @@ class PresentedFrameIdentity implements VideoPreviewFrameIdentity {
 		this.#callback = null;
 	}
 
-	#invalidate = (): void => {
+	#invalidate = () => {
 		if (this.#disposed) return;
 		this.#revision += 1;
 		this.#mediaTime = null;
@@ -130,7 +130,7 @@ class PresentedFrameIdentity implements VideoPreviewFrameIdentity {
 		}
 	}
 
-	#onFrame = (_now: number, metadata: FrameMetadata): void => {
+	#onFrame = (_now: number, metadata: FrameMetadata) => {
 		if (this.#disposed) return;
 		this.#callback = null;
 		if (metadata.mediaTime !== this.#mediaTime || metadata.presentedFrames !== this.#presentedFrames) {

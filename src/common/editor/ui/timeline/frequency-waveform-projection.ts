@@ -159,7 +159,7 @@ export function prepareFrequencyWaveformClipProjection(
 function frequencySourceMatchesPreferences(
 	value: unknown,
 	preferences: Readonly<{ lowMidCrossoverHz?: number; midHighCrossoverHz?: number }> | null | undefined,
-): boolean {
+) {
 	if (!value || typeof value !== 'object' || !('crossovers' in value)
 		|| !value.crossovers || typeof value.crossovers !== 'object') return false;
 	const crossovers = value.crossovers as Readonly<Record<string, unknown>>;
@@ -409,29 +409,29 @@ function bucketRange(length: number, blockSize: number, startFrame: number, endF
 	return { start, end };
 }
 
-function finiteSample(value: unknown): number {
+function finiteSample(value: unknown) {
 	const sample = Number(value);
 	return finiteNumberOr(sample, 0);
 }
 
-function localFrame(value: unknown, durationFrames: number, name: string): number {
+function localFrame(value: unknown, durationFrames: number, name: string) {
 	const frame = nonNegativeSafeInteger(value, name);
 	if (frame > durationFrames) throw new RangeError(`${name} must remain within the clip duration.`);
 	return frame;
 }
 
-function positiveFinite(value: unknown, name: string): number {
+function positiveFinite(value: unknown, name: string) {
 	const number = finiteNumber(value, name);
 	if (number <= 0) throw new RangeError(`${name} must be positive.`);
 	return number;
 }
 
-function finiteNumber(value: unknown, name: string): number {
+function finiteNumber(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new TypeError(`${name} must be finite.`);
 	return number;
 }
 
-function rationalNumber(value: Readonly<{ num: number; den: number }>): number {
+function rationalNumber(value: Readonly<{ num: number; den: number }>) {
 	return value.num / value.den;
 }

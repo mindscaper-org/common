@@ -79,13 +79,13 @@ export function createStandardDelayProcessor({ sampleRate, channelCount, params 
 		wet = Number(next.mix);
 		current = next;
 	}
-	function read(ring: Float32Array, index: number): number {
+	function read(ring: Float32Array, index: number) {
 		const sample = ring[index];
 		// Native pitch processing can overflow finite input into a neighboring NaN.
 		// Preserve its zero-fraction interpolation and the sign of unpitched zero.
 		return pitched || sample === 0 ? sample + 0 * (ring[index + 1 === length ? 0 : index + 1] - sample) : sample;
 	}
-	function readMuted(ring: Float32Array): number {
+	function readMuted(ring: Float32Array) {
 		const dry = read(ring, writeIndex);
 		// Muted taps are finite, but adding a signed zero can change -0.
 		if (!Object.is(dry, -0)) return dry;

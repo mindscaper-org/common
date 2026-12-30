@@ -56,7 +56,7 @@ export function createFramescaperCapturePcmPacketizer(
 	let excludedPauseFrames = 0;
 	const pendingPauseBoundaries: (number | null)[] = [];
 
-	function expectPauseGap(inputFrameEnd: number | null): void {
+	function expectPauseGap(inputFrameEnd: number | null) {
 		const boundary = inputFrameEnd === null ? null : nonNegativeInteger(inputFrameEnd, 'Capture PCM pre-pause input frame end');
 		if (boundary !== null && expectedInputFrame !== null && boundary < expectedInputFrame) {
 			throw new RangeError('Capture PCM pre-pause input frame end precedes published input.');
@@ -143,33 +143,33 @@ function canonicalId(value: string, name: string): string {
 	return value;
 }
 
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveInteger(value: unknown, maximum: number, name: string) {
 	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`${name} must be a positive bounded integer.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`${name} must be a non-negative integer.`);
 	}
 	return Number(value);
 }
 
-function exactSum(left: number, right: number, name: string): number {
+function exactSum(left: number, right: number, name: string) {
 	const value = left + right;
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} exceeds the safe range.`);
 	return value;
 }
 
-function frameTimeMicroseconds(frames: number, sampleRate: number): number {
+function frameTimeMicroseconds(frames: number, sampleRate: number) {
 	const value = Math.round(frames * 1_000_000 / sampleRate);
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError('Capture PCM time exceeds the safe range.');
 	return value;
 }
 
-function finiteNonNegative(value: number, name: string): number {
+function finiteNonNegative(value: number, name: string) {
 	if (!Number.isFinite(value) || value < 0) throw new RangeError(`${name} must be finite and non-negative.`);
 	return value;
 }

@@ -95,10 +95,10 @@ function positiveCanvas(width: number, height: number): EncodedCanvas | null {
 	return width > 0 && height > 0 ? { width, height } : null;
 }
 
-function uint24(bytes: Uint8Array, offset: number): number {
+function uint24(bytes: Uint8Array, offset: number) {
 	return bytes[offset] + bytes[offset + 1] * 256 + bytes[offset + 2] * 65_536;
 }
 
-function ascii(bytes: Uint8Array, offset: number, value: string): boolean {
+function ascii(bytes: Uint8Array, offset: number, value: string) {
 	return [...value].every((character, index) => bytes[offset + index] === character.charCodeAt(0));
 }

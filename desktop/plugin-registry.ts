@@ -537,7 +537,7 @@ function admitTopologies(value: unknown, unavailable: boolean): readonly PluginC
 	}));
 }
 
-function absolutePath(value: unknown): string {
+function absolutePath(value: unknown) {
 	if (!isAdmissiblePluginPath(value)) {
 		throw new TypeError('A plug-in binary path must be one absolute, traversal-free path.');
 	}

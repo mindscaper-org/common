@@ -162,7 +162,7 @@ export class NativeMediaHelperJobRunner {
 		const bindings = jobBindings(request.kind, grant);
 		const ports = admittedPorts(request.ports, bindings.length);
 		const abort = new AbortController();
-		const relayAbort = (): void => abort.abort(request.signal?.reason);
+		const relayAbort = () => abort.abort(request.signal?.reason);
 		if (request.signal?.aborted) relayAbort();
 		else request.signal?.addEventListener('abort', relayAbort, { once: true });
 		let host: NativeMediaHostProcessHandle | null = null;
@@ -328,7 +328,7 @@ export class NativeMediaHelperJobRunner {
 			else {
 				const mounted = exactLiveHostInputs(liveSources, livePorts, handle.inputs);
 				const liveAbort = new AbortController();
-				const relayLiveAbort = (): void => liveAbort.abort(signal.reason);
+				const relayLiveAbort = () => liveAbort.abort(signal.reason);
 				if (signal.aborted) relayLiveAbort();
 				else signal.addEventListener('abort', relayLiveAbort, { once: true });
 				const receiving = mounted.map(({ source, port, sink }) => receiveHelperDataPlaneInputStream({
@@ -515,7 +515,7 @@ function admittedPorts(
 function scratchDemand(
 	kind: Exclude<NativeMediaHelperPoolJobKind, 'probe-video-source'>,
 	grant: HelperMediaDecodeJobGrant | HelperMediaEncodeJobGrant | HelperMediaProxyJobGrant,
-): number {
+) {
 	const inputs = kind === 'media-proxy'
 		? [(grant as HelperMediaProxyJobGrant).source]
 		: (grant as HelperMediaDecodeJobGrant).sources;
@@ -527,14 +527,14 @@ function scratchDemand(
 		) : 0);
 }
 
-function decodeOutputMaximum(output: HelperMediaDecodeJobGrant['output']): number {
+function decodeOutputMaximum(output: HelperMediaDecodeJobGrant['output']) {
 	return 'byteLength' in output ? output.byteLength : output.maximumByteLength;
 }
 
 function assertExecutableGrant(
 	grant: HelperMediaDecodeJobGrant | HelperMediaEncodeJobGrant | HelperMediaProxyJobGrant,
 	descriptor: FramescaperMediaHostDescriptor,
-): void {
+) {
 	const executable = grant.executable;
 	if (executable.path !== descriptor.path || executable.bytes !== descriptor.byteLength
 		|| executable.sha256 !== descriptor.sha256 || executable.identity.dev !== descriptor.identity.dev
@@ -543,7 +543,7 @@ function assertExecutableGrant(
 	}
 }
 
-async function assertCanonicalPlan(path: string, fingerprint: string): Promise<void> {
+async function assertCanonicalPlan(path: string, fingerprint: string) {
 	const bytes = await readFile(path);
 	let plan: unknown;
 	try { plan = JSON.parse(String(bytes)) as unknown; }
@@ -575,7 +575,7 @@ async function successfulResult(
 	return result;
 }
 
-function hostFailureCode(stdout: string, exitCode: number): string {
+function hostFailureCode(stdout: string, exitCode: number) {
 	try {
 		const value = JSON.parse(stdout) as Readonly<{ readonly error?: unknown }>;
 		if (typeof value?.error === 'string' && /^[a-z][a-z0-9-]{0,63}$/u.test(value.error)) {
@@ -588,7 +588,7 @@ function hostFailureCode(stdout: string, exitCode: number): string {
 function assertOutputControl(
 	control: Readonly<{ byteLength: number; sha256: string }>,
 	inspected: Readonly<{ byteLength: number; sha256: string }>,
-): void {
+) {
 	if (control.byteLength !== inspected.byteLength || control.sha256 !== inspected.sha256) {
 		throw new Error('The native media host control result does not match the independently inspected output.');
 	}

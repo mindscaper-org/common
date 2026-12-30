@@ -42,7 +42,7 @@ export async function encodeDirectOfflinePcm(
 ): Promise<DirectOfflinePcmEncodedOutput> {
 	const plan = exactOfflinePcmPlan(options.plan);
 	assertRenderedGeometry(options.channels, plan);
-	const assertActive = (): void => {
+	const assertActive = () => {
 		throwIfAborted(options.signal);
 		options.assertCurrent();
 		if (!isDirectOfflineAudioMixPlan(plan)) {
@@ -103,7 +103,7 @@ function exactOfflinePcmPlan(value: unknown): DirectOfflinePcmPlan {
 function assertRenderedGeometry(
 	channels: readonly Float32Array[],
 	plan: DirectOfflinePcmPlan,
-): void {
+) {
 	if (!Array.isArray(channels) || channels.length !== plan.channelCount) {
 		throw new RangeError('The offline PCM render channel count does not match its plan.');
 	}
@@ -114,11 +114,11 @@ function assertRenderedGeometry(
 	}
 }
 
-function containerLabel(format: string): string {
+function containerLabel(format: string) {
 	return format === 'aiff' ? 'AIFF' : format.toUpperCase();
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (!signal.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('The offline PCM export was cancelled.', 'AbortError');

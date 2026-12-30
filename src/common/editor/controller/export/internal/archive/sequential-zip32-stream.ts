@@ -88,7 +88,7 @@ export async function createSequentialZip32Archive<Output>(
 		if (final) encoderFinished.resolve();
 	});
 
-	function terminateEncoder(): void {
+	function terminateEncoder() {
 		if (terminated) return;
 		terminated = true;
 		try {
@@ -98,7 +98,7 @@ export async function createSequentialZip32Archive<Output>(
 		}
 	}
 
-	function cancelActiveReader(reason: unknown): Promise<void> {
+	function cancelActiveReader(reason: unknown) {
 		if (!activeReader) return Promise.resolve();
 		if (!readerCancelPromise) {
 			readerCancelPromise = activeReader.cancel(reason);
@@ -192,7 +192,7 @@ export async function createSequentialZip32Archive<Output>(
 		readerCancelPromise = null;
 		const aborted = deferred<never>();
 		observeRejection(aborted.promise);
-		const onAbort = (): void => { aborted.reject(abortError()); };
+		const onAbort = () => { aborted.reject(abortError()); };
 		if (signal) signal.addEventListener('abort', onAbort, { once: true });
 		try {
 			while (true) {
@@ -245,7 +245,7 @@ export async function createSequentialZip32Archive<Output>(
 		return finishPromise;
 	}
 
-	function abort(): Promise<void> {
+	function abort() {
 		if (state === 'finished') return Promise.resolve();
 		if (publicAbortPromise) return publicAbortPromise;
 		publicAbortPromise = (async () => {
@@ -265,7 +265,7 @@ function toUint8Array(input: Uint8Array | ArrayBuffer | ArrayBufferView): Uint8A
 	return new Uint8Array(input);
 }
 
-function inputByteLength(input: Zip32StreamInput): number {
+function inputByteLength(input: Zip32StreamInput) {
 	const byteLength = input instanceof Blob ? input.size : toUint8Array(input).byteLength;
 	if (!Number.isSafeInteger(byteLength) || byteLength < 0) {
 		throw new RangeError('Archive input sizes must be nonnegative safe integers.');
@@ -273,7 +273,7 @@ function inputByteLength(input: Zip32StreamInput): number {
 	return byteLength;
 }
 
-function addSafeByteLengths(left: number, right: number): number {
+function addSafeByteLengths(left: number, right: number) {
 	if (!Number.isSafeInteger(right) || right < 0 || left > Number.MAX_SAFE_INTEGER - right) {
 		throw new RangeError('ZIP stream size exceeds JavaScript\'s safe-integer range.');
 	}
@@ -292,18 +292,18 @@ async function abortAfterSetupFailure<Output>(
 	}
 }
 
-function combineErrors(primary: Error, cleanup: Error): AggregateError {
+function combineErrors(primary: Error, cleanup: Error) {
 	return new AggregateError(
 		[primary, cleanup],
 		`${primary.message} ZIP sink cleanup also failed: ${cleanup.message}`,
 	);
 }
 
-function normalizeError(error: unknown): Error {
+function normalizeError(error: unknown) {
 	return error instanceof Error ? error : new Error(String(error));
 }
 
-async function settle(promise: Promise<unknown>): Promise<void> {
+async function settle(promise: Promise<unknown>) {
 	try {
 		await promise;
 	} catch {
@@ -311,7 +311,7 @@ async function settle(promise: Promise<unknown>): Promise<void> {
 	}
 }
 
-function observeRejection(promise: Promise<unknown>): void {
+function observeRejection(promise: Promise<unknown>) {
 	void promise.catch(() => undefined);
 }
 

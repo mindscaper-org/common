@@ -164,11 +164,11 @@ function laneArray(value: unknown): AutomationLaneV21[] {
 	return value.map((lane) => normalizeAutomationLaneV21(lane));
 }
 
-function equivalent(left: unknown, right: unknown): boolean {
+function equivalent(left: unknown, right: unknown) {
 	return JSON.stringify(left) === JSON.stringify(right);
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} is required.`);
 	return value;
 }

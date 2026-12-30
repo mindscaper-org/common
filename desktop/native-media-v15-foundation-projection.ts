@@ -97,7 +97,7 @@ function v14Foundation(plan: UnifiedExactRenderPlanV15): UnifiedExactRenderPlanV
 function assertEquivalentFoundationSummary(
 	source: NativeMediaPlanEnvelopeV3,
 	foundation: NativeMediaPlanEnvelopeV2,
-): void {
+) {
 	const expected = structuredClone(source.summary) as unknown as Record<string, unknown>;
 	expected.planVersion = 14;
 	expected.strategy = 'framescaper-unified-exact-v14-native';

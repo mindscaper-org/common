@@ -70,7 +70,7 @@ export default function WebVcrPreview({
 	useEffect(() => assignWebVcrPreviewStream(videoRef.current, snapshot.previewStream), [snapshot.previewStream]);
 	const cropStyle = cropPosition(snapshot.crop);
 	const picture = webVcrContainedPicture(size, videoSize ?? snapshot.surface ?? snapshot.intrinsic);
-	const releaseKeys = (): void => {
+	const releaseKeys = () => {
 		const held = [...heldKeys.current.values()].reverse();
 		heldKeys.current.clear();
 		for (const { input, send } of held) send({ ...input, action: 'up', repeat: false, modifiers: [] });
@@ -146,7 +146,7 @@ export default function WebVcrPreview({
 	const updateFromKeyboard = (
 		event: KeyboardEvent<HTMLButtonElement>,
 		handle: WebVcrCropHandle,
-	): void => {
+	) => {
 		if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
 		if (manualCropDisabled || !snapshot.surface) return;
 		const next = adjustWebVcrCropFromKeyboard(
@@ -159,7 +159,7 @@ export default function WebVcrPreview({
 	const beginDrag = (
 		event: PointerEvent<HTMLButtonElement>,
 		handle: WebVcrCropHandle,
-	): void => {
+	) => {
 		if (manualCropDisabled || !snapshot.surface || event.button !== 0
 			|| event.isPrimary === false || dragRef.current) return;
 		event.preventDefault();
@@ -172,7 +172,7 @@ export default function WebVcrPreview({
 			crop: snapshot.crop,
 		};
 	};
-	const continueDrag = (event: PointerEvent<HTMLButtonElement>): void => {
+	const continueDrag = (event: PointerEvent<HTMLButtonElement>) => {
 		const drag = dragRef.current;
 		const bounds = previewRef.current?.getBoundingClientRect();
 		if (!drag || drag.pointerId !== event.pointerId || !bounds || !snapshot.surface) return;
@@ -186,7 +186,7 @@ export default function WebVcrPreview({
 			snapshot.aspect,
 		));
 	};
-	const finishDrag = (event: PointerEvent<HTMLButtonElement>): void => {
+	const finishDrag = (event: PointerEvent<HTMLButtonElement>) => {
 		if (dragRef.current?.pointerId !== event.pointerId) return;
 		dragRef.current = null;
 	};
@@ -276,7 +276,7 @@ function inputModifiers(value: Readonly<{
 	]);
 }
 
-function clamp(value: number, minimum: number, maximum: number): number {
+function clamp(value: number, minimum: number, maximum: number) {
 	return clampNumber(finiteNumberOr(value, 0), minimum, maximum);
 }
 

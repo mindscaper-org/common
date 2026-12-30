@@ -245,6 +245,6 @@ export async function inspectFile(
 function sameIdentity(
 	left: CanonicalNativeChildFileIdentity,
 	right: CanonicalNativeChildFileIdentity,
-): boolean {
+) {
 	return left.dev === right.dev && left.ino === right.ino;
 }

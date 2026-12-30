@@ -47,7 +47,7 @@ export function createVideoPreviewEffectResultCache<Target extends object>(resou
 }> {
 	const entries = new Map<CacheKey, OwnedTarget<Target>>();
 	let retainedBytes = 0;
-	function release(key: CacheKey, entry: OwnedTarget<Target>): void {
+	function release(key: CacheKey, entry: OwnedTarget<Target>) {
 		entries.delete(key);
 		retainedBytes -= entry.byteLength;
 		resources.release(entry.target);
@@ -117,7 +117,7 @@ export function createVideoPreviewEffectResultCache<Target extends object>(resou
 	});
 }
 
-function signature(input: VideoPreviewEffectResultInput): string {
+function signature(input: VideoPreviewEffectResultInput) {
 	// Snapshot resolved shader values, including animated effects. Geometry and
 	// transition opacity are applied after these effects and keep their cadence.
 	return JSON.stringify([input.passes, input.width, input.height, input.viewport]);

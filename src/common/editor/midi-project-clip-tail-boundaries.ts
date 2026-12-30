@@ -36,7 +36,7 @@ export function assertMidiClipTailBoundaries(document: MidiFileDocument, boundar
 	}
 }
 
-function containsRelease(frames: readonly number[], after: number, until: number): boolean {
+function containsRelease(frames: readonly number[], after: number, until: number) {
 	let low = 0, high = frames.length;
 	while (low < high) {
 		const middle = (low + high) >>> 1;

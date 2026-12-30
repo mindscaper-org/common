@@ -57,7 +57,7 @@ interface HandoffContext {
 	readonly refName: string;
 }
 
-function github<T>(context: HandoffContext, path: string, args: readonly string[] = []): T {
+function github<T>(context: HandoffContext, path: string, args: readonly string[] = []) {
 	return JSON.parse(execFileSync('gh', ['api', '--method', 'GET', `repos/${context.repository}/actions/${path}`, ...args],
 		{ encoding: 'utf8', timeout: 15_000, maxBuffer: 8 * 1024 ** 2 })) as T;
 }
@@ -128,7 +128,7 @@ async function waitForProducts(context: HandoffContext, artifactId: number, prod
 	return runs;
 }
 
-function writeOutputs(values: Readonly<Record<string, string | number>>): void {
+function writeOutputs(values: Readonly<Record<string, string | number>>) {
 	if (!process.env.GITHUB_OUTPUT) throw new Error('Missing GitHub Actions output file.');
 	appendFileSync(process.env.GITHUB_OUTPUT, Object.entries(values).map(([key, value]) => `${key}=${value}\n`).join(''));
 }

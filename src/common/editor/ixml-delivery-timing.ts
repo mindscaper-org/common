@@ -188,7 +188,7 @@ function xmlTree(xml: string): XmlNode {
 		else root = node;
 		stack.push(node);
 	});
-	const text = (value: string): void => { if (stack.length) stack[stack.length - 1].text += value; };
+	const text = (value: string) => { if (stack.length) stack[stack.length - 1].text += value; };
 	parser.on('text', text);
 	parser.on('cdata', text);
 	parser.on('closetag', tag => {
@@ -201,14 +201,14 @@ function xmlTree(xml: string): XmlNode {
 	return root;
 }
 
-function child(node: XmlNode, name: string): XmlNode | undefined { return node.children.find(value => value.name === name); }
-function replaceField(field: XmlNode | undefined, text: string, replacements: Replacement[]): void {
+function child(node: XmlNode, name: string) { return node.children.find(value => value.name === name); }
+function replaceField(field: XmlNode | undefined, text: string, replacements: Replacement[]) {
 	if (!field || field.text.trim() === text) return;
 	if (field.selfClosing) { replacements.push({ start: field.start, end: field.end, text: `${field.opening.slice(0, -2)}>${text}</${field.name}>` }); return; }
 	if (field.children.length > 0 || field.contentStart > field.contentEnd) throw new RangeError('iXML timing fields must contain scalar text.');
 	replacements.push({ start: field.contentStart, end: field.contentEnd, text });
 }
-function applyReplacements(xml: string, replacements: readonly Replacement[]): string {
+function applyReplacements(xml: string, replacements: readonly Replacement[]) {
 	const pieces: string[] = [];
 	let offset = 0;
 	for (const replacement of [...replacements].sort((a, b) => a.start - b.start)) {
@@ -225,4 +225,4 @@ function unsigned(node: XmlNode, maximum: bigint): bigint {
 }
 function bounded(value: bigint): bigint { if (value < 0n || value > MAX_UINT64) throw new RangeError('iXML sync position exceeds unsigned 64-bit samples.'); return value; }
 function safeFrame(value: number): bigint { if (!isSafeIntegerInRange(value, 0)) throw new RangeError('iXML timeline positions must be non-negative safe sample frames.'); return BigInt(value); }
-function scale(value: bigint, inputRate: number, outputRate: number): bigint { return BigInt(scaleBextTimeReference(String(value), inputRate, outputRate)); }
+function scale(value: bigint, inputRate: number, outputRate: number) { return BigInt(scaleBextTimeReference(String(value), inputRate, outputRate)); }

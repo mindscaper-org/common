@@ -7,8 +7,8 @@ import { decodeMidiFileText } from './midi-file-text.ts';
 const TEXT_ATTRIBUTES: Readonly<Record<string, number>> = { texts: 1, copyrights: 2, names: 3, instruments: 4, lyrics: 5, markers: 6, cues: 7, miscs: 8 };
 const encoder = new TextEncoder();
 
-function channelByte(channel: number): number { return midiFileInteger(channel, 0, 15, 'Allegro channel'); }
-function normalizedByte(value: string): number {
+function channelByte(channel: number) { return midiFileInteger(channel, 0, 15, 'Allegro channel'); }
+function normalizedByte(value: string) {
 	const number = allegroNumber(value, 'controller value');
 	if (number < 0 || number > 1) throw new RangeError('Allegro controller values must be between 0 and 1.');
 	return Math.round(number * 127);

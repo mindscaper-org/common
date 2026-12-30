@@ -403,32 +403,32 @@ function idCollection(value: unknown, name: string, minimum: number, maximum: nu
 	return Object.freeze(result);
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !STABLE_ID.test(value)) throw new TypeError(`${name} must be a stable ID.`);
 	return value;
 }
 
-function inputName(value: unknown, name: string): string {
+function inputName(value: unknown, name: string) {
 	if (typeof value !== 'string' || !INPUT_NAME.test(value)) throw new TypeError(`${name} must be a canonical input name.`);
 	return value;
 }
 
-function imageMime(value: unknown, name: string): string {
+function imageMime(value: unknown, name: string) {
 	if (typeof value !== 'string' || !IMAGE_MIME.test(value)) throw new TypeError(`${name}.mimeType must be a canonical image MIME type.`);
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} digest must be lowercase SHA-256.`);
 	return value;
 }
 
-function color(value: unknown, name: string): string {
+function color(value: unknown, name: string) {
 	if (typeof value !== 'string' || !COLOR.test(value)) throw new TypeError(`${name} must be a lowercase #RRGGBBAA color.`);
 	return value;
 }
 
-function optionalColor(value: unknown, name: string): string | null {
+function optionalColor(value: unknown, name: string) {
 	return value === null ? null : color(value, name);
 }
 
@@ -437,11 +437,11 @@ function boolean(value: unknown, name: string): boolean {
 	return value;
 }
 
-function dimension(value: unknown, name: string): number {
+function dimension(value: unknown, name: string) {
 	return boundedPositiveInteger(value, VIDEO_VISUAL_MODEL_LIMITS_V1.maximumDimension, name);
 }
 
-function boundedPositiveInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveInteger(value: unknown, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < 1 || (value as number) > maximum) throw new RangeError(`${name} must be an integer from 1 through ${maximum}.`);
 	return value as number;
 }
@@ -456,7 +456,7 @@ function oneOf<const Values extends readonly string[]>(value: unknown, values: V
 	return value;
 }
 
-function greatestCommonDivisor(left: number, right: number): number {
+function greatestCommonDivisor(left: number, right: number) {
 	let a = left;
 	let b = right;
 	while (b !== 0) [a, b] = [b, a % b];

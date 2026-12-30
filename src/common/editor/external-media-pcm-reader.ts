@@ -27,7 +27,7 @@ export async function openExternalMediaPcm(
 	return { async stream(onChunk) { await streamWavBlobPcm(file, { descriptor, signal, chunkFrames: Number(source.chunkFrames), onChunk }); } };
 }
 
-function admit(descriptor: Readonly<{ sampleRate: number; channelCount: number; frameCount: number }>, source: Readonly<Record<string, unknown>>): void {
+function admit(descriptor: Readonly<{ sampleRate: number; channelCount: number; frameCount: number }>, source: Readonly<Record<string, unknown>>) {
 	if (descriptor.sampleRate !== source.sampleRate || descriptor.frameCount !== source.frameCount
 		|| descriptor.channelCount !== source.channelCount) throw new Error('External PCM does not match the project source.');
 }

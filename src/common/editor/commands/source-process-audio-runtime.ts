@@ -56,9 +56,9 @@ export function processSourceAudio(projectValue: object, command: Extract<AudioE
 	if (!Number.isSafeInteger(outputFrames) || outputFrames < 1) throw new RangeError('Processed source range must retain audio.');
 	const delta = next.frameCount - previous.frameCount;
 	const edit = { startFrame, endFrame, outputFrames };
-	const mapFrame = (frame: number): number => frame <= startFrame ? frame : frame >= endFrame
+	const mapFrame = (frame: number) => frame <= startFrame ? frame : frame >= endFrame
 		? frame + delta : startFrame + Math.round((frame - startFrame) * outputFrames / (endFrame - startFrame));
-	const mapRational = (frame: Rational): Rational => compareRationals(frame, startFrame) <= 0 ? frame
+	const mapRational = (frame: Rational) => compareRationals(frame, startFrame) <= 0 ? frame
 		: compareRationals(frame, endFrame) >= 0 ? addRationals(frame, delta)
 		: addRationals(startFrame, multiplyRationals(subtractRationals(frame, startFrame), { num: outputFrames, den: endFrame - startFrame }));
 	project.sources.push(next);
@@ -153,7 +153,7 @@ function remapStretchMemory(clip: Clip, previous: Source, next: Source, mapFrame
 	const outerDelta = multiplyRationals(subtractRationals(outerEnd, outerStart), subtractRationals(factor, 1));
 	// Hidden display positions belong to the archived warp's project-sample
 	// domain. Its source endpoints locate the edit even across different grids.
-	const mapOuter = (outer: Rational): Rational => compareRationals(outer, outerStart) <= 0 ? outer
+	const mapOuter = (outer: Rational) => compareRationals(outer, outerStart) <= 0 ? outer
 		: compareRationals(outer, outerEnd) >= 0 ? addRationals(outer, outerDelta)
 		: addRationals(outerStart, multiplyRationals(subtractRationals(outer, outerStart), factor));
 	return { opaqueExtensions: { ...extensions, [CLIP_SOURCE_STRETCH_EXTENSION]: {

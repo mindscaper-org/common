@@ -99,7 +99,7 @@ export function individualPrintLaneCommands(project: ControllerProject, sourceId
 }
 
 function printLaneCommands(lanes: readonly AutomationLaneV21[], sourceId: string, targetId: string,
-	createId: (prefix: string) => string): AudioEditorCommand[] {
+	createId: (prefix: string) => string) {
 	return lanes.flatMap((lane): AudioEditorCommand[] => {
 		if (sourceId === targetId) {
 			if (lane.address.kind !== 'effect' || lane.address.strip.kind !== 'track' || lane.address.strip.id !== sourceId) return [];
@@ -114,7 +114,7 @@ function printLaneCommands(lanes: readonly AutomationLaneV21[], sourceId: string
 	});
 }
 
-function isTrackStripLane(lane: AutomationLaneV21, trackId: string): boolean {
+function isTrackStripLane(lane: AutomationLaneV21, trackId: string) {
 	return lane.address.kind === 'strip' && lane.address.strip.kind === 'track' && lane.address.strip.id === trackId;
 }
 

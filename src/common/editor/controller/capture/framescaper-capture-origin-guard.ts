@@ -118,7 +118,7 @@ export function createFramescaperCaptureOriginGuard(): FramescaperCaptureOriginG
 		return true;
 	}
 
-	function isOriginProject(projectIdValue: string): boolean {
+	function isOriginProject(projectIdValue: string) {
 		const projectId = stableId(projectIdValue, 'projectId');
 		return active?.binding.projectId === projectId;
 	}
@@ -126,7 +126,7 @@ export function createFramescaperCaptureOriginGuard(): FramescaperCaptureOriginG
 	function assertAllowed(
 		action: FramescaperCaptureOriginProtectedAction,
 		projectIdValue: string,
-	): void {
+	) {
 		const projectId = stableId(projectIdValue, 'projectId');
 		if (active?.binding.projectId !== projectId) return;
 		throw new FramescaperCaptureOriginProtectedError(
@@ -230,7 +230,7 @@ function closedDataRecord(
 	return Object.freeze(result);
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()
 		|| value.length > 256 || /[\u0000-\u001f\u007f]/u.test(value)) {
 		throw new TypeError(`${name} is invalid.`);

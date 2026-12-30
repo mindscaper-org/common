@@ -89,14 +89,14 @@ async function detachIfCurrent(
 	});
 }
 
-function assertNotDurablyReferenced(sourceId: string, projects: unknown[], revisions: unknown[]): void {
+function assertNotDurablyReferenced(sourceId: string, projects: unknown[], revisions: unknown[]) {
 	const retained = new Set<string>();
 	for (const project of projects) collectProjectStorageKeys(project, retained);
 	for (const revision of revisions) collectProjectStorageKeys(storageRecord(revision)?.project, retained);
 	if (retained.has(sourceId)) throw new Error(`Media asset ${sourceId} is retained by a saved project or revision.`);
 }
 
-function sameOwnedPayload(current: StorageRecord | null, expected: StorageRecord): boolean {
+function sameOwnedPayload(current: StorageRecord | null, expected: StorageRecord) {
 	if (!current
 		|| current.size !== expected.size
 		|| current.sha256 !== expected.sha256
@@ -111,6 +111,6 @@ export function sameMediaPayload(current: StorageRecord | null, expected: Storag
 	return typeof expected.path === 'string' && current.path === expected.path;
 }
 
-function storageRecord(value: unknown): StorageRecord | null {
+function storageRecord(value: unknown) {
 	return value && typeof value === 'object' ? value as StorageRecord : null;
 }

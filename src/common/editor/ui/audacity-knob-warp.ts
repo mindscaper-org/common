@@ -4,11 +4,11 @@
  * d7c60d876efbff48be78a7bcf472a3baf632ea4c.
  */
 
-function clamp(value: number, minimum: number, maximum: number): number {
+function clamp(value: number, minimum: number, maximum: number) {
 	return Number.isFinite(value) ? Math.max(minimum, Math.min(maximum, value)) : minimum;
 }
 
-function coefficient(minimum: number, maximum: number, middle?: number): number {
+function coefficient(minimum: number, maximum: number, middle?: number) {
 	if (middle === undefined || !Number.isFinite(middle) || middle <= minimum || middle >= maximum) return 0;
 	const normalized = (middle - minimum) / (maximum - minimum);
 	const result = 2 * Math.log((1 - normalized) / normalized);

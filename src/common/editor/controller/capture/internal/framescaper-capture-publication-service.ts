@@ -285,7 +285,7 @@ async function rollbackOwned(
 	}
 }
 
-function normalizeFence(value: FramescaperCaptureProjectFenceV1): FramescaperCaptureProjectFenceV1 {
+function normalizeFence(value: FramescaperCaptureProjectFenceV1) {
 	return normalizeFramescaperCaptureProjectFence(value);
 }
 
@@ -301,7 +301,7 @@ function boundedStreams(
 function resolvedTimelineDuration(
 	stream: FramescaperCaptureAssetStream,
 	publication: FramescaperOwnedCaptureAssetPublication,
-): number {
+) {
 	const requested = stream.timelineDurationFrames;
 	const resolved = publication.timelineDurationFrames;
 	if (requested !== undefined && resolved !== undefined && requested !== resolved) {
@@ -332,7 +332,7 @@ function normalizeCommitResult(value: FramescaperCaptureAtomicCommitResult): Fra
 	return value;
 }
 
-function sourceId(value: Readonly<Record<string, unknown>>): string {
+function sourceId(value: Readonly<Record<string, unknown>>) {
 	if (typeof value.id !== 'string' || !value.id.length || value.id !== value.id.trim()
 		|| value.id.length > 256 || /[\u0000-\u001f\u007f]/u.test(value.id)) {
 		throw new TypeError('Capture publication source ID is invalid.');
@@ -340,7 +340,7 @@ function sourceId(value: Readonly<Record<string, unknown>>): string {
 	return value.id;
 }
 
-function throwIfAborted(signal: AbortSignal | null): void {
+function throwIfAborted(signal: AbortSignal | null) {
 	if (!signal?.aborted) return;
 	if (signal.reason instanceof Error) throw signal.reason;
 	throw new DOMException('Capture publication was cancelled.', 'AbortError');

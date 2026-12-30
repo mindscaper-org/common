@@ -26,7 +26,7 @@ export function automationFrameIndex(lane: AutomationLaneV21, sampleRate: number
 	return index;
 }
 
-function lowerBound(points: readonly ResolvedAutomationLanePointV21[], frame: number, after = false): number {
+function lowerBound(points: readonly ResolvedAutomationLanePointV21[], frame: number, after = false) {
 	let first = 0, last = points.length;
 	while (first < last) {
 		const middle = first + Math.floor((last - first) / 2);

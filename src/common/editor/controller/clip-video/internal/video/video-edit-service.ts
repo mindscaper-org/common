@@ -263,7 +263,7 @@ export function createVideoEditService(
 		return resolveProgramFrame(playback.project, { sample, sequenceId: request.sequenceId }, playback.bridge);
 	}
 
-	function programSample(): number {
+	function programSample() {
 		return Math.max(0, Math.trunc(dependencies.getPositionFrames()));
 	}
 
@@ -278,7 +278,7 @@ export function createVideoEditService(
 		return frame;
 	}
 
-	function matchFrameTargets(sequenceId = dependencies.getProject().primarySequenceId): VideoEditTargets {
+	function matchFrameTargets(sequenceId = dependencies.getProject().primarySequenceId) {
 		return targets(stringOr(sequenceId, null));
 	}
 
@@ -504,12 +504,12 @@ function rationalRate(value: unknown, name: string): RationalRate {
 	});
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return Number(value);
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }

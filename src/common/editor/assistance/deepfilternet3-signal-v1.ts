@@ -462,7 +462,7 @@ function createVorbisWindow(): Float32Array {
 	});
 }
 
-function assertAnalysis(value: AssistanceDeepFilterAnalysisV1): void {
+function assertAnalysis(value: AssistanceDeepFilterAnalysisV1) {
 	const spectrumLength = value.frameCount * ASSISTANCE_DEEPFILTER_FREQUENCY_BINS;
 	if (!Number.isSafeInteger(value.sampleCount) || value.sampleCount < 1
 		|| !Number.isSafeInteger(value.frameCount) || value.frameCount < 1
@@ -474,7 +474,7 @@ function assertAnalysis(value: AssistanceDeepFilterAnalysisV1): void {
 	}
 }
 
-function finiteTensor(value: Float32Array, length: number, label: string, unit: boolean): void {
+function finiteTensor(value: Float32Array, length: number, label: string, unit: boolean) {
 	if (!(value instanceof Float32Array) || value.length !== length) {
 		throw new RangeError(`${label} tensor geometry is invalid.`);
 	}
@@ -485,7 +485,7 @@ function finiteTensor(value: Float32Array, length: number, label: string, unit: 
 	}
 }
 
-function preflight(frameCount: number): void {
+function preflight(frameCount: number) {
 	const floatCount = frameCount * (ASSISTANCE_DEEPFILTER_FREQUENCY_BINS * 4
 		+ ASSISTANCE_DEEPFILTER_ERB_BANDS * 2 + ASSISTANCE_DEEPFILTER_BINS * 12);
 	if (!isSafeIntegerInRange(frameCount, 1)
@@ -494,6 +494,6 @@ function preflight(frameCount: number): void {
 	}
 }
 
-function near(left: number, right: number): boolean {
+function near(left: number, right: number) {
 	return Number.isFinite(left) && Math.abs(left - right) <= 1e-5;
 }

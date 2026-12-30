@@ -205,7 +205,7 @@ export function ofxStandardParameterForContext(context: OfxContext): string | nu
 	return OFX_CONTEXT_STANDARD_PARAMETERS[context] ?? null;
 }
 
-function architectureDirectory(value: unknown): void {
+function architectureDirectory(value: unknown) {
 	if (typeof value !== 'string' || !ARCHITECTURE_DIRECTORIES.has(value)) {
 		throw new OfxDescriptorError(
 			'An OFX descriptor architectureDirectory is not one this host packages.',
@@ -213,7 +213,7 @@ function architectureDirectory(value: unknown): void {
 	}
 }
 
-function version(value: unknown): void {
+function version(value: unknown) {
 	const parsed = record(value, 'OFX plug-in version');
 	exactKeys(parsed, ['major', 'minor'], 'OFX plug-in version');
 	for (const key of ['major', 'minor'] as const) {
@@ -275,7 +275,7 @@ function uniqueMembers(
 	members: readonly string[],
 	label: string,
 	required: boolean,
-): void {
+) {
 	if (!Array.isArray(value) || (required && value.length === 0)) {
 		throw new OfxDescriptorError(`An OFX descriptor must declare its ${label}.`);
 	}

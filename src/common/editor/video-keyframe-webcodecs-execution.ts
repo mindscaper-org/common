@@ -145,7 +145,7 @@ async function writeThroughRing(
 	context: VideoKeyframeExecutionProductionContext,
 	workload: VideoKeyframeEncoderWorkload,
 	bytes: Uint8Array,
-): Promise<void> {
+) {
 	const capacity = workload.ringCapacityBytes;
 	if (bytes.byteLength <= capacity) {
 		await context.stream.write(bytes, { signal: context.signal });

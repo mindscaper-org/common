@@ -81,7 +81,7 @@ function scopePairs(sourceRoot: string, destinationRoot: string): DesktopStorage
 	}));
 }
 
-function assertCacheSource(pair: DesktopStorageMigrationEntry, metadata: Stats | null, linkTarget?: string): void {
+function assertCacheSource(pair: DesktopStorageMigrationEntry, metadata: Stats | null, linkTarget?: string) {
 	if (metadata === null) return;
 	if (metadata.isSymbolicLink()) {
 		if (linkTarget === undefined || resolve(dirname(pair.source), linkTarget) !== resolve(pair.destination)) {
@@ -92,13 +92,13 @@ function assertCacheSource(pair: DesktopStorageMigrationEntry, metadata: Stats |
 	assertDirectory(pair.source, metadata);
 }
 
-function assertDirectory(path: string, metadata: Stats): void {
+function assertDirectory(path: string, metadata: Stats) {
 	if (!metadata.isDirectory() || metadata.isSymbolicLink()) {
 		throw new TypeError(`Browser cache path must be a directory without symbolic links: "${path}".`);
 	}
 }
 
-function missing(error: unknown): boolean {
+function missing(error: unknown) {
 	return isObjectValue(error) && 'code' in error && error.code === 'ENOENT';
 }
 
@@ -112,7 +112,7 @@ async function optionalStat(path: string): Promise<Stats | null> {
 	catch (error) { if (missing(error)) return null; throw error; }
 }
 
-function ensureDirectorySync(path: string): void {
+function ensureDirectorySync(path: string) {
 	const metadata = optionalStatSync(path);
 	if (metadata !== null) { assertDirectory(path, metadata); return; }
 	const parent = dirname(path);
@@ -120,7 +120,7 @@ function ensureDirectorySync(path: string): void {
 	mkdirSync(path, { mode: 0o700 });
 }
 
-async function ensureDirectory(path: string): Promise<void> {
+async function ensureDirectory(path: string) {
 	const metadata = await optionalStat(path);
 	if (metadata !== null) { assertDirectory(path, metadata); return; }
 	const parent = dirname(path);

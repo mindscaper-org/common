@@ -128,7 +128,7 @@ function frameBySource(
 function firstFrameIndexAtOrAfter(
 	frames: ReturnType<typeof reviewOwnedVideoSourceTimeAuthorityV1>['frames'],
 	sourceFrame: number,
-): number {
+) {
 	return frames.firstAtOrAfterSource(sourceFrame);
 }
 
@@ -266,7 +266,7 @@ function ocrRecords(
 	});
 }
 
-function boundedOcrSearchText(value: string, index: number): string {
+function boundedOcrSearchText(value: string, index: number) {
 	let end = Math.min(value.length, MAXIMUM_OCR_SEARCH_TEXT_UNITS);
 	const boundary = value.charCodeAt(end - 1);
 	const following = value.charCodeAt(end);

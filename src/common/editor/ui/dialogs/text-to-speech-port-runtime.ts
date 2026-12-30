@@ -45,7 +45,7 @@ export function createTextToSpeechPort(
 			signal.throwIfAborted();
 			const artifactSha256s = kokoroSpeechArtifactDigests(model, request.voiceId);
 			const { jobId } = await bridge.createJob();
-			const abort = (): void => { void bridge.cancel(jobId).catch(() => undefined); };
+			const abort = () => { void bridge.cancel(jobId).catch(() => undefined); };
 			signal.addEventListener('abort', abort, { once: true });
 			let reviewed: TextToSpeechReviewed;
 			try {

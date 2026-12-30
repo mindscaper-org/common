@@ -3,8 +3,8 @@
 export function parseMotionAeHostJson(source: string): unknown {
 	if (source.length > 16_777_216) throw new Error('AE JSON input budget exceeded.');
 	let position = 0, nodes = 0;
-	function whitespace(): void { while (position < source.length && /[ \t\n\r]/.test(source.charAt(position))) position++; }
-	function string(): string {
+	function whitespace() { while (position < source.length && /[ \t\n\r]/.test(source.charAt(position))) position++; }
+	function string() {
 		if (source.charAt(position++) !== '"') throw new Error('AE JSON string expected.');
 		let result = '';
 		while (position < source.length) {
@@ -60,11 +60,11 @@ export function parseMotionAeHostJson(source: string): unknown {
 }
 export function stringifyMotionAeHostJson(input: unknown): string {
 	const parts: string[] = [], active: object[] = []; let length = 0, nodes = 0, buffer = '';
-	function append(text: string): void {
+	function append(text: string) {
 		length += text.length; if (length > 16_777_216) throw new Error('AE JSON output budget exceeded.'); buffer += text;
 		if (buffer.length >= 4096) { parts.push(buffer); buffer = ''; }
 	}
-	function string(text: string): void {
+	function string(text: string) {
 		append('"');
 		for (let i = 0; i < text.length; i++) {
 			const character = text.charAt(i), code = text.charCodeAt(i);

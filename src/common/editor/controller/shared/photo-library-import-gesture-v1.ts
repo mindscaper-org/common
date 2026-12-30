@@ -96,7 +96,7 @@ export function createPhotoLibraryImportCollectorV1(sourceNames: readonly string
 	});
 }
 
-function text(value: unknown, maximum: number): string {
+function text(value: unknown, maximum: number) {
 	if (typeof value !== 'string' || value.length > maximum) throw new TypeError('Import scalar text exceeds its bound.');
 	return value;
 }

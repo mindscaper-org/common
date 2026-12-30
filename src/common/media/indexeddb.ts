@@ -190,11 +190,11 @@ function scalarOrder(left: number | string, right: number | string): number {
 	return left === right ? 0 : left < right ? -1 : 1;
 }
 
-function positiveInteger(value: unknown, fallback: number): number {
+function positiveInteger(value: unknown, fallback: number) {
 	const number = Number(value);
 	return Number.isSafeInteger(number) && number > 0 ? number : fallback;
 }
 
-function identityCursorValue<RecordValue>(value: unknown): RecordValue {
+function identityCursorValue<RecordValue>(value: unknown) {
 	return value as RecordValue;
 }

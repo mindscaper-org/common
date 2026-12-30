@@ -32,7 +32,7 @@ export function createRecordingPunchAndRollService<Token>(runtime: PunchAndRollR
 	const blocked = () => state.disposed || state.readOnly || Boolean(state.takeCycleRecovery)
 		|| state.recordingStarting || state.recordingAdmissionPending
 		|| state.timedRecordingPreparing || Boolean(state.timedRecording);
-	function rememberPunch(startFrame: number, selection: RecordingSelection | null, trackIds: readonly string[], transportRate?: number, requiresAssignedInputs?: true): void {
+	function rememberPunch(startFrame: number, selection: RecordingSelection | null, trackIds: readonly string[], transportRate?: number, requiresAssignedInputs?: true) {
 		const project = runtime.getProject();
 		if (!project || !trackIds.length) return;
 		const target = Object.freeze({ projectId: project.id, startFrame,
@@ -88,7 +88,7 @@ export function createRecordingPunchAndRollService<Token>(runtime: PunchAndRollR
 		});
 		return durationWrite;
 	}
-	function cancelPendingRetry(): void {
+	function cancelPendingRetry() {
 		retryGeneration++;
 		if (!remembered) return;
 		// Project switching invalidates its generation before cancelling capture.

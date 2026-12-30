@@ -152,7 +152,7 @@ export function createBrowserFfmpegRuntimeStore(
 		const stored = new Set<string>();
 		let status: 'open' | 'committing' | 'settled' = 'open';
 
-		function assertOpen(): void {
+		function assertOpen() {
 			if (status !== 'open') throw new Error('Runtime candidate transaction is already settled.');
 		}
 
@@ -340,7 +340,7 @@ async function probeStreamBackedCachePut(cache: RuntimeCache, key: string): Prom
 	}
 }
 
-function isUnsupportedStreamCachePut(error: unknown): boolean {
+function isUnsupportedStreamCachePut(error: unknown) {
 	if (error instanceof TypeError) return true;
 	if (error === null || typeof error !== 'object') return false;
 	const name = (error as Readonly<{ name?: unknown }>).name;
@@ -419,7 +419,7 @@ async function writeState(
 	cacheStorage: RuntimeCacheStorage,
 	stateKey: string,
 	state: BrowserRuntimeState,
-): Promise<void> {
+) {
 	const bytes = new TextEncoder().encode(JSON.stringify(state));
 	if (bytes.byteLength > MAXIMUM_STATE_BYTES) throw new Error('Runtime cache state exceeds its byte limit.');
 	const cache = await cacheStorage.open(STATE_CACHE_NAME);
@@ -436,7 +436,7 @@ async function cleanupRuntimeCaches(
 	cacheStorage: RuntimeCacheStorage,
 	lockManager: BrowserRuntimeLockManager,
 	retained: ReadonlySet<string>,
-): Promise<void> {
+) {
 	for (const cacheName of await cacheStorage.keys()) {
 		if (!cacheName.startsWith(BROWSER_FFMPEG_RUNTIME_CACHE_PREFIX)
 			|| retained.has(cacheName)) continue;
@@ -457,7 +457,7 @@ async function cleanupAfterCommit(
 	lockManager: BrowserRuntimeLockManager,
 	candidateName: string,
 	retained: ReadonlySet<string>,
-): Promise<void> {
+) {
 	await cleanupRuntimeCaches(cacheStorage, lockManager, retained).catch(() => undefined);
 	await cacheStorage.delete(candidateName).catch(() => false);
 }
@@ -524,13 +524,13 @@ function validateFile(
 	});
 }
 
-function sameFile(left: VerifiedRuntimeFile, right: VerifiedRuntimeFile): boolean {
+function sameFile(left: VerifiedRuntimeFile, right: VerifiedRuntimeFile) {
 	return left.name === right.name && left.url === right.url
 		&& left.byteLength === right.byteLength && left.sha256 === right.sha256
 		&& left.contentType === right.contentType;
 }
 
-function sameRelease(left: VerifiedRuntimeRelease, right: VerifiedRuntimeRelease): boolean {
+function sameRelease(left: VerifiedRuntimeRelease, right: VerifiedRuntimeRelease) {
 	return left.releaseId === right.releaseId && left.manifestSha256 === right.manifestSha256
 		&& left.baseUrl === right.baseUrl && left.files.length === right.files.length
 		&& left.files.every((file, index) => {
@@ -539,11 +539,11 @@ function sameRelease(left: VerifiedRuntimeRelease, right: VerifiedRuntimeRelease
 		});
 }
 
-function releaseCacheName(releaseId: string): string {
+function releaseCacheName(releaseId: string) {
 	return `${BROWSER_FFMPEG_RUNTIME_CACHE_PREFIX}${releaseId}`;
 }
 
-function normalizeOrigin(value: unknown): string {
+function normalizeOrigin(value: unknown) {
 	if (typeof value !== 'string' || !value) throw new Error('Application origin is unavailable.');
 	const url = new URL(value);
 	if (url.origin !== value || (url.protocol !== 'https:' && url.hostname !== 'localhost'
@@ -553,7 +553,7 @@ function normalizeOrigin(value: unknown): string {
 	return url.origin;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SHA256_PATTERN.test(value)) {
 		throw new Error(`${label} is invalid.`);
 	}
@@ -568,7 +568,7 @@ function plainObject(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function exactKeys(value: Record<string, unknown>, expected: readonly string[], label: string): void {
+function exactKeys(value: Record<string, unknown>, expected: readonly string[], label: string) {
 	if (JSON.stringify(Object.keys(value).sort()) !== JSON.stringify([...expected].sort())) {
 		throw new Error(`${label} has unknown or missing fields.`);
 	}

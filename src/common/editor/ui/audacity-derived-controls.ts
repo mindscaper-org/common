@@ -50,7 +50,7 @@ export function audacityPitchPercentGesture(gesture: NumericGesture): NumericGes
 /** Audacity's original Bass/Treble UpdateGain compensates a boost at half its
  * gain and a cut at one quarter. The editable output remains within +/-30dB. */
 export function audacityLinkedToneGain(previous: number, next: number, output: number): number {
-	const weighted = (value: number): number => value > 0 ? value / 2 : value / 4;
+	const weighted = (value: number) => value > 0 ? value / 2 : value / 4;
 	return clampUpperFirst(output - (weighted(next) - weighted(previous)), -30, 30);
 }
 

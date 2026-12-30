@@ -139,7 +139,7 @@ export function serializeAudacity41Macro(name: string, effects: readonly unknown
 	return result;
 }
 
-function selectionExportCommand(id: string, fields: ReadonlyMap<string, string>): string {
+function selectionExportCommand(id: string, fields: ReadonlyMap<string, string>) {
 	if (id !== 'Select' || !fields.size) return id;
 	if ([...fields.keys()].every(key => Object.values(TIME_PARAMETERS).includes(key))) return 'SelectTime';
 	if ([...fields.keys()].every(key => Object.values(TRACK_PARAMETERS).includes(key))) return 'SelectTracks';
@@ -198,14 +198,14 @@ function record(value: unknown, name: string): DataRecord {
 	return value as DataRecord;
 }
 
-function macroName(value: unknown): string {
+function macroName(value: unknown) {
 	if (!isNonBlankString(value) || value.length > MAX_NAME || /[\p{Cc}]/u.test(value)) {
 		throw new TypeError('An Audacity macro must have a valid name.');
 	}
 	return value.trim();
 }
 
-function admitText(text: string): void {
+function admitText(text: string) {
 	if (text.length > MAX_FILE_BYTES || new TextEncoder().encode(text).byteLength > MAX_FILE_BYTES) {
 		throw audacityMacroFileLimitError();
 	}

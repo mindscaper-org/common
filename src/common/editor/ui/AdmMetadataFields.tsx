@@ -93,7 +93,7 @@ function DraftField({ name, label, value, disabled, maxLength = 512, pattern, on
 	);
 }
 
-function normalizeAuthored(value: AdmAuthoredMetadata): AdmAuthoredMetadata {
+function normalizeAuthored(value: AdmAuthoredMetadata) {
 	return normalizeAdmProjectMetadata(value) as AdmAuthoredMetadata;
 }
 
@@ -393,10 +393,10 @@ function AdmObjectFields({ authored, projectId, copy, disabled, sourceChannels, 
 	);
 }
 
-function sourceKey(source: AdmEditorSourceChannel): string {
+function sourceKey(source: AdmEditorSourceChannel) {
 	return `${source.stripKind}:${source.stripId}:${source.sourceChannel}`;
 }
 
-function admSourceChannelLabel(source: AdmEditorSourceChannel, copy: Readonly<Record<string, string>>): string {
+function admSourceChannelLabel(source: AdmEditorSourceChannel, copy: Readonly<Record<string, string>>) {
 	return formatLocalizedTemplate(resolveEditorCopyScope('adm', ADM_COPY, copy).sourceChannel, { name: source.stripName, channel: source.sourceChannel + 1 });
 }

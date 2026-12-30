@@ -121,7 +121,7 @@ function linkedOriginalKind(value: unknown): LinkedOriginalKind {
 	return value;
 }
 
-function bindingToken(value: unknown): string {
+function bindingToken(value: unknown) {
 	if (typeof value !== 'string' || !OPAQUE_TOKEN_PATTERN.test(value)) {
 		throw new TypeError('A valid linked original transient binding token is required.');
 	}

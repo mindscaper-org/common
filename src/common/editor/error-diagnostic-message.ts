@@ -60,7 +60,7 @@ function isArray(value: unknown): value is readonly unknown[] {
 	catch { return false; }
 }
 
-function safeArrayLength(value: readonly unknown[]): number {
+function safeArrayLength(value: readonly unknown[]) {
 	const length = safeOwnPropertyDescriptor(value, 'length');
 	return length && 'value' in length && typeof length.value === 'number'
 		&& Number.isSafeInteger(length.value) && length.value >= 0

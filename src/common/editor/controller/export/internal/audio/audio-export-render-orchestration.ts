@@ -261,7 +261,7 @@ export async function renderAndEncodeAudioExport(
 function allowsRealtimeFallback(
 	plan: ExportRenderPlan,
 	settings: ExportRenderSettings,
-): boolean {
+) {
 	// A normalized delivery can never fall back: the realtime stream encodes as
 	// it renders, so it has no whole-delivery measurement to decide a gain from,
 	// and falling back would write an un-normalized file that still claimed a
@@ -282,7 +282,7 @@ function allowsRealtimeFallback(
 function directRenderFallbackAvailable(
 	directDestination: DirectPcmDestination | null,
 	directCompressedDestination: DirectCompressedDestination | null,
-): boolean {
+) {
 	try {
 		return (!directDestination || directDestination.bytesWritten() === 0)
 			&& (!directCompressedDestination || directCompressedDestination.bytesWritten() === 0);

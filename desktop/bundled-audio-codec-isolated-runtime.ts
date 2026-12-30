@@ -130,7 +130,7 @@ function validateOptions(options: Readonly<{
 	verifyPayload: unknown;
 	spawn: unknown;
 	createRunner?: unknown;
-}>): void {
+}>) {
 	if (!options || typeof options !== 'object' || typeof options.target !== 'string'
 		|| !TARGETS.has(options.target) || typeof options.scratchRoot !== 'string'
 		|| !isAbsolute(options.scratchRoot) || options.scratchRoot.includes('\0')

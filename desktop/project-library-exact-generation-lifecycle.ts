@@ -70,7 +70,7 @@ export async function abortPublicationAfterFailure(
 	throw error;
 }
 
-function publicationCleanupError(primary: unknown, cleanup: unknown, label: string): AggregateError {
+function publicationCleanupError(primary: unknown, cleanup: unknown, label: string) {
 	return new AggregateError(
 		[primary, cleanup], `${label} publication cleanup failed`, { cause: primary },
 	);

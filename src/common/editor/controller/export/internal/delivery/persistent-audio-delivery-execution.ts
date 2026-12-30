@@ -55,7 +55,7 @@ export function canonicalPersistentJsonRecord(
 	return deepFreeze(snapshot) as Readonly<Record<string, unknown>>;
 }
 
-function closedKeys(value: object, required: readonly string[], optional: readonly string[]): boolean {
+function closedKeys(value: object, required: readonly string[], optional: readonly string[]) {
 	const keys = Reflect.ownKeys(value);
 	return required.every((field) => keys.includes(field))
 		&& keys.length >= required.length && keys.length <= required.length + optional.length

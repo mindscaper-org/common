@@ -501,7 +501,7 @@ function assertProjectEvidence(
 	value: unknown,
 	fence: TakeCycleProjectPublicationFence,
 	kind: 'base' | 'target',
-): void {
+) {
 	const evidence = normalizeProjectEvidence(value);
 	if (!matchesProjectEvidence(evidence, fence, kind)) {
 		throw new Error(`Take cycle project evidence does not match the exact ${kind} publication fence.`);
@@ -523,13 +523,13 @@ function matchesProjectEvidence(
 	evidence: TakeCycleProjectPublicationEvidence,
 	fence: TakeCycleProjectPublicationFence,
 	kind: 'base' | 'target',
-): boolean {
+) {
 	return evidence.projectId === fence.projectId
 		&& evidence.revision === (kind === 'base' ? fence.baseRevision : fence.targetRevision)
 		&& evidence.sha256 === (kind === 'base' ? fence.baseSha256 : fence.targetSha256);
 }
 
-function assertCurrentGeneration(envelope: TakeCycleRecoveryEnvelope, value: unknown): void {
+function assertCurrentGeneration(envelope: TakeCycleRecoveryEnvelope, value: unknown) {
 	const current = positiveSafeInteger(value, 'take cycle recovery currentGeneration');
 	if (envelope.generation !== current) {
 		throw new Error(
@@ -541,7 +541,7 @@ function assertCurrentGeneration(envelope: TakeCycleRecoveryEnvelope, value: unk
 function assertEnvelopeIdentities(
 	envelopeId: string,
 	entries: readonly TakeCycleRecoveryEnvelopeEntry[],
-): void {
+) {
 	const identities = new Set([envelopeId]);
 	for (const { journal } of entries) {
 		for (const identity of [journal.journalId, journal.binding.takeId, journal.binding.mediaId]) {

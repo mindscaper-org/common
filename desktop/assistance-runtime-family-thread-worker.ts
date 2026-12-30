@@ -8,7 +8,6 @@ import { Worker } from 'node:worker_threads';
 
 import type {
 	AssistanceRuntimeFamilyAdmittedJob,
-	AssistanceRuntimeFamilyJobRequestV1,
 } from './assistance-runtime-family-job-contract.ts';
 import { validateAssistanceRuntimeFamilyJobRequestV1 } from './assistance-runtime-family-job-contract.ts';
 import {
@@ -116,7 +115,7 @@ export function createAssistanceRuntimeFamilyThreadWorkerSpawner(
 			));
 		});
 
-		function failProtocol(value: unknown): void {
+		function failProtocol(value: unknown) {
 			if (terminal !== null || terminating || exited) return;
 			terminal = Object.freeze({
 				kind: 'error',
@@ -126,7 +125,7 @@ export function createAssistanceRuntimeFamilyThreadWorkerSpawner(
 			catch { /* The captured protocol error remains authoritative. */ }
 		}
 
-		function terminate(): Promise<void> {
+		function terminate() {
 			if (exited) return Promise.resolve();
 			if (termination) return termination;
 			terminating = true;
@@ -139,7 +138,7 @@ export function createAssistanceRuntimeFamilyThreadWorkerSpawner(
 			if (job.task === 'text-to-speech' && typeof worker.postMessage === 'function') {
 				return new Promise((resolveTermination, rejectTermination) => {
 					let settled = false;
-					const settle = (error?: unknown): void => {
+					const settle = (error?: unknown) => {
 						if (settled) return;
 						settled = true;
 						clearTimeout(timer);
@@ -191,7 +190,7 @@ function createResidentOnnxSpawner(
 	let active: ResidentRun | null = null;
 	let retirement = Promise.resolve();
 
-	function settle(run: ResidentRun, error?: Error, value?: unknown): void {
+	function settle(run: ResidentRun, error?: Error, value?: unknown) {
 		if (run.done) return;
 		run.done = true;
 		if (active === run) active = null;
@@ -212,7 +211,7 @@ function createResidentOnnxSpawner(
 		return retirement;
 	}
 
-	function fail(thread: ResidentThread, error: Error): void {
+	function fail(thread: ResidentThread, error: Error) {
 		const run = thread.run;
 		if (run && !run.done) run.terminal = { kind: 'error', error };
 		void retire(thread).then(() => {
@@ -329,7 +328,7 @@ function validateAdmittedJob(value: AssistanceRuntimeFamilyAdmittedJob): Assista
 	return Object.freeze({ ...request, descriptor });
 }
 
-function requestFrom(value: AssistanceRuntimeFamilyAdmittedJob): AssistanceRuntimeFamilyJobRequestV1 {
+function requestFrom(value: AssistanceRuntimeFamilyAdmittedJob) {
 	return validateAssistanceRuntimeFamilyJobRequestV1({
 		protocolVersion: value?.protocolVersion, jobId: value?.jobId,
 		familyId: value?.familyId, task: value?.task,

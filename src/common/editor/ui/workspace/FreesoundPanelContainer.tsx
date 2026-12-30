@@ -420,18 +420,18 @@ function selectedAudioTrack(snapshot: Readonly<Record<string, unknown>>): Readon
 	}) && selectedTrackId ? { trackId: selectedTrackId } : {};
 }
 
-function currentPlayheadFrame(controller: FreesoundPanelController): number {
+function currentPlayheadFrame(controller: FreesoundPanelController) {
 	const value = controller.engine?.getPositionFrames?.() ?? 0;
 	return Number.isSafeInteger(value) && value >= 0 ? value : 0;
 }
 
-function durationLabel(value: number): string {
+function durationLabel(value: number) {
 	const seconds = Math.max(0, Math.round(value));
 	const minutes = Math.floor(seconds / 60);
 	return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-function dataRecord(value: unknown): Readonly<Record<string, unknown>> | null {
+function dataRecord(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: null;
@@ -444,7 +444,7 @@ function projectClipTitle(snapshot: Readonly<Record<string, unknown>>, clipId: s
 	return typeof clip?.title === 'string' && clip.title.trim() ? clip.title : undefined;
 }
 
-function errorMessage(error: unknown, fallback: string): string {
+function errorMessage(error: unknown, fallback: string) {
 	return error instanceof Error && error.message ? error.message : fallback;
 }
 

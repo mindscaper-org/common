@@ -10,7 +10,7 @@ import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
 type Group = Extract<MotionAeProperty, { kind: 'group' }>;
 type Numeric = Extract<MotionAeProperty, { kind: 'numeric' }>;
 const explanation = 'Editable Gaussian controls use only the reviewed declared unit scale. Installed AE kernel, bounds, color and alpha parity remain unqualified; complete rendered fallback is available. Original values remain in source custody.';
-function validateNumeric(property: Numeric, minimum: number, maximum: number): void {
+function validateNumeric(property: Numeric, minimum: number, maximum: number) {
 	if (property.spatial || property.value.length !== 1 || property.samples || property.expression?.enabled) throw new Error('Gaussian blur requires an authored scalar without sampling or enabled expressions.');
 	const check = (values: readonly number[]) => { if (values.length !== 1 || !Number.isFinite(values[0]) || values[0] < minimum || values[0] > maximum) throw new Error('Gaussian blur value exceeds reviewed host or Motion sigma bounds.'); };
 	check(property.value);
@@ -19,9 +19,9 @@ function validateNumeric(property: Numeric, minimum: number, maximum: number): v
 		check(key.value);
 	}
 }
-function boundEffect(source: MotionAeProperty): void {
+function boundEffect(source: MotionAeProperty) {
 	let count = 0;
-	function visit(property: MotionAeProperty, depth: number): void {
+	function visit(property: MotionAeProperty, depth: number) {
 		if (++count > 64 || depth > 4) throw new Error('Gaussian source control budget exceeded.');
 		if (property.kind === 'group') { if (property.children.length > 32) throw new Error('Gaussian source control budget exceeded.'); for (const child of property.children) visit(child, depth + 1); }
 	}
@@ -30,7 +30,7 @@ function boundEffect(source: MotionAeProperty): void {
 /** The complete tree must match; only the selected blurriness scalar may vary. */
 function readBlur(source: Group, profile: MotionAeGaussianProfile): Numeric {
 	let selected: Numeric | null = null;
-	function visit(property: MotionAeProperty, control: MotionAeGaussianControl, path: readonly string[]): void {
+	function visit(property: MotionAeProperty, control: MotionAeGaussianControl, path: readonly string[]) {
 		if (property.matchName !== control.matchName) throw new Error('Gaussian control closure changed; use a profile captured for this exact host.');
 		if (control.kind === 'group') {
 			if (property.kind !== 'group' || property.children.length !== control.children.length) throw new Error('Gaussian control inventory or effect-mask references changed.');

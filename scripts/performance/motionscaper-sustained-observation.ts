@@ -7,7 +7,7 @@ import { parseMotionProcessStat, parseMotionProcessMemory, selectMotionOwnedProc
 import { motionProcessMemoryDetails, type MotionProcessMemoryDetails } from './motionscaper-sustained-memory-details.ts';
 
 // These catches surround /proc reads only; a task can vanish after open but before read.
-function missing(error: unknown): boolean {
+function missing(error: unknown) {
 	const code: unknown = error && typeof error === 'object' ? Reflect.get(error, 'code') : null;
 	return code === 'ENOENT' || code === 'ESRCH';
 }

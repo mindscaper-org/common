@@ -339,7 +339,7 @@ function framePackChunks(value: Uint8Array | readonly Uint8Array[]): readonly Ui
 	return value;
 }
 
-function startsWith(value: Uint8Array | readonly Uint8Array[], prefix: Uint8Array): boolean {
+function startsWith(value: Uint8Array | readonly Uint8Array[], prefix: Uint8Array) {
 	const chunks = value instanceof Uint8Array ? [value] : value;
 	if (!Array.isArray(chunks)) return false;
 	let compared = 0;
@@ -354,7 +354,7 @@ function startsWith(value: Uint8Array | readonly Uint8Array[], prefix: Uint8Arra
 	return compared === prefix.byteLength;
 }
 
-function framePackByteLength(frameCount: number, rgbaBytes: number): number {
+function framePackByteLength(frameCount: number, rgbaBytes: number) {
 	const value = BigInt(HEADER_BYTES)
 		+ BigInt(frameCount) * (BigInt(FRAME_HEADER_BYTES) + BigInt(rgbaBytes));
 	if (value > BigInt(ASSISTANCE_BINARY_MAXIMUM_BYTES) || value > BigInt(Number.MAX_SAFE_INTEGER)) {
@@ -363,7 +363,7 @@ function framePackByteLength(frameCount: number, rgbaBytes: number): number {
 	return Number(value);
 }
 
-function safeProduct(left: number, middle: number, right: number, label: string): number {
+function safeProduct(left: number, middle: number, right: number, label: string) {
 	const result = BigInt(left) * BigInt(middle) * BigInt(right);
 	if (result > BigInt(Number.MAX_SAFE_INTEGER) || result > BigInt(MAXIMUM_UINT32)) {
 		throw new RangeError(`The ${label} exceeds its exact integer bound.`);
@@ -380,11 +380,11 @@ function canonicalTick(value: unknown, label: string): bigint {
 	return tick;
 }
 
-function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
+function sameBytes(left: Uint8Array, right: Uint8Array) {
 	return left.byteLength === right.byteLength && left.every((byte, index) => byte === right[index]);
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is outside its exact integer bound.`);
 	}

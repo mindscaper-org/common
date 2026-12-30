@@ -327,7 +327,7 @@ function customEncodings(
 	}
 }
 
-function frozenRender(value: unknown): void {
+function frozenRender(value: unknown) {
 	const descriptor = record(value, 'OFX frozen render descriptor');
 	exactKeys(
 		descriptor,
@@ -342,20 +342,20 @@ function frozenRender(value: unknown): void {
 	}
 }
 
-function numbers(value: unknown, count: number): void {
+function numbers(value: unknown, count: number) {
 	if (!Array.isArray(value) || value.length !== count
 		|| value.some((entry) => !isFiniteNumber(entry))) {
 		throw new OfxBindingError(`An OFX parameter value must be ${count} finite numbers.`);
 	}
 }
 
-function integer(value: unknown): void {
+function integer(value: unknown) {
 	if (!Number.isSafeInteger(value)) {
 		throw new OfxBindingError('An OFX integer parameter must be a safe integer.');
 	}
 }
 
-function boundedText(value: unknown, maximum: number): string {
+function boundedText(value: unknown, maximum: number) {
 	if (typeof value !== 'string' || value.length > maximum) {
 		throw new OfxBindingError('An OFX text parameter must be bounded text.');
 	}

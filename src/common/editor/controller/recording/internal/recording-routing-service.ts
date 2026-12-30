@@ -313,7 +313,7 @@ export function createRecordingRoutingService<
 		return normalized;
 	}
 
-	function defaultDeviceId(devices: readonly Readonly<{ deviceId: string; isDefault?: boolean }>[], opened?: string): string | undefined {
+	function defaultDeviceId(devices: readonly Readonly<{ deviceId: string; isDefault?: boolean }>[], opened?: string) {
 		return (opened === undefined ? devices.find(device => device.isDefault) ?? devices[0]
 			: devices.find(device => device.deviceId === opened))?.deviceId;
 	}

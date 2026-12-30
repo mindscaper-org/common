@@ -26,7 +26,7 @@ export async function openAssistanceKeyedVideoFrames(
 ) {
 	const packs: Pack[] = []; const presentationTicks: string[] = [];
 	let width = 0; let height = 0; let timescale = 0; let consumed = false;
-	const close = async (): Promise<void> => { await Promise.all(packs.map((pack) => pack.handle.close())); };
+	const close = async () => { await Promise.all(packs.map((pack) => pack.handle.close())); };
 	try {
 		for (const claim of claims) {
 			signal.throwIfAborted();

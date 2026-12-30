@@ -115,12 +115,12 @@ function validateXmlDocument(bytes: Uint8Array, index: number): void {
 	if (elements === 0) throw new Error(`SXML sub-chunk ${index + 1} contains no XML document.`);
 }
 
-function uint64Size(low: number, high: number, field: string): number {
+function uint64Size(low: number, high: number, field: string) {
 	const value = uint64(low, high);
 	if (value > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError(`${field} size is not safely representable.`);
 	return Number(value);
 }
 
-function uint64(low: number, high: number): bigint {
+function uint64(low: number, high: number) {
 	return (BigInt(high) << 32n) | BigInt(low);
 }

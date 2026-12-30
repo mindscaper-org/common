@@ -32,7 +32,7 @@ export function resolvePagesDeploymentPlan({ product, project, environment }: Se
 	return Object.freeze({ productId, projectName: productId, origin });
 }
 
-function pagesHost(productId: Product): string {
+function pagesHost(productId: Product) {
 	return `https://${productId}.pages.dev`;
 }
 

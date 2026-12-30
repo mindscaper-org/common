@@ -61,7 +61,7 @@ export function attachEffectProcessorErrorPort(
 	const port = processor.port;
 	if (!port || registrations.has(processor)) return;
 	const chained = port.onmessage;
-	const handler = (event: MessageEvent<unknown>): void => {
+	const handler = (event: MessageEvent<unknown>) => {
 		const data = event.data;
 		if (!data || typeof data !== 'object' || (data as UnknownRecord).type !== 'error') {
 			chained?.call(port, event);
@@ -79,7 +79,7 @@ export function attachEffectProcessorErrorPort(
 			effectId: context.effectId,
 		}));
 	};
-	const processorErrorHandler = (): void => handler(new MessageEvent('message', {
+	const processorErrorHandler = () => handler(new MessageEvent('message', {
 		data: { type: 'error', message: context.processorErrorMessage },
 	}));
 	port.onmessage = handler;

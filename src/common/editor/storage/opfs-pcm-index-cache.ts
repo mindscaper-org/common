@@ -117,6 +117,6 @@ export class OpfsPcmIndexCache {
 	}
 }
 
-function sameIdentity(left: IndexIdentity, right: IndexIdentity): boolean {
+function sameIdentity(left: IndexIdentity, right: IndexIdentity) {
 	return left.sourceToken === right.sourceToken && left.fileSize === right.fileSize && left.lastModified === right.lastModified;
 }

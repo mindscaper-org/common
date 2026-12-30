@@ -58,7 +58,7 @@ export function createNativeValidators(options: NativeValidatorOptions): NativeV
 	const article = options.article ?? 'A';
 	const requirePlainPrototype = options.requirePlainPrototype === true;
 
-	const pattern = (value: unknown, expression: RegExp, label: string): string => {
+	const pattern = (value: unknown, expression: RegExp, label: string) => {
 		if (typeof value !== 'string' || !expression.test(value)) {
 			raise(`${subject} ${label} is not in its canonical form.`);
 		}

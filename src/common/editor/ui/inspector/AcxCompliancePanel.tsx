@@ -98,7 +98,7 @@ function AcxComplianceContent({ controller, snapshot, copy, commonCopy, locale, 
 	</div>;
 }
 
-function formatMeasurement({ id, value }: AcxComplianceCheck, locale: string | undefined): string {
+function formatMeasurement({ id, value }: AcxComplianceCheck, locale: string | undefined) {
 	if (value === null) return '—';
 	if (id === 'sampleRate') return `${value.toLocaleString(locale)} Hz`;
 	if (id === 'channels') return value.toLocaleString(locale);

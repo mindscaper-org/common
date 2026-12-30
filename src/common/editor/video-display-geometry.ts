@@ -101,7 +101,7 @@ export function resolveVideoDisplayGeometry(
 	return unreconciled('disagreed', width, height);
 }
 
-function matchesRoundedAspect(expectedWidth: number, expectedHeight: number, width: number, height: number): boolean {
+function matchesRoundedAspect(expectedWidth: number, expectedHeight: number, width: number, height: number) {
 	// Intrinsic browser dimensions are whole pixels even when a declared sample
 	// aspect ratio gives a fractional width or height. Keep the exact source
 	// ratio and reconcile only the nearest integer the decoder can present.
@@ -134,7 +134,7 @@ function unreconciled(
 	});
 }
 
-function presentedDimension(value: unknown, name: string): number {
+function presentedDimension(value: unknown, name: string) {
 	const result = Math.round(Number(value));
 	if (!isSafeIntegerInRange(result, 1) || result > VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION) {
 		throw new RangeError(`A ${name} must be a positive integer within the coded dimension bound.`);

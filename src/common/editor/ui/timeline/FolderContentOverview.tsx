@@ -38,7 +38,7 @@ export function FolderContentOverview({ project, folderId, name, copy, selection
 	const drag = useRef<{ pointerId: number; startFrame: number } | null>(null);
 	const [preview, setPreview] = useState<FolderContentRange | null>(null);
 	useEffect(() => { drag.current = null; setPreview(null); }, [project, folderId]);
-	const frameAt = (event: PointerEvent<HTMLDivElement>): number => {
+	const frameAt = (event: PointerEvent<HTMLDivElement>) => {
 		const lane = event.currentTarget;
 		const origin = Number.parseFloat(getComputedStyle(lane).getPropertyValue('--timeline-render-origin-x'));
 		const raw = Math.max(0, Math.round((event.clientX - lane.getBoundingClientRect().left - CLIP_CONTENT_OFFSET
@@ -49,7 +49,7 @@ export function FolderContentOverview({ project, folderId, name, copy, selection
 		const endFrame = frameAt(event);
 		return { startFrame: Math.min(startFrame, endFrame), endFrame: Math.max(startFrame, endFrame) };
 	};
-	const cancelDrag = (event: PointerEvent<HTMLDivElement>): void => {
+	const cancelDrag = (event: PointerEvent<HTMLDivElement>) => {
 		if (drag.current?.pointerId !== event.pointerId) return;
 		drag.current = null;
 		setPreview(null);

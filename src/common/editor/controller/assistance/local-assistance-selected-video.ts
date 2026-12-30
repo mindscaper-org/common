@@ -489,18 +489,18 @@ function selectedVideoProject(value: unknown): SelectedVideoProject {
 function timingSelectionFence(
 	fence: AssistanceSelectionFence,
 	material: DataRecord,
-): AssistanceSelectionFence {
+) {
 	return validateAssistanceSelectionFence({
 		...fence,
 		timingAuthoritySha256: digestValue(material),
 	});
 }
 
-function digestValue(value: unknown): string {
+function digestValue(value: unknown) {
 	return bytesToHex(sha256(UTF8.encode(JSON.stringify(value))));
 }
 
-function inputBound(value: unknown): number {
+function inputBound(value: unknown) {
 	if (value === undefined) return HARD_MAXIMUM_INPUT_BYTES;
 	const result = integer(value, 1, 'maximum input byte bound');
 	if (result > HARD_MAXIMUM_INPUT_BYTES) {
@@ -509,42 +509,42 @@ function inputBound(value: unknown): number {
 	return result;
 }
 
-function videoMediaType(value: unknown): string {
+function videoMediaType(value: unknown) {
 	if (!isLocalAssistanceMediaType(LOCAL_ASSISTANCE_INPUT_MEDIA_TYPES.video, value)) {
 		throw new TypeError('The selected video source MIME type is unsupported.');
 	}
 	return value;
 }
 
-function identifier(value: unknown, label: string): string {
+function identifier(value: unknown, label: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 256) {
 		throw new TypeError(`The selected ${label} is invalid.`);
 	}
 	return value;
 }
 
-function storageKey(value: unknown): string {
+function storageKey(value: unknown) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 4_096) {
 		throw new TypeError('The selected video storage key is invalid.');
 	}
 	return value;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError(`The selected ${label} is invalid.`);
 	}
 	return value;
 }
 
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The selected ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function safeAdd(left: number, right: number, label: string): number {
+function safeAdd(left: number, right: number, label: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The selected ${label} is invalid.`);
 	return result;

@@ -94,7 +94,7 @@ export default function LocalAssistanceCleanupReview({
 	</section>;
 }
 
-function presetLabel(copy: Copy, preset: LocalAssistanceTranscriptCleanupPreset): string {
+function presetLabel(copy: Copy, preset: LocalAssistanceTranscriptCleanupPreset) {
 	if (preset === 'conservative') {
 		return text(copy, 'localAssistanceCleanupPresetConservative', LOCAL_ASSISTANCE_ADDITIONAL_COPY.localAssistanceCleanupPresetConservative);
 	}
@@ -108,18 +108,18 @@ function proposalLabel(
 	copy: Copy,
 	kind: LocalAssistanceTranscriptCleanupState['proposals'][number]['kind'],
 	value: string,
-): string {
+) {
 	if (kind === 'silence') return text(copy, 'localAssistanceCleanupMeasuredSilence', 'Measured silence');
 	return template(text(copy, kind === 'filler' ? 'localAssistanceCleanupFiller'
 		: 'localAssistanceCleanupRepetition', kind === 'filler' ? 'Filler: {text}' : 'Repetition: {text}'),
 	{ text: value });
 }
 
-function text(copy: Copy, key: string, fallback: string): string {
+function text(copy: Copy, key: string, fallback: string) {
 	return copy[`ui.localAssistance.${key}`] || copy[key] || fallback;
 }
 
-function template(value: string, variables: Readonly<Record<string, string>>): string {
+function template(value: string, variables: Readonly<Record<string, string>>) {
 	return Object.entries(variables).reduce((result, [key, replacement]) =>
 		result.replaceAll(`{${key}}`, replacement), value);
 }

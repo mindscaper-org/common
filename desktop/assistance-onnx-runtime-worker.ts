@@ -389,7 +389,7 @@ async function inspectFramePacks(
 	});
 }
 
-function assertTransNetFramePackGeometry(reviewed: ReviewedAssistanceFramePackV1): void {
+function assertTransNetFramePackGeometry(reviewed: ReviewedAssistanceFramePackV1) {
 	if (reviewed.width !== ASSISTANCE_TRANSNET_V2_WIDTH
 		|| reviewed.height !== ASSISTANCE_TRANSNET_V2_HEIGHT || reviewed.frameCount < 1) {
 		throw new RangeError('The TransNetV2 frame-pack geometry must be predecoded to exact 48x27 RGBA.');
@@ -438,7 +438,7 @@ async function loadOnnxRuntime(entrypoint: string): Promise<AssistanceOnnxRuntim
 
 function assertExactNames(
 	value: readonly string[], expected: readonly string[], kind: string,
-): void {
+) {
 	if (!sameJsonRepresentation(value, expected)) {
 		throw new TypeError(`The TransNetV2 ONNX graph ${kind} signature is invalid.`);
 	}

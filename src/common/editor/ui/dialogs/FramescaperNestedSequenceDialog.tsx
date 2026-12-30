@@ -123,7 +123,7 @@ function NestedSequenceDialogForm({
 	</AudioEditorDialogShell>;
 }
 
-function occurrenceLabel(template: string, item: NestedSequenceOccurrence): string {
+function occurrenceLabel(template: string, item: NestedSequenceOccurrence) {
 	return formatLocalizedTemplate(template, {
 		source: item.source.name, parent: item.parent.name, start: item.start, end: item.start + item.length - 1,
 	});

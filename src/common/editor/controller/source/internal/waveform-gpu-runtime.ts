@@ -104,10 +104,10 @@ export class WaveformGpuRuntime {
 		this.colorSurface = null; this.colors.clear();
 	}
 
-	private readonly onLost = (event: Event): void => {
+	private readonly onLost = (event: Event) => {
 		event.preventDefault(); this.clearResources(); this.invalidate();
 	};
-	private readonly onRestored = (): void => {
+	private readonly onRestored = () => {
 		this.failed = false; this.invalidate();
 	};
 

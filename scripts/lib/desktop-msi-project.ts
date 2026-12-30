@@ -92,12 +92,12 @@ const XML_ENTITIES: Readonly<Record<string, string>> = {
 	'&': 'amp', '<': 'lt', '>': 'gt', '"': 'quot', "'": 'apos',
 };
 const XML_CHARACTERS = Object.fromEntries(Object.entries(XML_ENTITIES).map(([character, name]) => [name, character]));
-function unescapeXml(value: string): string {
+function unescapeXml(value: string) {
 	return value.replace(/&(amp|lt|gt|quot|apos);/gu, (_entity, name: string) => XML_CHARACTERS[name]);
 }
 
 // Match electron-builder's existing NSIS product identity, without changing its namespace.
-function nsisUninstallKey(appId: string): string {
+function nsisUninstallKey(appId: string) {
 	const namespace = Buffer.from('50e065bc313411e69bab38c9862bdaf3', 'hex');
 	const bytes = createHash('sha1').update(namespace).update(appId).digest().subarray(0, 16);
 	bytes[6] = (bytes[6] & 0x0f) | 0x50;

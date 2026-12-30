@@ -101,7 +101,7 @@ export function createShortcutImportSession(options: ShortcutImportSessionOption
 		options.onBusy(false);
 	}
 
-	function dispose(): void {
+	function dispose() {
 		if (disposed) return;
 		disposed = true;
 		revision += 1;

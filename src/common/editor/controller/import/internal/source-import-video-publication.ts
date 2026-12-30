@@ -89,14 +89,14 @@ function importByteSource(value: unknown): ImportByteSource {
 	return value as ImportByteSource;
 }
 
-function positiveWriterChunkBytes(value: unknown): number {
+function positiveWriterChunkBytes(value: unknown) {
 	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError('The video media writer has an invalid chunk bound.');
 	}
 	return Number(value);
 }
 
-function throwIfImportAborted(signal?: AbortSignal): void {
+function throwIfImportAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('Video import was cancelled.', 'AbortError');

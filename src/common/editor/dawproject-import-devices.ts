@@ -110,7 +110,7 @@ export function appendDawprojectDevices(document: DawprojectDocument, build: Bui
 	for (const track of document.tracks) visit(track);
 }
 
-function number(node: XmlElement | null, fallback: number): number {
+function number(node: XmlElement | null, fallback: number) {
 	const units: Record<string, readonly string[]> = { Freq: ['hertz', 'semitones'], Gain: ['decibel'], InputGain: ['decibel'], OutputGain: ['decibel'], Threshold: ['decibel'], Range: ['decibel'], Attack: ['seconds'], Release: ['seconds'], Q: ['linear'], Ratio: ['linear', 'percent'] };
 	if (node?.attributes.unit && units[node.name] && !units[node.name].includes(node.attributes.unit)) throw new RangeError('Unsupported generic effect parameter unit.');
 	const value = node?.attributes.value;

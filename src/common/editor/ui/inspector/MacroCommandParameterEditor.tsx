@@ -18,7 +18,7 @@ interface Props {
 /** Commands retain their optional parameters instead of entering the effect editor. */
 export default function MacroCommandParameterEditor({ step, onChange, nativeStepLabel }: Props) {
 	const params = macroCommandStepProfile(step.command)?.params ?? [];
-	const update = (name: string, value: unknown): void => {
+	const update = (name: string, value: unknown) => {
 		const next = { ...step.params };
 		if (value === undefined) delete next[name];
 		else next[name] = value;

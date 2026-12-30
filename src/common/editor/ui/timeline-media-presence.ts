@@ -52,7 +52,7 @@ function holdsClipKind(
 	project: TimelineMediaProject | null | undefined,
 	matches: (kind: unknown) => boolean,
 	trackType: string,
-): boolean {
+) {
 	if (!project?.tracks?.length || !project?.clips?.length) return false;
 	const referenced = new Set<unknown>();
 	for (const track of project.tracks) {

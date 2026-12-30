@@ -28,7 +28,6 @@ import type {
 import type {
 	DesktopCodecOperation,
 	DesktopCodecPreflightResult,
-	DesktopCodecProvider,
 } from '../src/common/editor/desktop-codec-coordinator.ts';
 import type { DesktopCodecTarget } from '../src/common/editor/desktop-codec-provider-catalog.ts';
 
@@ -333,7 +332,7 @@ function invokeCodec(
 	}
 }
 
-function allocate(exports: FlacExports, byteLength: number): number {
+function allocate(exports: FlacExports, byteLength: number) {
 	const pointer = exports.scfl_allocate(byteLength);
 	if (!Number.isSafeInteger(pointer) || pointer <= 0 || pointer + byteLength > exports.memory.buffer.byteLength) {
 		if (Number.isSafeInteger(pointer) && pointer > 0) exports.scfl_free(pointer);
@@ -342,7 +341,7 @@ function allocate(exports: FlacExports, byteLength: number): number {
 	return pointer;
 }
 
-function verifyCanary(codec: FlacCodec): void {
+function verifyCanary(codec: FlacCodec) {
 	const frameCount = 64;
 	const input = new Uint8Array(frameCount * 2 * Float32Array.BYTES_PER_ELEMENT);
 	const encoded = codec.encode(input, {
@@ -360,7 +359,7 @@ function verifyCanary(codec: FlacCodec): void {
 	}
 }
 
-function bundledProvider(target: DesktopCodecTarget): DesktopCodecProvider {
+function bundledProvider(target: DesktopCodecTarget) {
 	return createBundledAudioCodecProvider('flac', target, {
 		matches: supportedOperation,
 		unsupportedReason: 'The bundled libFLAC payload supports bounded f32 decode and signed-24 encode only.',
@@ -368,7 +367,7 @@ function bundledProvider(target: DesktopCodecTarget): DesktopCodecProvider {
 	});
 }
 
-function supportedOperation(operation: DesktopCodecOperation): boolean {
+function supportedOperation(operation: DesktopCodecOperation) {
 	const resolvedGeometry = Number.isSafeInteger(operation.sampleRate) && operation.sampleRate! >= 8_000
 		&& operation.sampleRate! <= MAXIMUM_SAMPLE_RATE
 		&& Number.isSafeInteger(operation.channelCount) && operation.channelCount! >= 1

@@ -85,7 +85,7 @@ export function encodeArguments(request: DedicatedAudioEncodeRequest): number[] 
 	}
 }
 
-function validateOpusProfile(settings: Readonly<Record<string, number>>): void {
+function validateOpusProfile(settings: Readonly<Record<string, number>>) {
 	exactIntegerSettings(settings, ['bitrateKbps', 'vbrMode'], 'opus');
 	if (!Number.isSafeInteger(settings.vbrMode)
 		|| settings.vbrMode! < 0 || settings.vbrMode! > MAXIMUM_OPUS_VBR_MODE) {
@@ -142,7 +142,7 @@ function exactIntegerSetting(
 	key: string,
 	minimum: number,
 	maximum: number,
-): number {
+) {
 	const keys = Reflect.ownKeys(settings);
 	const descriptor = Object.getOwnPropertyDescriptor(settings, key);
 	const value = descriptor?.value;
@@ -159,7 +159,7 @@ function exactIntegerSettings(
 	settings: Readonly<Record<string, number>>,
 	keys: readonly string[],
 	format: string,
-): void {
+) {
 	const own = Reflect.ownKeys(settings);
 	if (own.length !== keys.length || keys.some((key) => {
 		const descriptor = Object.getOwnPropertyDescriptor(settings, key);
@@ -171,7 +171,7 @@ function admittedBitrate(
 	bitrate: number,
 	admitted: ReadonlySet<number>,
 	format: BrowserDedicatedAudioFormat,
-): void {
+) {
 	if (!admitted.has(bitrate)) throw new RangeError(`The dedicated ${format} bitrate is unsupported.`);
 }
 

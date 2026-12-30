@@ -168,7 +168,7 @@ interface EngineAudioGlobal {
 	readonly window?: EngineAudioGlobal;
 }
 
-function hasNativeAudioWarpAcceleration(factory: EngineRealtimeContextFactory | null): boolean {
+function hasNativeAudioWarpAcceleration(factory: EngineRealtimeContextFactory | null) {
 	if (!factory) return false;
 	const browser = globalThis as EngineAudioGlobal;
 	const Constructor = browser.AudioBufferSourceNode ?? browser.window?.AudioBufferSourceNode;
@@ -181,7 +181,7 @@ export function getAudioContextConstructor(): EngineRealtimeContextFactory | nul
 		|| browser.window?.AudioContext || browser.window?.webkitAudioContext || null;
 }
 
-function normalizeOutputDeviceId(deviceId: unknown): string {
+function normalizeOutputDeviceId(deviceId: unknown) {
 	if (deviceId == null || deviceId === 'default') return '';
 	if (typeof deviceId !== 'string') throw new TypeError('An audio output device ID must be a string.');
 	return deviceId;

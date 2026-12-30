@@ -45,6 +45,6 @@ export function gunzipAdmXmlBounded(input: Uint8Array, maximumBytes: number): Ui
 	return output;
 }
 
-function formatByteLimit(bytes: number): string {
+function formatByteLimit(bytes: number) {
 	return bytes === 16 * 1024 * 1024 ? '16 MiB' : `${bytes}-byte`;
 }

@@ -233,7 +233,7 @@ export function writeAllegroFile(document: MidiFileDocument): string {
 		throw new RangeError('MIDI metronome and notation clocks cannot be represented in Allegro.');
 	}
 	const lines = ['#offset 0'];
-	const seconds = (frame: number): string => String(Number((frame / document.sampleRate).toFixed(10)));
+	const seconds = (frame: number) => String(Number((frame / document.sampleRate).toFixed(10)));
 	for (const [index, track] of document.tracks.entries()) {
 		if (/[\r\n]/u.test(track.name) || track.name !== track.name.trim()) throw new RangeError('This track name cannot be represented verbatim in Allegro. Export MIDI instead.');
 		lines.push(`#track ${index} ${track.name}`);

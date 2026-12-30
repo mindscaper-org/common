@@ -8,7 +8,7 @@ const scope = globalThis as {
 	}> }>) => void) | null;
 	postMessage(value: unknown): void;
 };
-scope.onmessage = ({ data }): void => {
+scope.onmessage = ({ data }) => {
 	void findRepeatedSoundMatches(data.example, data.channels, data.threshold).then(
 		result => { scope.postMessage({ type: 'result', requestId: data.requestId, result }); },
 		error => { scope.postMessage({ type: 'error', requestId: data.requestId,

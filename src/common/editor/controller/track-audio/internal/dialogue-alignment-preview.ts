@@ -23,7 +23,7 @@ export function createDialogueAlignmentPreview(lifetime: EditorControllerLifetim
 		if (generation !== request) throw new DOMException('Preview cancelled.', 'AbortError');
 		assertCurrent();
 		const task = lifetime.startTask('dialogue-alignment-preview', { scope: EDITOR_PROJECT_TASK_SCOPE });
-		const abort = (): void => { if (generation === request) engine?.stop?.(); };
+		const abort = () => { if (generation === request) engine?.stop?.(); };
 		task.signal.addEventListener('abort', abort, { once: true });
 		release = () => { task.signal.removeEventListener('abort', abort); task.finish(); };
 		try {

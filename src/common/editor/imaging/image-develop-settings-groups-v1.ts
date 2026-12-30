@@ -99,7 +99,7 @@ function mergeGroups<Effect extends Readonly<{ id: string; type: string }>, Mask
 		geometry: selection.geometry ? source.geometry : target.geometry, masks, maskBindings };
 }
 
-function selected(effect: Readonly<{ type: string; id: string }>, selection: ImageDevelopSelectionV1, bound: ReadonlySet<string>, independentLocal: boolean): boolean {
+function selected(effect: Readonly<{ type: string; id: string }>, selection: ImageDevelopSelectionV1, bound: ReadonlySet<string>, independentLocal: boolean) {
 	if (independentLocal && bound.has(effect.id)) return selection.localAdjustments;
 	return (selection.effectTypes === 'all' || selection.effectTypes.includes(effect.type)) && (selection.localAdjustments || !bound.has(effect.id));
 }

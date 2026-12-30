@@ -49,12 +49,12 @@ export function createLegacyAudacityProjectImport(runtime: LegacyAudacityImportR
 		const assertProjectCurrent = captureImportProjectCurrentAssertion(
 			'The project changed during Audacity project import.',
 		);
-		const assertImportProjectCurrent = (): void => {
+		const assertImportProjectCurrent = () => {
 			options.signal?.throwIfAborted();
 			options.assertCurrent?.();
 			assertProjectCurrent();
 		};
-		function updateProgress(progress: RuntimeValue): void {
+		function updateProgress(progress: RuntimeValue) {
 			if (!isCurrentAssertion(assertImportProjectCurrent)) return;
 			const rawValue = typeof progress === 'number' ? progress : Number(progress?.progress ?? progress?.value);
 			if (!Number.isFinite(rawValue)) return;

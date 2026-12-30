@@ -115,7 +115,7 @@ export function createOrdinaryRecordingRecoveryService(dependencies: Dependencie
 		return Object.freeze({ kind: 'recording-pending-open-recovery', projectId, publicationGeneration: 1,
 			recoveryToken: token(journal), draftCount: journal.lanes.length, checkpointCount, requiresDecision: true });
 	}
-	function assertCurrent(projectId: string): void {
+	function assertCurrent(projectId: string) {
 		dependencies.assertWritable();
 		if (dependencies.getProjectId() !== projectId) throw new Error('Interrupted recording belongs to a different project.');
 	}
@@ -146,10 +146,10 @@ export function createOrdinaryRecordingRecoveryService(dependencies: Dependencie
 		await dependencies.repository.remove(journal);
 	}
 }
-function token(journal: RecordingRecoveryJournal): string {
+function token(journal: RecordingRecoveryJournal) {
 	return `${journal.id}:${journal.decision ?? 'capturing'}:${journal.lanes.map(({ id, segments }) => `${id}:${segments.length}`).join(',')}`;
 }
-function retainedElsewhere(error: unknown, sourceId: string): boolean {
+function retainedElsewhere(error: unknown, sourceId: string) {
 	if (!(error instanceof Error)) return false;
 	return error.message === `Source ${sourceId} is retained by recording recovery.`
 		|| error.message === `Source ${sourceId} is retained by a saved project or revision.`

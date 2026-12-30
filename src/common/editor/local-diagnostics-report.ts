@@ -251,12 +251,12 @@ function normalizedArchitecture(value: unknown): Architecture {
 	return 'unknown';
 }
 
-function normalizedLocale(value: unknown): string {
+function normalizedLocale(value: unknown) {
 	const locale = stringValue(value)?.trim().toLowerCase() ?? '';
 	return /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/u.test(locale) && locale.length <= 35 ? locale : 'und';
 }
 
-function normalizedApplicationVersion(value: unknown): string {
+function normalizedApplicationVersion(value: unknown) {
 	const version = stringValue(value)?.trim() ?? '';
 	return /^[0-9A-Za-z][0-9A-Za-z.+-]{0,63}$/u.test(version) ? version : 'unknown';
 }
@@ -267,17 +267,17 @@ function normalizedVersion(value: unknown): string | null {
 		&& version.length <= 64 ? version : null;
 }
 
-function normalizedName(value: unknown): string {
+function normalizedName(value: unknown) {
 	const name = stringValue(value) ?? '';
 	return /^[A-Za-z][A-Za-z0-9]{0,63}$/u.test(name) ? name : 'NonError';
 }
 
-function normalizedCode(value: unknown): string {
+function normalizedCode(value: unknown) {
 	const code = stringValue(value) ?? '';
 	return /^[A-Z][A-Z0-9_]{0,63}$/u.test(code) ? code : 'UNCLASSIFIED';
 }
 
-function normalizedTimestamp(value: unknown): string {
+function normalizedTimestamp(value: unknown) {
 	const timestamp = optionalTimestamp(value);
 	if (timestamp === null) throw new TypeError('A valid diagnostic generation timestamp is required.');
 	return timestamp;
@@ -294,19 +294,19 @@ function productIdValue(value: unknown): ProductId {
 	throw new RangeError('A local diagnostic report requires a registered product.');
 }
 
-function byteCount(value: unknown): number | null {
+function byteCount(value: unknown) {
 	return nonnegativeInteger(value);
 }
 
-function nonnegativeInteger(value: unknown): number | null {
+function nonnegativeInteger(value: unknown) {
 	return typeof value === 'number' && isSafeIntegerInRange(value, 0) ? value : null;
 }
 
-function arrayLength(value: unknown): number {
+function arrayLength(value: unknown) {
 	return Array.isArray(value) ? value.length : 0;
 }
 
-function stringValue(value: unknown): string | null {
+function stringValue(value: unknown) {
 	return stringOr(value, null);
 }
 
@@ -324,7 +324,7 @@ function enumValue<const Values extends readonly string[]>(
 	value: unknown,
 	values: Values,
 	fallback: Values[number],
-): Values[number] {
+) {
 	return enumIncludes(values, value) ? value : fallback;
 }
 
@@ -385,7 +385,7 @@ function assertEnvironment(value: unknown): void {
 	}
 }
 
-function assertCapabilities(value: unknown): void {
+function assertCapabilities(value: unknown) {
 	const capabilities = denseArray(value, 'capabilities');
 	if (capabilities.length !== LOCAL_DIAGNOSTICS_CAPABILITY_IDS.length) {
 		throw new TypeError('Diagnostic capability keys do not match the allowlist.');
@@ -397,7 +397,7 @@ function assertCapabilities(value: unknown): void {
 	}
 }
 
-function assertErrors(value: unknown): void {
+function assertErrors(value: unknown) {
 	const errors = exactRecord(value, ['retainedLimit', 'recent'], 'errors');
 	assertEqual(data(errors, 'retainedLimit'), LOCAL_DIAGNOSTICS_ERROR_LIMIT, 'retained error limit');
 	const recent = denseArray(data(errors, 'recent'), 'recent errors');
@@ -441,7 +441,7 @@ function assertLibrary(value: unknown): void {
 	assertBoolean(data(project, 'readOnly'), 'current project read-only state');
 }
 
-function assertRecovery(value: unknown): void {
+function assertRecovery(value: unknown) {
 	const recovery = exactRecord(
 		value, ['takeCycle', 'capture', 'webVcr', 'renderQueue'], 'recovery',
 	);
@@ -451,7 +451,7 @@ function assertRecovery(value: unknown): void {
 	assertEqual(data(recovery, 'renderQueue'), 'not-observed', 'render queue state');
 }
 
-function assertStreaming(value: unknown): void {
+function assertStreaming(value: unknown) {
 	const streaming = exactRecord(
 		value, ['streamUnderrunFrames', 'streamedPlaybackObserved'], 'streaming',
 	);
@@ -459,7 +459,7 @@ function assertStreaming(value: unknown): void {
 	assertBoolean(data(streaming, 'streamedPlaybackObserved'), 'streamed playback observation');
 }
 
-function assertProjectVersion(value: unknown): void {
+function assertProjectVersion(value: unknown) {
 	if (value === null) return;
 	const project = exactRecord(value, ['family', 'version'], 'project version');
 	assertEnum(data(project, 'family'), PROJECT_FAMILIES, 'project family');
@@ -498,42 +498,42 @@ function denseArray(value: unknown, label: string): readonly unknown[] {
 	return value;
 }
 
-function assertEqual(actual: unknown, expected: unknown, label: string): void {
+function assertEqual(actual: unknown, expected: unknown, label: string) {
 	if (actual !== expected) throw new TypeError(`Diagnostic ${label} is invalid.`);
 }
 
-function assertEnum(actual: unknown, values: readonly string[], label: string): void {
+function assertEnum(actual: unknown, values: readonly string[], label: string) {
 	if (!enumIncludes(values, actual)) throw new TypeError(`Diagnostic ${label} is invalid.`);
 }
 
-function assertToken(actual: unknown, pattern: RegExp, label: string): void {
+function assertToken(actual: unknown, pattern: RegExp, label: string) {
 	if (typeof actual !== 'string' || !pattern.test(actual)) {
 		throw new TypeError(`Diagnostic ${label} is invalid.`);
 	}
 }
 
-function assertTimestamp(actual: unknown, label: string): void {
+function assertTimestamp(actual: unknown, label: string) {
 	if (optionalTimestamp(actual) !== actual) throw new TypeError(`Diagnostic ${label} is invalid.`);
 }
 
-function assertNullableVersion(actual: unknown, label: string): void {
+function assertNullableVersion(actual: unknown, label: string) {
 	if (actual !== null && normalizedVersion(actual) !== actual) {
 		throw new TypeError(`Diagnostic ${label} is invalid.`);
 	}
 }
 
-function assertBoolean(actual: unknown, label: string): void {
+function assertBoolean(actual: unknown, label: string) {
 	if (typeof actual !== 'boolean') throw new TypeError(`Diagnostic ${label} is invalid.`);
 }
 
-function assertCount(actual: unknown, label: string): void {
+function assertCount(actual: unknown, label: string) {
 	if (nonnegativeInteger(actual) === null) throw new TypeError(`Diagnostic ${label} is invalid.`);
 }
 
-function assertPositiveCount(actual: unknown, label: string): void {
+function assertPositiveCount(actual: unknown, label: string) {
 	if (nonnegativeInteger(actual) === null || actual === 0) throw new TypeError(`Diagnostic ${label} is invalid.`);
 }
 
-function assertNullableCount(actual: unknown, label: string): void {
+function assertNullableCount(actual: unknown, label: string) {
 	if (actual !== null) assertCount(actual, label);
 }

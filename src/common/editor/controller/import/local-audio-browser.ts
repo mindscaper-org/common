@@ -31,7 +31,7 @@ export interface LocalAudioFolderSelection {
 
 type SelectionEntries = Map<string, LocalAudioEntry>;
 
-function isAudioName(name: string): boolean {
+function isAudioName(name: string) {
 	const dot = name.lastIndexOf('.');
 	return dot > 0 && audioSuffixes.has(name.slice(dot).toLowerCase());
 }

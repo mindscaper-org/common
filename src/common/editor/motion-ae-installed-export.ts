@@ -105,7 +105,7 @@ function sceneMetadata(layer: AeLayer, kind: MotionAeLayer['kind']): MotionAeLay
 	for (let index = 0; index < types.length; index++) if (LightType[types[index][0]] !== undefined && layer.lightType === LightType[types[index][0]]) lightType = types[index][1];
 	return { autoOrient, lightType };
 }
-function blendMode(value: unknown): string {
+function blendMode(value: unknown) {
 	const names = ['NORMAL', 'MULTIPLY', 'SCREEN', 'OVERLAY', 'ADD', 'DARKEN', 'LIGHTEN', 'DIFFERENCE', 'EXCLUSION'];
 	for (let i = 0; i < names.length; i++) if (BlendingMode[names[i]] !== undefined && BlendingMode[names[i]] === value) return names[i].toLowerCase(); return 'unsupported';
 }

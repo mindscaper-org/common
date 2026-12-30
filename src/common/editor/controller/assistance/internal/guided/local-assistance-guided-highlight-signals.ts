@@ -182,7 +182,7 @@ function nearestAdmittedEndIndex(
 	return clampUpperFirst(nearest, first, last);
 }
 
-function nearestTimelineIndex(frames: ReviewedAssistanceSourceTimeRowsV1, target: number): number {
+function nearestTimelineIndex(frames: ReviewedAssistanceSourceTimeRowsV1, target: number) {
 	const right = lowerBoundTimeline(frames, target);
 	if (right === 0) return 0;
 	if (right === frames.rowCount) return frames.rowCount - 1;
@@ -191,11 +191,11 @@ function nearestTimelineIndex(frames: ReviewedAssistanceSourceTimeRowsV1, target
 		? left : right;
 }
 
-function lowerBoundTimeline(frames: ReviewedAssistanceSourceTimeRowsV1, target: number): number {
+function lowerBoundTimeline(frames: ReviewedAssistanceSourceTimeRowsV1, target: number) {
 	return frames.firstAtOrAfterTimeline(target);
 }
 
-function upperBoundTimeline(frames: ReviewedAssistanceSourceTimeRowsV1, target: number): number {
+function upperBoundTimeline(frames: ReviewedAssistanceSourceTimeRowsV1, target: number) {
 	let low = 0;
 	let high = frames.rowCount;
 	while (low < high) {
@@ -320,31 +320,31 @@ function boundedArray(value: unknown, minimum: number, maximum: number, label: s
 	return value;
 }
 
-function stableId(value: unknown, label: string): string {
+function stableId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !STABLE_ID.test(value)) {
 		throw new TypeError(`The ${label} ID is invalid.`);
 	}
 	return value;
 }
 
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function safeMultiply(left: number, right: number, label: string): number {
+function safeMultiply(left: number, right: number, label: string) {
 	const result = left * right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The ${label} overflowed.`);
 	return result;
 }
 
-function quantize(value: number): number {
+function quantize(value: number) {
 	return Math.round(value * 1_000_000) / 1_000_000;
 }
 
-async function yieldForCancellation(signal: AbortSignal): Promise<void> {
+async function yieldForCancellation(signal: AbortSignal) {
 	signal.throwIfAborted();
 	await new Promise<void>((resolve) => setTimeout(resolve, 0));
 	signal.throwIfAborted();

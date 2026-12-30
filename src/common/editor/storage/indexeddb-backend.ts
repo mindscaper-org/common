@@ -21,7 +21,7 @@ export function openDatabase(
 			reject(error);
 			return;
 		}
-		const abortUpgrade = (error: unknown): void => {
+		const abortUpgrade = (error: unknown) => {
 			upgradeError ||= error instanceof Error
 				? error
 				: new Error('Could not upgrade editor storage.');

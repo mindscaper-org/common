@@ -28,7 +28,7 @@ function validateClipCollection(
 	name: string,
 	authority: 'native' | 'insertable',
 	runtimeProject: Parameters<typeof normalizeAudioWarpMapForClip>[0],
-): void {
+) {
 	for (const [index, value] of clips.entries()) {
 		const clip = dataRecord(value, `${name}[${index}]`);
 		if (clip.kind !== 'audio' || clip.warpMap == null) continue;

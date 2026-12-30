@@ -162,7 +162,7 @@ export function captureDirectCompressedStemArchiveContract(
 }
 
 
-function multiplySafe(left: number, right: number): number {
+function multiplySafe(left: number, right: number) {
 	if (!isSafeIntegerInRange(left, 0)
 		|| !isSafeIntegerInRange(right, 0)
 		|| (right && left > Math.floor(Number.MAX_SAFE_INTEGER / right))) {
@@ -171,7 +171,7 @@ function multiplySafe(left: number, right: number): number {
 	return left * right;
 }
 
-function sameKeys(value: Readonly<Record<string, unknown>>, fields: readonly string[]): boolean {
+function sameKeys(value: Readonly<Record<string, unknown>>, fields: readonly string[]) {
 	const keys = Object.keys(value).sort();
 	return keys.length === fields.length
 		&& [...fields].sort().every((field, index) => field === keys[index]);

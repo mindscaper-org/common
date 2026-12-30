@@ -47,14 +47,14 @@ export function manageImageDevelopMasksV3(developValue: unknown, commandValue: u
 	admitBytes(result); return result;
 }
 
-function admitBytes(value: Develop): void {
+function admitBytes(value: Develop) {
 	const serialized = JSON.stringify(value), limit = IMAGE_DEVELOP_LIMITS_V1.maximumBytes;
 	if (serialized.length > limit || new TextEncoder().encode(serialized).byteLength > limit) {
 		throw new RangeError('Mask composition exceeds the existing two-MiB recipe byte budget.');
 	}
 }
-function paths(graph: Graph): string[] { return graph.nodes.flatMap(node => node.kind === 'vector-path' ? node.paths.map(path => path.id) : []); }
-function pointCount(graph: Graph): number { return graph.nodes.reduce((total, node) => total
+function paths(graph: Graph) { return graph.nodes.flatMap(node => node.kind === 'vector-path' ? node.paths.map(path => path.id) : []); }
+function pointCount(graph: Graph) { return graph.nodes.reduce((total, node) => total
 	+ (node.kind === 'vector-path' ? node.paths.reduce((points, path) => points + path.points.length, 0) : 0), 0); }
 
 /** Reserve both complete original namespaces before allocating aliases. A

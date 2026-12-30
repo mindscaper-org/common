@@ -127,7 +127,7 @@ export function createLinkedPcmImporter(runtime: LinkedPcmImportRuntime) {
 			pcmMetadataDescriptorMarkers(descriptorValue), descriptor.sampleRate,
 			pcmMetadata.projectIxml, pcmMetadata.projectCart,
 			pcmMetadata.projectAdmCandidate, descriptorValue);
-			const assertImportProjectCurrent = (): void => {
+			const assertImportProjectCurrent = () => {
 				signal?.throwIfAborted();
 				try {
 					assertProject(startingProjectToken);

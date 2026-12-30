@@ -131,7 +131,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 	}
 
 	/** Synchronous UI admission uses the same Source/range/clip targets as Apply. */
-	function readSelectionTargetLocked(type: string = state.audacityEffectType): boolean {
+	function readSelectionTargetLocked(type: string = state.audacityEffectType) {
 		const targets: readonly EffectTarget[] = audacityEffectTargets({ effectType: type, includeSilentTracks:
 			selectionEffectChangesLength(type, normalizeAudioSelectionEffectParams(type, state.audacityEffectParams?.[type] ?? {}), AUDIO_SELECTION_EFFECT_DEFINITIONS[type]) });
 		return targets.some(target => target.track.locked === true);
@@ -288,7 +288,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 		const preview = Boolean(request.preview);
 		const selection = activeSelection();
 		const requestedTargets: readonly EffectTarget[] = audacityEffectTargets({ includeSilentTracks: role === 'process' || role === 'prompt' });
-		const hasMaterial = (target: EffectTarget): boolean => target.hasAudio || Boolean(target.track.clipIds?.length);
+		const hasMaterial = (target: EffectTarget) => target.hasAudio || Boolean(target.track.clipIds?.length);
 		const availableTargets = (role === 'process' || role === 'prompt') && requestedTargets.some(hasMaterial)
 			? requestedTargets.filter(hasMaterial) : requestedTargets;
 		const sampleRate = role === 'generate' ? projectSampleRate() : availableTargets[0]?.sourceSampleRate ?? projectSampleRate();
@@ -312,7 +312,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 		// Without the token its results commit into whichever project the editor
 		// switched to while the evaluator was still running.
 		const projectToken = captureNyquistProjectOwnership(runtime);
-		const assertNyquistCurrent = (): void => {
+		const assertNyquistCurrent = () => {
 			throwIfAborted(abort.signal);
 			if (projectToken) runtime.assertProject(projectToken);
 		};
@@ -468,7 +468,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 			}
 		}
 	}
-	function publishNyquistStatus(evaluations: RuntimeValue[]): void {
+	function publishNyquistStatus(evaluations: RuntimeValue[]) {
 		const externalOutput = evaluations.some(({ result }: RuntimeValue) => (
 			(result?.type === 'message' && result.message) || result?.type === 'number' || result?.output
 		));

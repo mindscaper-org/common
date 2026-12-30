@@ -155,7 +155,7 @@ function parseIxmlDocument(xml: string): {
 		const target = captureTarget(name, document, activeTrack?.fields ?? null, activeSyncPoint?.fields ?? null, elementNames);
 		if (target !== null) capture = { depth: elementNames.length, parts: [], target };
 	});
-	const appendText = (text: string): void => {
+	const appendText = (text: string) => {
 		if (capture !== null) capture.parts.push(text);
 	};
 	parser.on('text', appendText);
@@ -224,7 +224,7 @@ function ixmlDocumentField(name: string): DocumentField | null {
 	return null;
 }
 
-function applyCapturedText(capture: TextCapture, document: Partial<Record<DocumentField, string>>): void {
+function applyCapturedText(capture: TextCapture, document: Partial<Record<DocumentField, string>>) {
 	const value = capture.parts.join('');
 	if (capture.target.kind === 'document') document[capture.target.field] = value;
 	else if (capture.target.kind === 'track') capture.target.record[capture.target.field] = value;
@@ -239,7 +239,7 @@ function sampleWord(value: string | undefined): bigint {
 	return word;
 }
 
-function escape(value: string): string { return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'); }
-function string(value: unknown): string { if (value == null) return ''; if (typeof value !== 'string') throw new TypeError('iXML text fields must be strings.'); if (value.includes('\0')) throw new RangeError('iXML text cannot contain NUL.'); return value; }
-function positive(value: unknown, name: string): number { const number = Number(value); if (!Number.isSafeInteger(number) || number < 1) throw new RangeError(`${name} must be positive.`); return number; }
-function uint64(value: unknown): string { const text = String(value); if (!/^\d+$/u.test(text) || BigInt(text) > 0xffff_ffff_ffff_ffffn) throw new RangeError('iXML sample counts must be unsigned 64-bit integers.'); return BigInt(text).toString(); }
+function escape(value: string) { return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'); }
+function string(value: unknown) { if (value == null) return ''; if (typeof value !== 'string') throw new TypeError('iXML text fields must be strings.'); if (value.includes('\0')) throw new RangeError('iXML text cannot contain NUL.'); return value; }
+function positive(value: unknown, name: string) { const number = Number(value); if (!Number.isSafeInteger(number) || number < 1) throw new RangeError(`${name} must be positive.`); return number; }
+function uint64(value: unknown) { const text = String(value); if (!/^\d+$/u.test(text) || BigInt(text) > 0xffff_ffff_ffff_ffffn) throw new RangeError('iXML sample counts must be unsigned 64-bit integers.'); return BigInt(text).toString(); }

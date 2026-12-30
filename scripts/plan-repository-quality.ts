@@ -6,7 +6,7 @@ import { PRODUCT_IDS } from '../src/common/product-identities.js';
 import { prepareRepositoryModulePlans, type RepositoryModulePlan } from './lib/check-module-repository.ts';
 import { distributeQualityPlan } from './lib/quality-distributed-plan.ts';
 
-function usesPeerBrowserSite(root: string, file: string): boolean {
+function usesPeerBrowserSite(root: string, file: string) {
 	if (/^tests\/browser\/(?:framescaper|lightscaper|motionscaper)-/u.test(file)) return true;
 	const source = readFileSync(resolve(root, file), 'utf8');
 	// Older audio-editor specs use product-prefixed routes. The Playwright

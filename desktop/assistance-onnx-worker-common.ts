@@ -203,12 +203,12 @@ export class AssistanceOnnxSessionLeaseCacheV1 {
 	}
 }
 
-async function releaseOnnxEntry(entry: OnnxSessionEntry): Promise<void> {
+async function releaseOnnxEntry(entry: OnnxSessionEntry) {
 	await Promise.allSettled([...entry.runs]);
 	await entry.session.release?.();
 }
 
-function lowerBound(value: number | undefined, ceiling: number, name: string): number {
+function lowerBound(value: number | undefined, ceiling: number, name: string) {
 	if (value === undefined) return ceiling;
 	if (!isSafeIntegerInRange(value, 1) || value > ceiling) throw new RangeError(`${name} must be between 1 and ${ceiling}.`);
 	return value;

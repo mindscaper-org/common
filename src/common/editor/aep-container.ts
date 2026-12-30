@@ -31,7 +31,7 @@ export function parseAepContainer(input: Uint8Array, signal?: AbortSignal): read
 	const declared = view.getUint32(4), end = declared + 8;
 	if (declared < 4 || end > bytes.length) throw new RangeError('AEP container length is invalid or truncated.');
 	let count = 0, probes = 0;
-	function sequenceFits(start: number, finish: number): boolean {
+	function sequenceFits(start: number, finish: number) {
 		let cursor = start;
 		while (cursor < finish) {
 			if (++probes > AEP_LIMITS.chunks * 4) throw new RangeError('AEP chunk inspection budget exceeded.');

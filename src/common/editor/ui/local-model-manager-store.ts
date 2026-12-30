@@ -99,14 +99,14 @@ export function createLocalModelManagerStore(
 	let maintenanceOperation: LocalModelMaintenanceOperation | null = null;
 	const progressByModelId = new Map<string, LocalModelInstallProgress>();
 
-	const publish = (changes: Partial<LocalModelManagerSnapshot>): void => {
+	const publish = (changes: Partial<LocalModelManagerSnapshot>) => {
 		snapshot = Object.freeze({ ...snapshot, ...changes });
 		for (const listener of listeners) listener();
 	};
 
 	const publishOperationState = (
 		error: LocalModelManagerError | null = snapshot.error,
-	): void => publish({
+	) => publish({
 		busyModelIds: Object.freeze([...new Set([
 			...activeModels.keys(), ...cancellingModels,
 		])].sort(compareCodeUnits)),
@@ -120,7 +120,7 @@ export function createLocalModelManagerStore(
 		error,
 	});
 
-	const refresh = async (announceLoading: boolean): Promise<void> => {
+	const refresh = async (announceLoading: boolean) => {
 		const generation = ++refreshGeneration;
 		if (announceLoading) publish({ phase: 'loading', error: null });
 		try {
@@ -140,7 +140,7 @@ export function createLocalModelManagerStore(
 		}
 	};
 
-	const load = (): Promise<void> => {
+	const load = () => {
 		if (loadOperation) return loadOperation;
 		loadOperation = refresh(true).finally(() => { loadOperation = null; });
 		return loadOperation;
@@ -189,7 +189,7 @@ export function createLocalModelManagerStore(
 		}
 	};
 
-	const cancelInstall = async (rawModelId: string): Promise<void> => {
+	const cancelInstall = async (rawModelId: string) => {
 		const modelId = localModelId(rawModelId);
 		if (!activeModels.has(modelId) || activeModels.get(modelId) === 'remove'
 			|| cancellingModels.has(modelId)) return;
@@ -213,7 +213,7 @@ export function createLocalModelManagerStore(
 		for (const modelId of modelIds) {
 			if (signal?.aborted) return;
 			let cancellation: Promise<void> | null = null;
-			const abortInstall = (): void => {
+			const abortInstall = () => {
 				cancellation ??= cancelInstall(modelId).catch((error: unknown) => {
 					publishOperationState(managerError(modelId, error));
 				});
@@ -229,7 +229,7 @@ export function createLocalModelManagerStore(
 		}
 	};
 
-	const remove = async (rawModelId: string): Promise<void> => {
+	const remove = async (rawModelId: string) => {
 		const modelId = localModelId(rawModelId);
 		const model = actionableModel(snapshot.models, modelId, 'installed');
 		if (!model || activeModels.has(modelId) || cancellingModels.has(modelId)
@@ -248,10 +248,10 @@ export function createLocalModelManagerStore(
 		}
 	};
 
-	const canMaintain = (): boolean => maintenanceOperation === null
+	const canMaintain = () => maintenanceOperation === null
 		&& activeModels.size === 0 && cancellingModels.size === 0;
 
-	const reconcile = async (): Promise<void> => {
+	const reconcile = async () => {
 		if (!canMaintain()) return;
 		maintenanceOperation = 'reconcile';
 		publishOperationState(null);
@@ -267,7 +267,7 @@ export function createLocalModelManagerStore(
 		}
 	};
 
-	const garbageCollect = async (): Promise<void> => {
+	const garbageCollect = async () => {
 		if (!canMaintain()) return;
 		maintenanceOperation = 'garbage-collect';
 		publishOperationState(null);
@@ -285,7 +285,7 @@ export function createLocalModelManagerStore(
 		}
 	};
 
-	const showNotices = async (): Promise<void> => {
+	const showNotices = async () => {
 		if (!canMaintain()) return;
 		maintenanceOperation = 'notices';
 		publishOperationState(null);
@@ -304,7 +304,7 @@ export function createLocalModelManagerStore(
 		}
 	};
 
-	const relocate = async (): Promise<void> => {
+	const relocate = async () => {
 		if (!canMaintain()) return;
 		maintenanceOperation = 'relocate';
 		publishOperationState(null);

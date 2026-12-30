@@ -136,7 +136,7 @@ export async function decodeImportedVideoAudio(
 			}
 		}
 		const identity = selectedAudioTrack ? { selectedAudioStreamIndex: selectedAudioTrack.streamIndex } : {};
-		const fitSelectedProgramme = (decoded: ImportedVideoDecodedAudio): ImportedVideoDecodedAudio => trimSelectedProgramme(
+		const fitSelectedProgramme = (decoded: ImportedVideoDecodedAudio) => trimSelectedProgramme(
 			decoded, selectedEndSeconds, hybridAacWorkload !== undefined,
 		);
 		let declaredAudioSampleRate = selectedAudioTrack?.sampleRate ?? null;

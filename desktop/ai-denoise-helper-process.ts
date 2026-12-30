@@ -25,7 +25,7 @@ let kernel: ReturnType<typeof createAiDenoiseKernelForProvider> | undefined;
 let lastInput = Date.now();
 let heartbeat: ReturnType<typeof setInterval> | undefined;
 
-function close(): void {
+function close() {
 	if (closed) return;
 	closed = true;
 	if (heartbeat) clearInterval(heartbeat);
@@ -33,7 +33,7 @@ function close(): void {
 	// Main terminates this process, including provider-owned native resources.
 	parent?.postMessage('closed');
 }
-function fail(error: unknown): void {
+function fail(error: unknown) {
 	const message = error instanceof Error ? error.cause instanceof Error ? error.cause.message : error.message : 'AI denoising failed.';
 	parent?.postMessage({ type: 'error', message,
 		recoverable: !peer && isSherpaNativeExecutionErrorV1(error) });

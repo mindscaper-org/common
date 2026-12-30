@@ -34,15 +34,15 @@ export function captureSoundscaperNativeProjectOperation(
 	const projectToken = controller && projectId !== null
 		? controller.captureProjectGeneration(projectId) : null;
 	const selectedTrackId = controller?.getSnapshot().selectedTrackId ?? null;
-	const assertGenerationCurrent = (): void => {
+	const assertGenerationCurrent = () => {
 		if (controller && projectToken !== null) controller.assertProjectGeneration(projectToken);
 	};
-	const assertCurrent = (): void => {
+	const assertCurrent = () => {
 		assertGenerationCurrent();
 		const current = controller?.project ?? null;
 		if (current !== project || projectIdentity(current) !== projectId) throw projectChangedError();
 	};
-	const isCurrent = (): boolean => isCurrentAssertion(assertCurrent);
+	const isCurrent = () => isCurrentAssertion(assertCurrent);
 	const commit = <Value>(mutation: () => Value): Value => {
 		assertCurrent();
 		const value = mutation();
@@ -100,7 +100,7 @@ function projectIdentity(project: unknown): string | null {
 	return (project as { readonly id: string }).id;
 }
 
-function projectChangedError(): DOMException {
+function projectChangedError() {
 	return new DOMException('The active project changed during the native plug-in operation.', 'AbortError');
 }
 

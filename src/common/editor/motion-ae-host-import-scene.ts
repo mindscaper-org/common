@@ -12,11 +12,11 @@ function lookup(properties: readonly MotionAeImportNumeric[], name: string): Mot
 	for (let index = 0; index < properties.length; index++) if (properties[index].matchName === name) return properties[index];
 	throw new Error(`AE scene requires captured ${name}`);
 }
-function fixed(property: MotionAeImportNumeric, values: readonly number[]): void {
+function fixed(property: MotionAeImportNumeric, values: readonly number[]) {
 	if (property.keys.length || property.expression !== null || property.value.length !== values.length) throw new Error('AE scene requires static neutral geometry.');
 	for (let axis = 0; axis < values.length; axis++) if (property.value[axis] !== values[axis]) throw new Error('AE scene requires static neutral geometry.');
 }
-function bounded(property: MotionAeImportNumeric, dimensions: number, minimum: number, maximum: number): void {
+function bounded(property: MotionAeImportNumeric, dimensions: number, minimum: number, maximum: number) {
 	if (property.value.length !== dimensions || property.expression !== null) throw new Error('AE scene dimensions or expression intent is unsupported.');
 	const check = (value: readonly number[]) => { for (let axis = 0; axis < value.length; axis++) if (value[axis] < minimum || value[axis] > maximum) throw new Error('AE scene numeric value exceeds the admitted range.'); };
 	check(property.value);

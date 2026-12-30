@@ -117,8 +117,8 @@ export function createFramescaperNativeServicesSurfaceHost(
 	let returnFocus: (() => void) | null = null;
 	let copy = options.copy, locale = options.locale ?? 'en';
 	let current: { surface: FramescaperNativeServiceSurface; context?: FramescaperNativeServicesDialogContext } | null = null;
-	const close = (): void => { current = null; root?.render(null); returnFocus?.(); returnFocus = null; };
-	const render = (): void => {
+	const close = () => { current = null; root?.render(null); returnFocus?.(); returnFocus = null; };
+	const render = () => {
 		if (!current) return;
 		root?.render(<React.Suspense fallback={null}>
 			<FramescaperNativeServicesDialog bridge={options.bridge} initialSurface={current.surface}
@@ -155,7 +155,7 @@ export function createFramescaperNativeServicesSurfaceHost(
 const HOSTS = new WeakMap<FramescaperNativeServicesBridge, FramescaperNativeServicesSurfaceHost>();
 const PROXY_ACTION_SURFACES = ['proxy-generate', 'proxy-attach', 'proxy-detach', 'proxy-relink'] as const;
 const EMPTY_SUBSCRIBE = (): (() => void) => () => undefined;
-const EMPTY_SNAPSHOT = (): null => null;
+const EMPTY_SNAPSHOT = () => null;
 
 /** Rebuild menu gates when the asynchronous main-owned status changes. */
 export function useFramescaperNativeServicesMenuRefresh(input: Readonly<{
@@ -306,7 +306,7 @@ function ownData(record: Readonly<Record<string, unknown>> | null, key: string):
 function resolveBridge(input: Readonly<{
 	productId: string;
 	bridge?: FramescaperNativeServicesBridge | null;
-}>): FramescaperNativeServicesBridge | null {
+}>) {
 	return input.productId === 'framescaper'
 		? input.bridge ?? resolveFramescaperNativeServicesBridge()
 		: null;

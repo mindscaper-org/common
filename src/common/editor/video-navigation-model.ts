@@ -305,7 +305,7 @@ function isRecord(value: unknown): value is DataRecord {
 	return isNonArrayObject(value);
 }
 
-function nonEmptyId(value: unknown, name: string): string {
+function nonEmptyId(value: unknown, name: string) {
 	const result = trimmedStringOr(value, '');
 	if (!result) throw new TypeError(`${name} must be a non-empty string.`);
 	return result;
@@ -316,14 +316,14 @@ function finiteNumber(value: unknown, name: string): number {
 	return value;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return Number(value);
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}

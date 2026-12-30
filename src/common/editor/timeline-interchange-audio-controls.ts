@@ -69,7 +69,7 @@ export function interchangeClipControls(clip: TimelineInterchangeClip, sampleRat
 	return { ...(!!envelope && { envelope }), gain: boundedGain(gain, MAXIMUM_CLIP_GAIN, format, draft), fadeInFrames, fadeOutFrames };
 }
 
-function boundedGain(value: number, maximum: number, format: TimelineInterchangeFormat, draft: Draft): number {
+function boundedGain(value: number, maximum: number, format: TimelineInterchangeFormat, draft: Draft) {
 	if (!Number.isFinite(value) || value < 0) throw new RangeError('Imported gain must be finite and non-negative.');
 	if (value <= maximum) return value;
 	addDeliveryReportItem(draft, { code: `${format}.gain-clamped`, disposition: 'converted', severity: 'warning',

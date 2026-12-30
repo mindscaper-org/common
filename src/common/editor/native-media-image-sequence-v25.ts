@@ -432,7 +432,7 @@ function normalizeSourcePackReference(value: unknown): NativeMediaImageSequenceS
 function assertContinuous(
 	entries: readonly NativeMediaImageSequenceInventoryEntryV25[],
 	reference: NativeMediaImageSequenceInventoryReferenceV25,
-): void {
+) {
 	for (let index = 0; index < entries.length; index += 1) {
 		if (entries[index]!.frameNumber !== reference.firstFrameNumber + index) {
 			throw new NativeMediaImageSequenceV25Error('Image-sequence inventory order is not continuous.');
@@ -467,7 +467,7 @@ function exactRate(value: unknown): NativeMediaImageSequenceRateV1 {
 	return Object.freeze({ num, den });
 }
 
-function greatestCommonDivisor(left: number, right: number): number {
+function greatestCommonDivisor(left: number, right: number) {
 	while (right !== 0) [left, right] = [right, left % right];
 	return left;
 }
@@ -495,14 +495,14 @@ function closedRecord(value: unknown, keys: readonly string[], name: string): Re
 	return snapshot;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new NativeMediaImageSequenceV25Error(`${name} must be a lowercase SHA-256 digest.`);
 	}
 	return value;
 }
 
-function plainFileName(value: unknown): string {
+function plainFileName(value: unknown) {
 	if (typeof value !== 'string' || !value || TEXT_ENCODER.encode(value).byteLength > 512 || value.includes('/')
 		|| value.includes('\\') || value.includes('\0') || !hasOnlyUnicodeScalars(value)) {
 		throw new NativeMediaImageSequenceV25Error('An inventory file name must be one bounded plain name.');
@@ -510,7 +510,7 @@ function plainFileName(value: unknown): string {
 	return value;
 }
 
-function identifier(value: unknown, name: string): string {
+function identifier(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value) || value.trim() !== value) {
 		throw new NativeMediaImageSequenceV25Error(`Image-sequence ${name} is invalid.`);
 	}
@@ -526,21 +526,21 @@ export function nativeMediaImageSequenceSourceName(value: unknown): string {
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string, maximum: number): number {
+function positiveInteger(value: unknown, name: string, maximum: number) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > maximum) {
 		throw new NativeMediaImageSequenceV25Error(`${name} must be a bounded positive integer.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string, maximum = Number.MAX_SAFE_INTEGER): number {
+function nonNegativeInteger(value: unknown, name: string, maximum = Number.MAX_SAFE_INTEGER) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0 || Number(value) > maximum) {
 		throw new NativeMediaImageSequenceV25Error(`${name} must be a bounded non-negative integer.`);
 	}
 	return Number(value);
 }
 
-function sequenceStem(value: unknown): string {
+function sequenceStem(value: unknown) {
 	if (typeof value !== 'string' || value.length > 480 || value.includes('/')
 		|| value.includes('\\') || value.includes('\0')) {
 		throw new NativeMediaImageSequenceV25Error('Image-sequence stem is invalid.');

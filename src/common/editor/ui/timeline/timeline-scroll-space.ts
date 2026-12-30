@@ -112,13 +112,13 @@ export function timelineContentLeft(contentX: number): string {
 	return `calc(${finiteNumberOr(numeric, 0)}px + var(--timeline-render-origin-x, 0px))`;
 }
 
-function clampScroll(value: number, maximum: number): number {
+function clampScroll(value: number, maximum: number) {
 	const numeric = Number(value);
 	if (!Number.isFinite(numeric)) return 0;
 	return clamp(numeric, 0, Math.max(0, maximum));
 }
 
-function positiveFinite(value: number, name: string): number {
+function positiveFinite(value: number, name: string) {
 	const numeric = Number(value);
 	if (!Number.isFinite(numeric) || numeric <= 0) throw new RangeError(`${name} must be a positive number.`);
 	return numeric;

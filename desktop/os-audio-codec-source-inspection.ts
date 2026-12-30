@@ -373,7 +373,7 @@ function visitBoxes(
 	start: number,
 	end: number,
 	visitor: (box: IsoBox) => boolean,
-): boolean {
+) {
 	if (!safeOffset(start, end, input.byteLength)) return false;
 	let offset = start;
 	while (offset < end) {
@@ -435,12 +435,12 @@ function view(input: Uint8Array): DataView {
 	return dataViewOf(input);
 }
 
-function safeOffset(start: number, end: number, maximum: number): boolean {
+function safeOffset(start: number, end: number, maximum: number) {
 	return Number.isSafeInteger(start) && Number.isSafeInteger(end)
 		&& start >= 0 && start <= end && end <= maximum;
 }
 
-function fourCc(value: string): number {
+function fourCc(value: string) {
 	return value.charCodeAt(0) * 0x100_0000 + value.charCodeAt(1) * 0x1_0000
 		+ value.charCodeAt(2) * 0x100 + value.charCodeAt(3);
 }

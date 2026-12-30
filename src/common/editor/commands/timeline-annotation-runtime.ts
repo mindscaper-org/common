@@ -215,7 +215,7 @@ function addAnnotation(
 	project: MutableTimelineAnnotationProject,
 	annotation: TimelineAnnotationV11,
 	context: TimelineAnnotationCollectionContext,
-): void {
+) {
 	commitCandidate(project, [...annotationCollection(project), annotation], context);
 }
 
@@ -224,7 +224,7 @@ function updateMany(
 	annotationIds: unknown,
 	changesValue: TimelineAnnotationUpdateChanges,
 	context: TimelineAnnotationCollectionContext,
-): void {
+) {
 	const ids = targetIds(project, annotationIds);
 	const changes = assertOnlyKeys(
 		commandRecord(changesValue, 'timeline annotation update changes'),
@@ -245,7 +245,7 @@ function moveMany(
 	annotationIds: unknown,
 	deltaValue: TimelineAnnotationMoveDelta,
 	context: TimelineAnnotationCollectionContext,
-): void {
+) {
 	const ids = targetIds(project, annotationIds);
 	const delta = assertOnlyKeys(
 		commandRecord(deltaValue, 'timeline annotation move delta'),
@@ -319,7 +319,7 @@ function convertAnnotation(
 	annotationIdValue: unknown,
 	coordinatesValue: TimelineAnnotationConversionCoordinates,
 	context: TimelineAnnotationCollectionContext,
-): void {
+) {
 	const annotationId = stableId(annotationIdValue, 'timeline annotation ID');
 	const annotation = requireAnnotation(project, annotationId);
 	const coordinates = conversionCoordinates(coordinatesValue);
@@ -331,7 +331,7 @@ function removeMany(
 	project: MutableTimelineAnnotationProject,
 	annotationIds: unknown,
 	context: TimelineAnnotationCollectionContext,
-): void {
+) {
 	const ids = targetIds(project, annotationIds);
 	commitCandidate(project, annotationCollection(project).filter(({ id }) => !ids.has(id)), context);
 }
@@ -341,7 +341,7 @@ function setBatch(
 	annotationIds: unknown,
 	batchIdValue: unknown,
 	context: TimelineAnnotationCollectionContext,
-): void {
+) {
 	const ids = targetIds(project, annotationIds);
 	const batchId = batchIdValue === null ? null : stableId(batchIdValue, 'timeline annotation batch ID');
 	commitCandidate(project, annotationCollection(project).map((annotation) => (
@@ -354,7 +354,7 @@ function replaceOne(
 	annotationId: string,
 	replacement: TimelineAnnotationV11,
 	context: TimelineAnnotationCollectionContext,
-): void {
+) {
 	commitCandidate(project, annotationCollection(project).map((annotation) => (
 		annotation.id === annotationId ? replacement : annotation
 	)), context);
@@ -364,7 +364,7 @@ function commitCandidate(
 	project: MutableTimelineAnnotationProject,
 	candidate: readonly TimelineAnnotationV11[],
 	context: TimelineAnnotationCollectionContext,
-): void {
+) {
 	const canonical = createTimelineAnnotationsV11(candidate, context);
 	project.timelineAnnotations.splice(0, project.timelineAnnotations.length, ...canonical);
 }
@@ -504,7 +504,7 @@ function exactNormalizedRational(num: number, den: number, name: string): Ration
 	return normalized;
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = BigInt(left) + BigInt(right);
 	if (result < BigInt(Number.MIN_SAFE_INTEGER) || result > BigInt(Number.MAX_SAFE_INTEGER)) {
 		throw new RangeError(`${name} exceeds the safe integer domain.`);
@@ -512,7 +512,7 @@ function safeAdd(left: number, right: number, name: string): number {
 	return Number(result);
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()) {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
 	}

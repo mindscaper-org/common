@@ -246,7 +246,7 @@ export function createFrequencyWaveformSourceService<
 		return { analysis: valid, requiresSave: true };
 	}
 
-	async function enqueueCacheOperation(sourceId: string, operation: () => Awaitable<unknown>): Promise<void> {
+	async function enqueueCacheOperation(sourceId: string, operation: () => Awaitable<unknown>) {
 		const previous = cacheOperationTails.get(sourceId) ?? Promise.resolve();
 		const next = previous
 			.catch(() => undefined)
@@ -257,7 +257,7 @@ export function createFrequencyWaveformSourceService<
 		if (cacheOperationTails.get(sourceId) === next) cacheOperationTails.delete(sourceId);
 	}
 
-	async function waitForCacheOperations(sourceId: string): Promise<void> {
+	async function waitForCacheOperations(sourceId: string) {
 		await cacheOperationTails.get(sourceId)?.catch(() => undefined);
 	}
 
@@ -314,7 +314,7 @@ export function createFrequencyWaveformSourceService<
 		}
 	}
 
-	function abortSourceRequests(sourceId: string, exceptRequestKey?: string): void {
+	function abortSourceRequests(sourceId: string, exceptRequestKey?: string) {
 		for (const [requestKey, request] of requestAbortControllers) {
 			if (request.sourceId !== sourceId || requestKey === exceptRequestKey) continue;
 			request.controller.abort();
@@ -355,7 +355,7 @@ export function createFrequencyWaveformSourceService<
 		sourceGenerations.clear();
 	}
 
-	async function invalidateSource(sourceId: string): Promise<void> {
+	async function invalidateSource(sourceId: string) {
 		persistentCacheBypassSourceIds.add(sourceId);
 		sourceGenerations.set(sourceId, (sourceGenerations.get(sourceId) ?? 0) + 1);
 		abortSourceRequests(sourceId);
@@ -374,7 +374,7 @@ export function createFrequencyWaveformSourceService<
 		requestKey: string,
 		generation: number,
 		runtimeAtStart: number,
-	): boolean {
+	) {
 		return runtimeGeneration === runtimeAtStart
 			&& (sourceGenerations.get(source.id) ?? 0) === generation
 			&& latestRequestKeys.get(source.id) === requestKey
@@ -398,7 +398,7 @@ export function createFrequencyWaveformSourceService<
 	});
 }
 
-function residentAnalysisEntryLimit(value: number | undefined): number {
+function residentAnalysisEntryLimit(value: number | undefined) {
 	if (value === undefined) return DEFAULT_MAXIMUM_RESIDENT_FREQUENCY_WAVEFORM_ANALYSES;
 	if (!Number.isSafeInteger(value) || value < 1) {
 		throw new RangeError('The resident frequency waveform analysis limit must be a positive safe integer.');
@@ -406,7 +406,7 @@ function residentAnalysisEntryLimit(value: number | undefined): number {
 	return value;
 }
 
-function residentAnalysisByteLimit(value: number | undefined): number {
+function residentAnalysisByteLimit(value: number | undefined) {
 	if (value === undefined) return DEFAULT_MAXIMUM_RESIDENT_FREQUENCY_WAVEFORM_ANALYSIS_BYTES;
 	if (!Number.isSafeInteger(value) || value < 1) {
 		throw new RangeError('The resident frequency waveform analysis byte limit must be a positive safe integer.');
@@ -414,7 +414,7 @@ function residentAnalysisByteLimit(value: number | undefined): number {
 	return value;
 }
 
-function residentAnalysisBytes(entries: ReadonlyMap<string, FrequencyWaveformRuntimeEntry>): number {
+function residentAnalysisBytes(entries: ReadonlyMap<string, FrequencyWaveformRuntimeEntry>) {
 	let bytes = 0;
 	for (const { analysis } of entries.values()) {
 		bytes += frequencyWaveformAnalysisTypedArrayBytes(analysis);
@@ -422,7 +422,7 @@ function residentAnalysisBytes(entries: ReadonlyMap<string, FrequencyWaveformRun
 	return bytes;
 }
 
-function frequencyWaveformAnalysisTypedArrayBytes(analysis: FrequencyWaveformAnalysis): number {
+function frequencyWaveformAnalysisTypedArrayBytes(analysis: FrequencyWaveformAnalysis) {
 	let bytes = 0;
 	for (const level of analysis.levels) {
 		bytes += level.centroid.numerators.byteLength + level.centroid.weights.byteLength;
@@ -469,18 +469,18 @@ function runtimeEntryMatches(
 function sameSourceGeometry(
 	left: RequiredFrequencyWaveformSource,
 	right: RequiredFrequencyWaveformSource,
-): boolean {
+) {
 	return sourceStorageKey(left) === sourceStorageKey(right)
 		&& left.frameCount === right.frameCount
 		&& left.channelCount === right.channelCount
 		&& left.sampleRate === right.sampleRate;
 }
 
-function sourceStorageKey(source: FrequencyWaveformRuntimeSource): string {
+function sourceStorageKey(source: FrequencyWaveformRuntimeSource) {
 	return source.storageKey || source.id;
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw abortError(signal);
 }
 

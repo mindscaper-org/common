@@ -84,7 +84,7 @@ export function audioEditorStereoChannelHeightRatioAtPointer(
 	return clamp(position / height, minimumRatio, maximumRatio);
 }
 
-function normalizedRatio(value: unknown): number {
+function normalizedRatio(value: unknown) {
 	const ratio = Number(value);
 	if (!Number.isFinite(ratio) || ratio <= 0 || ratio >= 1) {
 		return AUDIO_EDITOR_DEFAULT_STEREO_CHANNEL_HEIGHT_RATIO;
@@ -92,11 +92,11 @@ function normalizedRatio(value: unknown): number {
 	return ratio;
 }
 
-function finiteNonNegative(value: unknown): number {
+function finiteNonNegative(value: unknown) {
 	return Math.max(0, finiteNumber(value, 0));
 }
 
-function finiteNumber(value: unknown, fallback: number): number {
+function finiteNumber(value: unknown, fallback: number) {
 	const number = Number(value);
 	return finiteNumberOr(number, fallback);
 }

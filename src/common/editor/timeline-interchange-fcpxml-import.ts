@@ -184,7 +184,7 @@ function assetClipKinds(node: XmlElement, asset: XmlElement, lane: string): ('vi
 	return hasVideo === '0' || (hasAudio !== '0' && Number(lane) < 0) ? ['audio'] : ['video'];
 }
 
-function laterTime(first: Rational, second: Rational): Rational { return compareRationals(first, second) >= 0 ? first : second; }
+function laterTime(first: Rational, second: Rational) { return compareRationals(first, second) >= 0 ? first : second; }
 
 function fcpxmlFormat(format: XmlElement | undefined) {
 	const { name, frameDuration, width, height } = format?.attributes ?? {};
@@ -203,7 +203,7 @@ function fcpxmlPixelAspectRatio(format: XmlElement | undefined): Rational | unde
 	return normalizeRational({ num, den });
 }
 
-function audioRate(value: string): number {
+function audioRate(value: string) {
 	const rate = Number(value.endsWith('k') ? Number(value.slice(0, -1)) * 1000 : value);
 	if (!isSafeIntegerInRange(rate, 1)) throw new RangeError('FCPXML audio rate must be positive.');
 	return rate;

@@ -16,7 +16,7 @@ export async function resolveProductAudioChunkProvider<Project extends SourceLif
 ): Promise<Provider | null> {
 	if (!runtime.resolveProductAudioSource) return null;
 	const { signal } = options;
-	const assertCurrent = (): void => {
+	const assertCurrent = () => {
 		signal?.throwIfAborted();
 		if (runtime.getProject()?.id !== project.id) throw new Error('The product audio source project changed.');
 		options.assertCurrent?.();
@@ -61,7 +61,7 @@ export async function disposeUnpublishedProductAudioChunkProvider<Provider>(regi
 	await disposeProductAudioChunkProvider(provider);
 }
 
-async function disposeProductAudioChunkProvider(provider: unknown): Promise<void> {
+async function disposeProductAudioChunkProvider(provider: unknown) {
 	if (!provider || typeof provider !== 'object') return;
 	const close: unknown = Reflect.get(provider, 'dispose');
 	if (typeof close === 'function') await Reflect.apply(close, provider, []) as unknown;

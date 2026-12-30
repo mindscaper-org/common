@@ -109,6 +109,6 @@ async function readLegacyPlanarPayload(
 	));
 }
 
-function nonNegativeInteger(value: unknown, fallback: number): number {
+function nonNegativeInteger(value: unknown, fallback: number) {
 	return Number.isFinite(value) && Number(value) >= 0 ? Math.floor(Number(value)) : fallback;
 }

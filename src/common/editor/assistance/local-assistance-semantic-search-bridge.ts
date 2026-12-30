@@ -31,7 +31,7 @@ export function resolveLocalAssistanceSemanticSearchBridge(
 ): AssistanceSemanticSearchSessionPortV1 | null {
 	if (!isRecord(value) || Reflect.ownKeys(value).length !== METHODS.length
 		|| METHODS.some((method) => typeof value[method] !== 'function')) return null;
-	const invoke = (method: typeof METHODS[number], argument: unknown): Promise<unknown> => (
+	const invoke = (method: typeof METHODS[number], argument: unknown) => (
 		Promise.resolve((value[method] as (request: unknown) => unknown).call(value, argument))
 	);
 	return Object.freeze({
@@ -79,7 +79,7 @@ export function resolveLocalAssistanceSemanticSearchBridge(
 			const cancellation = new Promise<never>((_resolve, reject) => {
 				rejectCancellation = reject;
 			});
-			const cancel = (): void => {
+			const cancel = () => {
 				void invoke('cancelQuery', queryId).catch(() => false);
 				rejectCancellation(request.signal.reason ?? new DOMException(
 					'Semantic-search query cancelled.', 'AbortError',
@@ -155,7 +155,7 @@ function embeddingResult(
 	return Object.freeze([...row.embedding]);
 }
 
-function randomQueryId(): string {
+function randomQueryId() {
 	const crypto = globalThis.crypto;
 	if (!crypto || typeof crypto.getRandomValues !== 'function') {
 		throw new Error('Cryptographic semantic-search query identities are unavailable.');
@@ -204,7 +204,7 @@ function projectAuthority(value: unknown): AssistanceSemanticSearchProjectAuthor
 function assertAuthority(
 	session: AssistanceSemanticSearchSession,
 	authority: AssistanceSemanticSearchProjectAuthorityV1,
-): void {
+) {
 	if (session.schemaFamily !== authority.schemaFamily || session.schemaVersion !== authority.schemaVersion
 		|| session.projectId !== authority.projectId
 		|| session.projectRevision !== authority.projectRevision) {
@@ -212,7 +212,7 @@ function assertAuthority(
 	}
 }
 
-function sessionIdValueOf(value: unknown): string {
+function sessionIdValueOf(value: unknown) {
 	if (typeof value !== 'string' || !SESSION_ID.test(value)) {
 		throw new TypeError('Semantic-search session ID is invalid.');
 	}

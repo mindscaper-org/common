@@ -33,6 +33,6 @@ export function createNumericWorkerRequestBrokerBoundary(broker: WorkerRequestBr
 	});
 }
 
-function brokerKey(id: number): string {
+function brokerKey(id: number) {
 	return String(id);
 }

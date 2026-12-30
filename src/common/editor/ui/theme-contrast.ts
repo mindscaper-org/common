@@ -17,7 +17,7 @@ export function mixOpaqueHexColors(first: string, second: string, weight: number
 	}).join('')}`;
 }
 
-function channelLuminance(channel: number): number {
+function channelLuminance(channel: number) {
 	const value = channel / 255;
 	return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 }

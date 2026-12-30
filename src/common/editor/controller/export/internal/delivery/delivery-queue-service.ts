@@ -107,11 +107,11 @@ export function createDeliveryQueueService(runtime: DeliveryQueueServiceRuntime)
 		},
 	});
 
-	function nextJobId(): string {
+	function nextJobId() {
 		return runtime.createId?.('delivery-job') ?? `delivery-job-${settingsByJob.size + 1}`;
 	}
 
-	function enqueueJob(jobId: string, label: string, settings: unknown): void {
+	function enqueueJob(jobId: string, label: string, settings: unknown) {
 		settingsByJob.set(jobId, settings ?? {});
 		projectIdByJob.set(jobId, runtime.getProject?.()?.id);
 		results.delete(jobId);
@@ -146,7 +146,7 @@ export function createDeliveryQueueService(runtime: DeliveryQueueServiceRuntime)
 	}
 
 	return Object.freeze({
-		list: (): DeliveryQueue => runner.getQueue(),
+		list: () => runner.getQueue(),
 		/**
 		 * Queue one delivery. Every web-tier job declares atomic restart, because
 		 * nothing here checkpoints and claiming resume would be a label the tier
@@ -174,7 +174,7 @@ export function createDeliveryQueueService(runtime: DeliveryQueueServiceRuntime)
 			return Object.freeze(batch.members.map(({ memberId }) => memberId));
 		},
 		/** The manifest: what happened to every member, whether or not it ran. */
-		batchReport: (batchId: string): DeliveryReport => createDeliveryBatchReport(
+		batchReport: (batchId: string) => createDeliveryBatchReport(
 			requireBatch(batchId), memberOutcomes(requireBatch(batchId)),
 		),
 		/**
@@ -196,7 +196,7 @@ export function createDeliveryQueueService(runtime: DeliveryQueueServiceRuntime)
 			}
 			return Object.freeze([...retryable]);
 		},
-		batchIdForJob: (jobId: string): string | null => batchIdByJob.get(jobId) ?? null,
+		batchIdForJob: (jobId: string) => batchIdByJob.get(jobId) ?? null,
 		pause: () => runner.pause(),
 		resume: () => runner.resume(),
 		cancel: (jobId: string) => {

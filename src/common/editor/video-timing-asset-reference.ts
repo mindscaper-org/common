@@ -69,7 +69,7 @@ export function normalizeVideoTimingAssetReference(value: unknown): Readonly<Vid
 	});
 }
 
-function timingStorageKey(value: unknown): string {
+function timingStorageKey(value: unknown) {
 	if (typeof value !== 'string' || !value.startsWith(STORAGE_PREFIX)
 		|| !DIGEST.test(value.slice(STORAGE_PREFIX.length))) {
 		throw new TypeError('A digest-addressed timing asset storage key is required.');
@@ -77,14 +77,14 @@ function timingStorageKey(value: unknown): string {
 	return value;
 }
 
-function digest(value: unknown, label: string): string {
+function digest(value: unknown, label: string) {
 	if (typeof value !== 'string' || !DIGEST.test(value)) {
 		throw new TypeError(`A lowercase SHA-256 ${label} digest is required.`);
 	}
 	return value;
 }
 
-function positiveDecimalInt64(value: unknown, name: string): string {
+function positiveDecimalInt64(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[1-9]\d*$/u.test(value)) {
 		throw new RangeError(`${name} must be a positive decimal integer.`);
 	}

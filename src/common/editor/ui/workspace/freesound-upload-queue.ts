@@ -246,7 +246,7 @@ export function createFreesoundUploadQueue(runtime: FreesoundUploadQueueRuntime)
 		}
 	};
 
-	function update(record: QueueRecord, changes: Partial<FreesoundUploadItem>): void {
+	function update(record: QueueRecord, changes: Partial<FreesoundUploadItem>) {
 		const next: Record<string, unknown> = { ...record.item, ...changes };
 		for (const [key, value] of Object.entries(next)) if (value === undefined) delete next[key];
 		record.item = Object.freeze(next) as unknown as FreesoundUploadItem;
@@ -396,7 +396,7 @@ function validatePublishDraft(
 	});
 }
 
-function validateInputFile(file: File): void {
+function validateInputFile(file: File) {
 	if (!(file instanceof Blob) || typeof file.name !== 'string' || !file.name) {
 		throw failure(new TypeError('A named audio file is required.'), 'namedFileRequired', {});
 	}
@@ -406,7 +406,7 @@ function validateInputFile(file: File): void {
 	}
 }
 
-function validatePreparedFile(file: File): void {
+function validatePreparedFile(file: File) {
 	validateInputFile(file);
 	if (!FREESOUND_DIRECT_EXTENSION.test(file.name)) {
 		throw failure(new TypeError('Prepared Freesound audio must be WAV, AIFF, FLAC, OGG, or MP3.'), 'preparedFormat', {});
@@ -427,7 +427,7 @@ function normalizeDirectUploadFile(file: File): File {
 		: new File([file], name, { type, lastModified: file.lastModified });
 }
 
-function assertQueueCapacity(current: number, addition: number): void {
+function assertQueueCapacity(current: number, addition: number) {
 	if (!Number.isSafeInteger(addition) || addition < 1) throw failure(new TypeError('Select one or more audio files.'), 'selectFiles', {});
 	if (current + addition > MAXIMUM_QUEUE_ITEMS) throw failure(new RangeError('The Freesound queue accepts up to 100 items.'), 'queueFull', { maximum: 100 });
 }
@@ -442,13 +442,13 @@ function freezeSnapshot(active: boolean, records: readonly QueueRecord[]): Frees
 	return Object.freeze({ active, items: Object.freeze(records.map(({ item }) => item)) });
 }
 
-function normalizedTitle(value: string, fileName: string): string {
+function normalizedTitle(value: string, fileName: string) {
 	const trimmed = value.trim();
 	if (trimmed) return trimmed.slice(0, 512);
 	return fileName.replace(/\.[^.]+$/u, '').trim().slice(0, 512) || 'Untitled audio';
 }
 
-function boundedRequiredText(value: unknown, label: string, maximum: number): string {
+function boundedRequiredText(value: unknown, label: string, maximum: number) {
 	if (!isNonBlankString(value)) throw failure(new TypeError(`Set a ${label}.`), 'fieldRequired', { field: label });
 	if (value.length > maximum) throw failure(new RangeError(`The ${label} is too long.`), 'fieldTooLong', { field: label, maximum });
 	return value.trim();
@@ -458,7 +458,7 @@ function defaultUploadId(): string {
 	return globalThis.crypto?.randomUUID?.() ?? `freesound-upload-${Date.now().toString(36)}`;
 }
 
-function errorMessage(error: unknown, fallback: string): string {
+function errorMessage(error: unknown, fallback: string) {
 	if (error instanceof Error && error.message) return error.message;
 	return fallback;
 }

@@ -99,7 +99,7 @@ export default function FramescaperVisualInspectorDialog({
 			.catch((cause: unknown) => { setError(feedbackFailure(cause)); })
 			.finally(() => { setPending(false); });
 	};
-	const apply = (event: FormEvent): void => {
+	const apply = (event: FormEvent) => {
 		event.preventDefault();
 		applyDraft();
 	};
@@ -330,6 +330,6 @@ function completeGeneratorDraft(generator: VideoGeneratorDocumentV1): VideoGener
 	}
 }
 
-function label(copy: Readonly<Record<string, string>>, key: string, fallback: string): string {
+function label(copy: Readonly<Record<string, string>>, key: string, fallback: string) {
 	return copy[`ui.framescaperVisualInspector.${key}`] || copy[key] || fallback;
 }

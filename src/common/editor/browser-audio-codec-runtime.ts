@@ -240,7 +240,7 @@ export function createBrowserAudioCodecRuntime(options: BrowserAudioCodecRuntime
 		});
 	}
 
-	function assertActive(): void {
+	function assertActive() {
 		if (disposed) throw new BrowserCodecRuntimeDisposedError();
 	}
 }
@@ -340,7 +340,7 @@ function assertBrowserCodecInput(
 	format: BrowserDedicatedAudioFormat | 'aac-m4a',
 	media: NormalizedMediaSettings,
 	frameCount: number,
-): void {
+) {
 	if (format !== 'aac-m4a') {
 		assertDedicatedProfile(format, media);
 	}
@@ -354,7 +354,7 @@ function assertBrowserCodecInput(
 	}
 }
 
-function assertDedicatedProfile(format: BrowserDedicatedAudioFormat, media: NormalizedMediaSettings): void {
+function assertDedicatedProfile(format: BrowserDedicatedAudioFormat, media: NormalizedMediaSettings) {
 	if ((format === 'mp3' || format === 'mp2' || format === 'opus' || format === 'ogg-vorbis')
 		&& media.channelCount > 2) {
 		throw new BrowserCodecRuntimeUnsupportedError(`The dedicated ${format} browser profile supports mono or stereo.`);
@@ -386,7 +386,7 @@ function codecSettings(
 	return Object.freeze({ bitrateKbps: requiredInteger(media.bitRate, 'bitrate') });
 }
 
-function hasWebCodecsAac(): boolean {
+function hasWebCodecsAac() {
 	return typeof (globalThis as Readonly<Record<string, unknown>>).AudioEncoder === 'function'
 		&& typeof (globalThis as Readonly<Record<string, unknown>>).AudioData === 'function';
 }
@@ -460,7 +460,7 @@ function decodedChannels(decoded: DedicatedAudioDecodeResult) {
 	});
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	if (offset + length > bytes.byteLength) return '';
 	let result = '';
 	for (let index = 0; index < length; index += 1) result += String.fromCharCode(bytes[offset + index]);
@@ -487,7 +487,7 @@ function wavBlob(value: Blob | ArrayBuffer | ArrayBufferView): Blob {
 	throw new TypeError('Expected a Blob, ArrayBuffer, or typed-array WAV.');
 }
 
-function maximumOutputBytes(value: number | undefined): number {
+function maximumOutputBytes(value: number | undefined) {
 	const result = value ?? DEFAULT_MAXIMUM_OUTPUT_BYTES;
 	if (!Number.isSafeInteger(result) || result < 1 || result > DEFAULT_MAXIMUM_OUTPUT_BYTES) {
 		throw new RangeError('The browser codec output bound must be between 1 byte and 128 MiB.');
@@ -495,21 +495,21 @@ function maximumOutputBytes(value: number | undefined): number {
 	return result;
 }
 
-function requiredInteger(value: unknown, label: string): number {
+function requiredInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value)) throw new RangeError(`The browser codec ${label} is invalid.`);
 	return Number(value);
 }
 
-function requiredPositiveInteger(value: unknown, label: string): number {
+function requiredPositiveInteger(value: unknown, label: string) {
 	const result = requiredInteger(value, label);
 	if (result < 1) throw new RangeError(`The browser codec ${label} must be positive.`);
 	return result;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason ?? createAbortError('The browser codec operation was aborted.');
 }
 
-function operationSignal(signal: AbortSignal | undefined, lifetime: AbortSignal): AbortSignal {
+function operationSignal(signal: AbortSignal | undefined, lifetime: AbortSignal) {
 	return signal ? AbortSignal.any([signal, lifetime]) : lifetime;
 }

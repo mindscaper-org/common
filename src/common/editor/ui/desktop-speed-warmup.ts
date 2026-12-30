@@ -163,7 +163,7 @@ function plainRecord(value: unknown): value is Record<string, unknown> {
 		&& (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 }
 
-function safeAssetPath(path: string, pattern: RegExp): boolean {
+function safeAssetPath(path: string, pattern: RegExp) {
 	return path.length <= 256 && pattern.test(path)
 		&& path.split('/').every((segment) => segment !== '.' && segment !== '..');
 }

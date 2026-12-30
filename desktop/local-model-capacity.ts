@@ -30,14 +30,14 @@ interface ActiveReservation {
 	released: boolean;
 }
 
-function assertByteLength(value: number): number {
+function assertByteLength(value: number) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('A local-model capacity reservation needs a safe non-negative integer byte length.');
 	}
 	return value;
 }
 
-function assertRootPath(value: string): string {
+function assertRootPath(value: string) {
 	if (typeof value !== 'string' || !isAbsolute(value) || value.includes('\0')) {
 		throw new TypeError('A local-model capacity destination must be absolute.');
 	}

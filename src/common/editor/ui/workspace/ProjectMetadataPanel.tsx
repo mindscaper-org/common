@@ -30,7 +30,7 @@ export interface ProjectMetadataPanelProps {
 	readonly sequenceEditor?: ReactNode;
 }
 
-function objectValue(value: unknown): Readonly<Record<string, unknown>> {
+function objectValue(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: {};

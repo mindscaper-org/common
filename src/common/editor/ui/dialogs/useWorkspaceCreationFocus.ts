@@ -22,7 +22,7 @@ export function useWorkspaceCreationFocus(input: RefObject<HTMLInputElement | nu
 		if (document.activeElement !== captured.control && document.activeElement !== document.body) return;
 		input.current?.focus({ preventScroll: true });
 	}, [input, name, owner, revision]);
-	return (control: HTMLButtonElement | undefined, submittedRevision: number): void => {
+	return (control: HTMLButtonElement | undefined, submittedRevision: number) => {
 		request.current = control && control.ownerDocument.activeElement === control
 			? { control, revision: submittedRevision, owner } : null;
 	};

@@ -351,12 +351,12 @@ function normalizeOccurrences(values: readonly VideoRetimeInverseOccurrence[]): 
 	return result;
 }
 
-function occurrenceStart(value: VideoRetimeInverseOccurrence): number {
+function occurrenceStart(value: VideoRetimeInverseOccurrence) {
 	return value.kind === 'point' ? value.outerFrame
 		: value.kind === 'range' ? value.startOuterFrame : value.beforeOuterFrame;
 }
 
-function occurrenceEnd(value: VideoRetimeInverseOccurrence): number {
+function occurrenceEnd(value: VideoRetimeInverseOccurrence) {
 	return value.kind === 'point' ? value.outerFrame
 		: value.kind === 'range' ? value.endOuterFrame : value.afterOuterFrame;
 }
@@ -402,7 +402,7 @@ function plainRecord(value: unknown, name: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function assertKeys(value: Record<string, unknown>, keys: readonly string[], name: string, allowMissing = false): void {
+function assertKeys(value: Record<string, unknown>, keys: readonly string[], name: string, allowMissing = false) {
 	const allowed = new Set(keys);
 	const ownKeys = Reflect.ownKeys(value);
 	const unexpected = ownKeys.find((key) => typeof key !== 'string' || !allowed.has(key));
@@ -503,21 +503,21 @@ function normalize(numerator: bigint, denominator: bigint): Fraction {
 	return result;
 }
 
-function add(left: Fraction, right: Fraction): Fraction {
+function add(left: Fraction, right: Fraction) {
 	return normalize(
 		left.numerator * right.denominator + right.numerator * left.denominator,
 		left.denominator * right.denominator,
 	);
 }
 
-function subtract(left: Fraction, right: Fraction): Fraction {
+function subtract(left: Fraction, right: Fraction) {
 	return normalize(
 		left.numerator * right.denominator - right.numerator * left.denominator,
 		left.denominator * right.denominator,
 	);
 }
 
-function multiply(left: Fraction, right: Fraction): Fraction {
+function multiply(left: Fraction, right: Fraction) {
 	return normalize(left.numerator * right.numerator, left.denominator * right.denominator);
 }
 
@@ -531,19 +531,19 @@ function compare(left: Fraction, right: Fraction): -1 | 0 | 1 {
 	return difference < 0n ? -1 : difference > 0n ? 1 : 0;
 }
 
-function absolute(value: Fraction): Fraction {
+function absolute(value: Fraction) {
 	return value.numerator < 0n ? normalize(-value.numerator, value.denominator) : value;
 }
 
-function isZero(value: Fraction): boolean { return value.numerator === 0n; }
+function isZero(value: Fraction) { return value.numerator === 0n; }
 
-function assertExactBits(value: Fraction): void {
+function assertExactBits(value: Fraction) {
 	if (bitLength(value.numerator) > MAXIMUM_EXACT_BITS || bitLength(value.denominator) > MAXIMUM_EXACT_BITS) {
 		throw new RangeError(`Exact rational complexity exceeds ${MAXIMUM_EXACT_BITS} bits.`);
 	}
 }
 
-function bitLength(value: bigint): number {
+function bitLength(value: bigint) {
 	return absoluteBigInt(value).toString(2).length;
 }
 
@@ -552,21 +552,21 @@ function gcd(left: bigint, right: bigint): bigint {
 	return left || 1n;
 }
 
-function absoluteBigInt(value: bigint): bigint { return value < 0n ? -value : value; }
+function absoluteBigInt(value: bigint) { return value < 0n ? -value : value; }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must be non-negative.`);
 	return result;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer domain.`);
 	return result;

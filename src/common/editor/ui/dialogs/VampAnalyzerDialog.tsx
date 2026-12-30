@@ -141,7 +141,7 @@ export default function VampAnalyzerDialog(props: Readonly<VampAnalyzerDialogPro
 		activePublicationRef.current = null;
 	}, []);
 
-	const close = (): void => {
+	const close = () => {
 		publicationAbortRef.current?.abort();
 		activeAnalysisRef.current?.controller.abort();
 		activeAnalysisRef.current = null;
@@ -160,7 +160,7 @@ export default function VampAnalyzerDialog(props: Readonly<VampAnalyzerDialogPro
 		setResult(null);
 		setError('');
 	};
-	const selectOutput = (nextOutputId: string): void => {
+	const selectOutput = (nextOutputId: string) => {
 		const output = selectedAnalyzer?.outputs.find(({ id }) => id === nextOutputId);
 		if (!output || !selectedAnalyzer) return;
 		setOutputId(output.id);
@@ -236,12 +236,12 @@ export default function VampAnalyzerDialog(props: Readonly<VampAnalyzerDialogPro
 			setPublishing(false);
 		});
 	};
-	const currentAnalysis = (id: symbol, projectId: string): boolean => (
+	const currentAnalysis = (id: symbol, projectId: string) => (
 		activeAnalysisRef.current?.id === id
 		&& activeAnalysisRef.current.projectId === projectId
 		&& currentProjectIdRef.current === projectId
 	);
-	const currentPublication = (id: symbol, projectId: string): boolean => (
+	const currentPublication = (id: symbol, projectId: string) => (
 		activePublicationRef.current === id && currentProjectIdRef.current === projectId
 	);
 
@@ -375,10 +375,10 @@ function defaults(analyzer: Readonly<VampAnalyzerDescriptor> | null): Record<str
 function defaultTrackName(
 	analyzer: Readonly<VampAnalyzerDescriptor> | null,
 	output: Readonly<VampOutputDescriptor> | null,
-): string {
+) {
 	return analyzer && output ? `${analyzer.name} — ${output.name}` : '';
 }
 
-function message(value: unknown): string {
+function message(value: unknown) {
 	return value instanceof Error && value.message ? value.message : String(value || 'Vamp analysis failed.');
 }

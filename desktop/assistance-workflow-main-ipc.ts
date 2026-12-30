@@ -204,14 +204,14 @@ function plainRecord(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string) {
 	if (keys.length === 0 || Object.keys(row).length !== keys.length
 		|| Object.keys(row).some((key) => !keys.includes(key))) {
 		throw new TypeError(`The ${label} carries unsupported fields.`);
 	}
 }
 
-function ownerReference(value: unknown): object | null {
+function ownerReference(value: unknown) {
 	return value && (typeof value === 'object' || typeof value === 'function') ? value : null;
 }
 
@@ -220,7 +220,7 @@ async function pathless<T>(operation: () => PromiseLike<T> | T, message: string)
 	catch { throw new Error(message); }
 }
 
-function opaqueId(value: unknown): string {
+function opaqueId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f\d]{40}$/u.test(value)) {
 		throw new TypeError('The assistance workflow job ID is invalid.');
 	}

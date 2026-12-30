@@ -538,7 +538,7 @@ function summaryOf(record: PluginOpaqueStateRecord): PluginOpaqueStateSummary {
 	});
 }
 
-function digestOf(bytes: Uint8Array): string {
+function digestOf(bytes: Uint8Array) {
 	return createHash('sha256').update(bytes).digest('hex');
 }
 
@@ -566,20 +566,20 @@ function plainRecord(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function exactKeys(record: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(record: Record<string, unknown>, keys: readonly string[], label: string) {
 	const present = Object.keys(record);
 	if (present.length !== keys.length || present.some((key) => !keys.includes(key))) {
 		throw new HelperContractViolationError('malformed', `${label} must carry exactly its schema keys.`);
 	}
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, label: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
 		throw new HelperContractViolationError('malformed', `A ${label} is outside its admitted bounds.`);
 	}
 	return value as number;
 }
 
-function oversizeClaim(error: unknown): boolean {
+function oversizeClaim(error: unknown) {
 	return error instanceof HelperContractViolationError && error.code === 'oversized';
 }

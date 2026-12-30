@@ -35,7 +35,7 @@ export function createPhotoLibraryCullAdvanceV1(successorIds: readonly string[],
 	const initial = readPhotoLibrarySelectionIdsV1(successorIds), excluded = readPhotoLibrarySelectionIdsV1(currentPageIds);
 	if (typeof isCurrent !== 'function') throw new TypeError('Cull advance requires its captured selection fence.');
 	let retained = initial, captured = false, sealed = false;
-	const current = (): boolean => !sealed && isCurrent();
+	const current = () => !sealed && isCurrent();
 	const request: Readonly<PhotoLibraryCullAdvanceRequestV1> = Object.freeze({ successorIds: initial, isCurrent: current,
 		captureNextPage(ids: readonly string[]): void {
 			if (sealed) throw new RangeError('Cull advance has settled and is sealed.');

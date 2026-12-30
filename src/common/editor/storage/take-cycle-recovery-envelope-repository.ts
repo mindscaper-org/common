@@ -73,7 +73,7 @@ export class TakeCycleRecoveryEnvelopeRepository {
 function assertSameContract(
 	expected: TakeCycleRecoveryEnvelope,
 	next: TakeCycleRecoveryEnvelope,
-): void {
+) {
 	if (JSON.stringify(contractProjection(expected)) !== JSON.stringify(contractProjection(next))) {
 		throw new Error('A take cycle recovery envelope transition cannot change lane ownership.');
 	}
@@ -93,7 +93,7 @@ function contractProjection(envelope: TakeCycleRecoveryEnvelope): unknown {
 function assertForwardTransition(
 	expected: TakeCycleRecoveryEnvelope,
 	next: TakeCycleRecoveryEnvelope,
-): void {
+) {
 	const rank = { staged: 0, published: 1, committed: 2 } as const;
 	if (rank[next.state] < rank[expected.state]
 		|| next.entries.some((entry, index) => (

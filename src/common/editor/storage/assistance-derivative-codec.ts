@@ -400,11 +400,11 @@ function identityDescriptor(
 	};
 }
 
-function projectScope(projectId: string): string {
+function projectScope(projectId: string) {
 	return digestBytes(UTF8.encode(JSON.stringify({ schemaVersion: 1, projectId })));
 }
 
-function normalizedMediaType(value: unknown): string {
+function normalizedMediaType(value: unknown) {
 	if (typeof value !== 'string' || !MEDIA_TYPE.test(value)) {
 		throw new TypeError('The assistance derivative media type is invalid.');
 	}
@@ -430,19 +430,19 @@ function closedRecord(value: unknown, fields: ReadonlySet<string>, label: string
 	return value as Record<string, unknown>;
 }
 
-function domainId(value: unknown, label: string): string {
+function domainId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !DOMAIN_ID.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
 
-function lowercaseSha256(value: unknown): string {
+function lowercaseSha256(value: unknown) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError('An assistance derivative needs a lowercase SHA-256 digest.');
 	}
 	return value;
 }
 
-function canonicalTimestamp(value: unknown): string {
+function canonicalTimestamp(value: unknown) {
 	if (typeof value !== 'string') throw new TypeError('An assistance derivative timestamp is required.');
 	const milliseconds = Date.parse(value);
 	if (!Number.isSafeInteger(milliseconds) || milliseconds < 0 || milliseconds > MAXIMUM_TIMESTAMP
@@ -452,12 +452,12 @@ function canonicalTimestamp(value: unknown): string {
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, label: string): number {
+function nonNegativeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`The ${label} is invalid.`);
 	return Number(value);
 }
 
-function digestBytes(value: Uint8Array): string {
+function digestBytes(value: Uint8Array) {
 	return bytesToHex(sha256(value));
 }
 

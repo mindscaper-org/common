@@ -48,7 +48,7 @@ export function validateMotionscaperProjectGraph(project: MotionscaperProject): 
 	assertMotionAcyclic(compositionEdges, 'precomposition', 32);
 }
 
-function requireAsset(assets: ReadonlyMap<string, MotionAsset>, id: string, kind: MotionAsset['kind']): void {
+function requireAsset(assets: ReadonlyMap<string, MotionAsset>, id: string, kind: MotionAsset['kind']) {
 	const asset = assets.get(id);
 	if (!asset) throw new ReferenceError(`Missing ${kind} asset ${id}.`);
 	if (asset.kind !== kind) throw new TypeError(`Asset ${id} has the wrong kind for ${kind}.`);
@@ -58,7 +58,7 @@ function requireAsset(assets: ReadonlyMap<string, MotionAsset>, id: string, kind
 export interface MotionPropertyAddress { readonly path: string; readonly stablePath: string; readonly property: MotionProperty }
 export function motionLayerProperties(layer: MotionLayer | MotionAudioPlacement): readonly MotionPropertyAddress[] {
 	const result: MotionPropertyAddress[] = [];
-	const walk = (value: unknown, path: string, stablePath: string): void => {
+	const walk = (value: unknown, path: string, stablePath: string) => {
 		if (!value || typeof value !== 'object') return;
 		if (!Array.isArray(value)) {
 			const record = value as Record<string, unknown>;
@@ -76,7 +76,7 @@ export function motionLayerProperties(layer: MotionLayer | MotionAudioPlacement)
 	return Object.freeze(result.map((entry) => Object.freeze(entry)));
 }
 
-function validatePropertyLinks(layers: readonly (MotionLayer | MotionAudioPlacement)[]): void {
+function validatePropertyLinks(layers: readonly (MotionLayer | MotionAudioPlacement)[]) {
 	const properties = layers.flatMap((layer) => motionLayerProperties(layer).map((entry) => ({ ...entry, layerId: layer.id })));
 	const aliases = new Map<string, string>();
 	for (const entry of properties) {

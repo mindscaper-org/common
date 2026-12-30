@@ -21,7 +21,7 @@ interface Props {
 	readonly locale: string;
 	readonly onClose: () => void;
 }
-const exactModel = (model: Readonly<{ modelId: string; version: string; task: string }>): boolean => (
+const exactModel = (model: Readonly<{ modelId: string; version: string; task: string }>) => (
 	model.modelId === CORRIDORKEY_MODEL_ID && model.version === CORRIDORKEY_MODEL_VERSION && model.task === 'video-keying'
 );
 
@@ -46,7 +46,7 @@ function CorridorKeyRunDialog({ bridgeScope, controller, copy, onClose }: Props)
 	const pending = useRef<AbortController | null>(null);
 	const text = resolveCorridorKeyCopy(copy);
 	useEffect(() => () => { pending.current?.abort(); }, []);
-	const close = (): void => { pending.current?.abort(); onClose(); };
+	const close = () => { pending.current?.abort(); onClose(); };
 	const available = bridge !== null && bridge.videoKeying !== undefined && runtime !== null && manager !== null;
 	async function runKeying(): Promise<void> {
 		if (!available || !bridge || !runtime || !manager || pending.current) return;

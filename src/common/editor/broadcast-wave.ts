@@ -358,7 +358,7 @@ function parseFixedAscii(
 	return value;
 }
 
-function parseUmid(bytes: Uint8Array): string {
+function parseUmid(bytes: Uint8Array) {
 	return bytes.every((byte) => byte === 0)
 		? ''
 		: Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -416,17 +416,17 @@ function invalidParsedField(
 	code: 'invalid-date' | 'invalid-time',
 	field: 'originationDate' | 'originationTime',
 	message: string,
-): string {
+) {
 	if (value) warn(warnings, code, field, message);
 	return '';
 }
 
-function writeLoudness(view: DataView, offset: number, value: number | null): void {
+function writeLoudness(view: DataView, offset: number, value: number | null) {
 	if (value == null) view.setUint16(offset, LOUDNESS_SENTINEL, true);
 	else view.setInt16(offset, roundLoudness(value), true);
 }
 
-function writeFixedAscii(output: Uint8Array, offset: number, value: string): void {
+function writeFixedAscii(output: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) output[offset + index] = value.charCodeAt(index);
 }
 
@@ -438,7 +438,7 @@ function hexBytes(value: string): Uint8Array {
 	return bytes;
 }
 
-function positiveInteger(value: number, field: string): number {
+function positiveInteger(value: number, field: string) {
 	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`PCM CodingHistory ${field} must be a positive integer.`);
 	}
@@ -456,7 +456,7 @@ function dataView(bytes: Uint8Array): DataView {
 	return dataViewOf(bytes);
 }
 
-function ascii(bytes: Uint8Array): string {
+function ascii(bytes: Uint8Array) {
 	let value = '';
 	for (const byte of bytes) value += String.fromCharCode(byte);
 	return value;
@@ -471,7 +471,7 @@ function warn(
 	code: BextWarningCode,
 	field: BextWarning['field'],
 	message: string,
-): void {
+) {
 	if (warnings.some((warning) => warning.code === code && warning.field === field)) return;
 	warnings.push(Object.freeze({ code, field, message }));
 }

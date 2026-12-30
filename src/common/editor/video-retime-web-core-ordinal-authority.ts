@@ -179,20 +179,20 @@ function identifier(value: unknown, name: string): string {
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0 || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const result = nonNegativeInteger(value, name);
 	if (result === 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function gcd(leftValue: number, rightValue: number): number {
+function gcd(leftValue: number, rightValue: number) {
 	let left = leftValue;
 	let right = rightValue;
 	while (right !== 0) [left, right] = [right, left % right];

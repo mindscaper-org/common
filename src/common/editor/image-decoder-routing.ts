@@ -149,7 +149,7 @@ export function routeImageDecoder(requestValue: ImageDecoderRoutingRequest): Ima
 	});
 }
 
-function ffmpegRouteSupports(format: ReviewedImageFormat, topology: ImageTopology): boolean {
+function ffmpegRouteSupports(format: ReviewedImageFormat, topology: ImageTopology) {
 	if (topology === 'single') return FFMPEG_SINGLE_FORMATS.has(format);
 	if (topology === 'animated') return FFMPEG_ANIMATED_FORMATS.has(format);
 	if (topology === 'multipage') return FFMPEG_MULTIPAGE_FORMATS.has(format);
@@ -203,7 +203,7 @@ function routeKey(
 	format: ReviewedImageFormat,
 	colour: ImageColourAdmission,
 	topology: ImageTopology,
-): string {
+) {
 	return `${decoder}\u0000${format}\u0000${colour}\u0000${topology}`;
 }
 
@@ -255,7 +255,7 @@ function dataProperty(record: Record<string, unknown>, key: string): unknown {
 	return descriptor.value;
 }
 
-function enumValue(value: unknown, values: ReadonlySet<string>, label: string): string {
+function enumValue(value: unknown, values: ReadonlySet<string>, label: string) {
 	if (typeof value !== 'string' || !values.has(value)) throw new TypeError(`Unsupported ${label}.`);
 	return value;
 }

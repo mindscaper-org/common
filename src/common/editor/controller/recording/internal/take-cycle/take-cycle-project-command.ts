@@ -111,6 +111,6 @@ export function projectCommand(
 	return { type: 'batch', commands: [...sourceCommands, groupCommand] };
 }
 
-function commandObject(value: object): CommandObject {
+function commandObject(value: object) {
 	return value as CommandObject;
 }

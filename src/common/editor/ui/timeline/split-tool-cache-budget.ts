@@ -7,7 +7,7 @@ interface Entry { readonly weight: number; active: boolean; readonly evict: () =
 /** Eviction bookkeeping never keeps a key or its index alive on its own. */
 export function createSplitToolIndexBudget(entryLimit = SPLIT_TOOL_INDEX_ENTRY_LIMIT, ownerLimit = SPLIT_TOOL_INDEX_OWNER_LIMIT) {
 	let entries: WeakRef<Entry>[] = [];
-	function admit(entry: Entry): void {
+	function admit(entry: Entry) {
 		const live = entries.flatMap(reference => { const current = reference.deref(); return current?.active ? [current] : []; });
 		let weight = live.reduce((total, current) => total + current.weight, entry.weight);
 		while (live.length && (weight > entryLimit || live.length >= ownerLimit)) {

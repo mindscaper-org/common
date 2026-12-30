@@ -340,7 +340,7 @@ export class VideoDerivativeRepository {
 			: null;
 		const type = hasType ? nonEmptyString(selector.type, 'A video derivative type is required.') : null;
 		const recipe = selector.recipe === undefined ? null : normalizeVideoDerivativeRecipe(selector.recipe);
-		const matches = (record: StorageRecord): boolean => record.sourceId === id && record.type !== BINARY_DERIVATIVE_CACHE_TYPE_V1
+		const matches = (record: StorageRecord) => record.sourceId === id && record.type !== BINARY_DERIVATIVE_CACHE_TYPE_V1
 			&& (timestamp === null || record.timestamp === timestamp)
 			&& (type === null || record.type === type)
 			&& (recipe === null || record.recipeId === recipe.id && record.recipeVersion === recipe.version);
@@ -452,7 +452,7 @@ function planDerivativeCachePublication(
 	return plan;
 }
 
-function assertDerivativeFitsCache(size: number, limits: NormalizedDerivativeCacheLimits): void {
+function assertDerivativeFitsCache(size: number, limits: NormalizedDerivativeCacheLimits) {
 	if (!Number.isSafeInteger(size) || size < 0) {
 		throw new RangeError('Derivative cache entry size must be a non-negative safe integer.');
 	}
@@ -463,7 +463,7 @@ function assertDerivativeFitsCache(size: number, limits: NormalizedDerivativeCac
 	}
 }
 
-function cachePublicationTime(value: unknown): number {
+function cachePublicationTime(value: unknown) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < 0 || number > 8_640_000_000_000_000) {
 		throw new RangeError('The derivative cache publication time is outside the supported Date range.');
@@ -471,19 +471,19 @@ function cachePublicationTime(value: unknown): number {
 	return number;
 }
 
-function nonNegativeFiniteNumber(value: unknown, message: string): number {
+function nonNegativeFiniteNumber(value: unknown, message: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number < 0) throw new RangeError(message);
 	return number;
 }
 
-function nonEmptyString(value: unknown, message: string): string {
+function nonEmptyString(value: unknown, message: string) {
 	const text = trimmedStringOr(value, '');
 	if (!text) throw new TypeError(message);
 	return text;
 }
 
-function createCacheToken(): string {
+function createCacheToken() {
 	if (globalThis.crypto?.randomUUID) return `cache-${globalThis.crypto.randomUUID()}`;
 	return `cache-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }

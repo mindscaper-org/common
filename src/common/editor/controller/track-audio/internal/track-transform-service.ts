@@ -453,7 +453,7 @@ export function createTrackTransformService(
 		}
 	}
 
-	function requireAudioTrack(project: ControllerProject, trackId: string | null): ControllerTrack {
+	function requireAudioTrack(project: ControllerProject, trackId: string | null) {
 		return requireWritableAudioTransformTrack(project, trackId, dependencies.copy);
 	}
 
@@ -473,16 +473,16 @@ export function createTrackTransformService(
 		return track;
 	}
 
-	function assertOwned(ownership: TransformOwnership): void {
+	function assertOwned(ownership: TransformOwnership) {
 		ownership.task.assertCurrent();
 		dependencies.assertProject(ownership.project);
 	}
 
-	function projectIsCurrent(token: EditorProjectToken): boolean {
+	function projectIsCurrent(token: EditorProjectToken) {
 		return isCurrentAssertion(() => dependencies.assertProject(token));
 	}
 
-	function taskIsCurrent(task: EditorTaskScope): boolean {
+	function taskIsCurrent(task: EditorTaskScope) {
 		return isCurrentAssertion(() => task.assertCurrent());
 	}
 
@@ -494,7 +494,7 @@ export function createTrackTransformService(
 		sampleRate: number,
 		sourceById: ReadonlyMap<string, ControllerSource>,
 		linkedVideoByLink: ReadonlyMap<unknown, ControllerClip>,
-	): void {
+	) {
 		const originalSource = sourceById.get(clip.sourceId);
 		const replacement = replacements.get(clip.sourceId);
 		if (!originalSource || !replacement) return;

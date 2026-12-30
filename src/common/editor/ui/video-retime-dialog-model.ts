@@ -115,7 +115,7 @@ function strings(value: unknown): readonly string[] {
 	return Array.isArray(value) && value.every((item) => typeof item === 'string') ? value : [];
 }
 
-function integer(value: unknown): number | null {
+function integer(value: unknown) {
 	return typeof value === 'number' && Number.isSafeInteger(value) ? value : null;
 }
 

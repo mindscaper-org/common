@@ -291,14 +291,14 @@ function numericOptions(capability: unknown, candidates: readonly number[], curr
 function sourceRoleLabel(
 	copy: Readonly<Record<string, string | undefined>>,
 	role: CaptureSourceRole,
-): string | undefined {
+) {
 	return {
 		camera: copy.captureCamera, microphone: copy.captureMicrophone,
 		display: copy.captureDisplay, 'system-audio': copy.captureSystemAudio,
 	}[role];
 }
 
-function sourceSettingsText(source: FramescaperCaptureUiSource): string {
+function sourceSettingsText(source: FramescaperCaptureUiSource) {
 	const settings = source.settings;
 	if (!settings) return '';
 	if (settings.width && settings.height) {

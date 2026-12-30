@@ -85,7 +85,7 @@ export function createAraClipEditingRuntime(
 		const token = dependencies.projectGeneration.capture(project.id);
 		const task = dependencies.lifetime.startTask('ara-clip-editing', { scope: EDITOR_PROJECT_TASK_SCOPE });
 		let status: 'ready' | 'applying' | 'closed' | 'completed' = 'ready';
-		const abort = (): void => task.abort(options.signal?.reason);
+		const abort = () => task.abort(options.signal?.reason);
 		options.signal?.addEventListener('abort', abort, { once: true });
 		try {
 			const rendered = await dependencies.renderClip(track.id, startFrame, endFrame, channelCount, [clip.id], task.signal);
@@ -101,7 +101,7 @@ export function createAraClipEditingRuntime(
 			});
 		} catch (error) { cancel(); throw error; }
 
-		function assertCurrent(): void {
+		function assertCurrent() {
 			if (status === 'closed' || status === 'completed') throw new Error('The ARA clip operation is closed or completed.');
 			options.signal?.throwIfAborted();
 			task.assertCurrent();
@@ -112,12 +112,12 @@ export function createAraClipEditingRuntime(
 			}
 		}
 
-		function finish(): void {
+		function finish() {
 			options.signal?.removeEventListener('abort', abort);
 			task.finish();
 		}
 
-		function cancel(): void {
+		function cancel() {
 			if (status === 'closed' || status === 'completed') return;
 			status = 'closed';
 			task.abort();
@@ -192,7 +192,7 @@ export function createAraClipEditingRuntime(
 		}
 	}
 
-	function assertEditable(): void {
+	function assertEditable() {
 		if (dependencies.editingBlocked()) throw new Error('The project is read-only or busy.');
 	}
 }
@@ -207,7 +207,7 @@ function ownedChannels(value: readonly Float32Array[], channelCount: number, fra
 	return value.map(channel => channel.slice());
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ARA ${label} is invalid.`);
 	}

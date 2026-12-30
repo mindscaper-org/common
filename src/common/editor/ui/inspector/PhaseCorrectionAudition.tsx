@@ -21,7 +21,7 @@ interface Props {
 export default function PhaseCorrectionAudition({ copy, disabled, options, reports, onChange, onAnalyze }: Props) {
 	const { locale } = useComponentCopy();
 	const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-	const text = (key: string): string => canonicalCopyValue(key, copy);
+	const text = (key: string) => canonicalCopyValue(key, copy);
 	return <section aria-label={text('effectPhaseCorrectionAudition')}>
 		<p className="audio-editor-panel-hint">{text('effectPhaseCorrectionHint')}</p>
 		<div className="audio-editor-audacity-layout__parameters">

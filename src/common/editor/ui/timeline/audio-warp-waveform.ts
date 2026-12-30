@@ -289,7 +289,7 @@ function renderChannel(
 	return { minimum, maximum, rms };
 }
 
-function validateChannels(channels: readonly NumericChannel[]): number {
+function validateChannels(channels: readonly NumericChannel[]) {
 	if (!Array.isArray(channels) || channels.length === 0) {
 		throw new RangeError('Warped waveform PCM requires at least one source channel.');
 	}
@@ -301,7 +301,7 @@ function validateChannels(channels: readonly NumericChannel[]): number {
 	return length;
 }
 
-function localFrame(value: unknown, duration: number, name: string): number {
+function localFrame(value: unknown, duration: number, name: string) {
 	const frame = nonNegativeSafeInteger(value, name);
 	if (frame > duration) throw new RangeError(`${name} must remain within the clip duration.`);
 	return frame;
@@ -319,11 +319,11 @@ function finiteNumber(value: unknown, name: string): number {
 	return value;
 }
 
-function finiteSample(value: unknown): number {
+function finiteSample(value: unknown) {
 	const sample = Number(value);
 	return finiteNumberOr(sample, 0);
 }
 
-function rationalNumber(value: Readonly<{ num: number; den: number }>): number {
+function rationalNumber(value: Readonly<{ num: number; den: number }>) {
 	return value.num / value.den;
 }

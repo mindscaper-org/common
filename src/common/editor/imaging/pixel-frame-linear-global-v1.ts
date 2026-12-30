@@ -32,7 +32,7 @@ export function prepareLinearGlobalEffectsV1(value: unknown): readonly Readonly<
 	return Object.freeze(prepared);
 }
 
-function smoothWeight(low: number, high: number, value: number): number {
+function smoothWeight(low: number, high: number, value: number) {
 	const weight = clampNumber((value - low) / (high - low), 0, 1);
 	return weight * weight * (3 - 2 * weight);
 }

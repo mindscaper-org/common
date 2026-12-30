@@ -24,7 +24,7 @@ export function retireRemovedMidiControls(project: unknown, removed: ReadonlySet
 	}
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> | null {
+function record(value: unknown) {
 	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : null;
 }
 function array(value: unknown): readonly unknown[] { return Array.isArray(value) ? value : []; }

@@ -314,12 +314,12 @@ export function assertDereverbModelGrant(
 	}
 }
 
-function assertRuntimeJob(context: AssistanceRuntimeFamilyWorkerExecutionContext): void {
+function assertRuntimeJob(context: AssistanceRuntimeFamilyWorkerExecutionContext) {
 	assertAssistanceOnnxJobV1(context, 'dereverberation',
 		'The dereverberation adapter received a foreign authenticated CPU job.');
 }
 
-function assertSettings(context: AssistanceRuntimeFamilyWorkerExecutionContext): void {
+function assertSettings(context: AssistanceRuntimeFamilyWorkerExecutionContext) {
 	const settings = context.settings;
 	if (settings.schemaVersion !== 1 || settings.operation !== 'dereverberation'
 		|| JSON.stringify(settings.inputRoles) !== '["audio"]'
@@ -360,7 +360,7 @@ function assertExactNames(
 	actual: readonly string[],
 	expected: readonly string[],
 	kind: string,
-): void {
+) {
 	if (!sameJsonRepresentation(actual, expected)) {
 		throw new TypeError(`The dereverb-room ONNX graph ${kind} signature is invalid.`);
 	}

@@ -45,21 +45,21 @@ export function detectPcmTransientsInWorker(
 	const worker = (clientOptions.workerFactory ?? defaultWorkerFactory)();
 	return new Promise<Readonly<TransientAnalysisResult>>((resolve, reject) => {
 		let settled = false;
-		const cleanup = (): void => {
+		const cleanup = () => {
 			signal?.removeEventListener('abort', onAbort);
 			worker.removeEventListener('message', onMessage);
 			worker.removeEventListener('messageerror', onMessageError);
 			worker.removeEventListener('error', onWorkerError);
 			worker.terminate();
 		};
-		const settle = (operation: () => void): void => {
+		const settle = (operation: () => void) => {
 			if (settled) return;
 			settled = true;
 			cleanup();
 			operation();
 		};
-		const onAbort = (): void => settle(() => reject(signal?.reason));
-		const onMessage = (event: WorkerEvent): void => {
+		const onAbort = () => settle(() => reject(signal?.reason));
+		const onMessage = (event: WorkerEvent) => {
 			const response = event.data as Partial<TransientAnalysisWorkerResponse> | null;
 			if (!response || response.requestId !== requestId) return;
 			if (response.type === 'result' && 'result' in response) {
@@ -70,10 +70,10 @@ export function detectPcmTransientsInWorker(
 				settle(() => reject(workerError(response.error)));
 			}
 		};
-		const onMessageError = (): void => settle(() => reject(new Error(
+		const onMessageError = () => settle(() => reject(new Error(
 			'The transient analysis worker returned an unreadable response.',
 		)));
-		const onWorkerError = (event: WorkerEvent): void => settle(() => reject(
+		const onWorkerError = (event: WorkerEvent) => settle(() => reject(
 			event.error instanceof Error ? event.error : new Error(event.message || 'Transient analysis worker failed.'),
 		));
 		worker.addEventListener('message', onMessage);
@@ -101,7 +101,7 @@ function admitWorkerChannels(
 	value: readonly Float32Array[],
 	options: Readonly<DetectPcmTransientsOptions>,
 	ownership: 'borrow' | 'transfer',
-): void {
+) {
 	if (!Array.isArray(value) || value.length < 1
 		|| value.length > TRANSIENT_ANALYSIS_LIMITS.maximumChannels
 		|| value.some((channel) => !(channel instanceof Float32Array))) {

@@ -180,7 +180,7 @@ function outputChannelCount(settings: DesktopExportCodecSettings, projectChannel
 	return integer(channels.length, 1, 8, 'channel count');
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < minimum || number > maximum) {
 		throw new RangeError(`The desktop export ${label} is unsupported.`);

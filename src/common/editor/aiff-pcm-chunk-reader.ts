@@ -456,7 +456,7 @@ function decodeInterleavedPcm(
 	return Object.freeze(channels);
 }
 
-function readSample(view: DataView, offset: number, format: Exclude<AiffPcmSampleFormat, 'int24'>, littleEndian: boolean): number {
+function readSample(view: DataView, offset: number, format: Exclude<AiffPcmSampleFormat, 'int24'>, littleEndian: boolean) {
 	if (format === 'float32' || format === 'float64') {
 		const value = Math.fround(format === 'float32' ? view.getFloat32(offset, false) : view.getFloat64(offset, false));
 		return finiteNumberOr(value, 0);
@@ -499,14 +499,14 @@ function assertAiffBlobPcmSource(value: unknown): asserts value is AiffBlobPcmSo
 	}
 }
 
-function positiveSafeInteger(value: unknown, field: string): number {
+function positiveSafeInteger(value: unknown, field: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) {
 		throw new TypeError(`AIFF PCM descriptor ${field} is invalid.`);
 	}
 	return Number(value);
 }
 
-function integerInRange(value: number, minimum: number, maximum: number, field: string): number {
+function integerInRange(value: number, minimum: number, maximum: number, field: string) {
 	if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${field} must be an integer from ${minimum} to ${maximum}.`);
 	}
@@ -517,7 +517,7 @@ function dataView(bytes: Uint8Array): DataView {
 	return dataViewOf(bytes);
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	let value = '';
 	for (let index = 0; index < length; index += 1) {
 		value += String.fromCharCode(bytes[offset + index]);
@@ -525,11 +525,11 @@ function ascii(bytes: Uint8Array, offset: number, length: number): string {
 	return value;
 }
 
-function printableChunkId(value: string): string {
+function printableChunkId(value: string) {
 	return JSON.stringify(value.replace(/[^\x20-\x7e]/gu, '?'));
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	if (typeof DOMException === 'function') {

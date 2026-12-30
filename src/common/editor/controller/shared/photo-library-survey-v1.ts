@@ -226,9 +226,9 @@ function nextFocus(view: View, ids: readonly string[], culledId: string, advance
 	if (ids.includes(focused)) return focused;
 	return view.ids.slice(0, index).reverse().find(id => ids.includes(id)) ?? ids[0] ?? null;
 }
-function sameContext(left: PhotoLibrarySurveyContextV1, right: PhotoLibrarySurveyContextV1): boolean {
+function sameContext(left: PhotoLibrarySurveyContextV1, right: PhotoLibrarySurveyContextV1) {
 	return Object.is(left.generation, right.generation) && Object.is(left.pageIdentity, right.pageIdentity);
 }
-function sameIds(left: readonly string[], right: readonly string[]): boolean {
+function sameIds(left: readonly string[], right: readonly string[]) {
 	return left.length === right.length && left.every((id, index) => id === right[index]);
 }

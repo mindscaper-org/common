@@ -122,7 +122,7 @@ function assertEncodingReady(
 	signal: AbortSignal | undefined,
 	operationSignal: AbortSignal,
 	assertCurrent: (() => void) | undefined,
-): void {
+) {
 	if (operationSignal.aborted) throw operationSignal.reason ?? createAbortError('The operation was aborted.');
 	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 	assertCurrent?.();

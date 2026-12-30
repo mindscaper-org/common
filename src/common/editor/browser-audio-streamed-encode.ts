@@ -68,7 +68,7 @@ export async function encodeBrowserAudioFileStreamed(
 	dependencies: StreamEncodeDependencies = {},
 ) {
 	const signal = settings.signal;
-	const assertCurrent = (): void => {
+	const assertCurrent = () => {
 		if (signal?.aborted) throw signal.reason ?? new DOMException('The audio export was cancelled.', 'AbortError');
 		settings.assertCurrent?.();
 	};
@@ -99,7 +99,7 @@ export async function encodeBrowserAudioFileStreamed(
 	if (!sink.persistent) maximum = Math.min(maximum, 96 * 1024 ** 2);
 	let byteLength = 0;
 	let session: BrowserAudioEncodeStreamSession | null = null;
-	const write = async (bytes: Uint8Array): Promise<void> => {
+	const write = async (bytes: Uint8Array) => {
 		assertCurrent();
 		if (!Number.isSafeInteger(byteLength + bytes.byteLength)) throw new RangeError('The encoded audio export exceeds the supported byte count.');
 		if (bytes.byteLength > maximum - byteLength) {
@@ -110,7 +110,7 @@ export async function encodeBrowserAudioFileStreamed(
 		byteLength += bytes.byteLength;
 		assertCurrent();
 	};
-	const readPcm = async (accept: (bytes: Uint8Array<ArrayBuffer>, frames: number, offset: number) => Promise<void>): Promise<void> => {
+	const readPcm = async (accept: (bytes: Uint8Array<ArrayBuffer>, frames: number, offset: number) => Promise<void>) => {
 		await streamWavBlobPcm(file, {
 			descriptor, chunkFrames: LARGE_AUDIO_PCM_CHUNK_FRAMES, ...(!!signal && { signal }),
 			async onChunk(packet: readonly Float32Array[], details: Readonly<{ frames: number; frameOffset: number }>) {
@@ -186,7 +186,7 @@ function codecSettings(format: Exclude<BrowserAudioFileFormat, 'aac-m4a'>, media
 	if (format === 'ogg-vorbis') return { quality: media.quality! };
 	return { bitrateKbps: media.bitRate! };
 }
-function defaultSink(): Promise<TemporaryFileSink> {
+function defaultSink() {
 	return createTemporaryFileSink(`encoded-audio-${crypto.randomUUID()}.tmp`, {
 		temporaryExportClosed: 'The audio export file is closed.', largeStemsStorageRequired: 'Large exports require file storage.', stemArchiveClosed: 'The archive is closed.',
 	});
@@ -218,6 +218,6 @@ export async function streamBrowserAudioEncodedResult<Output>(
 	return Object.freeze({ ...result, extension: encoded.extension, mimeType: encoded.mimeType });
 }
 
-function cleanupFailure(primary: unknown, cleanup: unknown): AggregateError {
+function cleanupFailure(primary: unknown, cleanup: unknown) {
 	return new AggregateError([primary, cleanup], 'Audio export failed and its staged file could not be removed.', { cause: primary });
 }

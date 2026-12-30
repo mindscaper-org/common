@@ -137,7 +137,7 @@ export function createFramescaperNativeServicesMenuItems(
 		input.project, FRAMESCAPER_PROJECT_SCHEMA_FAMILY,
 	);
 	const mutable = hasProject && !input.editingBlocked && input.readOnly !== true;
-	const usable = (ref: NativeMediaCapabilityRefV1): boolean => (
+	const usable = (ref: NativeMediaCapabilityRefV1) => (
 		snapshot !== null
 		&& isNativeMediaCapabilityUsable(nativeMediaCapabilityEntry(snapshot, ref.domain, ref.id))
 	);
@@ -152,8 +152,8 @@ export function createFramescaperNativeServicesMenuItems(
 	].every((method) => input.lifecycleMethods?.includes(
 		method as FramescaperNativeServicesLifecycleMethod,
 	) === true);
-	const projectCapability = (key: string): boolean => input.projectCapabilities?.[key] === true;
-	const projectAction = (surface: FramescaperNativeProjectActionSurface): boolean => (
+	const projectCapability = (key: string) => input.projectCapabilities?.[key] === true;
+	const projectAction = (surface: FramescaperNativeProjectActionSurface) => (
 		input.projectActionSurfaces?.includes(surface) === true
 	);
 	const professionalMediaProject = hasProject;

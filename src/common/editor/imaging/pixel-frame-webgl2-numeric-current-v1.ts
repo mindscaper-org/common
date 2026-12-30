@@ -76,7 +76,7 @@ export async function pixelFrameWebGl2NumericEligibleCurrentV1(pixels: Float32Ar
 
 /** A finite Float32 value has an exact integer rank. Computing it from its
  * binary exponent avoids allocating another pixel-bearing scratch buffer. */
-function ordered(value: number): number {
+function ordered(value: number) {
 	const magnitude = Math.abs(value), exponent = Math.floor(Math.log2(magnitude));
 	const rank = magnitude < MINIMUM_NORMAL ? magnitude / 2 ** -149
 		: (exponent + 127) * 2 ** 23 + (magnitude / 2 ** exponent - 1) * 2 ** 23;

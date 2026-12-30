@@ -372,7 +372,7 @@ export function createClipPropertyService(
 		task: EditorTaskScope,
 		projectToken: EditorProjectToken,
 		fingerprint: ClipFingerprint,
-	): void {
+	) {
 		task.assertCurrent();
 		dependencies.assertProject(projectToken);
 		const active = findTimePitchClip(dependencies.getProject(), fingerprint.clipId);
@@ -395,7 +395,7 @@ function fingerprintClip(project: ClipTransformProject, clip: TimePitchClip): Cl
 	});
 }
 
-function matchesFingerprint(clip: TimePitchClip, fingerprint: ClipFingerprint): boolean {
+function matchesFingerprint(clip: TimePitchClip, fingerprint: ClipFingerprint) {
 	return clip.id === fingerprint.clipId
 		&& clip.sourceId === fingerprint.sourceId
 		&& clip.sourceStartFrame === fingerprint.sourceStartFrame
@@ -405,7 +405,7 @@ function matchesFingerprint(clip: TimePitchClip, fingerprint: ClipFingerprint): 
 		&& normalizationProcessing(clip) === fingerprint.processing;
 }
 
-function normalizationProcessing(clip: TimePitchClip): string {
+function normalizationProcessing(clip: TimePitchClip) {
 	return JSON.stringify([clip.gain, clip.fadeInFrames, clip.fadeOutFrames, clip.fadeInShape,
 		clip.fadeOutShape, clip.envelope, clip.reversed, clip.inverted, clip.pitchCents,
 		clip.speedRatio, clip.linkPitchAndTempo, clip.preserveFormants, clip.warpMap, readClipLoop(clip), clip.effectsActive, clip.effects]);
@@ -428,7 +428,7 @@ function timePitchPreparationIndex(project: ClipTransformProject): TimePitchPrep
 function findTimePitchClip(
 	project: ClipTransformProject,
 	clipId: string | null | undefined,
-): TimePitchClip | null {
+) {
 	return (project.clips.find((clip) => clip.id === clipId && isAudioMediaKind(clip.kind)) as TimePitchClip | undefined) ?? null;
 }
 
@@ -436,7 +436,7 @@ function findTimePitchClip(
 // and its timeline span are counted in different rates. Speed ratio and timeline
 // duration both relate the two spans in seconds, matching the playback rate the
 // engine derives, so the source span has to reach the project rate first.
-function sourceTimelineFrames(project: ClipTransformProject, clip: TimePitchClip, sources?: ReadonlyMap<string, ClipTransformSource>): number {
+function sourceTimelineFrames(project: ClipTransformProject, clip: TimePitchClip, sources?: ReadonlyMap<string, ClipTransformSource>) {
 	const source = sources ? sources.get(clip.sourceId) : project.sources.find((item) => item.id === clip.sourceId);
 	const sourceSampleRate = Number(source?.sampleRate);
 	const projectSampleRate = Number(project.sampleRate);
@@ -445,7 +445,7 @@ function sourceTimelineFrames(project: ClipTransformProject, clip: TimePitchClip
 	return sourceSampleRate > 0 && projectSampleRate > 0 ? frames * projectSampleRate / sourceSampleRate : frames;
 }
 
-function findClipTrack(project: ClipTransformProject, clipId: string): ClipTransformTrack | null {
+function findClipTrack(project: ClipTransformProject, clipId: string) {
 	return project.tracks.find((track) => track.type !== 'label' && track.clipIds?.includes(clipId)) ?? null;
 }
 
@@ -460,7 +460,7 @@ function scaleEnvelope(clip: TimePitchClip, durationFrames: number): CommandObje
 	}, durationFrames);
 }
 
-function collectClipTransformIds(project: ClipTransformProject, activeClipId: string): string[] {
+function collectClipTransformIds(project: ClipTransformProject, activeClipId: string) {
 	return (collectLegacyClipTransformIds as (
 		project: ClipTransformProject,
 		activeClipId: string,

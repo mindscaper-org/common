@@ -17,7 +17,7 @@ export function takeCycleStableId(
 	return value;
 }
 
-function hasAsciiControlCharacter(value: string): boolean {
+function hasAsciiControlCharacter(value: string) {
 	return [...value].some((character) => {
 		const codePoint = character.codePointAt(0);
 		return codePoint !== undefined && (codePoint <= 0x1f || codePoint === 0x7f);

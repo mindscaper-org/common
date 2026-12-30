@@ -30,7 +30,7 @@ export function assignAup4OverlapLanes<Clip extends OverlapClip>(clips: readonly
 	return lanes.length ? lanes : [[]];
 }
 
-function assignLinearPhase<Clip extends OverlapClip>(clips: readonly Clip[], cursor: number, lanes: Clip['id'][][], ends: number[]): number {
+function assignLinearPhase<Clip extends OverlapClip>(clips: readonly Clip[], cursor: number, lanes: Clip['id'][][], ends: number[]) {
 	for (; cursor < clips.length; cursor++) {
 		const clip = clips[cursor]!;
 		const start = nonNegativeFrame(clip.timelineStartFrame, `clip ${clip.id as string} timelineStartFrame`);
@@ -44,7 +44,7 @@ function assignLinearPhase<Clip extends OverlapClip>(clips: readonly Clip[], cur
 	return cursor;
 }
 
-function assignWidePhase<Clip extends OverlapClip>(clips: readonly Clip[], cursor: number, lanes: Clip['id'][][], ends: number[]): number {
+function assignWidePhase<Clip extends OverlapClip>(clips: readonly Clip[], cursor: number, lanes: Clip['id'][][], ends: number[]) {
 	const available = new AvailableOverlapLanes(ends);
 	for (; cursor < clips.length; cursor++) {
 		const clip = clips[cursor]!;
@@ -148,9 +148,9 @@ class AvailableOverlapLanes {
 	add(lane: number): void { if (lane >= LINEAR_PREFIX) pushHeap(this.active, lane, this.ends); }
 }
 
-function heapValue(lane: number, ends: readonly number[] | null): number { return ends ? ends[lane] : lane; }
+function heapValue(lane: number, ends: readonly number[] | null) { return ends ? ends[lane] : lane; }
 
-function pushHeap(heap: number[], lane: number, ends: readonly number[] | null): void {
+function pushHeap(heap: number[], lane: number, ends: readonly number[] | null) {
 	let index = heap.length;
 	heap.push(lane);
 	const value = heapValue(lane, ends);
@@ -163,13 +163,13 @@ function pushHeap(heap: number[], lane: number, ends: readonly number[] | null):
 	heap[index] = lane;
 }
 
-function popHeap(heap: number[], ends: readonly number[] | null): number {
+function popHeap(heap: number[], ends: readonly number[] | null) {
 	const first = heap[0], last = heap.pop()!;
 	if (heap.length) { heap[0] = last; siftDown(heap, 0, ends); }
 	return first;
 }
 
-function siftDown(heap: number[], index: number, ends: readonly number[] | null): void {
+function siftDown(heap: number[], index: number, ends: readonly number[] | null) {
 	const lane = heap[index], value = heapValue(lane, ends);
 	while (index * 2 + 1 < heap.length) {
 		let child = index * 2 + 1;

@@ -233,7 +233,7 @@ function ownedReleaseRead(
 ): NonNullable<DesktopLinkedVideoOriginalBridge['releaseRead']> | null {
 	const operation = bridge.releaseRead;
 	return typeof operation === 'function'
-		? (id: string): Promise<unknown> => readSourceWithRecovery(() => Reflect.apply(operation, bridge, [id]) as unknown, { maximumAttempts: 1 })
+		? (id: string) => readSourceWithRecovery(() => Reflect.apply(operation, bridge, [id]) as unknown, { maximumAttempts: 1 })
 		: null;
 }
 
@@ -279,7 +279,7 @@ function playbackLease(
 	releaseRead: NonNullable<DesktopLinkedVideoOriginalBridge['releaseRead']>,
 ): LinkedVideoOriginalPlaybackLease {
 	let releasePromise: Promise<void> | null = null;
-	const release = (): Promise<void> => {
+	const release = () => {
 		releasePromise ??= Promise.resolve().then(() => releaseRead(descriptor.id)).then((result) => {
 			if (typeof result !== 'boolean') {
 				throw new TypeError('Linked-video playback release returned an invalid result.');
@@ -340,14 +340,14 @@ function possibleReadId(value: unknown): string | null {
 		: null;
 }
 
-function readToken(value: unknown, label: string): string {
+function readToken(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError(`Linked-video playback ${label} is invalid.`);
 	}
 	return value;
 }
 
-function readName(value: unknown): string {
+function readName(value: unknown) {
 	const name = String(value ?? '');
 	if (!name || name !== name.trim() || name.length > 255 || name === '.' || name === '..'
 		|| name.includes('/') || name.includes('\\') || /[\u0000-\u001f]/u.test(name)) {
@@ -356,7 +356,7 @@ function readName(value: unknown): string {
 	return name;
 }
 
-function linkedPlaybackUrl(value: unknown, descriptor: Readonly<{ id: string; name: string }>): string {
+function linkedPlaybackUrl(value: unknown, descriptor: Readonly<{ id: string; name: string }>) {
 	let url: URL;
 	try { url = new URL(String(value ?? '')); } catch {
 		throw new TypeError('Linked-video playback capability URL is invalid.');
@@ -438,7 +438,7 @@ function closedRecord(
 	return output;
 }
 
-function locatorToken(value: unknown, label: string): string {
+function locatorToken(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError(`Linked-video ${label} is invalid.`);
 	}

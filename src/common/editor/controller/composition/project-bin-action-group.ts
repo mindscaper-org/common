@@ -49,7 +49,7 @@ export function createEditorProjectBinActionGroup(
 		'getProjectBinClipVisualData',
 	]);
 	let productActions: ProductProjectBinActions | null = null;
-	const resolve = <Result>(result: Result | undefined, fallback: () => Result): Result => result === undefined ? fallback() : result;
+	const resolve = <Result>(result: Result | undefined, fallback: () => Result) => result === undefined ? fallback() : result;
 	const group = Object.freeze({
 		moveFromTimeline: (...args: Parameters<typeof actions.moveClipsToProjectBin>) => {
 			const result = productActions?.moveFromTimeline(...args);

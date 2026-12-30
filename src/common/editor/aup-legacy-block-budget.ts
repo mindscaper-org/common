@@ -276,7 +276,7 @@ function readAuBlockLayout(view: DataView, byteLength: number, limits: Readonly<
 	return { dataOffset, bytesPerSample, littleEndian, encoding, frameCount };
 }
 
-function bytesPerAuSample(encoding: number): number {
+function bytesPerAuSample(encoding: number) {
 	const byteLength = new Map([
 		[3, 2],
 		[4, 3],
@@ -293,20 +293,20 @@ function bytesPerAuSample(encoding: number): number {
 	return byteLength;
 }
 
-function assertFrameCount(frameCount: number): void {
+function assertFrameCount(frameCount: number) {
 	if (!Number.isSafeInteger(frameCount) || frameCount < 0) {
 		throw new LegacyAupError('Legacy block length is invalid.', 'CORRUPT_BLOCK_FILE');
 	}
 }
 
-function signed24(view: DataView, offset: number, littleEndian: boolean): number {
+function signed24(view: DataView, offset: number, littleEndian: boolean) {
 	const value = littleEndian
 		? view.getUint8(offset) | view.getUint8(offset + 1) << 8 | view.getUint8(offset + 2) << 16
 		: view.getUint8(offset) << 16 | view.getUint8(offset + 1) << 8 | view.getUint8(offset + 2);
 	return value & 0x800000 ? value - 0x1000000 : value;
 }
 
-function finite(value: number): number {
+function finite(value: number) {
 	return finiteNumberOr(value, 0);
 }
 
@@ -317,6 +317,6 @@ function limitError(
 	maximum: number,
 	observed: number,
 	details: Readonly<Record<string, unknown>> = {},
-): LegacyAupError {
+) {
 	return new LegacyAupError(message, code, { ...details, limit, maximum, observed });
 }

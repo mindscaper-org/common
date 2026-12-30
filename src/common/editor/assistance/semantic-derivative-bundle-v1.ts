@@ -263,12 +263,12 @@ function enumValue<const Values extends readonly string[]>(
 	return value as Values[number];
 }
 
-function id(value: unknown, label: string): string { return stringValue(value, ID, label); }
-function stringValue(value: unknown, pattern: RegExp, label: string): string {
+function id(value: unknown, label: string) { return stringValue(value, ID, label); }
+function stringValue(value: unknown, pattern: RegExp, label: string) {
 	if (typeof value !== 'string' || !pattern.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
-function integer(value: unknown, label: string): number {
+function integer(value: unknown, label: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`The ${label} is invalid.`);
 	return Number(value);
 }
@@ -278,4 +278,4 @@ function boundedText(value: unknown, maximum: number, label: string): string {
 	}
 	return value;
 }
-function digest(value: Uint8Array): string { return bytesToHex(sha256(value)); }
+function digest(value: Uint8Array) { return bytesToHex(sha256(value)); }

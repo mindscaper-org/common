@@ -118,7 +118,7 @@ export async function createSndfileWasmPcmDecoder(createModule: SndfileWasmFacto
 	});
 }
 
-function normalizeBw64Signature(bytes: Uint8Array): void {
+function normalizeBw64Signature(bytes: Uint8Array) {
 	if (bytes.byteLength < 12) return;
 	const header = new DataView(bytes.buffer, bytes.byteOffset, 12);
 	// libsndfile 1.2.2 recognizes RF64, which uses the same ds64 structure.

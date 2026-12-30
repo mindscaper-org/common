@@ -136,21 +136,21 @@ function rational(value: TrimMediaRational | undefined): TrimMediaRational {
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
 		throw new RangeError(`A trim cut ${name} must be a non-negative safe integer.`);
 	}
 	return value;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) {
 		throw new RangeError(`A trim cut ${name} must be a positive safe integer.`);
 	}
 	return value;
 }
 
-function nonEmpty(value: unknown, label: string): string {
+function nonEmpty(value: unknown, label: string) {
 	const text = String(value ?? '').trim();
 	if (!text) throw new TypeError(`A trim ${label} path is required.`);
 	if (text.includes('\0')) throw new TypeError(`A trim ${label} path must not contain NUL.`);

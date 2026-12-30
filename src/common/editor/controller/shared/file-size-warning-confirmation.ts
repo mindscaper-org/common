@@ -92,10 +92,10 @@ export function createFileSizeWarningConfirmation(): FileSizeWarningConfirmation
 	});
 }
 
-function abortError(): DOMException {
+function abortError() {
 	return new DOMException('The file size warning was canceled.', 'AbortError');
 }
 
-function policyKey(warning: Readonly<FileSizeWarning>): string {
+function policyKey(warning: Readonly<FileSizeWarning>) {
 	return JSON.stringify([warning.label, warning.thresholdBytes]);
 }

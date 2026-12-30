@@ -409,7 +409,7 @@ function admitRecord(value: unknown): PluginQuarantineRecord | null {
 	});
 }
 
-function assertDigest(value: unknown): string {
+function assertDigest(value: unknown) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new PluginQuarantineError('malformed-digest',
 			'A plug-in quarantine key must be a lowercase SHA-256 binary digest.');
@@ -424,7 +424,7 @@ function assertScope(value: unknown): PluginFaultScope {
 	return value as PluginFaultScope;
 }
 
-function plainRecord(value: unknown): Record<string, unknown> | null {
+function plainRecord(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Record<string, unknown>
 		: null;
@@ -439,7 +439,7 @@ function frozenLoad(
 	return Object.freeze({ status, digests, dropped, detail });
 }
 
-function errorCode(error: unknown): string | undefined {
+function errorCode(error: unknown) {
 	return isObjectValue(error) && 'code' in error
 		? String((error as { code?: unknown }).code)
 		: undefined;

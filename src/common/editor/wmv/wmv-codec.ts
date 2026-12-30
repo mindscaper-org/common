@@ -120,10 +120,10 @@ export async function openBundledVideoEncodeSession(
 		if (length < 0 || length > capacity) throw new Error('The WMV encoder exceeded its output packet bound.');
 		return new Uint8Array(memory.buffer, outputPointer, length).slice();
 	}
-	function assertOpen(): void {
+	function assertOpen() {
 		if (closed || finished) throw new Error('The WMV encoder is closed.');
 	}
-	function close(): void {
+	function close() {
 		if (closed) return;
 		closed = true;
 		call('free', outputPointer);

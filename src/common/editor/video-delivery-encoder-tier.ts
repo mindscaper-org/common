@@ -166,7 +166,7 @@ async function assertAudioEncoderSupport(
 	if (!supported) throw unavailable(`this browser does not encode ${label} audio for the delivery.`);
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
 		throw new RangeError(`Browser-native video ${label} must be a positive integer.`);
 	}
@@ -176,6 +176,6 @@ function positiveInteger(value: unknown, label: string): number {
 /** The decision a delivery carries when nothing was chosen against it. */
 export const VIDEO_DELIVERY_FFMPEG_ENCODER: VideoDeliveryEncoderDecision = FFMPEG_ONLY;
 
-function unavailable(reason: string): BrowserVideoEncoderUnavailableError {
+function unavailable(reason: string) {
 	return new BrowserVideoEncoderUnavailableError(reason);
 }

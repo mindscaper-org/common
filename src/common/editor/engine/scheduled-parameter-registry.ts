@@ -508,17 +508,17 @@ function closedRecord(
 	value: Readonly<Record<string, unknown>>,
 	allowed: readonly string[],
 	name: string,
-): void {
+) {
 	const allowedSet = new Set(allowed);
 	const unknown = Object.keys(value).find((key) => !allowedSet.has(key));
 	if (unknown) throw new TypeError(`${name} has an unknown member: ${unknown}.`);
 }
 
-function identity(value: number): number {
+function identity(value: number) {
 	return value;
 }
 
-function assertAudioParam(param: AudioParam): void {
+function assertAudioParam(param: AudioParam) {
 	if (!param || typeof param.setValueAtTime !== 'function'
 		|| typeof param.linearRampToValueAtTime !== 'function') {
 		throw new TypeError('A schedulable AudioParam is required.');

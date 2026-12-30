@@ -44,7 +44,7 @@ export function editorStatusHelp(target: Element | null, root: Element, copy: Re
 	return null;
 }
 
-function controlLabel(control: Element): string {
+function controlLabel(control: Element) {
 	const ids = control.getAttribute('aria-labelledby');
 	const referenced = ids?.split(/\s+/u).map(id => control.ownerDocument.getElementById(id)?.textContent?.trim()).filter(Boolean).join(' ');
 	return referenced || control.getAttribute('aria-label')?.trim() || control.getAttribute('title')?.trim()

@@ -59,7 +59,7 @@ export function transposeMidiFileClip(document: MidiFileDocument, project: MidiT
 	};
 }
 
-function isMelodicEvent(event: MidiFileEvent, channel: number): boolean {
+function isMelodicEvent(event: MidiFileEvent, channel: number) {
 	if (event.status === 0xff) {
 		const type = event.metaType ?? 0;
 		return (type >= 1 && type <= 9) || type === 0x20 || (type === 0x21 && event.data[0] === 0);
@@ -69,6 +69,6 @@ function isMelodicEvent(event: MidiFileEvent, channel: number): boolean {
 	return type === 0xc0 || type === 0xd0 || (type === 0xb0 && [7, 10, 11].includes(event.data[0]));
 }
 
-function audibleMidiKey(key: number, sampleRate: number): boolean {
+function audibleMidiKey(key: number, sampleRate: number) {
 	return key >= 0 && key <= 127 && 440 * 2 ** ((key - 69) / 12) < sampleRate / 2;
 }

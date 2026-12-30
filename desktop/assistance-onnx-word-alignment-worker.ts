@@ -242,7 +242,7 @@ function normalizeInputValues(value: Float32Array, signal?: AbortSignal): Float3
 	return result;
 }
 
-function featureFrameCount(sampleCount: number): number {
+function featureFrameCount(sampleCount: number) {
 	let result = sampleCount;
 	for (const [kernel, stride] of [[10, 5], [3, 2], [3, 2], [3, 2], [3, 2], [2, 2], [2, 2]]) {
 		result = Math.floor((result - kernel!) / stride!) + 1;
@@ -288,12 +288,12 @@ function logitsToLogProbabilities(
 	return result;
 }
 
-function assertRuntimeJob(context: AssistanceRuntimeFamilyWorkerExecutionContext): void {
+function assertRuntimeJob(context: AssistanceRuntimeFamilyWorkerExecutionContext) {
 	assertAssistanceOnnxJobV1(context, 'word-alignment',
 		'The wav2vec2 adapter received a foreign authenticated CPU job.');
 }
 
-function assertSettings(context: AssistanceRuntimeFamilyWorkerExecutionContext): void {
+function assertSettings(context: AssistanceRuntimeFamilyWorkerExecutionContext) {
 	const settings = context.settings;
 	if (settings.schemaVersion !== 1 || settings.operation !== 'word-alignment'
 		|| JSON.stringify(settings.inputRoles) !== '["audio","transcript"]'
@@ -312,7 +312,7 @@ function exactOutputs(
 	return value;
 }
 
-function assertExactNames(actual: readonly string[], expected: readonly string[], kind: string): void {
+function assertExactNames(actual: readonly string[], expected: readonly string[], kind: string) {
 	if (!sameJsonRepresentation(actual, expected)) {
 		throw new TypeError(`The wav2vec2 ONNX graph ${kind} signature is invalid.`);
 	}
@@ -343,7 +343,7 @@ function exactRecord<const Field extends string>(
 	return row as Record<Field, unknown>;
 }
 
-function secondsToSample(value: unknown, label: string): number {
+function secondsToSample(value: unknown, label: string) {
 	if (!isFiniteNumber(value) || value < 0) {
 		throw new RangeError(`The English Whisper ${label} is invalid.`);
 	}
@@ -354,7 +354,7 @@ function secondsToSample(value: unknown, label: string): number {
 	return sample;
 }
 
-function safeAdd(left: number, right: number, label: string): number {
+function safeAdd(left: number, right: number, label: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The ${label} overflowed.`);
 	return result;

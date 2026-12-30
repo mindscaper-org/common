@@ -202,14 +202,14 @@ export async function createDirectPcmEncoder(
 		},
 	});
 
-	async function drain(flush = false): Promise<void> {
+	async function drain(flush = false) {
 		const chunks = emitted;
 		emitted = [];
 		for (const chunk of chunks) await append(chunk);
 		if (flush) await flushPending();
 	}
 
-	async function append(chunk: Uint8Array): Promise<void> {
+	async function append(chunk: Uint8Array) {
 		let offset = 0;
 		while (offset < chunk.byteLength) {
 			if (pendingBytes === 0 && chunk.byteLength - offset >= DIRECT_PCM_DESTINATION_WRITE_BYTES) {
@@ -225,7 +225,7 @@ export async function createDirectPcmEncoder(
 		}
 	}
 
-	async function flushPending(): Promise<void> {
+	async function flushPending() {
 		if (!pendingBytes) return;
 		const chunk = pending.slice(0, pendingBytes);
 		pendingBytes = 0;
@@ -309,7 +309,7 @@ function assertPreparedStream(
 	value: PreparedPcmStream,
 	containerLabel: string,
 	requireFinalPrefix: boolean,
-): void {
+) {
 	for (const method of ['createWritable', 'bytesWritten', 'commit', 'abort'] as const) {
 		if (typeof value[method] !== 'function') {
 			throw new TypeError(`The prepared ${containerLabel} destination lacks ${method}.`);

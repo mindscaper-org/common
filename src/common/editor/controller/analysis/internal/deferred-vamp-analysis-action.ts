@@ -29,7 +29,7 @@ export function createDeferredDesktopVampAnalysisAction(
 	);
 }
 
-function hasVampBridge(value: unknown): boolean {
+function hasVampBridge(value: unknown) {
 	if (!isObjectValue(value)) return false;
 	const candidate = value as Record<string, unknown>;
 	return BRIDGE_METHODS.every((method) => typeof candidate[method] === 'function');

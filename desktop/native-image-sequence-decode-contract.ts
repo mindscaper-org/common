@@ -88,17 +88,17 @@ function exactRecord(value: unknown, label: string): Record<string, unknown> {
 	return output;
 }
 
-function opaque(value: unknown, label: string): string {
+function opaque(value: unknown, label: string) {
 	if (typeof value !== 'string' || !OPAQUE_ID.test(value)) throw new TypeError(`The image-sequence ${label} is invalid.`);
 	return value;
 }
 
-function projectId(value: unknown, label: string): string {
+function projectId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !PROJECT_ID.test(value)) throw new TypeError(`The image-sequence ${label} is invalid.`);
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The image-sequence ${label} is outside its bound.`);
 	}

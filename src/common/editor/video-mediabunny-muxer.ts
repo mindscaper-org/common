@@ -306,11 +306,11 @@ function normalizePcmChunk(
 	return Object.freeze({ data: Uint8Array.from(value.data), frameCount, timestamp });
 }
 
-function assertStarted(state: string): void {
+function assertStarted(state: string) {
 	if (state !== 'started') throw new Error('Video Mediabunny muxer is not accepting media.');
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
 		throw new RangeError(`Video Mediabunny ${label} must be a positive integer.`);
 	}

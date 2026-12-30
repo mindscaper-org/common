@@ -59,7 +59,7 @@ export function analyzeDialogueAlignment(request: DialogueAlignmentRequest): Dia
 	}
 	if (!Number.isFinite(rows[n % 3][m])) throw new RangeError('The dialogue cannot be aligned within the stretch limits.');
 	let mismatchCost = 0, mismatchWeight = 0;
-	const score = (i: number, j: number, weight: number): void => {
+	const score = (i: number, j: number, weight: number) => {
 		if (!reference.active[i] && !replacement.active[j]) return;
 		mismatchCost += dialogueFeatureDistance(reference, i, replacement, j) * weight;
 		mismatchWeight += weight;

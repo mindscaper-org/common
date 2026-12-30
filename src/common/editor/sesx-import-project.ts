@@ -260,7 +260,7 @@ function usableMedia(
 	return info;
 }
 
-function reportUnsupportedMedia(fileId: string, info: SesxDecodedMediaInfo, sampleRate: number, rejected: Set<string>, draft: Draft): void {
+function reportUnsupportedMedia(fileId: string, info: SesxDecodedMediaInfo, sampleRate: number, rejected: Set<string>, draft: Draft) {
 	if (rejected.has(fileId)) return;
 	rejected.add(fileId);
 	const mismatch = info.sampleRate !== sampleRate;
@@ -337,13 +337,13 @@ function buildClip(
 	};
 }
 
-function reportClipOmission(draft: Draft, code: string, id: string, message: string): void {
+function reportClipOmission(draft: Draft, code: string, id: string, message: string) {
 	addDeliveryReportItem(draft, {
 		code, disposition: 'omitted', severity: 'warning', scope: { kind: 'clip', id }, message,
 	});
 }
 
-function boundedGain(gain: number, maximum: number, draft: Draft, scope: Readonly<Record<string, unknown>>): number {
+function boundedGain(gain: number, maximum: number, draft: Draft, scope: Readonly<Record<string, unknown>>) {
 	if (!Number.isFinite(gain) || gain < 0) throw new RangeError('SESX gain must be finite and non-negative.');
 	if (gain <= maximum) return gain;
 	addDeliveryReportItem(draft, {
@@ -354,7 +354,7 @@ function boundedGain(gain: number, maximum: number, draft: Draft, scope: Readonl
 	return maximum;
 }
 
-function reportOmissions(document: SesxDocument, draft: Draft): void {
+function reportOmissions(document: SesxDocument, draft: Draft) {
 	const omissionItems: readonly [keyof SesxDocument['omissions'], string, string][] = [
 		['effects', 'sesx.effects-omitted', 'Audition effects and plug-ins are not imported; tracks play dry.'],
 		['automation', 'sesx.automation-omitted', 'Audition automation is not imported; static controls are used.'],

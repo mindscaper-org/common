@@ -190,7 +190,7 @@ export function takeCycleRoutedPassCapacity(
 	return maximumPasses;
 }
 
-function optionalDenseLength(value: unknown, name: string): number {
+function optionalDenseLength(value: unknown, name: string) {
 	if (value === undefined) return 0;
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype
 		|| Reflect.ownKeys(value).length !== value.length + 1) {
@@ -243,7 +243,7 @@ export function finiteTakeCycleRoutedGain(value: unknown): number {
 	return gain;
 }
 
-function nonNegativeTakeCycleRoutedInteger(value: unknown, name: string): number {
+function nonNegativeTakeCycleRoutedInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`Take cycle routed ${name} is invalid.`);
 	return Number(value);
 }

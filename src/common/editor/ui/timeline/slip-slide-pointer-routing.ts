@@ -191,7 +191,7 @@ function mediaKind(value: Readonly<Record<string, unknown>> | undefined): 'audio
 	return value?.kind === 'audio' || value?.kind === 'video' ? value.kind : null;
 }
 
-function videoBearing(session: TimelineTrimPointerSession): boolean {
+function videoBearing(session: TimelineTrimPointerSession) {
 	return session.original.kind === 'video'
 		|| session.clipIds.some((clipId) => session.originals?.[clipId]?.kind === 'video');
 }

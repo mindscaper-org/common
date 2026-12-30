@@ -195,7 +195,7 @@ function mapUnbounded(
 	timeDomain: VideoKeyframeTimeDomain,
 	duration: Rational,
 	position: Rational,
-): Rational {
+) {
 	return coordinateRational(addMultiplyDivideRationals(
 		timeDomain.viewStart, position, timeDomain.viewDuration, duration,
 	), 'mapped video keyframe position');
@@ -206,7 +206,7 @@ function ratesEqual(
 	leftDuration: Rational,
 	rightView: Rational,
 	rightDuration: Rational,
-): boolean {
+) {
 	return BigInt(leftView.num) * BigInt(leftDuration.den)
 		* BigInt(rightView.den) * BigInt(rightDuration.num)
 		=== BigInt(rightView.num) * BigInt(rightDuration.den)

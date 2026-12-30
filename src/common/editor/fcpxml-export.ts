@@ -182,7 +182,7 @@ export function createFcpxmlExport(request: FcpxmlExportRequest): FcpxmlExportRe
 		else if (type === 'video') lane = (videoLane += 1);
 		else lane = -(audioLane += 1);
 		const lanes: number[] = [], allocateLane = createSerialLaneAllocator();
-		const laneFor = (startFrames: number, endFrames: number): number => {
+		const laneFor = (startFrames: number, endFrames: number) => {
 			// Each FCP lane is serial even when its authored track permits overlap.
 			// Reserve additional connected lanes globally so later tracks cannot
 			// collide with them; clips that merely touch can reuse the first lane.
@@ -413,7 +413,7 @@ export function frameDurationAttribute(rate: SequenceRationalRate): string {
 	return `${rate.den / divisor}/${rate.num / divisor}s`;
 }
 
-function formatName(rate: SequenceRationalRate): string {
+function formatName(rate: SequenceRationalRate) {
 	// Named from the exact rational, so a format resource cannot claim a rate
 	// the timeline is not actually at.
 	return `SoundscaperFormat${rate.num}_${rate.den}`;
@@ -448,11 +448,11 @@ function sourceFormatAttributes(source: Readonly<Record<string, unknown>>): stri
  * thousand — enough for an FCPXML file to place a cut one frame from where the
  * EDL of the same project places it.
  */
-function toFrames(sampleFrame: number, rate: SequenceRationalRate, sampleRate: number): number {
+function toFrames(sampleFrame: number, rate: SequenceRationalRate, sampleRate: number) {
 	return sequenceFrameAtSample(sampleFrame, rate, sampleRate);
 }
 
-function gcd(left: number, right: number): number {
+function gcd(left: number, right: number) {
 	let a = Math.abs(left);
 	let b = Math.abs(right);
 	while (b) {
@@ -463,7 +463,7 @@ function gcd(left: number, right: number): number {
 	return a || 1;
 }
 
-function escapeXml(value: string): string {
+function escapeXml(value: string) {
 	return String(value)
 		// XML 1.0 cannot carry these code points, including lone surrogates.
 		// eslint-disable-next-line no-control-regex
@@ -485,7 +485,7 @@ function asStrings(value: unknown): readonly string[] {
 	return (arrayOrEmpty(value)).map((entry) => String(entry));
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < 0) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
@@ -493,7 +493,7 @@ function nonNegativeInteger(value: unknown, name: string): number {
 	return number;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number <= 0) {
 		throw new RangeError(`${name} must be a positive safe integer.`);

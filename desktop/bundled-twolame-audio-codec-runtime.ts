@@ -25,7 +25,6 @@ import type {
 import type {
 	DesktopCodecOperation,
 	DesktopCodecPreflightResult,
-	DesktopCodecProvider,
 } from '../src/common/editor/desktop-codec-coordinator.ts';
 import type { DesktopCodecTarget } from '../src/common/editor/desktop-codec-provider-catalog.ts';
 
@@ -273,7 +272,7 @@ function wasmCodec(exports: TwolameExports): TwolameCodec {
 	});
 }
 
-function allocate(exports: TwolameExports, byteLength: number): number {
+function allocate(exports: TwolameExports, byteLength: number) {
 	if (!Number.isSafeInteger(byteLength) || byteLength < 1 || byteLength > MAXIMUM_OUTPUT_BYTES) {
 		throw new TwolameRuntimeError('The TwoLAME allocation bound is invalid.');
 	}
@@ -303,7 +302,7 @@ function verifyCanary(codec: TwolameCodec): void {
 	}
 }
 
-function bundledProvider(target: DesktopCodecTarget): DesktopCodecProvider {
+function bundledProvider(target: DesktopCodecTarget) {
 	return createBundledAudioCodecProvider('twolame', target, {
 		matches: matchingOperation,
 		unsupportedReason: 'The bundled TwoLAME payload supports bounded MPEG-1 Layer II encoding only.',
@@ -311,7 +310,7 @@ function bundledProvider(target: DesktopCodecTarget): DesktopCodecProvider {
 	});
 }
 
-function matchingOperation(operation: DesktopCodecOperation): boolean {
+function matchingOperation(operation: DesktopCodecOperation) {
 	return !!operation && operation.direction === 'encode' && operation.mediaKind === 'audio'
 		&& operation.container === 'mp2' && operation.codec === 'mp2' && operation.profile === null
 		&& operation.sampleFormat === 'f32p' && operation.pixelFormat === null
@@ -321,7 +320,7 @@ function matchingOperation(operation: DesktopCodecOperation): boolean {
 		&& operation.width === null && operation.height === null;
 }
 
-function admittedCombination(channelCount: number, bitrateKbps: number): boolean {
+function admittedCombination(channelCount: number, bitrateKbps: number) {
 	return ADMITTED_BITRATES.has(bitrateKbps) && (channelCount === 1
 		? bitrateKbps <= 192
 		: channelCount === 2 && bitrateKbps >= 64 && bitrateKbps !== 80);

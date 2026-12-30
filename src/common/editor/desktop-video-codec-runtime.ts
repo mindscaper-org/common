@@ -95,7 +95,7 @@ function createOperationHost(
 				videoCapacityBytes: plan.ringCapacityBytes,
 				audioCapacityBytes: plan.audioRingCapacityBytes,
 			});
-			const onAbort = (): void => {
+			const onAbort = () => {
 				terminated = true;
 				void Promise.resolve(bridge.cancel(operationId)).catch(() => undefined);
 			};
@@ -250,7 +250,7 @@ function createInputStream(
 			}
 		},
 	});
-	function assertStreamActive(): void {
+	function assertStreamActive() {
 		if (closed || aborted || isTerminated()) throw new Error('Desktop video input stream is no longer active.');
 	}
 }
@@ -261,16 +261,16 @@ function inputRole(session: SessionContext, path: string, capacity: number | und
 	throw new Error('Desktop video input path or capacity did not match its admitted role.');
 }
 
-function assertOutputPath(session: SessionContext, path: string): void {
+function assertOutputPath(session: SessionContext, path: string) {
 	if (path !== session.outputPath) throw new Error('Desktop video output path did not match its admitted role.');
 }
 
-function sameArguments(left: readonly string[], right: readonly string[]): boolean {
+function sameArguments(left: readonly string[], right: readonly string[]) {
 	return Array.isArray(left) && left.length === right.length
 		&& left.every((argument, index) => argument === right[index]);
 }
 
-function beginOperationId(value: unknown): string {
+function beginOperationId(value: unknown) {
 	const result = record(value, 'begin result');
 	if (typeof result.operationId !== 'string' || !OPERATION_ID.test(result.operationId)
 		|| Reflect.ownKeys(result).length !== 1) throw new TypeError('Desktop video begin result is invalid.');
@@ -296,10 +296,10 @@ function record(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function assertSignal(value: AbortSignal | undefined): void {
+function assertSignal(value: AbortSignal | undefined) {
 	if (value !== undefined && !(value instanceof AbortSignal)) throw new TypeError('Desktop video signal is invalid.');
 }
 
-function throwIfAborted(signal: AbortSignal | undefined): void {
+function throwIfAborted(signal: AbortSignal | undefined) {
 	if (signal?.aborted) throw signal.reason ?? new DOMException('The operation was aborted.', 'AbortError');
 }

@@ -61,7 +61,7 @@ function createAuthoredBw64MixerProjection(value: unknown, channelCount: number)
 	});
 }
 
-function positiveChannelCount(value: unknown): number {
+function positiveChannelCount(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > 32) {
 		throw new RangeError('Authored BW64 render channel count must be an integer from 1 through 32.');
 	}

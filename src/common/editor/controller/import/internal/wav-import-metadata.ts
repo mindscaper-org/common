@@ -162,19 +162,19 @@ function shouldPromoteAdm(project: any, descriptor: any, importOptions: any, sou
 	return true;
 }
 
-function admPcmPrecision(descriptor: Readonly<Record<string, unknown>>): number {
+function admPcmPrecision(descriptor: Readonly<Record<string, unknown>>) {
 	const value = descriptor.encoding === 'pcm-integer'
 		? descriptor.validBitsPerSample ?? descriptor.bitDepth
 		: descriptor.bitDepth;
 	return typeof value === 'number' ? value : Number.NaN;
 }
 
-function isEmptyAudioTrack(track: unknown): boolean {
+function isEmptyAudioTrack(track: unknown) {
 	if (!isNonArrayObject(track)) return false;
 	const candidate = track as Readonly<Record<string, unknown>>;
 	return candidate.type === 'audio' && Array.isArray(candidate.clipIds) && candidate.clipIds.length === 0;
 }
 
-function warning(code: string, message: string): Readonly<{ code: string; message: string }> {
+function warning(code: string, message: string) {
 	return Object.freeze({ code, message });
 }

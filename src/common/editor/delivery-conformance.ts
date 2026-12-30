@@ -157,7 +157,7 @@ function compare(
 	});
 }
 
-function errorMagnitude(expected: unknown, actual: unknown): number | null {
+function errorMagnitude(expected: unknown, actual: unknown) {
 	return typeof expected === 'number' && typeof actual === 'number' ? Math.abs(expected - actual) : null;
 }
 
@@ -312,7 +312,7 @@ export function deliveryConformanceUnverified(
 	return unverified(format, reason);
 }
 
-function popcount(value: number): number {
+function popcount(value: number) {
 	let bits = value >>> 0;
 	let count = 0;
 	while (bits) {

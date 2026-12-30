@@ -18,7 +18,7 @@ export function createFramescaperCompositionOwnerReader(options: Readonly<{
 	let wanted: Refresh | null = null;
 	let owner: string | undefined, scope: object | undefined;
 	function cancel() { generation++; wanted = null; }
-	async function drain(): Promise<void> {
+	async function drain() {
 		if (active) return;
 		active = true;
 		try {

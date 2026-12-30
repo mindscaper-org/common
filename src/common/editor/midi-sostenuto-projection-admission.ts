@@ -41,7 +41,7 @@ export function createMidiSostenutoProjectionAdmission(data: MidiClipData) {
 		const previous = merged.at(-1);
 		if (previous && span[0] <= previous[1]) previous[1] = Math.max(previous[1], span[1]); else merged.push([...span]);
 	}
-	return (start: number, frames: number, reversed: boolean): void => {
+	return (start: number, frames: number, reversed: boolean) => {
 		let low = 0, high = merged.length;
 		while (low < high) { const middle = (low + high) >>> 1; if (merged[middle][1] <= start) low = middle + 1; else high = middle; }
 		const span = merged[low];

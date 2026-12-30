@@ -160,7 +160,7 @@ export function createFramescaperOpenFxFramePortClient(options: Readonly<{
 	});
 }
 
-async function awaitPortClosure(closed: AbortSignal): Promise<void> {
+async function awaitPortClosure(closed: AbortSignal) {
 	if (closed.aborted) return;
 	const terminal = AbortSignal.any([closed, AbortSignal.timeout(TIMEOUT_MS)]);
 	await new Promise<void>((resolve) => terminal.addEventListener('abort', () => resolve(), { once: true }));
@@ -385,7 +385,7 @@ function offeredPort(
 	if (available) { setOffered(null); return Promise.resolve(available); }
 	return new Promise((resolve, reject) => {
 		const timeout = setTimeout(() => finish(new Error('OpenFX frame-port offer timed out.')), TIMEOUT_MS);
-		const finish = (error: unknown, port?: FramescaperOpenFxRendererMessagePort): void => {
+		const finish = (error: unknown, port?: FramescaperOpenFxRendererMessagePort) => {
 			clearTimeout(timeout); setWaiter(null);
 			if (error) reject(error); else resolve(port!);
 		};
@@ -396,13 +396,13 @@ function offeredPort(
 function message(port: FramescaperOpenFxRendererMessagePort, signal: AbortSignal): Promise<unknown> {
 	signal.throwIfAborted();
 	return new Promise((resolve, reject) => {
-		const finish = (error: unknown, value?: unknown): void => {
+		const finish = (error: unknown, value?: unknown) => {
 			clearTimeout(timeout); signal.removeEventListener('abort', abort);
 			port.onmessage = null; port.onmessageerror = null;
 			if (error) reject(error); else resolve(value);
 		};
 		const timeout = setTimeout(() => finish(new Error('OpenFX frame MessagePort timed out.')), TIMEOUT_MS);
-		const abort = (): void => finish(signal.reason ?? new Error('OpenFX frame execution cancelled.'));
+		const abort = () => finish(signal.reason ?? new Error('OpenFX frame execution cancelled.'));
 		port.onmessage = (event) => finish(null, event.data);
 		port.onmessageerror = () => finish(new Error('OpenFX frame MessagePort failed.'));
 		signal.addEventListener('abort', abort, { once: true });
@@ -420,12 +420,12 @@ function admittedOffer(value: unknown): FramescaperOpenFxFramePortOfferV1 {
 	});
 }
 
-function opaqueId(value: unknown): string {
+function opaqueId(value: unknown) {
 	if (typeof value !== 'string' || !SESSION.test(value)) throw new TypeError('OpenFX request nonce is invalid.');
 	return value;
 }
 
-function randomOpaqueId(): string {
+function randomOpaqueId() {
 	const bytes = crypto.getRandomValues(new Uint8Array(20));
 	return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }

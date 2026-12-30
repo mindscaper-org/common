@@ -14,7 +14,7 @@ export function bindAssistanceRuntimeFamilyCancellationV1(
 	jobId: string,
 ): Readonly<{ signal: AbortSignal; dispose(): void }> {
 	const controller = new AbortController();
-	const cancel = (value: unknown): void => {
+	const cancel = (value: unknown) => {
 		if (isNonArrayObject(value)
 			&& Object.keys(value).length === 2
 			&& (value as { type?: unknown }).type === 'cancel'

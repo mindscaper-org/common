@@ -413,7 +413,7 @@ function assertExistingAudio(
 	storage: Extract<FramescaperCaptureStreamManifestV1['storage'], { readonly kind: 'raw-pcm' }>,
 	outputFrameCount: number,
 	fingerprint: Readonly<Record<string, unknown>>,
-): void {
+) {
 	if (metadata.id !== storage.sourceId || metadata.sampleRate !== storage.sampleRate
 		|| metadata.channelCount !== storage.channelCount || metadata.frameCount !== outputFrameCount
 		|| !sameJsonRepresentation(metadata.framescaperCapturePublicationV1, fingerprint)) {
@@ -429,7 +429,7 @@ function assertExistingVideo(
 		readonly material: FramescaperCaptureEncodedMaterial;
 		readonly fingerprint: Readonly<Record<string, unknown>>;
 	}>,
-): void {
+) {
 	if (metadata.sourceId !== input.sourceId || metadata.mimeType !== input.mimeType
 		|| metadata.size !== input.material.byteLength || metadata.sha256 !== input.material.sha256
 		|| !sameJsonRepresentation(metadata.framescaperCapturePublicationV1, input.fingerprint)) {
@@ -468,7 +468,7 @@ function compositeMediaPublication(
 async function rollbackMediaPublications(
 	publications: readonly (OwnedMediaAssetPublication | null)[],
 	primary: unknown,
-): Promise<void> {
+) {
 	const errors: unknown[] = [];
 	for (const publication of [...publications].reverse()) {
 		if (!publication) continue;
@@ -485,13 +485,13 @@ async function rollbackMediaPublications(
 	}
 }
 
-async function abortWriter(writer: OwnedAudioSourceWriter, primary: unknown): Promise<void> {
+async function abortWriter(writer: OwnedAudioSourceWriter, primary: unknown) {
 	try { await writer.abort(); } catch (error) {
 		throw new AggregateError([primary, error], 'Capture PCM publication and cleanup both failed.', { cause: primary });
 	}
 }
 
-async function abortMediaWriter(writer: OwnedMediaAssetWriter, primary: unknown): Promise<void> {
+async function abortMediaWriter(writer: OwnedMediaAssetWriter, primary: unknown) {
 	try { await writer.abort(); } catch (error) {
 		throw new AggregateError([primary, error], 'Capture media publication and cleanup both failed.', { cause: primary });
 	}
@@ -501,7 +501,7 @@ function scaledFrameCount(
 	frames: number | bigint,
 	targetRate: number,
 	sourceRate: number,
-): number {
+) {
 	const numerator = (typeof frames === 'bigint' ? frames : BigInt(positiveInteger(frames, 'capture source frame count')))
 		* BigInt(positiveInteger(targetRate, 'project sample rate'));
 	return positiveInteger(roundRational(
@@ -511,24 +511,24 @@ function scaledFrameCount(
 	), 'capture timeline duration');
 }
 
-function assertFinalDuration(stream: FramescaperCaptureAssetStream, expected: number): void {
+function assertFinalDuration(stream: FramescaperCaptureAssetStream, expected: number) {
 	if (stream.timelineDurationFrames !== undefined && stream.timelineDurationFrames !== expected) {
 		throw new Error(`Capture ${stream.role} final duration disagrees with its canonical media probe.`);
 	}
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }
 
-function stableText(value: unknown, name: string): string {
+function stableText(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length || value !== value.trim()
 		|| value.length > 128 || /[^\x20-\x7e]/u.test(value)) throw new TypeError(`${name} is invalid.`);
 	return value;
 }
 
-function throwIfAborted(signal: AbortSignal | null): void {
+function throwIfAborted(signal: AbortSignal | null) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('Capture publication was cancelled.', 'AbortError');

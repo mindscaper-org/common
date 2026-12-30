@@ -15,7 +15,7 @@ interface PunchTransitionRequest {
 	readonly transitionOutFrames?: number;
 }
 
-function boundedFrames(value: unknown, durationFrames: number): number {
+function boundedFrames(value: unknown, durationFrames: number) {
 	if (value === undefined) return 0;
 	if (!Number.isSafeInteger(value) || (value as number) < 0) {
 		throw new RangeError('Punch transition frames must be a nonnegative safe integer.');

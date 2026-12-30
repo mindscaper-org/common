@@ -411,7 +411,7 @@ function supportedPlaybackRate(
 	item: FrameCanonicalTrimParticipant,
 	programCount: number,
 	evidence: VideoRateEvidence,
-): boolean {
+) {
 	const rate = item.video!.sequenceRate;
 	const numerator = evidence.sourceDuration.numerator * BigInt(rate.num);
 	const denominator = evidence.sourceDuration.denominator * BigInt(programCount) * BigInt(rate.den);
@@ -422,7 +422,7 @@ function playbackRateNumber(
 	item: FrameCanonicalTrimParticipant,
 	programCount: number,
 	evidence: VideoRateEvidence,
-): number {
+) {
 	const rate = item.video!.sequenceRate;
 	const numerator = evidence.sourceDuration.numerator * BigInt(rate.num);
 	const denominator = evidence.sourceDuration.denominator * BigInt(programCount) * BigInt(rate.den);
@@ -434,7 +434,7 @@ function playbackRateNumber(
 function maximumVideoSequenceFrame(
 	rate: Readonly<{ num: number; den: number }>,
 	sampleRate: number,
-): number {
+) {
 	const numerator = (2n * BigInt(Number.MAX_SAFE_INTEGER) + 1n) * BigInt(rate.num) - 1n;
 	const denominator = 2n * BigInt(rate.den) * BigInt(sampleRate);
 	const result = numerator / denominator;
@@ -445,7 +445,7 @@ function minimumAuthorityForRoundedExtent(
 	originalExtent: number,
 	authorityExtent: number,
 	minimumExtent: number,
-): number {
+) {
 	const numerator = (2n * BigInt(minimumExtent) - 1n) * BigInt(authorityExtent);
 	return safePositiveBigInt(
 		ceilRatio(numerator, 2n * BigInt(originalExtent)),
@@ -457,14 +457,14 @@ function maximumAuthorityForRoundedExtent(
 	originalExtent: number,
 	authorityExtent: number,
 	maximumExtent: number,
-): number {
+) {
 	if (maximumExtent < 1) return 0;
 	const numerator = (2n * BigInt(maximumExtent) + 1n) * BigInt(authorityExtent) - 1n;
 	const result = numerator / (2n * BigInt(originalExtent));
 	return Number(result > BigInt(Number.MAX_SAFE_INTEGER) ? BigInt(Number.MAX_SAFE_INTEGER) : result);
 }
 
-function scaledExtent(original: number, count: number, authorityCount: number): number {
+function scaledExtent(original: number, count: number, authorityCount: number) {
 	return roundRational(BigInt(original) * BigInt(count), BigInt(authorityCount), 'point');
 }
 
@@ -514,23 +514,23 @@ function greatestCommonDivisor(left: bigint, right: bigint): bigint {
 	return a;
 }
 
-function ceilRatio(numerator: bigint, denominator: bigint): bigint {
+function ceilRatio(numerator: bigint, denominator: bigint) {
 	return (numerator + denominator - 1n) / denominator;
 }
 
-function safePositiveBigInt(value: bigint, name: string): number {
+function safePositiveBigInt(value: bigint, name: string) {
 	if (value < 1n || value > BigInt(Number.MAX_SAFE_INTEGER)) {
 		throw new RangeError(`${name} exceeds the positive safe integer range.`);
 	}
 	return Number(value);
 }
 
-function saturatedPositiveBigInt(value: bigint, name: string): number {
+function saturatedPositiveBigInt(value: bigint, name: string) {
 	if (value < 1n) throw new RangeError(`${name} must be positive.`);
 	return value > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(value);
 }
 
-function clampBigInt(value: bigint, minimum: number, maximum: number): number {
+function clampBigInt(value: bigint, minimum: number, maximum: number) {
 	if (value <= BigInt(minimum)) return minimum;
 	if (value >= BigInt(maximum)) return maximum;
 	return Number(value);

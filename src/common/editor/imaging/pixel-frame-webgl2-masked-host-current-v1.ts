@@ -21,7 +21,7 @@ export type PixelFrameWebGl2MaskedViewCurrentV1 = Readonly<{ backend: 'cpu'; rea
 const TYPED = Object.getPrototypeOf(Float32Array.prototype) as object;
 const BUFFER = Object.getOwnPropertyDescriptor(TYPED, 'buffer')!.get!, SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength')!.get!;
 const SET = Float32Array.prototype.set;
-function sameDescriptor(a: ReturnType<typeof readPixelFrameDescriptorV1>, b: ReturnType<typeof readPixelFrameDescriptorV1>): boolean {
+function sameDescriptor(a: ReturnType<typeof readPixelFrameDescriptorV1>, b: ReturnType<typeof readPixelFrameDescriptorV1>) {
 	return a.schemaVersion === b.schemaVersion && a.width === b.width && a.height === b.height && a.sampleFormat === b.sampleFormat && a.primaries === b.primaries && a.transfer === b.transfer;
 }
 function distinct(primary: unknown, cleanup: unknown): unknown {

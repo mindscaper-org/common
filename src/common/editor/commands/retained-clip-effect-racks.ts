@@ -17,7 +17,7 @@ export function retainedClipEffectRacks(project: unknown): unknown[] {
 	return racks;
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> | null {
+function record(value: unknown) {
 	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Readonly<Record<string, unknown>> : null;
 }
 function array(value: unknown): readonly unknown[] { return Array.isArray(value) ? value : []; }

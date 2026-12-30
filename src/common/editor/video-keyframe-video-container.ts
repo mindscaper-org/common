@@ -67,7 +67,7 @@ function assertFiniteMp4(bytes: Uint8Array): void {
 	if (!hasFtyp || !hasMovieStructure || !hasMediaData || offset !== bytes.byteLength) invalidMp4();
 }
 
-function assertFiniteWebm(bytes: Uint8Array): void {
+function assertFiniteWebm(bytes: Uint8Array) {
 	const count = countWebmElements();
 	const segment = finiteWebmSegment(bytes, count);
 	let hasTracks = false;
@@ -172,7 +172,7 @@ function forEachEbmlChild(
 	parent: EbmlElement,
 	count: () => void,
 	visit: (child: EbmlElement) => false | void,
-): void {
+) {
 	let offset = parent.payloadOffset;
 	while (offset < parent.end) {
 		const child = ebmlElement(bytes, offset, parent.end, count);
@@ -206,7 +206,7 @@ function ebmlVint(
 	return Object.freeze({ length, value: Number(value), unknown });
 }
 
-function uint32(bytes: Uint8Array, offset: number): number {
+function uint32(bytes: Uint8Array, offset: number) {
 	return (readByte(bytes, offset, invalidMp4) * 0x1000000)
 		+ (readByte(bytes, offset + 1, invalidMp4) * 0x10000)
 		+ (readByte(bytes, offset + 2, invalidMp4) * 0x100)
@@ -218,7 +218,7 @@ function safeBigEndianInteger(
 	offset: number,
 	length: number,
 	invalid: () => never,
-): number {
+) {
 	let value = 0n;
 	for (let index = 0; index < length; index += 1) {
 		value = (value << 8n) | BigInt(readByte(bytes, offset + index, invalid));
@@ -227,7 +227,7 @@ function safeBigEndianInteger(
 	return Number(value);
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	let result = '';
 	for (let index = 0; index < length; index += 1) {
 		const value = bytes[offset + index];
@@ -237,7 +237,7 @@ function ascii(bytes: Uint8Array, offset: number, length: number): string {
 	return result;
 }
 
-function readByte(bytes: Uint8Array, offset: number, invalid: () => never): number {
+function readByte(bytes: Uint8Array, offset: number, invalid: () => never) {
 	const value = bytes[offset];
 	if (value === undefined) invalid();
 	return value;

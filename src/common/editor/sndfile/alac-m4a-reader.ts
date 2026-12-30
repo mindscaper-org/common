@@ -119,13 +119,13 @@ function sampleSizes({ type, view }: Table, configuration: AlacConfiguration): U
 	return sizes;
 }
 
-function rowCount(view: DataView, width: number): number {
+function rowCount(view: DataView, width: number) {
 	const count = view.getUint32(4);
 	if (count < 1 || count > MAX_ALAC_PACKETS || view.byteLength !== 8 + width * count) invalidAlac();
 	return count;
 }
 
-function sampleFrames(view: DataView, configuration: AlacConfiguration, timescale: number, packetCount: number): number {
+function sampleFrames(view: DataView, configuration: AlacConfiguration, timescale: number, packetCount: number) {
 	const rows = rowCount(view, 8);
 	let packets = 0, frames = 0;
 	for (let index = 0; index < rows; index++) {
@@ -168,7 +168,7 @@ function sampleRanges(sizes: Uint32Array, map: DataView, offsets: Table, media: 
 	return ranges;
 }
 
-function inMediaData(media: readonly IsoBox[], start: number, end: number): boolean {
+function inMediaData(media: readonly IsoBox[], start: number, end: number) {
 	let first = 0, last = media.length;
 	while (first < last) {
 		const index = Math.floor((first + last) / 2), box = media[index];

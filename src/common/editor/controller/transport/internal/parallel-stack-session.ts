@@ -86,14 +86,14 @@ export async function createParallelStackSession(
 		collector?.disconnect();
 		for (const node of graph?.nodes ?? []) node.disconnect();
 	};
-	const fail = (error: Error): void => {
+	const fail = (error: Error) => {
 		if (disposed || failure) return;
 		failure = error;
 		faultParallelStackViews(views, ParallelStackFault.Worker);
 		if (installed) request.onFailure(error);
 		else abortController.abort(error);
 	};
-	const observeFailure = (event: Event): void => {
+	const observeFailure = (event: Event) => {
 		if (event.type !== 'message') { fail(new Error('A parallel effect worker stopped unexpectedly.')); return; }
 		const data: unknown = (event as MessageEvent<unknown>).data;
 		if (!data || typeof data !== 'object' || !('type' in data)) return;
@@ -176,15 +176,15 @@ export async function createParallelStackSession(
 
 function waitForMessage(port: Worker | MessagePort, type: string, signal: AbortSignal, identity: Readonly<Record<string, number>>): Promise<Record<string, unknown>> {
 	const pending = new Promise<Record<string, unknown>>((resolve, reject) => {
-		const cleanup = (): void => {
+		const cleanup = () => {
 			clearTimeout(timer);
 			port.removeEventListener('message', receive);
 			port.removeEventListener('messageerror', failed);
 			port.removeEventListener('error', failed);
 			signal.removeEventListener('abort', aborted);
 		};
-		const finish = (error?: Error, reply: Record<string, unknown> = {}): void => { cleanup(); if (error) reject(error); else resolve(reply); };
-		const receive = (event: Event): void => {
+		const finish = (error?: Error, reply: Record<string, unknown> = {}) => { cleanup(); if (error) reject(error); else resolve(reply); };
+		const receive = (event: Event) => {
 			const data: unknown = (event as MessageEvent<unknown>).data;
 			if (!data || typeof data !== 'object' || !('type' in data)) return;
 			if (data.type === type) {
@@ -194,8 +194,8 @@ function waitForMessage(port: Worker | MessagePort, type: string, signal: AbortS
 			}
 			else if (data.type === 'error' || data.type === 'fault') failed();
 		};
-		const failed = (): void => finish(new Error('Parallel stack startup failed.'));
-		const aborted = (): void => finish(createAbortError());
+		const failed = () => finish(new Error('Parallel stack startup failed.'));
+		const aborted = () => finish(createAbortError());
 		const timer = setTimeout(() => finish(new Error('Parallel stack startup timed out.')), 5_000);
 		port.addEventListener('message', receive);
 		port.addEventListener('messageerror', failed);

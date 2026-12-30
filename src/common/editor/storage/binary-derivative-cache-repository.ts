@@ -241,7 +241,7 @@ async function readPair(stores: Readonly<Record<string, IDBObjectStore>>, key: s
 	return { scalar, payload: payload as StorageRecord };
 }
 
-async function deletePair(stores: Readonly<Record<string, IDBObjectStore>>, key: string): Promise<void> {
+async function deletePair(stores: Readonly<Record<string, IDBObjectStore>>, key: string) {
 	await Promise.all([request(cacheStore(stores, PAYLOAD).delete(key)), request(cacheStore(stores, INVENTORY).delete(key))]);
 }
 

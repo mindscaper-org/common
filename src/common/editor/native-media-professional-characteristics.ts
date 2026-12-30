@@ -109,6 +109,6 @@ function copy(
 	to: Record<string, unknown>,
 	fromKey: string,
 	toKey: string,
-): void {
+) {
 	if (Object.hasOwn(from, fromKey)) to[toKey] = from[fromKey];
 }

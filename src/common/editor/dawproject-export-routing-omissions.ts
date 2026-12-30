@@ -21,8 +21,8 @@ export function reportOmittedDawprojectRouting(context: DawprojectExportContext)
 	const outputOwner: unknown = Object.getOwnPropertyDescriptor(graph, 'outputs')?.value;
 	const outputIndex = immutableIds(outputOwner);
 	const mainOutputs = outputIndex ? immutableMainOutputs(outputOwner as readonly DataRecord[]) : null;
-	const sameOutputs = (): boolean => Boolean(outputIndex && hasOwnDataValue(graph, 'outputs', outputOwner));
-	const mainOutput = (destination: DataRecord): boolean => {
+	const sameOutputs = () => Boolean(outputIndex && hasOwnDataValue(graph, 'outputs', outputOwner));
+	const mainOutput = (destination: DataRecord) => {
 		const id = ownEndpointId(destination);
 		return id !== undefined && sameOutputs() && mainOutputs ? mainOutputs.has(id)
 			: records(graph.outputs).some(output => output.id === destination.id && output.role === 'main');
@@ -82,7 +82,7 @@ function ownEndpointId(value: DataRecord): string | undefined {
 	return isDataPropertyDescriptor(descriptor) && typeof descriptor.value === 'string' ? descriptor.value : undefined;
 }
 
-function hasEndpointId(items: readonly DataRecord[], index: ReadonlyMap<string, DataRecord> | null, endpoint: DataRecord): boolean {
+function hasEndpointId(items: readonly DataRecord[], index: ReadonlyMap<string, DataRecord> | null, endpoint: DataRecord) {
 	const id = ownEndpointId(endpoint);
 	return id !== undefined && index ? index.has(id) : items.some(item => item.id === endpoint.id);
 }
@@ -101,12 +101,12 @@ function immutableMainOutputs(outputs: readonly DataRecord[]): ReadonlySet<strin
 	return result;
 }
 
-function positiveWidth(value: unknown, fallback: number): number {
+function positiveWidth(value: unknown, fallback: number) {
 	const width = Number(value);
 	return isSafeIntegerInRange(width, 1) ? width : fallback;
 }
 
-function decibelLabel(level: number): string {
+function decibelLabel(level: number) {
 	if (level === 0) return '−∞ dB';
 	return `${String(Number((20 * Math.log10(level)).toFixed(6))).replace('-', '−')} dB`;
 }

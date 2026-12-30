@@ -113,12 +113,12 @@ class SelectedRangeBlob extends Blob {
 	}
 }
 
-function assertReadable(lifetime: Lifetime, signal?: AbortSignal): void {
+function assertReadable(lifetime: Lifetime, signal?: AbortSignal) {
 	if (lifetime.released) throw new Error('The selected desktop read scope was released.');
 	if (signal?.aborted) throw signal.reason;
 }
 
-function relative(value: number, size: number): number {
+function relative(value: number, size: number) {
 	const integer = Number.isNaN(value) ? 0 : Math.trunc(value);
 	return integer < 0 ? Math.max(size + integer, 0) : Math.min(integer, size);
 }

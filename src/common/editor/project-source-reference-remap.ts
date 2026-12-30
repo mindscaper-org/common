@@ -40,14 +40,14 @@ function remapSourceId(
 	record: Record<string, unknown>,
 	sourceIdMap: ReadonlyMap<string, string>,
 	key = 'sourceId',
-): void {
+) {
 	const sourceId = record[key];
 	if (typeof sourceId !== 'string') return;
 	const replacement = sourceIdMap.get(sourceId);
 	if (replacement !== undefined) record[key] = replacement;
 }
 
-function records(value: unknown): Record<string, unknown>[] {
+function records(value: unknown) {
 	return Array.isArray(value) ? value.filter(isRecord) : [];
 }
 

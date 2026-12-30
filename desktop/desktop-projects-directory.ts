@@ -40,7 +40,7 @@ export async function resolveDesktopProjectsDirectory(
 	return directory === undefined ? fallback : enabledDirectory(directory, homePath);
 }
 
-function enabledDirectory(directory: string, homePath: string): string | null {
+function enabledDirectory(directory: string, homePath: string) {
 	// xdg-user-dirs uses the home directory to explicitly disable a user directory.
 	return resolve(directory) === resolve(homePath) ? null : directory;
 }

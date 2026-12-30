@@ -12,12 +12,12 @@ export function retainWorkspacePanelResizeLifecycle(
 	target: Pick<Window, 'addEventListener' | 'removeEventListener'>,
 	callbacks: WorkspacePanelResizeCallbacks,
 ): () => void {
-	const resize = (event: PointerEvent): void => {
+	const resize = (event: PointerEvent) => {
 		if (!callbacks.active()) return;
 		if (event.pointerType === 'mouse' && event.button === 0 && (event.buttons & 1) === 0) callbacks.finish(event);
 		else callbacks.resize(event);
 	};
-	const escape = (event: KeyboardEvent): void => {
+	const escape = (event: KeyboardEvent) => {
 		if (event.key !== 'Escape' || !callbacks.active()) return;
 		event.preventDefault(); event.stopPropagation();
 		callbacks.cancel();

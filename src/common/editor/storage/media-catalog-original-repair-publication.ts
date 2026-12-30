@@ -121,13 +121,13 @@ async function readRow(store: IDBObjectStore, assetId: string): Promise<StorageR
 	return value as StorageRecord;
 }
 
-function assertRecordIdentity(record: StorageRecord, root: CatalogOriginalRootV1): void {
+function assertRecordIdentity(record: StorageRecord, root: CatalogOriginalRootV1) {
 	if (record.sourceId !== root.assetId || trustedMediaContentSha256(record) !== root.sha256
 		|| record.mediaContentToken !== root.mediaContentToken || record.size !== root.size) throw new Error('Retained original media identity changed.');
 	if (!['indexeddb-blob', MEDIA_ASSET_CHUNK_STORAGE_TYPE, 'opfs'].includes(String(record.storage))) throw new TypeError('Unsupported original storage layout.');
 }
 
-function sameCapturedRow(current: StorageRecord | null, expected: StorageRecord | null): boolean {
+function sameCapturedRow(current: StorageRecord | null, expected: StorageRecord | null) {
 	if (!current || !expected) return current === expected;
 	// Inline bodies live at the immutable row key. Every repair moves them to a
 	// fresh path/token, so concurrent legitimate repairs change this descriptor.

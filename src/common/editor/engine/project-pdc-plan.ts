@@ -65,7 +65,7 @@ export function compileProjectPdcPlan(
 	});
 }
 
-function maximumLatency(latencies: ReadonlyMap<string, number>): number {
+function maximumLatency(latencies: ReadonlyMap<string, number>) {
 	let maximum = 0;
 	for (const value of latencies.values()) maximum = Math.max(maximum, value);
 	return maximum;

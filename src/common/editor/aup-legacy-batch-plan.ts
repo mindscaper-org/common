@@ -49,7 +49,7 @@ function groupSelectedBlocks(projects: readonly File[], blocks: readonly File[])
 	return directories;
 }
 
-function parentPath(value: string): string {
+function parentPath(value: string) {
 	const path = normalizedPath(value);
 	return path.slice(0, Math.max(0, path.lastIndexOf('/')));
 }

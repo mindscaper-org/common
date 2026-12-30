@@ -203,7 +203,7 @@ function exactRecord<const Field extends string>(
 	return record;
 }
 
-function boundedText(value: unknown, maximum: number, label: string, empty = false): string {
+function boundedText(value: unknown, maximum: number, label: string, empty = false) {
 	if (typeof value !== 'string' || value.length > maximum || (!empty && value.length < 1)
 		|| value.trim() !== value) {
 		throw new TypeError(`The ${label} is invalid.`);
@@ -211,7 +211,7 @@ function boundedText(value: unknown, maximum: number, label: string, empty = fal
 	return value;
 }
 
-function frame(value: unknown, label: string): number {
+function frame(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`The ${label} must be a non-negative safe integer.`);
 	}

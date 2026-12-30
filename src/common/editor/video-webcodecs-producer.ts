@@ -243,11 +243,11 @@ export async function produceVideoWebCodecsChunks(
 		},
 		error: (error) => { failure ??= error; },
 	});
-	const closeEncoder = (): void => {
+	const closeEncoder = () => {
 		if (encoder.state === 'closed') return;
 		try { encoder.close(); } catch { /* The active encode or abort failure remains primary. */ }
 	};
-	const onAbort = (): void => closeEncoder();
+	const onAbort = () => closeEncoder();
 	request.signal?.addEventListener('abort', onAbort, { once: true });
 	let chunkCount = 0;
 	let byteLength = 0;
@@ -330,7 +330,7 @@ export function frameTimestamp(
 function assertReady(
 	request: Readonly<{ signal?: AbortSignal; assertCurrent?: () => void }>,
 	failure: unknown,
-): void {
+) {
 	if (failure) throw failure;
 	if (request.signal?.aborted) throw abortError();
 	request.assertCurrent?.();
@@ -375,7 +375,7 @@ function abortError(): Error {
 	return error;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
 		throw new RangeError(`Video WebCodecs ${name} must be a positive safe integer.`);
 	}

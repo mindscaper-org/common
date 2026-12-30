@@ -40,8 +40,8 @@ function state(value: unknown): State {
 	if (!owned) throw new TypeError('Mask receipts require their live private owner.');
 	return owned;
 }
-function fail(s: State, reason: unknown): void { if (!s.failures.some(previous => Object.is(previous, reason))) s.failures.push(reason); }
-function check(s: State): void {
+function fail(s: State, reason: unknown) { if (!s.failures.some(previous => Object.is(previous, reason))) s.failures.push(reason); }
+function check(s: State) {
 	checkRepairSignalV1(s.signal);
 	if (s.failures.length === 1) throw s.failures[0];
 	if (s.failures.length > 1) throw new AggregateError(s.failures, 'Mask checkpoint work failed.', { cause: s.failures[0] });
@@ -52,7 +52,7 @@ function checkpoint(s: State, value: unknown, index: number): Readonly<Checkpoin
 	if (!expected || value !== expected || expected.executionIndex !== index) throw new TypeError('Mask checkpoint identity/order is incomplete or changed.');
 	return expected;
 }
-function header(p: Plan, c: Readonly<Checkpoint>, overlay: boolean): Uint8Array<ArrayBuffer> {
+function header(p: Plan, c: Readonly<Checkpoint>, overlay: boolean) {
 	// Fixed field order and JSON escaping make scalar identities unambiguous.
 	// Physical header bytes are charged exactly by the fee below and wiped.
 	return new TextEncoder().encode(JSON.stringify(['native-mask-checkpoint-v1', overlay ? 'overlay' : 'coverage',
@@ -67,7 +67,7 @@ export function pixelFrameWebGl2MaskReceiptWorkingBytesCurrentV1(value: unknown)
 	}
 	return STRIPE_BYTES + largestHeader + HASH_RESERVE + 32 * (p.executedCheckpoints.length + (p.selectedExecutionIndex === undefined ? 0 : 1));
 }
-function extent(value: unknown, width: number, height: number): void {
+function extent(value: unknown, width: number, height: number) {
 	const input = record(value, 'actual mask readback extent', ['width', 'height']);
 	if (field(input, 'width', 'actual mask readback extent') !== width || field(input, 'height', 'actual mask readback extent') !== height) {
 		throw new RangeError('Actual mask readback extent differs from its checkpoint.');
@@ -81,11 +81,11 @@ function selected(s: State, value: unknown): Readonly<Checkpoint> {
 	if (!c.selected) throw new TypeError('Mask overlay lost its exact selected binding.');
 	return c;
 }
-function wipe(bytes: Uint8Array<ArrayBuffer>, length = bytes.byteLength): void {
+function wipe(bytes: Uint8Array<ArrayBuffer>, length = bytes.byteLength) {
 	if (Reflect.apply(SIZE, bytes.buffer, []) !== length) throw new TypeError('Mask receipt backing changed before retirement.');
 	Reflect.apply(FILL, new Uint8Array(bytes.buffer), [0]);
 }
-function same(a: Uint8Array, b: Uint8Array): boolean {
+function same(a: Uint8Array, b: Uint8Array) {
 	let difference = a.length ^ b.length;
 	for (let index = 0; index < a.length; index++) difference |= a[index] ^ b[index];
 	return difference === 0;
@@ -188,7 +188,7 @@ export function capturePixelFrameWebGl2MaskOverlayCurrentV1(value: unknown, chec
 		s.overlayDigest = await digest(s, c, true, read); s.overlayGpu = true;
 	});
 }
-function transition(value: unknown, work: (s: State) => void): void {
+function transition(value: unknown, work: (s: State) => void) {
 	const s = state(value);
 	try { check(s); if (!s.admitting || s.busy) throw new TypeError('Mask receipt transition requires joined children.'); work(s); }
 	catch (error) { fail(s, error); throw error; }

@@ -170,7 +170,7 @@ function peakRequestContains(
 	window: WaveformPcmRange & Readonly<{ blockSize: number }>,
 	range: WaveformPcmRange,
 	maximumBlockSize: number,
-): boolean {
+) {
 	return window.startFrame <= range.startFrame
 		&& window.endFrame >= range.endFrame
 		&& window.blockSize <= maximumBlockSize;

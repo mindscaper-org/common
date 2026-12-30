@@ -10,13 +10,13 @@ export function assertBrowserNativeImageMetadata(bytes: Uint8Array, format: Revi
 	let metadataBytes = 0;
 	let iccBytes = 0;
 	let unsupportedColor = false;
-	const metadata = (length: number): void => {
+	const metadata = (length: number) => {
 		metadataBytes += length;
 		if (metadataBytes > IMAGE_IMPORT_LIMITS.maximumMetadataBytesPerFile) {
 			throw new RangeError('Image metadata exceeds the 8 MiB per-file limit.');
 		}
 	};
-	const profile = (length: number): void => {
+	const profile = (length: number) => {
 		iccBytes += length;
 		unsupportedColor = true;
 		if (iccBytes > IMAGE_IMPORT_LIMITS.maximumIccBytesPerFile) {
@@ -97,10 +97,10 @@ export function assertBrowserNativeImageMetadata(bytes: Uint8Array, format: Revi
 	}
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + length));
 }
 
-function gifTableBytes(packed: number): number {
+function gifTableBytes(packed: number) {
 	return packed & 0x80 ? 3 * 2 ** ((packed & 7) + 1) : 0;
 }

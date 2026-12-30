@@ -93,7 +93,7 @@ function nativeMember(annotation: Annotation, sampleRate: number, count: number,
 	} catch { return null; }
 }
 
-function matchesAnnotationGeometry(annotation: Annotation, startSeconds: number, endSeconds: number, sampleRate: number): boolean {
+function matchesAnnotationGeometry(annotation: Annotation, startSeconds: number, endSeconds: number, sampleRate: number) {
 	const geometry = audacityAnnotationGeometry(startSeconds, endSeconds, sampleRate);
 	return geometry !== null && geometry.region === (annotation.kind === 'region')
 		&& geometry.startFrame === annotation.timelineStartFrame && geometry.endFrame === annotation.timelineEndFrame;

@@ -82,7 +82,7 @@ export function scapeAudioSourceStream(
 	let queue: Uint8Array[] = [];
 	let iteratorClosed = false;
 	let writtenFrames = 0;
-	const closeIterator = async (): Promise<void> => {
+	const closeIterator = async () => {
 		if (iteratorClosed) return;
 		iteratorClosed = true;
 		await iterator.return?.();
@@ -283,13 +283,13 @@ function assertScapeEntryEmissionWithinSize(
 	entry: ScapeArchiveEntry,
 	emittedBytes: number,
 	chunkBytes: number,
-): void {
+) {
 	if (chunkBytes > entry.uncompressedSize - emittedBytes) {
 		throw new Error(`${entry.filename} emitted bytes that do not match its archive metadata.`);
 	}
 }
 
-function assertScapeEntryEmissionComplete(entry: ScapeArchiveEntry, emittedBytes: number): void {
+function assertScapeEntryEmissionComplete(entry: ScapeArchiveEntry, emittedBytes: number) {
 	if (emittedBytes !== entry.uncompressedSize) {
 		throw new Error(`${entry.filename} emitted bytes that do not match its archive metadata.`);
 	}
@@ -312,7 +312,7 @@ function littleEndianBytesToFloat32(bytes: Uint8Array): Float32Array {
 }
 
 let isLittleEndian: boolean | undefined;
-function littleEndianPlatform(): boolean {
+function littleEndianPlatform() {
 	if (isLittleEndian !== undefined) return isLittleEndian;
 	const words = new Uint16Array([0x00ff]);
 	isLittleEndian = new Uint8Array(words.buffer)[0] === 0xff;

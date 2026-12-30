@@ -9,7 +9,7 @@ export function createTrustedDesktopIpc(options: {
 	readonly assertDocumentUrl: (url: string) => void;
 	readonly beforeInvoke?: (channel: string, args: readonly unknown[]) => void;
 }) {
-	function assertTrusted(eventValue: unknown): void {
+	function assertTrusted(eventValue: unknown) {
 		const event = eventValue as { sender?: { mainFrame?: unknown }; senderFrame?: { url: string } } | null;
 		const window = options.windowFor();
 		if (!window || !event || event.sender !== window.webContents) throw new Error('IPC sender is not the application window');

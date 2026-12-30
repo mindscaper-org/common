@@ -86,7 +86,7 @@ export function ClipFadeOverlays({ rootRef, clips, selectedIds, singleSelection 
 		const curves = geometry.curves.filter(curve => !crossfadedFadeEdges.has(`${clip.id}:${curve.edge}`));
 		const hasFade = curves.length > 0;
 		const displayWidth = Math.round(geometry.width);
-		const displayX = (x: number): number => x / geometry.width * displayWidth;
+		const displayX = (x: number) => x / geometry.width * displayWidth;
 		const inBoundaryX = displayX(geometry.fadeInX ?? 0);
 		const outBoundaryX = displayX(geometry.fadeOutX ?? geometry.width);
 		const shapePositions = showFadeShapeHandles ? placeFadeShapeHandles({

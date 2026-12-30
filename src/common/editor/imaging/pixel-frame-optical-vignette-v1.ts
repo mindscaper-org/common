@@ -22,7 +22,7 @@ const SET = Uint8Array.prototype.set;
 
 /** One continuous sRGB decode/light gain/encode followed by final clipping
  * and byte rounding. The input byte plane is never used as linear light. */
-function encodeGainedByte(value: number, gain: number): number {
+function encodeGainedByte(value: number, gain: number) {
 	if (value === 0) return value;
 	const encoded = value / 255;
 	const linear = (encoded <= .04045 ? encoded / 12.92 : ((encoded + .055) / 1.055) ** 2.4) * gain;

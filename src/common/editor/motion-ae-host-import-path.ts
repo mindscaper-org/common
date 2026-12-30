@@ -9,7 +9,7 @@ function array(input: unknown, maximum: number): readonly unknown[] {
 	if (Object.prototype.toString.call(input) !== '[object Array]' || (input as unknown[]).length > maximum) throw new Error('AE path array budget exceeded.'); return input as unknown[];
 }
 function boolean(input: unknown): boolean { if (typeof input !== 'boolean') throw new Error('AE path boolean is invalid.'); return input; }
-function number(input: unknown): number { if (typeof input !== 'number' || !isFinite(input) || Math.abs(input) > 1e12) throw new Error('AE path number is invalid.'); return input; }
+function number(input: unknown) { if (typeof input !== 'number' || !isFinite(input) || Math.abs(input) > 1e12) throw new Error('AE path number is invalid.'); return input; }
 function shape(input: unknown): MotionAeShape {
 	const r = record(input), vertices = array(r.vertices, 4096), closed = boolean(r.closed);
 	if (r.feather !== undefined) throw new Error('Variable path feather is not an editable import capability. Use the retained original or rendered fallback.');

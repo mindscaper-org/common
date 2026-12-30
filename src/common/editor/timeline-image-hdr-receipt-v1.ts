@@ -35,7 +35,7 @@ export function normalizeFramescaperHdrOriginalReceiptV1(value: unknown): Readon
 		pixelsSha256: digest(field(input, 'pixelsSha256', 'Frame HDR Original receipt')),
 		metadataSha256: digest(field(input, 'metadataSha256', 'Frame HDR Original receipt')) });
 }
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Frame HDR receipt requires a lowercase SHA256.');
 	return value;
 }

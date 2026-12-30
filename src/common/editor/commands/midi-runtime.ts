@@ -20,7 +20,7 @@ export function createMidiRuntimeHandlers(): Readonly<MidiCommandHandlers> {
 	});
 }
 
-function setMidiTrack(projectValue: EditorCommandProject, command: Extract<AudioEditorCommand, { type: 'midi/track-set' }>): void {
+function setMidiTrack(projectValue: EditorCommandProject, command: Extract<AudioEditorCommand, { type: 'midi/track-set' }>) {
 	const project = mutableProject(projectValue);
 	const track = project.tracks.find(candidate => candidate.id === command.trackId);
 	if (!track || !readMidiTrack(track)) throw new ReferenceError(`MIDI track ${command.trackId} is missing.`);
@@ -56,7 +56,7 @@ function setMidiClip(projectValue: EditorCommandProject, command: Extract<AudioE
 	replaceClip(project, updated);
 }
 
-function assertUnlocked(track: DataRecord): void {
+function assertUnlocked(track: DataRecord) {
 	if (track.locked === true) throw new RangeError(`Track ${String(track.id)} is locked.`);
 }
 

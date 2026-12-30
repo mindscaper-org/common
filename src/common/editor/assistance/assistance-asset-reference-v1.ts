@@ -311,7 +311,7 @@ function validateVideoTimingBinding(
 function videoSourceFrameCount(
 	source: Readonly<Record<string, unknown>>,
 	asset: Readonly<AssistanceAssetReferenceV1>,
-): number {
+) {
 	return positiveInteger(
 		data(source, 'sampleFrameCount', `video source ${asset.sourceId}`),
 		'video source sample-frame count',
@@ -349,14 +349,14 @@ function data(record: Readonly<Record<string, unknown>>, field: string, name: st
 	return descriptor.value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError(`${name} must be a lowercase SHA-256 digest.`);
 	}
 	return value;
 }
 
-function optionalDigest(value: unknown, name: string): string | null {
+function optionalDigest(value: unknown, name: string) {
 	return value === null ? null : digest(value, name);
 }
 
@@ -370,14 +370,14 @@ function boundedText(value: unknown, name: string): string {
 	return value;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}

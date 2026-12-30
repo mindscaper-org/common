@@ -146,20 +146,20 @@ function auditedImports(module: WebAssembly.Module): WebAssembly.Imports {
 	}
 	return imports;
 }
-function boundedMemory(memory: WebAssembly.Memory): void {
+function boundedMemory(memory: WebAssembly.Memory) {
 	if (!(memory.buffer instanceof ArrayBuffer) || memory.buffer.byteLength < 32 * 1024 * 1024 || memory.buffer.byteLength > MAXIMUM_MEMORY) {
 		throw new RangeError('LibRaw native memory exceeds its audited bounds.');
 	}
 }
-function integer(native: Native, name: FunctionName): number {
+function integer(native: Native, name: FunctionName) {
 	const value = native.calls[name](); boundedMemory(native.memory);
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`LibRaw ${name} returned an invalid unsigned scalar.`);
 	return value;
 }
-function dimension(native: Native, name: FunctionName): number {
+function dimension(native: Native, name: FunctionName) {
 	const value = integer(native, name); if (value < 1 || value > 8192) throw new RangeError('LibRaw output dimension exceeds its admitted bounds.'); return value;
 }
-function pixelCount(width: number, height: number): number {
+function pixelCount(width: number, height: number) {
 	const count = width * height; if (count < 1 || count > MAXIMUM_PIXELS) throw new RangeError('LibRaw output pixel count exceeds its admitted bounds.'); return count;
 }
 function span(native: Native, pointer: number, length: number, alignment: number): Uint8Array<ArrayBuffer> {
@@ -169,7 +169,7 @@ function span(native: Native, pointer: number, length: number, alignment: number
 	}
 	return new NativeBytes(native.memory.buffer, pointer, length);
 }
-function status(native: Native, name: FunctionName): void {
+function status(native: Native, name: FunctionName) {
 	const code = native.calls[name](); boundedMemory(native.memory);
 	if (code !== 0) throw new Error(`LibRaw ${name} failed (${code}).`);
 }

@@ -119,14 +119,14 @@ export function compileNativeTestFixture(options: CopyOptions): void {
 	buildNativeRecipe(nativeTestFixtureRecipe(options.kind, options.repositoryRoot, options.environment ?? process.env), options.outputPath);
 }
 
-function buildNativeRecipe(recipe: NativeTestFixtureRecipe, outputPath: string): void {
+function buildNativeRecipe(recipe: NativeTestFixtureRecipe, outputPath: string) {
 	if (recipe.photoNative) { buildLightscaperPhotoNativeTestCurrentV1(recipe, outputPath); return; }
 	if (recipe.cmake) { buildNativeTestCmakeFixture(recipe, outputPath); return; }
 	const result = spawnSync(recipe.compiler, [...recipe.arguments, ...recipe.sources, '-o', outputPath], { encoding: 'utf8' });
 	if (result.status !== 0) throw new Error(`Native fixture ${recipe.kind} failed to compile:\n${result.stderr || result.stdout}`);
 }
 
-function recipeIdentity(recipe: NativeTestFixtureRecipe, compiler: string): string {
+function recipeIdentity(recipe: NativeTestFixtureRecipe, compiler: string) {
 	const files = new Set(recipe.sources);
 	for (const root of recipe.headerRoots) {
 		const metadata = lstatSync(root);
@@ -161,4 +161,4 @@ function readManifest(bytes: Buffer): FixtureManifest {
 	return value as FixtureManifest;
 }
 
-function digest(bytes: Buffer): string { return createHash('sha256').update(bytes).digest('hex'); }
+function digest(bytes: Buffer) { return createHash('sha256').update(bytes).digest('hex'); }

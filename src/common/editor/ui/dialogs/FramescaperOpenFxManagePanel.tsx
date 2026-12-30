@@ -51,7 +51,7 @@ export default function FramescaperOpenFxManagePanel({
 			refreshSequence.current += 1;
 		};
 	}, []);
-	const refresh = useCallback(async (): Promise<void> => {
+	const refresh = useCallback(async () => {
 		const sequence = ++refreshSequence.current;
 		if (!bridge.listOpenFxPlugins) {
 			if (mounted.current) setPlugins([]);
@@ -71,7 +71,7 @@ export default function FramescaperOpenFxManagePanel({
 	useEffect(() => { void refresh().catch((error: unknown) => {
 		if (mounted.current) setMessage(feedbackFailure(error));
 	}); }, [refresh, setMessage]);
-	const run = (operation: () => Promise<void>): void => {
+	const run = (operation: () => Promise<void>) => {
 		setWorking(true);
 		setMessage('');
 		void operation().then(
@@ -79,12 +79,12 @@ export default function FramescaperOpenFxManagePanel({
 			(error: unknown) => setMessage(feedbackFailure(error)),
 		).finally(() => setWorking(false));
 	};
-	const scan = (): void => run(async () => {
+	const scan = () => run(async () => {
 		if (!bridge.scanOpenFxPlugin) throw new Error(copy.ofxRuntimeUnavailable);
 		await bridge.scanOpenFxPlugin();
 		await refresh();
 	});
-	const control = (pluginHandle: string, action: FramescaperOpenFxPluginAction): void => run(async () => {
+	const control = (pluginHandle: string, action: FramescaperOpenFxPluginAction) => run(async () => {
 		if (!bridge.controlOpenFxPlugin) throw new Error(copy.ofxRuntimeUnavailable);
 		await bridge.controlOpenFxPlugin({ pluginHandle, action });
 		await refresh();
@@ -138,7 +138,7 @@ export default function FramescaperOpenFxManagePanel({
 	</>;
 }
 
-function ofxUsable(snapshot: FramescaperNativeServicesRendererSnapshot): boolean {
+function ofxUsable(snapshot: FramescaperNativeServicesRendererSnapshot) {
 	if (!snapshot.preferences.nativeMediaEnabled || !snapshot.preferences.ofxConsentEnabled
 		|| snapshot.capabilitySnapshot === null) return false;
 	return isNativeMediaCapabilityUsable(nativeMediaCapabilityEntry(

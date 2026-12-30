@@ -210,7 +210,7 @@ export function dawprojectAdditionalFolderBusIds(context: Pick<DawprojectExportC
 	const retained = new Set([...deliveredFolders, ...context.routing.sends.map(strip => strip.id),
 		...context.routing.groups.filter(strip => !folderIds.has(strip.id)).map(strip => strip.id)]);
 	const pending = [...retained];
-	const follow = (route: DawprojectTrackRoute | undefined): void => {
+	const follow = (route: DawprojectTrackRoute | undefined) => {
 		for (const id of [route?.groupId, ...(route?.sends.map(send => send.id) ?? [])]) {
 			if (id && !retained.has(id)) { retained.add(id); pending.push(id); }
 		}

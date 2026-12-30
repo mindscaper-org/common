@@ -80,7 +80,7 @@ export function createSpectrogramSampleViews(
 			sourceStartFrame,
 			sourceDurationFrames,
 		} as AudioWarpRuntimeClip);
-		const sourceAt = (localFrame: number): number => {
+		const sourceAt = (localFrame: number) => {
 			const source = evaluator.sourceAtTimelineFrame(clip.timelineStartFrame + localFrame);
 			return source.num / source.den;
 		};

@@ -51,13 +51,13 @@ export function createRecordingResumeConfirmation<Timer>(ports: ResumeConfirmati
 	let sequence = 0, scheduledFrame: number | null = null, confirmedMode = false;
 	let pending: { id: number; frame: number; attempts: number; timer?: Timer;
 		resolve(value: Readonly<{ startFrame: number }>): void; reject(error: unknown): void } | null = null;
-	function cancel(error: unknown = new DOMException('Recording resume cancelled.', 'AbortError')): void {
+	function cancel(error: unknown = new DOMException('Recording resume cancelled.', 'AbortError')) {
 		const request = pending;
 		pending = null; scheduledFrame = null;
 		if (request?.timer !== undefined) ports.clearTimeout?.(request.timer);
 		request?.reject(error);
 	}
-	function send(): void {
+	function send() {
 		if (pending) ports.postMessage({ type: 'resume', confirmResume: true, requestId: pending.id, startFrame: pending.frame });
 	}
 	return Object.freeze({

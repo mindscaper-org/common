@@ -64,7 +64,7 @@ export function commitPasteWithLinkedSourceAliases(request: LinkedSourcePasteReq
 		}
 	}
 
-	function mayHavePublished(aliases: readonly LinkedOriginalBinding[]): boolean {
+	function mayHavePublished(aliases: readonly LinkedOriginalBinding[]) {
 		try {
 			const current = request.getCurrentProject?.();
 			return current != null && (current.id !== request.projectId || aliases.some(

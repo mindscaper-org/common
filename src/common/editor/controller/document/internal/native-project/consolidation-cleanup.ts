@@ -13,7 +13,7 @@ export async function cleanupConsolidation(
 	}
 }
 
-function consolidationCleanupFailure(primary: unknown, cleanup: unknown): AggregateError {
+function consolidationCleanupFailure(primary: unknown, cleanup: unknown) {
 	return new AggregateError([primary, cleanup], 'Consolidation and owned-resource cleanup failed.', { cause: primary });
 }
 

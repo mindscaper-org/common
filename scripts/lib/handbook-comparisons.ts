@@ -53,7 +53,7 @@ function comparisonTables(lines: string[]): ComparisonTable[] {
 	return tables;
 }
 
-function productName(header: string): string {
+function productName(header: string) {
 	const name = header.split(BREAK).join(' ');
 	if (/[<>]/u.test(name)) throw new Error('Comparison product headers must be plain text with optional line breaks.');
 	return name.replace(/\s+/gu, ' ').trim();
@@ -76,7 +76,7 @@ function counterparts(headers: string[], desktop: number): Counterpart[] {
 	});
 }
 
-function frontmatter(title: string, description: string): string {
+function frontmatter(title: string, description: string) {
 	return `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\nsidebar:\n  label: ${JSON.stringify(title)}\n---\n`;
 }
 

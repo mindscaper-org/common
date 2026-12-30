@@ -89,7 +89,7 @@ export function importWorkspaceRoutedFiles({
 			}
 		}
 		let session = activeSession();
-		const assertCurrent = (): void => {
+		const assertCurrent = () => {
 			if (activeSession() !== session) throw workspaceImportRetired();
 		};
 		const available = routed.media.filter(file => !companionMedia.has(file));
@@ -167,7 +167,7 @@ export function importWorkspaceRoutedFiles({
 	});
 }
 
-function workspaceImportRetired(): DOMException {
+function workspaceImportRetired() {
 	return new DOMException('The project changed during file import.', 'AbortError');
 }
 
@@ -185,15 +185,15 @@ function rebaseImportPlacement(options: Readonly<Record<string, unknown>>, fromR
 	return placement;
 }
 
-function importWasCancelled(result: unknown): boolean {
+function importWasCancelled(result: unknown) {
 	return result != null && typeof result === 'object' && 'cancelled' in result && result.cancelled === true;
 }
 
-function completedLegacyProjectImport(result: unknown): boolean {
+function completedLegacyProjectImport(result: unknown) {
 	return result != null && typeof result === 'object' && 'importedFileCount' in result && result.importedFileCount === 1;
 }
 
-function throwImportFailures(failures: unknown[]): void {
+function throwImportFailures(failures: unknown[]) {
 	if (failures.length === 1) throw failures[0];
 	if (failures.length) throw new AggregateError(failures,
 		failures.map(error => thrownValueMessage(error)).join('\n'));

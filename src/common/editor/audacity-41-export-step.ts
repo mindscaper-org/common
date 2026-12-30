@@ -50,7 +50,7 @@ export function audacity41ExportIsStereo(project: Readonly<{ sources?: unknown; 
 		|| tracks.some(track => typeof track.pan === 'number' && track.pan !== 0);
 }
 
-function records(value: unknown): readonly Readonly<Record<string, unknown>>[] {
+function records(value: unknown) {
 	return Array.isArray(value) ? value.filter(entry => entry && typeof entry === 'object') as readonly Readonly<Record<string, unknown>>[] : [];
 }
 
@@ -86,7 +86,7 @@ function mp3Quality(value: unknown) {
 	return fixed[1] === 'abr' ? { bitRateMode: 'average', averageBitRate: rate } : { bitRateMode: 'constant', bitRate: rate };
 }
 
-function integerOption(value: unknown, minimum: number, maximum: number): number {
+function integerOption(value: unknown, minimum: number, maximum: number) {
 	const number = typeof value === 'string' && /^\d+$/u.test(value) ? Number(value) : value;
 	if (typeof number !== 'number' || !Number.isSafeInteger(number) || number < minimum || number > maximum) {
 		throw new RangeError('Audacity audio export has an invalid numeric setting.');

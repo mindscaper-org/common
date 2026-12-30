@@ -234,7 +234,7 @@ function planningProject(project: PasteMonoProject): PasteMonoProject {
 	};
 }
 
-function hasChannelMetadata(value: Readonly<Record<string, unknown>>): boolean {
+function hasChannelMetadata(value: Readonly<Record<string, unknown>>) {
 	return value.channelCount !== undefined;
 }
 
@@ -258,7 +258,7 @@ function resolveAudioSource(
 	return source;
 }
 
-function estimatedMonoBytes(sources: readonly ControllerSource[]): number {
+function estimatedMonoBytes(sources: readonly ControllerSource[]) {
 	let result = 0;
 	for (const source of sources) {
 		const bytes = source.frameCount * Float32Array.BYTES_PER_ELEMENT;
@@ -288,7 +288,7 @@ function collectCommandSourceIds(command: AudioEditorCommand): ReadonlySet<strin
 	visit(command);
 	return result;
 
-	function visit(value: unknown, key = ''): void {
+	function visit(value: unknown, key = '') {
 		if (typeof value === 'string' && key.toLowerCase().endsWith('sourceid')) {
 			result.add(value);
 			return;

@@ -396,16 +396,16 @@ function assertExpectedFreeze(track: DataRecord, expected: AudioTrackFreezeV1 | 
 	return current;
 }
 
-function currentFreeze(track: DataRecord): AudioTrackFreezeV1 | undefined {
+function currentFreeze(track: DataRecord) {
 	return Object.hasOwn(track, 'audioFreeze') ? normalizeAudioTrackFreezeV1(track.audioFreeze) : undefined;
 }
 
-function sourceIdReferenced(project: DataRecord, sourceId: string): boolean {
+function sourceIdReferenced(project: DataRecord, sourceId: string) {
 	return clipSourceIds(projectArray(project, 'clips')).has(sourceId)
 		|| projectBinClipSourceIds(project).has(sourceId) || collectAlternativeSourceIds(project).has(sourceId);
 }
 
-function freezeSourceReferenced(tracks: readonly unknown[], sourceId: string): boolean {
+function freezeSourceReferenced(tracks: readonly unknown[], sourceId: string) {
 	return tracks.some((candidate, index) => {
 		const track = inspectDataRecord(candidate, `project track ${index}`);
 		return Object.hasOwn(track, 'audioFreeze') && currentFreeze(track)?.derivedSourceId === sourceId;
@@ -430,11 +430,11 @@ function projectBinClipSourceIds(project: DataRecord): Set<string> {
 	));
 }
 
-function projectArray(project: DataRecord, name: string): unknown[] {
+function projectArray(project: DataRecord, name: string) {
 	return [...readClosedDomainArray(project[name], `project.${name}`, 0, MAXIMUM_COLLECTION_ENTRIES)];
 }
 
-function exactRecordIndexById(values: readonly unknown[], id: string, name: string): number {
+function exactRecordIndexById(values: readonly unknown[], id: string, name: string) {
 	let match = -1;
 	for (const [index, value] of values.entries()) {
 		if (recordId(value, `${name} ${index}`) !== id) continue;
@@ -444,7 +444,7 @@ function exactRecordIndexById(values: readonly unknown[], id: string, name: stri
 	return match;
 }
 
-function recordId(value: unknown, name: string): string {
+function recordId(value: unknown, name: string) {
 	return stableId(inspectDataRecord(value, name).id, name);
 }
 
@@ -529,12 +529,12 @@ function uniqueIds(value: unknown, name: string, minimum: number): readonly stri
 }
 
 
-function sha256Digest(value: unknown, name: string): string {
+function sha256Digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} must be a lowercase SHA-256 digest.`);
 	return value;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a positive safe integer.`);
 	}

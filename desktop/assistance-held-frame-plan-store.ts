@@ -28,7 +28,7 @@ export function createAssistanceHeldFramePlanStoreV1<Plan>(
 		throw new RangeError('The held frame-plan capacity is invalid.');
 	}
 	const entries = new Map<string, Entry<Plan>>();
-	const remove = (jobId: string, expected: Entry<Plan>): void => {
+	const remove = (jobId: string, expected: Entry<Plan>) => {
 		if (entries.get(jobId) !== expected) return;
 		entries.delete(jobId);
 		expected.signal?.removeEventListener('abort', expected.onAbort!);
@@ -54,7 +54,7 @@ export function createAssistanceHeldFramePlanStoreV1<Plan>(
 					if (!active || entries.get(jobId) !== reserved) return false;
 					active = false;
 					if (signal.aborted) { remove(jobId, reserved); return false; }
-					const onAbort = (): void => {
+					const onAbort = () => {
 						const current = entries.get(jobId);
 						if (current?.generation === generation) remove(jobId, current);
 					};

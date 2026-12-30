@@ -65,7 +65,7 @@ function normalizeMarker(value: AudioWarpMarkerInput) {
 	});
 }
 
-function interiorIndex(value: number, pointCount: number): number {
+function interiorIndex(value: number, pointCount: number) {
 	if (!isSafeIntegerInRange(value, 1) || value >= pointCount - 1) {
 		throw new RangeError('Audio warp marker edits require an interior point index.');
 	}

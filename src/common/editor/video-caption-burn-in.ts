@@ -219,7 +219,7 @@ function createCaptionStackFit(cues: readonly SourceCue[], textBottom: number) {
 	};
 }
 
-function videoBurnInBoxBorder(fontSizePx: number): number {
+function videoBurnInBoxBorder(fontSizePx: number) {
 	return Math.max(2, Math.round(fontSizePx * 0.25));
 }
 
@@ -229,7 +229,7 @@ export function videoBurnInCuesOverlap(stage: VideoBurnInStage | null): boolean 
 	return cues.some((cue, index) => index > 0 && cue.startSeconds < cues[index - 1]!.endSeconds);
 }
 
-function burnInText(value: unknown): string {
+function burnInText(value: unknown) {
 	const text = String(value ?? '').replaceAll('\r\n', '\n').replaceAll('\r', '\n');
 	if (text.length > VIDEO_BURN_IN_MAXIMUM_TEXT_LENGTH) {
 		throw new RangeError(

@@ -341,7 +341,7 @@ function openingCheckpoint<Command, Options extends EditorHistoryCommandOptions>
 
 function historyDepth<Command, Options extends EditorHistoryCommandOptions>(
 	history: State<Command>, revision: Revision<Command, Options>,
-): number {
+) {
 	return droppedCount(history.dropped, revision) + history.undoStack.length;
 }
 
@@ -360,7 +360,7 @@ function boundedDepth<Command, Options extends EditorHistoryCommandOptions>(
 	history: State<Command>,
 	depth: number,
 	revision: Revision<Command, Options>,
-): number {
+) {
 	if (!Number.isInteger(depth) || depth < 0) {
 		throw new RangeError('A history depth must be a non-negative integer.');
 	}
@@ -408,7 +408,7 @@ function pushedEntry<Command, Options extends EditorHistoryCommandOptions>(
 	command: Command,
 	revision: Revision<Command, Options>,
 	playheadFrame: number | undefined,
-): Entry<Command> {
+) {
 	return entryOf(
 		revision.snapshotPushedProject === false ? project : cloneAdmittedProject(project, revision),
 		command,
@@ -431,7 +431,7 @@ function entryOf<Command, Options extends EditorHistoryCommandOptions>(
 function cloneEntry<Command, Options extends EditorHistoryCommandOptions>(
 	entry: Entry<Command>,
 	revision: Revision<Command, Options>,
-): Entry<Command> {
+) {
 	return entryOf(
 		cloneAdmittedProject(entry.project, revision),
 		revision.snapshotCommand(entry.command),
@@ -467,7 +467,7 @@ function livePlayhead<Command, Options extends EditorHistoryCommandOptions>(
 	history: State<Command>,
 	options: Options,
 	revision: Revision<Command, Options>,
-): number | undefined {
+) {
 	return playheadPosition(options.playheadFrame, revision)
 		?? playheadPosition(history.playheadFrame, revision);
 }

@@ -219,12 +219,12 @@ function createDelay(length: number): DelayState {
 	return { buffer: new Float32Array(length), position: 0 };
 }
 
-function clearDelay(state: DelayState): void {
+function clearDelay(state: DelayState) {
 	state.buffer.fill(0);
 	state.position = 0;
 }
 
-function processTone(state: ToneState, input: number, coefficients: ToneCoefficients): number {
+function processTone(state: ToneState, input: number, coefficients: ToneCoefficients) {
 	const output = input * coefficients.b0 + state.input * coefficients.b1 - state.output * coefficients.a1;
 	state.input = input;
 	state.output = output;

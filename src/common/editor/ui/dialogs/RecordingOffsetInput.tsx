@@ -12,7 +12,7 @@ export default function RecordingOffsetInput({ value, label, onCommit }: Readonl
 	const [draft, setDraft] = useState(String(value));
 	const canceled = useRef(false);
 	useEffect(() => { setDraft(String(value)); }, [value]);
-	const commit = (): void => {
+	const commit = () => {
 		if (canceled.current) { canceled.current = false; return; }
 		const offset = Number(draft);
 		if (!draft.trim() || !Number.isFinite(offset)) {

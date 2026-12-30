@@ -344,13 +344,13 @@ function captureOriginalIdentity(value: unknown): VideoProxyCandidateOriginalIde
 	});
 }
 
-function assertCurrent(request: Readonly<VideoProxyCandidateObservationRequest>): void {
+function assertCurrent(request: Readonly<VideoProxyCandidateObservationRequest>) {
 	throwIfAborted(request.signal);
 	request.assertCurrent();
 	throwIfAborted(request.signal);
 }
 
-function privateProxySourceId(originalSourceId: string, sha256: string): string {
+function privateProxySourceId(originalSourceId: string, sha256: string) {
 	const candidate = `video-proxy-observation-${sha256.slice(0, 24)}`;
 	return candidate === originalSourceId ? `${candidate}-candidate` : candidate;
 }
@@ -417,7 +417,7 @@ function nonEmptyString(value: unknown, name: string): string {
 	return value;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('Video proxy candidate observation was cancelled.', 'AbortError');

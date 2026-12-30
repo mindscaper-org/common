@@ -40,6 +40,6 @@ export function currentLinkedVideoOriginalGeneration(
 	return generations.get(store)?.get(key(projectId, sourceId)) ?? null;
 }
 
-function key(projectId: string, sourceId: string): string {
+function key(projectId: string, sourceId: string) {
 	return `${projectId.length}:${projectId}${sourceId}`;
 }

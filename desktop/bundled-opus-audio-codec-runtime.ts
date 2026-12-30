@@ -31,7 +31,6 @@ import type {
 import type {
 	DesktopCodecOperation,
 	DesktopCodecPreflightResult,
-	DesktopCodecProvider,
 } from '../src/common/editor/desktop-codec-coordinator.ts';
 import type { DesktopCodecTarget } from '../src/common/editor/desktop-codec-provider-catalog.ts';
 
@@ -337,7 +336,7 @@ function invokeCodec(
 	}
 }
 
-function allocate(exports: OpusExports, byteLength: number): number {
+function allocate(exports: OpusExports, byteLength: number) {
 	const pointer = exports.scop_allocate(byteLength);
 	if (!Number.isSafeInteger(pointer) || pointer <= 0 || pointer + byteLength > exports.memory.buffer.byteLength) {
 		if (Number.isSafeInteger(pointer) && pointer > 0) exports.scop_free(pointer);
@@ -378,7 +377,7 @@ function verifyCanary(codec: OpusCodec): void {
 	}
 }
 
-function bundledProvider(target: DesktopCodecTarget): DesktopCodecProvider {
+function bundledProvider(target: DesktopCodecTarget) {
 	return createBundledAudioCodecProvider('opus', target, {
 		matches: supportedOperation,
 		unsupportedReason: 'The bundled libopus/libogg payload supports 48 kHz family-0 mono/stereo only.',
@@ -386,7 +385,7 @@ function bundledProvider(target: DesktopCodecTarget): DesktopCodecProvider {
 	});
 }
 
-function supportedOperation(operation: DesktopCodecOperation): boolean {
+function supportedOperation(operation: DesktopCodecOperation) {
 	const encodeGeometry = operation.direction === 'encode'
 		&& operation.sampleRate === BUNDLED_OPUS_SAMPLE_RATE
 		&& Number.isSafeInteger(operation.channelCount)
@@ -400,7 +399,7 @@ function supportedOperation(operation: DesktopCodecOperation): boolean {
 	return matchingOperation(operation) && (encodeGeometry || decodeGeometry);
 }
 
-function matchingOperation(operation: DesktopCodecOperation): boolean {
+function matchingOperation(operation: DesktopCodecOperation) {
 	const contractGeometry = operation.direction === 'decode'
 		? operation.sampleRate === null && operation.channelCount === null
 			|| operation.sampleRate !== null && OPUS_CONTRACT_SAMPLE_RATES.has(operation.sampleRate)
@@ -419,7 +418,7 @@ function matchingOperation(operation: DesktopCodecOperation): boolean {
 
 function encodeProfileSupported(
 	request: Extract<DesktopAudioCodecRequest, { readonly operation: 'audio-encode' }>,
-): boolean {
+) {
 	return request.sampleRate === BUNDLED_OPUS_SAMPLE_RATE
 		&& request.channelCount >= 1 && request.channelCount <= BUNDLED_OPUS_MAXIMUM_CHANNELS;
 }

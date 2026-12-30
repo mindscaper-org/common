@@ -440,7 +440,7 @@ function sampleChannel(
 	channel: number,
 	scale: number,
 	premultiply = false,
-): number {
+) {
 	let a = pixels[topLeft + channel], b = pixels[topRight + channel];
 	let c = pixels[bottomLeft + channel], d = pixels[bottomRight + channel];
 	if (premultiply) {
@@ -450,7 +450,7 @@ function sampleChannel(
 	return bilinearChannel(a, b, c, d, mixX, mixY);
 }
 
-function bilinearChannel(a: number, b: number, c: number, d: number, mixX: number, mixY: number): number {
+function bilinearChannel(a: number, b: number, c: number, d: number, mixX: number, mixY: number) {
 	const top = a + (b - a) * mixX;
 	const bottom = c + (d - c) * mixX;
 	return top + (bottom - top) * mixY;
@@ -506,7 +506,7 @@ function assertSameGeometry(
 	left: Pick<UnifiedExactLinearPremultipliedFrameV13, 'width' | 'height'>,
 	right: UnifiedExactLinearPremultipliedFrameV13,
 	name: string,
-): void {
+) {
 	if (left.width !== right.width || left.height !== right.height) {
 		throw new RangeError(`${name} frame geometry changed.`);
 	}
@@ -519,7 +519,7 @@ function tuple(value: readonly number[], name: string): readonly [number, number
 	)) as [number, number, number, number];
 }
 
-function dimension(value: unknown, name: string): number {
+function dimension(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1, 65_536)) {
 		throw new RangeError(`${name} must be a positive bounded integer.`);
 	}
@@ -533,4 +533,4 @@ function unit(value: unknown, name: string): number {
 	return value === 0 ? 0 : value;
 }
 
-function clamp(value: number): number { return clampNumber(value, 0, 1); }
+function clamp(value: number) { return clampNumber(value, 0, 1); }

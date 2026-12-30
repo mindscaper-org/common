@@ -80,7 +80,7 @@ function addTrackFolder(
 	sequenceId: string,
 	parentFolderId: string | null,
 	index: number | undefined,
-): void {
+) {
 	const folder = createTrackFolderV12(value);
 	if (project.trackFolders.some((candidate) => candidate.id === folder.id)) {
 		throw new RangeError(`Duplicate track folder ID: ${folder.id}.`);
@@ -102,7 +102,7 @@ function updateTrackFolder(
 	project: MutableTrackFolderProject,
 	folderId: string,
 	changes: CommandObject,
-): void {
+) {
 	const index = project.trackFolders.findIndex((candidate) => candidate.id === folderId);
 	if (index < 0) throw new ReferenceError(`Unknown track folder: ${folderId}.`);
 	if (Object.hasOwn(changes, 'id') && changes.id !== folderId) {
@@ -157,7 +157,7 @@ function moveTrackNode(
 	nodeId: string,
 	parentFolderId: string | null,
 	index: number,
-): void {
+) {
 	moveTrackNodeV12(project.sequences, {
 		sequenceId,
 		nodeId,

@@ -22,7 +22,6 @@ import type {
 	ClipTransformClip,
 	ClipTransformProject,
 	ClipTransformSource,
-	ClipTransformTrack,
 } from './internal/clip/clip-domain-types.ts';
 import type {
 	EditorControllerLifetime,
@@ -254,7 +253,7 @@ export function createClipTimePitchRenderService(
 		}
 	}
 
-	async function discardRenderedSource(sourceId: string): Promise<void> {
+	async function discardRenderedSource(sourceId: string) {
 		dependencies.sourceBuffers.delete(sourceId);
 		dependencies.sourcePeaks.delete(sourceId);
 		await Promise.resolve(dependencies.store.deleteAnalysis?.(dependencies.peakCacheKey(sourceId)))
@@ -266,7 +265,7 @@ export function createClipTimePitchRenderService(
 		task: EditorTaskScope,
 		projectToken: EditorProjectToken,
 		fingerprint: RenderFingerprint,
-	): void {
+	) {
 		task.assertCurrent();
 		dependencies.assertProject(projectToken);
 		const active = findRenderClip(dependencies.getProject(), fingerprint.clipId);
@@ -363,7 +362,7 @@ function fingerprintClip(project: ClipTransformProject, clip: RenderClip): Rende
 	});
 }
 
-function matchesFingerprint(clip: RenderClip, value: RenderFingerprint): boolean {
+function matchesFingerprint(clip: RenderClip, value: RenderFingerprint) {
 	return clip.id === value.clipId
 		&& Boolean(clip.linkPitchAndTempo) === value.linkPitchAndTempo && JSON.stringify(clip.warpMap ?? null) === value.warpMap
 		&& JSON.stringify(readClipLoop(clip)) === value.loop
@@ -380,18 +379,18 @@ function matchesFingerprint(clip: RenderClip, value: RenderFingerprint): boolean
 function findRenderClip(
 	project: ClipTransformProject,
 	clipId: string | null | undefined,
-): RenderClip | null {
+) {
 	return (project.clips.find((clip) => clip.id === clipId && isAudioMediaKind(clip.kind)) as RenderClip | undefined) ?? null;
 }
 
-function findRenderSource(project: ClipTransformProject, sourceId: string): RenderSource | null {
+function findRenderSource(project: ClipTransformProject, sourceId: string) {
 	return (project.sources.find((source) => source.id === sourceId && isAudioMediaKind(source.kind)) as RenderSource | undefined) ?? null;
 }
 
-function findClipTrack(project: ClipTransformProject, clipId: string): ClipTransformTrack | null {
+function findClipTrack(project: ClipTransformProject, clipId: string) {
 	return project.tracks.find((track) => track.type !== 'label' && track.clipIds?.includes(clipId)) ?? null;
 }
 
-function clipNeedsTimePitchRender(clip: RenderClip): boolean {
+function clipNeedsTimePitchRender(clip: RenderClip) {
 	return (legacyClipNeedsTimePitchRender as (clip: RenderClip) => boolean)(clip);
 }

@@ -86,7 +86,7 @@ export function planDerivativeCacheEviction(
 	const removals: Readonly<DerivativeCacheRecord>[] = [];
 	let removedBytes = 0;
 
-	const remove = (candidate: AccountedRecord): void => {
+	const remove = (candidate: AccountedRecord) => {
 		if (removalKeys.has(candidate.key)) return;
 		removalKeys.add(candidate.key);
 		removals.push(candidate.record);
@@ -141,7 +141,7 @@ function account(records: readonly Readonly<DerivativeCacheRecord>[]): Accounted
 	});
 }
 
-function compareOldestFirst(left: AccountedRecord, right: AccountedRecord): number {
+function compareOldestFirst(left: AccountedRecord, right: AccountedRecord) {
 	const leftTime = Number.isFinite(left.committedAt) ? left.committedAt : Number.NEGATIVE_INFINITY;
 	const rightTime = Number.isFinite(right.committedAt) ? right.committedAt : Number.NEGATIVE_INFINITY;
 	return leftTime - rightTime || compareCodeUnits(left.key, right.key);
@@ -151,14 +151,14 @@ function totals(bytes: number, entries: number): Readonly<DerivativeCacheTotals>
 	return Object.freeze({ bytes, entries });
 }
 
-function safeAdd(left: number, right: number): number {
+function safeAdd(left: number, right: number) {
 	if (right > Number.MAX_SAFE_INTEGER - left) {
 		throw new RangeError('Derivative cache byte total exceeds the supported safe integer range.');
 	}
 	return left + right;
 }
 
-function nonNegativeSafeInteger(value: unknown, field: string): number {
+function nonNegativeSafeInteger(value: unknown, field: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < 0) {
 		throw new RangeError(`${field} must be a non-negative safe integer.`);

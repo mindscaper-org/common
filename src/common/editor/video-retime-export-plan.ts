@@ -161,7 +161,7 @@ export function createVideoRetimeExportIntentV6(
 		readonly geometricCandidateCount: number;
 		readonly serializedIntersectionCount: number;
 		readonly decimalByteCount: number;
-	}>): number => fixedEnvelopeBytes + dynamicCountByteDelta(counts) + retainedRowJsonBytes;
+	}>) => fixedEnvelopeBytes + dynamicCountByteDelta(counts) + retainedRowJsonBytes;
 
 	const retain = (row: VideoRetimeExportIntersectionV6): void => {
 		const rowDecimalBytes = videoRetimeExportDecimalTokenBytes(row);
@@ -181,7 +181,7 @@ export function createVideoRetimeExportIntentV6(
 		retainedRowJsonBytes += separatorBytes + rowBytes;
 		intersections.push(row);
 	};
-	const candidate = (): void => {
+	const candidate = () => {
 		geometricCandidateCount += 1;
 		if (geometricCandidateCount > MAXIMUM_GEOMETRIC_CANDIDATES) {
 			throw new RangeError('Video retime export geometric candidates exceed their limit.');
@@ -494,7 +494,7 @@ function baseRow(
 function intentEnvelopeBytes(
 	input: CapturedVideoRetimeExportInput,
 	cadence: VideoRetimeOutputCadence,
-): number {
+) {
 	return videoRetimeCanonicalJsonByteLength({
 		kind: 'video-retime-export-intent', version: 6,
 		sampleStart: input.sampleStart, sampleDuration: input.sampleDuration, sampleRate: input.sampleRate,
@@ -515,15 +515,15 @@ function dynamicCountByteDelta(counts: Readonly<{
 	readonly geometricCandidateCount: number;
 	readonly serializedIntersectionCount: number;
 	readonly decimalByteCount: number;
-}>): number {
+}>) {
 	return numericTokenByteDelta(counts.geometricCandidateCount)
 		+ numericTokenByteDelta(counts.serializedIntersectionCount)
 		+ numericTokenByteDelta(counts.decimalByteCount);
 }
 
-function numericTokenByteDelta(value: number): number { return String(value).length - 1; }
+function numericTokenByteDelta(value: number) { return String(value).length - 1; }
 
-function firstOverlappingSegment(segments: readonly CurveSegmentContext[], sample: number): number {
+function firstOverlappingSegment(segments: readonly CurveSegmentContext[], sample: number) {
 	let lower = 0;
 	let upper = segments.length;
 	while (lower < upper) {
@@ -534,7 +534,7 @@ function firstOverlappingSegment(segments: readonly CurveSegmentContext[], sampl
 	return lower;
 }
 
-function assertOccurrenceInsideClip(interval: VideoRetimeExportTopologyInterval, clip: ClipContext): void {
+function assertOccurrenceInsideClip(interval: VideoRetimeExportTopologyInterval, clip: ClipContext) {
 	if (interval.startSample < clip.clipStartSample || interval.endSample > clip.clipEndSample) {
 		throw new RangeError('Video retime export topology clip occurrence exceeds its canonical program range.');
 	}

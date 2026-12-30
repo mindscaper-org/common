@@ -32,7 +32,7 @@ export function splitMidiInstrumentPorts(data: MidiClipData): readonly MidiClipD
 		interchange: { tempos: data.interchange?.tempos ?? [], signatures: data.interchange?.signatures ?? [], events: byPort.get(destination) ?? [] } }));
 }
 
-function isPortSelector(event: MidiFileEvent): boolean {
+function isPortSelector(event: MidiFileEvent) {
 	return event.status === 255 && event.metaType === 0x21 && event.data.length === 1;
 }
 

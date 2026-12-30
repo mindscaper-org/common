@@ -71,7 +71,7 @@ async function compatibleMetadata(
 }
 
 /** Match the pinned reference decoder's short and unlimited-stream encodings. */
-function compatibleChannelInfo(bytes: Uint8Array, channels: number): boolean {
+function compatibleChannelInfo(bytes: Uint8Array, channels: number) {
 	const extended = bytes.length >= 6;
 	const count = extended ? (bytes[0] | (bytes[2] & 0x0f) << 8) + 1 : bytes[0];
 	if (count !== channels) return false;

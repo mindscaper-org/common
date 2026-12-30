@@ -240,7 +240,7 @@ function createPreparedDirectSave(options: Readonly<{
 		void requestAbort(options.signal?.reason).catch(() => undefined);
 	};
 
-	function assertNotAborted(): void {
+	function assertNotAborted() {
 		if (abortRequested) throw abortReason;
 		throwIfAborted(options.signal);
 	}
@@ -403,11 +403,11 @@ function createPreparedDirectSave(options: Readonly<{
 		return committed;
 	}
 
-	function bytesWritten(): number {
+	function bytesWritten() {
 		return byteLength;
 	}
 
-	function detachAbort(): void {
+	function detachAbort() {
 		if (!listening) return;
 		options.signal?.removeEventListener('abort', onAbort);
 		listening = false;
@@ -457,7 +457,7 @@ function normalizeWritableOptions(
 	return Object.freeze({ finalPrefixByteLength });
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (typeof signal.throwIfAborted === 'function') signal.throwIfAborted();
 	if (signal.reason instanceof Error) throw signal.reason;

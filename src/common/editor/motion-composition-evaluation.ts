@@ -160,7 +160,7 @@ export function createMotionSceneEvaluator(input: Readonly<{ compositions: reado
 	}
 }
 
-function active(value: Readonly<{ enabled: boolean; inFrame: Rational; outFrame: Rational }>, frame: Rational): boolean {
+function active(value: Readonly<{ enabled: boolean; inFrame: Rational; outFrame: Rational }>, frame: Rational) {
 	return value.enabled && compareRationals(frame, value.inFrame) >= 0 && compareRationals(frame, value.outFrame) < 0;
 }
 function mapSourceTime(state: Readonly<{ sourceStart: Rational; timeScale: Rational; timeRemap: number | null }>, localFrame: Rational, rate: Rational): Rational {
@@ -171,14 +171,14 @@ function mapSourceTime(state: Readonly<{ sourceStart: Rational; timeScale: Ratio
 	const rational = publicFraction(magnitude);
 	return state.timeRemap < 0 ? { num: -rational.num, den: rational.den } : rational;
 }
-function mediaTimeActive(asset: MotionAsset | undefined, time: Rational): boolean {
+function mediaTimeActive(asset: MotionAsset | undefined, time: Rational) {
 	return Boolean(asset && (asset.kind === 'audio' || asset.kind === 'footage') && time.num >= 0 && compareRationals(time, asset.duration) < 0);
 }
 
 /** Source -> masks -> effects -> transform -> matte -> opacity -> composition. */
 function layerOperations(state: EvaluatedMotionState<MotionLayer>, path: string): readonly MotionFrameOperation[] {
 	const operations: MotionFrameOperation[] = [];
-	const add = (kind: MotionOperationKind, sourceId = state.id): void => { operations.push({ id: `${path}/${kind}/${sourceId}`, kind, sourceId }); };
+	const add = (kind: MotionOperationKind, sourceId = state.id) => { operations.push({ id: `${path}/${kind}/${sourceId}`, kind, sourceId }); };
 	if (state.kind === 'null') { add('transform'); return operations; }
 	if (state.kind === 'camera' || state.kind === 'light') { add('transform'); add(state.kind); return operations; }
 	add(state.kind === 'precomp' ? 'precomposition' : 'source');

@@ -437,7 +437,7 @@ function canonicalRationalWithBound(
 	return normalized;
 }
 
-function validateOptionalBreakpoint(value: unknown, feature: BreakpointMap['feature'], name: string): void {
+function validateOptionalBreakpoint(value: unknown, feature: BreakpointMap['feature'], name: string) {
 	if (value === null) return;
 	const map = value as BreakpointMap;
 	if (map?.feature !== feature) throw new RangeError(`${name} has the wrong breakpoint feature.`);
@@ -474,7 +474,7 @@ function boundedFrameRate(value: unknown, name: string, sampleRate: number): { n
 function validateResolvedClipRange(
 	resolved: Readonly<{ timelineStartFrame: number; timelineEndFrame: number; durationFrames: number }>,
 	prefix: string,
-): void {
+) {
 	if (!Number.isSafeInteger(resolved.timelineStartFrame) || resolved.timelineStartFrame < 0
 		|| !Number.isSafeInteger(resolved.timelineEndFrame)
 		|| !Number.isSafeInteger(resolved.durationFrames) || resolved.durationFrames < 1
@@ -483,7 +483,7 @@ function validateResolvedClipRange(
 	}
 }
 
-function isPowerOfTwo(value: number): boolean {
+function isPowerOfTwo(value: number) {
 	if (!isSafeIntegerInRange(value, 1)) return false;
 	const integer = BigInt(value);
 	return (integer & (integer - 1n)) === 0n;
@@ -501,7 +501,7 @@ function recordArray(value: unknown, name: string): readonly ProjectDataRecord[]
 	return projectArray(value, name).map((item, index) => projectRecord(item, `${name}[${index}]`));
 }
 
-function forbidDerived(value: ProjectDataRecord, names: readonly string[], prefix: string): void {
+function forbidDerived(value: ProjectDataRecord, names: readonly string[], prefix: string) {
 	for (const name of names) if (Object.hasOwn(value, name)) {
 		throw new RangeError(`${prefix} cannot persist derived ${name} cache fields.`);
 	}

@@ -119,11 +119,11 @@ function stringArray(value: unknown): readonly string[] {
 	return uniqueStrings(value.filter((item): item is string => typeof item === 'string'));
 }
 
-function uniqueStrings(values: readonly string[]): readonly string[] {
+function uniqueStrings(values: readonly string[]) {
 	return Object.freeze([...new Set(values)]);
 }
 
-function objectRecord(value: unknown): Readonly<Record<string, unknown>> | null {
+function objectRecord(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: null;

@@ -17,7 +17,7 @@ interface ScapeFileBridge {
 export function createDesktopScapeFilePort(bridge: ScapeFileBridge | undefined) {
 	const listeners = new Set<() => void>();
 	const associationListeners = new Set<() => void>();
-	const changed = (): void => { for (const listener of listeners) listener(); };
+	const changed = () => { for (const listener of listeners) listener(); };
 	const subscribe = (set: Set<() => void>, listener: () => void): (() => void) => {
 		set.add(listener);
 		return () => { set.delete(listener); };

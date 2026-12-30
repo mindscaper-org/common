@@ -408,7 +408,7 @@ function normalizeOutcome(
 			workflowId: request.workflowId, stageIds: request.stageIds, outputs: request.outputs }) });
 }
 
-function correlate(record: Record<string, unknown>, request: AssistanceWorkflowV1): void {
+function correlate(record: Record<string, unknown>, request: AssistanceWorkflowV1) {
 	if (record.contractVersion !== 1 || record.jobId !== request.jobId
 		|| record.workflowId !== request.workflowId) {
 		throw new TypeError('The assistance workflow response is not correlated.');
@@ -427,7 +427,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 	return isNonArrayObject(value) && !ArrayBuffer.isView(value);
 }
 
-function jobId(value: unknown): string {
+function jobId(value: unknown) {
 	if (typeof value !== 'string' || !JOB_ID.test(value)) {
 		throw new TypeError('The assistance workflow opaque ID is invalid.');
 	}

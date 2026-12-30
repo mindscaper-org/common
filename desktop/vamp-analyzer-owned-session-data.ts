@@ -50,6 +50,6 @@ export function reviewVampAnalyzerBackendFeatures(
 	return admitVampAnalyzerFeatures(value, outputs);
 }
 
-function outputSignature(outputs: readonly Readonly<VampAnalyzerOutputDescriptor>[]): string {
+function outputSignature(outputs: readonly Readonly<VampAnalyzerOutputDescriptor>[]) {
 	return JSON.stringify(outputs);
 }

@@ -175,7 +175,7 @@ function readPreview(value: unknown): RawEmbeddedPreviewV1 | null {
 	} else if (type !== 'bitmap' || bytes.byteLength !== width * height * channels * (bits / 8)) throw new TypeError('RAW embedded bitmap geometry does not match its bytes.');
 	return Object.freeze({ type, width, height, channels, bits, rawFlip, bytes: bytes as Uint8Array<ArrayBuffer> });
 }
-function scalar(input: Readonly<Record<string, unknown>>, name: string, low: number, high: number): number {
+function scalar(input: Readonly<Record<string, unknown>>, name: string, low: number, high: number) {
 	const value = field(input, name, 'RAW embedded preview');
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < low || value > high) throw new RangeError('RAW preview requires bounded integer metadata.'); return value;
 }
@@ -197,11 +197,11 @@ function transferredPlane(value: unknown): Plane | undefined {
 	if (!(buffer instanceof ArrayBuffer) || Reflect.apply(RESIZABLE, buffer, []) === true) throw new TypeError('RAW worker output requires fixed private storage.');
 	return Object.freeze({ buffer, length: Number(Reflect.apply(SIZE, buffer, [])) });
 }
-function wipe(plane: Plane): void {
+function wipe(plane: Plane) {
 	if (Number(Reflect.apply(SIZE, plane.buffer, [])) !== plane.length) throw new TypeError('RAW output was detached or changed before physical retirement.');
 	new NativeBytes(plane.buffer).fill(0);
 }
-function privateOutput(view: Uint8Array | Uint16Array): void {
+function privateOutput(view: Uint8Array | Uint16Array) {
 	const buffer = Reflect.apply(BUFFER, view, []) as ArrayBuffer;
 	const length = Number(Reflect.apply(SIZE, buffer, []));
 	if (Reflect.apply(OFFSET, view, []) !== 0 || Reflect.apply(LENGTH, view, []) !== length || length > FRAME_LIMITS.maximumBytes) {
@@ -220,6 +220,6 @@ function captureMethod(value: unknown, name: string): (...args: unknown[]) => un
 	}
 	throw new TypeError(`RAW worker requires ${name}.`);
 }
-function defaultWorker(): LibRawWorkerPortV1 {
+function defaultWorker() {
 	return new Worker(new URL('./libraw-worker-v1.ts', import.meta.url), { type: 'module', name: 'lightscaper-libraw' }) as LibRawWorkerPortV1;
 }

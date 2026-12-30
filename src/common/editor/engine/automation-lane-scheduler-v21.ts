@@ -104,10 +104,10 @@ function visitAutomationLaneEvents(
 	if (!absolute && !tempoMap) throw new TypeError('A musical automation lane requires the project tempo map.');
 	const projectBeat = tempoMap ? createIndexedBeatFrameProjector(tempoMap, sampleRate) : null;
 	const resolved = projectBeat ? lane.points.map(point => projectBeat(point.position as Rational)) : null;
-	const pointFrame = (index: number): number => resolved ? resolved[index] : lane.points[index].position as number;
+	const pointFrame = (index: number) => resolved ? resolved[index] : lane.points[index].position as number;
 	const tempoBoundaries = tempoMap && projectBeat ? [...new Set(tempoMap.events.map(({ beat }) => projectBeat(beat)))].sort(numberOrder) : [];
 	let previous: ScheduledParameterEvent | undefined;
-	const append = (kind: ScheduledParameterEvent['kind'], frame: number, value: number): void => {
+	const append = (kind: ScheduledParameterEvent['kind'], frame: number, value: number) => {
 		if (previous?.frame === frame && previous.value === value) return;
 		previous = Object.freeze({ kind, frame, value: canonicalValue(value) });
 		visit(previous);
@@ -249,7 +249,7 @@ function tempoWindow(boundaries: readonly number[], start: number, end: number):
 	return window;
 }
 
-function automationTolerance(descriptor: ParameterDescriptor | undefined): number {
+function automationTolerance(descriptor: ParameterDescriptor | undefined) {
 	if (!descriptor) return 0.000_001;
 	const value = descriptor.automationTolerance;
 	if (!Number.isFinite(value) || value < 0) {
@@ -258,7 +258,7 @@ function automationTolerance(descriptor: ParameterDescriptor | undefined): numbe
 	return value;
 }
 
-function boundedMaximumEvents(value: unknown): number {
+function boundedMaximumEvents(value: unknown) {
 	const maximum = value === undefined ? AUTOMATION_LANE_MAXIMUM_SCHEDULE_EVENTS_V21 : value;
 	if (!isSafeIntegerInRange(maximum, 1)
 		|| Number(maximum) > AUTOMATION_LANE_MAXIMUM_SCHEDULE_EVENTS_V21) {
@@ -269,10 +269,10 @@ function boundedMaximumEvents(value: unknown): number {
 	return Number(maximum);
 }
 
-function canonicalValue(value: number): number {
+function canonicalValue(value: number) {
 	return value === 0 ? 0 : value;
 }
 
-function numberOrder(left: number, right: number): number {
+function numberOrder(left: number, right: number) {
 	return left - right;
 }

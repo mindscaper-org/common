@@ -44,6 +44,6 @@ function hasExactModel(
 	slotId: string,
 	models: readonly Model[],
 	settings: AssistanceWorkflowSettingsV1,
-): boolean {
+) {
 	return models.some(model => localAssistanceGuidedModelMatches(slotId, model, settings));
 }

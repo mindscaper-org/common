@@ -229,7 +229,7 @@ export function mixRenderTailFrames(
 	return Math.min(sampleRate * 10, trackTail + busTail);
 }
 
-function mixRenderPlannedOutputChannelCount(project: ControllerProject): number {
+function mixRenderPlannedOutputChannelCount(project: ControllerProject) {
 	if (!isSoundscaperProductionProject(project)) return 2;
 	const channelCount = Number(project.masterChannels);
 	if (!isSafeIntegerInRange(channelCount, 1, 32)) {
@@ -326,7 +326,7 @@ export function prepareMixRenderCommit(
 	});
 }
 
-function isActiveAutoDuckEffect(effect: ControllerEffect): boolean {
+function isActiveAutoDuckEffect(effect: ControllerEffect) {
 	return effect.type === 'audacity-auto-duck' && effect.enabled !== false && effect.bypassed !== true;
 }
 

@@ -54,6 +54,6 @@ export function audibleEffectTailGraphV21(project: EffectTailGateProject, graph:
 		&& (edge.position === 'pre-fader' || postFaderOpen(edge.source))) };
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : {};
 }

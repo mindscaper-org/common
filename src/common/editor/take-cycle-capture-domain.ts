@@ -219,7 +219,7 @@ function exactPassBoundary(
 	loopSampleCount: number,
 	passIndex: number,
 	captureEndSample: number,
-): number {
+) {
 	const boundary = BigInt(loopStartSample) + BigInt(loopSampleCount) * BigInt(passIndex);
 	return boundary > BigInt(captureEndSample) ? captureEndSample : Number(boundary);
 }

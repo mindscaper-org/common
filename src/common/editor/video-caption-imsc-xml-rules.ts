@@ -66,7 +66,7 @@ export function validateAttributes(tag: SaxesTagNS, kind: FrameKind): void {
 	}
 }
 
-function key(uri: string, local: string): string {
+function key(uri: string, local: string) {
 	return `${uri}|${local}`;
 }
 

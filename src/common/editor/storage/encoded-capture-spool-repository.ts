@@ -449,7 +449,7 @@ function normalizeRecord(value: unknown): EncodedCaptureSpoolRecord {
 	});
 }
 
-function assertSameOwnership(left: EncodedCaptureSpoolRecord, right: EncodedCaptureSpoolRecord): void {
+function assertSameOwnership(left: EncodedCaptureSpoolRecord, right: EncodedCaptureSpoolRecord) {
 	for (const key of [
 		'version', 'projectId', 'sessionId', 'streamId', 'spoolId', 'spoolToken', 'sourceId', 'mimeType', 'createdAt',
 	] as const) {
@@ -458,7 +458,7 @@ function assertSameOwnership(left: EncodedCaptureSpoolRecord, right: EncodedCapt
 }
 
 function freezeRecord(value: EncodedCaptureSpoolRecord): EncodedCaptureSpoolRecord { return Object.freeze({ ...value }); }
-function sameRecord(left: EncodedCaptureSpoolRecord, right: EncodedCaptureSpoolRecord): boolean {
+function sameRecord(left: EncodedCaptureSpoolRecord, right: EncodedCaptureSpoolRecord) {
 	return sameJsonRepresentation(left, right);
 }
 
@@ -469,9 +469,9 @@ function spoolState(value: unknown): EncodedCaptureSpoolState {
 	return value;
 }
 function literalOne(value: unknown, name: string): 1 { if (value !== 1) throw new Error(`${name} is invalid.`); return 1; }
-function mimeType(value: unknown): string { return stableText(value, 'encoded capture MIME type', 255); }
+function mimeType(value: unknown) { return stableText(value, 'encoded capture MIME type', 255); }
 
-function nullableNonNegativeInteger(value: unknown, name: string): number | null {
+function nullableNonNegativeInteger(value: unknown, name: string) {
 	return value === null ? null : nonNegativeInteger(value, name);
 }
 

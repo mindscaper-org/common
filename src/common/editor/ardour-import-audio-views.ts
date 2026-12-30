@@ -51,7 +51,7 @@ export function ardourAudioMedia(view: ArdourAudioView | MissingAudioView, title
 		name: missingRef ? `Missing Ardour audio source ${missingRef}` : 'Missing Ardour audio source' };
 }
 
-function integer(value: string | undefined, label: string, minimum = 0): number {
+function integer(value: string | undefined, label: string, minimum = 0) {
 	if (!value || !/^\d+$/u.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) < minimum) throw new RangeError(`Ardour ${label} must be a safe integer.`);
 	return Number(value);
 }

@@ -181,7 +181,7 @@ async function pathless<T>(
 	}
 }
 
-function opaqueId(value: unknown): string {
+function opaqueId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f\d]{40}$/u.test(value)) {
 		throw new TypeError('The assistance operation job id is invalid.');
 	}

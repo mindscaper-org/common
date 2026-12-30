@@ -154,7 +154,7 @@ function speakersForSegments(
 		? null : `Speaker ${speakerId + 1}`));
 }
 
-function firstIntervalEndingAfter(intervals: readonly ScaledInterval[], start: bigint): number {
+function firstIntervalEndingAfter(intervals: readonly ScaledInterval[], start: bigint) {
 	let low = 0;
 	let high = intervals.length;
 	while (low < high) {

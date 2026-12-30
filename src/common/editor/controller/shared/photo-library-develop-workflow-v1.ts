@@ -27,7 +27,7 @@ export interface PhotoDevelopWorkflowSnapshotV1 {
 const CHECK = AbortSignal.prototype.throwIfAborted;
 const ABORTED = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'aborted')!.get!;
 const REASON = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
-function check(signal: AbortSignal): void { Reflect.apply(CHECK, signal, []); }
+function check(signal: AbortSignal) { Reflect.apply(CHECK, signal, []); }
 
 /** A menu-owned scalar coordinator borrowing the existing workflow and writer. */
 export class PhotoLibraryDevelopWorkflowV1 {
@@ -152,10 +152,10 @@ export class PhotoLibraryDevelopWorkflowV1 {
 		void run().then(resolve); return pending;
 	}
 }
-function stableId(value: string): string {
+function stableId(value: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Develop requires a stable photo/version ID.'); return value;
 }
-function diagnostic(value: unknown): string {
+function diagnostic(value: unknown) {
 	try { const descriptor = value && typeof value === 'object' ? Object.getOwnPropertyDescriptor(value, 'message') : undefined;
 		if (descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string') return descriptor.value.slice(0, 2048); }
 	catch { /* Opaque failures never replace joined work or native receipts. */ }

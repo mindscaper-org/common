@@ -365,7 +365,7 @@ export function hasFramescaperCaptureCreationKind(value: unknown): boolean {
 function assertCreationTransition(
 	expected: FramescaperCaptureSessionCreationV1,
 	next: FramescaperCaptureSessionCreationV1,
-): void {
+) {
 	if (JSON.stringify({ ...expected, state: null }) !== JSON.stringify({ ...next, state: null })
 		|| (expected.state !== next.state
 			&& (expected.state !== 'creating' || next.state !== 'cleanup-pending'))) {
@@ -411,7 +411,7 @@ function assertCreationMatchesManifest(
 function assertInitialCreationManifest(
 	creation: FramescaperCaptureSessionCreationV1,
 	manifest: FramescaperCaptureSessionManifestV1,
-): void {
+) {
 	const expected = normalizeFramescaperCaptureSessionManifest({
 		version: 1,
 		sessionId: creation.sessionId,
@@ -457,14 +457,14 @@ function creationManifestStream(
 function sameCreation(
 	left: FramescaperCaptureSessionCreationV1 | null,
 	right: FramescaperCaptureSessionCreationV1,
-): boolean {
+) {
 	return left !== null && sameJsonRepresentation(left, right);
 }
 
 function sameCreationValue(
 	value: unknown,
 	expected: FramescaperCaptureSessionCreationV1,
-): boolean {
+) {
 	if (value === undefined || value === null) return false;
 	return sameCreation(normalizeFramescaperCaptureSessionCreation(value), expected);
 }
@@ -473,11 +473,11 @@ export function framescaperCaptureCreationFenceKey(projectId: string, sessionId:
 	return creationFenceKey(projectId, sessionId);
 }
 
-function creationFenceKey(projectId: string, sessionId: string): string {
+function creationFenceKey(projectId: string, sessionId: string) {
 	return `${PUBLICATION_FENCE_KEY_PREFIX}${encodeURIComponent(projectId)}:${encodeURIComponent(sessionId)}`;
 }
 
-function creationProjectPrefix(projectId: string): string {
+function creationProjectPrefix(projectId: string) {
 	return framescaperCaptureCreationProjectPrefix(projectId);
 }
 
@@ -518,7 +518,7 @@ function dataArray(value: unknown, name: string): readonly unknown[] {
 	return Object.freeze(result);
 }
 
-function assertAllowedKeys(record: Readonly<Record<string, unknown>>, allowedKeys: readonly string[]): void {
+function assertAllowedKeys(record: Readonly<Record<string, unknown>>, allowedKeys: readonly string[]) {
 	const allowed = new Set(allowedKeys);
 	if (Object.keys(record).length !== allowedKeys.length
 		|| Object.keys(record).some((key) => !allowed.has(key))
@@ -527,12 +527,12 @@ function assertAllowedKeys(record: Readonly<Record<string, unknown>>, allowedKey
 	}
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const integer = nonNegativeInteger(value, name);
 	if (integer < 1) throw new RangeError(`${name} must be positive.`);
 	return integer;

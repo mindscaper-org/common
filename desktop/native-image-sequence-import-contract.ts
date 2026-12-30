@@ -236,7 +236,7 @@ export function parseFramescaperNativeImageSequenceManifest(
 	return Object.freeze({ ...body, authenticator });
 }
 
-function currentFramescaperIdentity(value: unknown, label: string): void {
+function currentFramescaperIdentity(value: unknown, label: string) {
 	const identity = readProjectSchemaIdentity(value);
 	if (identity.schemaFamily !== FRAMESCAPER_PROJECT_SCHEMA_FAMILY
 		|| identity.schemaVersion !== PROJECT_SCHEMA_VERSION) {
@@ -271,7 +271,7 @@ export function framescaperNativeImageSequenceInteger(
 	return Number(value);
 }
 
-function framescaperNativeImageSequenceSha256(value: unknown): string {
+function framescaperNativeImageSequenceSha256(value: unknown) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError('The SHA-256 digest is invalid.');
 	}

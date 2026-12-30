@@ -136,7 +136,7 @@ function nearestFrame(target: number, candidates: readonly number[]): number | n
 	return Math.abs(previous - target) <= Math.abs(next - target) ? previous : next;
 }
 
-function frameToSample(frame: number): number {
+function frameToSample(frame: number) {
 	return Math.round(frame * ASSISTANCE_BEAT_SAMPLE_RATE
 		/ ASSISTANCE_BEAT_THIS_FRAMES_PER_SECOND);
 }

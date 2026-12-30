@@ -298,7 +298,7 @@ export async function scheduleProjectClips({
 				for (const source of streamed) source.cancelStartSchedule?.(startTime);
 			},
 		});
-		const beforeSharedStart = checkDeadline ? (time: number): void => assertSharedPlaybackStart(context, time) : null;
+		const beforeSharedStart = checkDeadline ? (time: number) => assertSharedPlaybackStart(context, time) : null;
 		onSourceStart?.(actualContextStartTime);
 		for (const source of resident) { throwIfAborted(signal); source.start(beforeSharedStart); }
 		for (const source of streamed) {

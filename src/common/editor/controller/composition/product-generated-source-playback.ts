@@ -26,33 +26,33 @@ export function createGeneratedSourcePlayback<T>(options: Options<T>): Generated
 	let playing = false, disposed = false, generation = 0, originTime = 0, originFrame = 0;
 	let sourceFrame: number | null = null, pending: number | null = null, active: AbortController | null = null;
 	let timer: unknown = null, driving = false, tail = Promise.resolve();
-	function time(): number {
+	function time() {
 		const value = clock.now(); if (!Number.isFinite(value) || value < 0 || value * 1000 > Number.MAX_SAFE_INTEGER) throw new RangeError('Generated playback clock is unavailable.'); return value;
 	}
-	function requireFrame(frame: number): void {
+	function requireFrame(frame: number) {
 		if (disposed) throw new Error('Generated source playback is disposed.');
 		if (!isSafeIntegerInRange(frame, 0) || frame >= options.frameCount) throw new RangeError('Generated playback source frame is outside its retained duration.');
 	}
-	function clearTimer(): void { if (timer !== null) { clock.cancel(timer); timer = null; } }
-	function setPlaying(value: boolean): void { if (playing !== value) { playing = value; options.onPlayingChanged?.(value); } }
-	function cancel(): void {
+	function clearTimer() { if (timer !== null) { clock.cancel(timer); timer = null; } }
+	function setPlaying(value: boolean) { if (playing !== value) { playing = value; options.onPlayingChanged?.(value); } }
+	function cancel() {
 		generation++; clearTimer(); pending = null; active?.abort(new DOMException('Generated playback request superseded.', 'AbortError'));
 	}
-	function failed(error: unknown): void { cancel(); setPlaying(false); options.onError?.(error); }
+	function failed(error: unknown) { cancel(); setPlaying(false); options.onError?.(error); }
 	function address(): Readonly<{ frame: number; ended: boolean; elapsed: number }> {
 		const elapsed = time() - originTime; if (elapsed < 0) throw new RangeError('Generated playback clock must be monotonic.');
 		const offset = BigInt(Math.floor(elapsed * 1000)) * BigInt(frameRate.num) / (1_000_000n * BigInt(frameRate.den));
 		const ordinal = BigInt(originFrame) + offset, ended = ordinal >= BigInt(options.frameCount);
 		return { frame: ended ? options.frameCount - 1 : Number(ordinal), ended, elapsed };
 	}
-	function schedule(): void {
+	function schedule() {
 		clearTimer(); if (!playing || disposed) return;
 		const next = address();
 		if (next.ended && sourceFrame === options.frameCount - 1) { setPlaying(false); return; }
 		const delay = sourceFrame === next.frame ? Math.max(1, (next.frame - originFrame + 1) * frameRate.den * 1000 / frameRate.num - next.elapsed) : 1;
 		timer = clock.schedule(tick, Math.min(1000, delay));
 	}
-	function tick(): void {
+	function tick() {
 		timer = null; if (!playing || disposed) return;
 		try {
 			const next = address();

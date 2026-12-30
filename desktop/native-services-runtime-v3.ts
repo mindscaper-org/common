@@ -373,7 +373,7 @@ export function startFramescaperNativeServicesRuntimeV3(
 	}
 }
 
-function recordAwaitsCarrierRegeneration(record: NativeQueueRecordV3): boolean {
+function recordAwaitsCarrierRegeneration(record: NativeQueueRecordV3) {
 	try { return nativeQueueRecordRequiresRendererCarrier(record); }
 	catch { return false; }
 }
@@ -381,7 +381,7 @@ function recordAwaitsCarrierRegeneration(record: NativeQueueRecordV3): boolean {
 function queueOperationUsable(
 	options: FramescaperNativeServicesRuntimeV3Options,
 	record: NativeQueueRecordV3,
-): boolean {
+) {
 	if (!options.runtimeAvailable() || !options.nativeMediaEnabled() || !options.capabilities) return false;
 	const snapshot = options.capabilities();
 	const render = nativeMediaCapabilityEntry(snapshot,

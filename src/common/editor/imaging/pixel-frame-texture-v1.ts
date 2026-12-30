@@ -48,4 +48,4 @@ export async function withTexturePixelFrameV1<Result>(value:unknown,consume:(fra
 		check();const result=await consume(Object.freeze({descriptor:plan.descriptor,pixels}));check();return result;
 	}finally{wipe(sourceBuffer);if(outputBuffer)wipe(outputBuffer);}
 }
-function wipe(buffer:ArrayBuffer):void{if(Number(Reflect.apply(BUFFER_SIZE,buffer,[]))>0)new Uint8Array(buffer).fill(0);}
+function wipe(buffer:ArrayBuffer){if(Number(Reflect.apply(BUFFER_SIZE,buffer,[]))>0)new Uint8Array(buffer).fill(0);}

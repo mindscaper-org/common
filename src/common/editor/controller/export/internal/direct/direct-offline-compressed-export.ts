@@ -46,7 +46,7 @@ export async function encodeDirectOfflineCompressed(
 ): Promise<DirectCompressedEncodedOutput> {
 	const { assertCurrent, encodeWav, onEncoding } = options;
 	const plan = exactOfflineCompressedPlan(options.plan);
-	const assertActive = (): void => {
+	const assertActive = () => {
 		throwIfAborted(options.signal);
 		assertCurrent();
 		if (captureDirectCompressedContract(plan)?.renderStrategy !== 'offline') {
@@ -120,7 +120,7 @@ function exactOfflineCompressedPlan(value: DirectCompressedPlan): OfflineCompres
 function assertRenderedGeometry(
 	channels: readonly Float32Array[],
 	plan: OfflineCompressedPlan,
-): void {
+) {
 	if (!Array.isArray(channels) || channels.length !== plan.encoding.inputChannelCount) {
 		throw new RangeError('The offline compressed render channel count does not match its input-width plan.');
 	}
@@ -131,7 +131,7 @@ function assertRenderedGeometry(
 	}
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (!signal.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('The offline compressed export was cancelled.', 'AbortError');

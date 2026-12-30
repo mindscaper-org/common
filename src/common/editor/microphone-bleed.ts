@@ -18,7 +18,7 @@ export const MICROPHONE_BLEED_MAXIMUM_POINTS = 100_000;
 const REFERENCE_ENERGY_RATIO = 10 ** (6 / 10);
 
 export function normalizeMicrophoneBleedOptions(options: MicrophoneBleedOptions = {}): Required<MicrophoneBleedOptions> {
-	const bounded = (value: number | undefined, fallback: number, minimum: number, maximum: number): number => {
+	const bounded = (value: number | undefined, fallback: number, minimum: number, maximum: number) => {
 		const result = value ?? fallback;
 		if (!Number.isFinite(result) || result < minimum || result > maximum) throw new RangeError('Invalid microphone-bleed settings.');
 		return result;

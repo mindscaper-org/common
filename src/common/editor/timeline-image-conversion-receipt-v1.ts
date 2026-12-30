@@ -82,7 +82,7 @@ function canonicalArray(
 	value: unknown[],
 	descriptors: Record<string, PropertyDescriptor>,
 	seen: Set<object>,
-): string {
+) {
 	if (Object.getPrototypeOf(value) !== Array.prototype
 		|| Object.keys(descriptors).some((key) => key !== 'length' && !/^(?:0|[1-9][0-9]*)$/u.test(key))) {
 		throw new TypeError('Receipt arrays must be ordinary dense arrays.');

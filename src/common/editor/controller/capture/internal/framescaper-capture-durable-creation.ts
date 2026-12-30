@@ -295,7 +295,7 @@ function assertExactEncodedCreationSpool(
 	creation: FramescaperCaptureSessionCreationV1,
 	stream: Extract<FramescaperCaptureCreationStreamV1, { readonly kind: 'encoded-media' }>,
 	record: EncodedCaptureSpoolRecord,
-): void {
+) {
 	if (record.projectId !== creation.projectFence.projectId || record.sessionId !== creation.sessionId
 		|| record.streamId !== stream.streamId || record.spoolId !== stream.spoolId
 		|| record.spoolToken !== stream.spoolToken || record.sourceId !== stream.sourceId
@@ -311,7 +311,7 @@ function assertExactRawCreationSpool(
 	creation: FramescaperCaptureSessionCreationV1,
 	stream: Extract<FramescaperCaptureCreationStreamV1, { readonly kind: 'raw-pcm' }>,
 	record: RawPcmSpoolRecord,
-): void {
+) {
 	const owner = {
 		version: 1, kind: 'framescaper-capture-raw-pcm', sessionId: creation.sessionId,
 		streamId: stream.streamId, sourceId: stream.sourceId, role: stream.role,
@@ -329,7 +329,7 @@ function assertExactRawCreationSpool(
 async function removeCreationIfCurrent(
 	manifests: CaptureCreationManifestPort,
 	creation: FramescaperCaptureSessionCreationV1,
-): Promise<void> {
+) {
 	try {
 		await manifests.removeCreation(creation);
 	} catch (error) {
@@ -340,11 +340,11 @@ async function removeCreationIfCurrent(
 function sameCreation(
 	left: FramescaperCaptureSessionCreationV1,
 	right: FramescaperCaptureSessionCreationV1,
-): boolean {
+) {
 	return sameJsonRepresentation(left, right);
 }
 
-function exactSum(left: number, right: number, name: string): number {
+function exactSum(left: number, right: number, name: string) {
 	const value = left + right;
 	if (!Number.isSafeInteger(value)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return value;

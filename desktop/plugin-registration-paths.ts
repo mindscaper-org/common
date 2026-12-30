@@ -20,7 +20,7 @@ export function scanRootLocation(root: Readonly<{ path: string; format: string }
 	});
 }
 
-function withWindowsDirectoryCasing(path: string): string {
+function withWindowsDirectoryCasing(path: string) {
 	try {
 		if (!lstatSync(path).isDirectory()) return path;
 		const canonical = realpathSync.native(path);

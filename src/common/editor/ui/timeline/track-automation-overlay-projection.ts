@@ -157,7 +157,7 @@ function sample(
 	});
 }
 
-function canonical(value: number): number {
+function canonical(value: number) {
 	return Number.parseFloat(value.toPrecision(12));
 }
 

@@ -253,11 +253,11 @@ export function localModelByteCount(value: unknown, label = 'byte count'): numbe
 	return bytes(value, label);
 }
 
-function optionalBytes(value: unknown, label = 'model byte count'): number | null {
+function optionalBytes(value: unknown, label = 'model byte count') {
 	return value === null || value === undefined ? null : bytes(value, label);
 }
 
-function bytes(value: unknown, label: string): number {
+function bytes(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`The local-model ${label} is invalid.`);
 	}

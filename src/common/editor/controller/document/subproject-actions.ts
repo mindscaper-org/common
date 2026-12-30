@@ -154,7 +154,7 @@ export function createSubprojectActions(runtime: SubprojectRuntime) {
 			}
 			assertCurrent(project);
 			if (options.force) assertFollowingSubprojectsAvailable(node, libraryId, desktopFiles);
-			const alreadyPublished = (digest: string): boolean => digest === link.contentDigest
+			const alreadyPublished = (digest: string) => digest === link.contentDigest
 				|| installed.get(`${project.id}:${link.id}`) === digest;
 			if (!options.force && alreadyPublished(node.digest)) continue;
 			try {
@@ -193,12 +193,12 @@ export function createSubprojectActions(runtime: SubprojectRuntime) {
 				.map(project => ({ id: project.id, title: String(project.title ?? project.id),
 					updatedAt: typeof project.updatedAt === 'string' ? project.updatedAt : null }));
 		},
-		insertFile: async (): Promise<void> => {
+		insertFile: async () => {
 			const assertCurrent = captureFence();
 			const choice = await files?.choose();
 			if (choice) { assertCurrent(); await actions.add(choice.project.id, choice.fileId); }
 		},
-		relinkFile: async (id: string): Promise<void> => {
+		relinkFile: async (id: string) => {
 			const assertCurrent = captureFence();
 			const choice = await files?.choose();
 			if (choice) { assertCurrent(); await actions.relink(id, choice.project.id, choice.fileId); }

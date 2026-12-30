@@ -136,6 +136,6 @@ function nativeEffect(descriptor: OfxPluginDescriptorV1): Readonly<Record<string
 	});
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	return fingerprintNativeMediaPlan(value).sha256;
 }

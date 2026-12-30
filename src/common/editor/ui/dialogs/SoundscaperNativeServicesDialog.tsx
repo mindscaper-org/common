@@ -93,7 +93,7 @@ function NativeServicesDialog({
 	const runtime = workspaceRuntime ?? localRuntime;
 	const state = useSyncExternalStore(runtime.subscribe, runtime.getState, runtime.getState);
 	const close = useNativePluginParameterClose(state.pluginInstance?.instanceId ?? null, onClose);
-	const perform = useMemo(() => (action: SoundscaperNativeServicesDialogAction): void => {
+	const perform = useMemo(() => (action: SoundscaperNativeServicesDialogAction) => {
 		void runtime.perform(action).then((next) => {
 			if (action.type === 'clear-quarantine' && action.clearance === 'rescan' && !next.error) void scanner.scan();
 		});
@@ -102,7 +102,7 @@ function NativeServicesDialog({
 
 	const surfaces = [surface] as const;
 	const busy = state.pending !== null || scan.status === 'running' || Object.values(state.scans).some((scan) => scan.running);
-	const handleTabKey = (event: KeyboardEvent<HTMLButtonElement>): void => {
+	const handleTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
 		if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
 		if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
 		event.preventDefault();
@@ -161,10 +161,10 @@ function NativeServicesDialog({
 	</AudioEditorDialogShell>;
 }
 
-function tabId(surface: SoundscaperNativeServiceSurface): string {
+function tabId(surface: SoundscaperNativeServiceSurface) {
 	return `soundscaper-native-service-tab-${surface}`;
 }
 
-function panelId(surface: SoundscaperNativeServiceSurface): string {
+function panelId(surface: SoundscaperNativeServiceSurface) {
 	return `soundscaper-native-service-panel-${surface}`;
 }

@@ -87,7 +87,7 @@ function continuityScore(view: DataView, format: RawPcmDetection, allowDiscontin
 	return score;
 }
 
-function readSample(view: DataView, offset: number, format: RawPcmDetection): number {
+function readSample(view: DataView, offset: number, format: RawPcmDetection) {
 	const little = format.byteOrder === 'little';
 	switch (format.sampleFormat) {
 		case 'uint8': return (view.getUint8(offset) - 128) / 128;

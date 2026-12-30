@@ -12,7 +12,7 @@ export function createMotionPreviewWorkerRuntime(scope: MotionPreviewWorkerScope
 	let session: MotionPreviewBackend | null = null; let disposed = false;
 	let active: { id: number; controller: AbortController } | null = null; let resourceId = 0;
 	const resources = new Map<number, { resolve(value: Uint8Array | MotionSurface): void; reject(error: Error): void }>();
-	const listener = (event: MessageEvent<MotionPreviewWorkerRequest>): void => { void handle(event.data).catch((error: unknown) => {
+	const listener = (event: MessageEvent<MotionPreviewWorkerRequest>) => { void handle(event.data).catch((error: unknown) => {
 		const request = event.data;
 		if ('requestId' in request) fail(request.requestId, error);
 	}); };
@@ -67,8 +67,8 @@ export function createMotionPreviewWorkerRuntime(scope: MotionPreviewWorkerScope
 			else scope.postMessage({ type: 'asset', requestId, resourceId: id, assetId });
 		});
 	}
-	function rejectResources(): void { for (const resource of resources.values()) resource.reject(new DOMException('Motion preview was cancelled.', 'AbortError')); resources.clear(); }
-	function fail(requestId: number, value: unknown): void { if (!disposed) { const error = asError(value); scope.postMessage({ type: 'error', requestId, message: error.message, name: error.name }); } }
-	function dispose(): void { if (!disposed) { disposed = true; active?.controller.abort(); rejectResources(); session?.dispose(); session = null; scope.removeEventListener('message', listener); } }
+	function rejectResources() { for (const resource of resources.values()) resource.reject(new DOMException('Motion preview was cancelled.', 'AbortError')); resources.clear(); }
+	function fail(requestId: number, value: unknown) { if (!disposed) { const error = asError(value); scope.postMessage({ type: 'error', requestId, message: error.message, name: error.name }); } }
+	function dispose() { if (!disposed) { disposed = true; active?.controller.abort(); rejectResources(); session?.dispose(); session = null; scope.removeEventListener('message', listener); } }
 }
-function asError(value: unknown): Error { return value instanceof Error ? value : new Error(String(value)); }
+function asError(value: unknown) { return value instanceof Error ? value : new Error(String(value)); }

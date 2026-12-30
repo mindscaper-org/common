@@ -154,7 +154,7 @@ function settleDeferredClipUpload(
 	key: string,
 	request: DeferredClipUpload,
 	error?: unknown,
-): void {
+) {
 	if (request.settled) return;
 	request.settled = true;
 	if (request.timeout) clearTimeout(request.timeout);
@@ -169,7 +169,7 @@ function settleDeferredClipUpload(
 	});
 }
 
-function deferredClipUploadKey(reference: FreesoundClipUploadReference): string {
+function deferredClipUploadKey(reference: FreesoundClipUploadReference) {
 	return `${reference.projectId}\u0000${reference.clipId}`;
 }
 
@@ -210,7 +210,7 @@ export function createFreesoundPanelSession(
 
 	queue.subscribe(publishSnapshot);
 
-	const initialize = (): Promise<void> => {
+	const initialize = () => {
 		const generation = accountGeneration;
 		initialized ??= client.session().then(async (session) => {
 			if (generation !== accountGeneration) return;
@@ -276,7 +276,7 @@ export function createFreesoundPanelSession(
 		return connecting;
 	};
 
-	function setAuth(value: FreesoundPanelAuthState): void {
+	function setAuth(value: FreesoundPanelAuthState) {
 		if (value.status === 'connected' && value.user) {
 			const next = value.user;
 			if (queueOwner && (queueOwner.id !== undefined && next.id !== undefined
@@ -297,7 +297,7 @@ export function createFreesoundPanelSession(
 		}
 	}
 
-	function expireAuthentication(error?: unknown): void {
+	function expireAuthentication(error?: unknown) {
 		accountGeneration += 1;
 		connectAbort?.abort();
 		connectAbort = null; connecting = null;
@@ -353,7 +353,7 @@ async function restorePending(
 	load: () => ReturnType<FreesoundApiClient['pending']>,
 	queue: FreesoundUploadQueue,
 	isCurrent: () => boolean,
-): Promise<void> {
+) {
 	try {
 		const pending = await load();
 		if (isCurrent()) queue.restorePending(pending);
@@ -377,13 +377,13 @@ function abortableWait(milliseconds: number, signal: AbortSignal): Promise<void>
 			signal.removeEventListener('abort', abort);
 			resolve();
 		}
-		function abort(): void {
+		function abort() {
 			clearTimeout(timer);
 			reject(signal.reason);
 		}
 	});
 }
 
-function errorMessage(error: unknown, fallback: string): string {
+function errorMessage(error: unknown, fallback: string) {
 	return error instanceof Error && error.message ? error.message : fallback;
 }

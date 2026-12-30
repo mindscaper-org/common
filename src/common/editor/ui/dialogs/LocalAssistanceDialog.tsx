@@ -402,7 +402,7 @@ function phaseMessage(copy: Copy, snapshot: LocalAssistanceSnapshot): string | n
 	return null;
 }
 
-function unavailableMessage(copy: Copy, reason: LocalAssistanceUiUnavailableReason | null): string {
+function unavailableMessage(copy: Copy, reason: LocalAssistanceUiUnavailableReason | null) {
 	const messages: Partial<Record<LocalAssistanceUiUnavailableReason, string>> = {
 		'bridge-unavailable': text(copy, 'localAssistanceBridgeUnavailable',
 			'This desktop build does not provide Local Assistance.'),
@@ -427,11 +427,11 @@ function busy(snapshot: LocalAssistanceSnapshot): boolean {
 }
 
 
-function text(copy: Copy, key: string, fallback: string): string {
+function text(copy: Copy, key: string, fallback: string) {
 	return copy[`ui.localAssistance.${key}`] || copy[key] || fallback;
 }
 
-function template(value: string, variables: Readonly<Record<string, string>>): string {
+function template(value: string, variables: Readonly<Record<string, string>>) {
 	return Object.entries(variables).reduce((result, [key, replacement]) =>
 		result.replaceAll(`{${key}}`, replacement), value);
 }

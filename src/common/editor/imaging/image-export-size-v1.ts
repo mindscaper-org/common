@@ -65,7 +65,7 @@ export function planImageExportSizeV1(descriptor: unknown, sizing: unknown, limi
 	return Object.freeze({ source, target: target.descriptor, pixelCount: target.pixelCount, byteLength: target.byteLength });
 }
 
-function side(value: unknown): number {
+function side(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > PIXEL_FRAME_HARD_LIMITS_V1.maximumSidePixels) {
 		throw new RangeError('Image export dimensions require bounded positive integers.');
 	}

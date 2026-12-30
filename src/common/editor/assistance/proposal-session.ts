@@ -127,12 +127,12 @@ export function createAssistanceProposalSession(
 		fence: expectedFence,
 		proposals,
 	});
-	const discard = async (): Promise<void> => {
+	const discard = async () => {
 		if (discarded) return;
 		discarded = true;
 		await options.discardStaged();
 	};
-	const assertReview = (): void => {
+	const assertReview = () => {
 		if (phase !== 'review') throw new Error('This assistance proposal session no longer accepts decisions.');
 	};
 	const accept = async (proposalIds: readonly string[]): Promise<void> => {
@@ -158,12 +158,12 @@ export function createAssistanceProposalSession(
 			throw error;
 		}
 	};
-	const reject = async (): Promise<void> => {
+	const reject = async () => {
 		assertReview();
 		phase = 'rejected';
 		await discard();
 	};
-	const cancel = async (): Promise<void> => {
+	const cancel = async () => {
 		assertReview();
 		phase = 'cancelled';
 		controller.abort(new DOMException('The assistance proposal was cancelled.', 'AbortError'));
@@ -305,21 +305,21 @@ function exactRecord<const Field extends string>(
 	return record;
 }
 
-function id(value: unknown, name: string): string {
+function id(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID_PATTERN.test(value)) {
 		throw new TypeError(`The assistance ${name} is invalid.`);
 	}
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256_PATTERN.test(value)) {
 		throw new TypeError(`The assistance ${name} must be a lowercase SHA-256 digest.`);
 	}
 	return value;
 }
 
-function integer(value: unknown, minimum: number, name: string): number {
+function integer(value: unknown, minimum: number, name: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum) {
 		throw new RangeError(`The assistance ${name} is out of range.`);
 	}

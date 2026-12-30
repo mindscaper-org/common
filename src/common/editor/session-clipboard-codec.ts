@@ -111,7 +111,7 @@ export function normalizeAudioEditorSessionClipboard(value: unknown): AudioEdito
 	};
 }
 
-function clone<Value>(value: Value): Value {
+function clone<Value>(value: Value) {
 	return cloneSessionValue(value);
 }
 

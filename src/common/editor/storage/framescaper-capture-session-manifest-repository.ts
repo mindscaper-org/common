@@ -182,14 +182,14 @@ function inventoryManifest(key: string, value: unknown, projectId: string): Fram
 	return manifest;
 }
 
-function sortInventory(manifests: FramescaperCaptureSessionManifestV1[]): readonly FramescaperCaptureSessionManifestV1[] {
+function sortInventory(manifests: FramescaperCaptureSessionManifestV1[]) {
 	return Object.freeze(manifests.sort((left, right) => compareCodeUnits(left.sessionId, right.sessionId)));
 }
 
 function assertForwardTransition(
 	expected: FramescaperCaptureSessionManifestV1,
 	next: FramescaperCaptureSessionManifestV1,
-): void {
+) {
 	if (JSON.stringify(contractProjection(expected)) !== JSON.stringify(contractProjection(next))) {
 		throw new Error('A Framescaper capture transition cannot change durable session ownership.');
 	}
@@ -244,7 +244,7 @@ function contractProjection(manifest: FramescaperCaptureSessionManifestV1): unkn
 function stateCanTransition(
 	from: FramescaperCaptureSessionManifestV1['state'],
 	to: FramescaperCaptureSessionManifestV1['state'],
-): boolean {
+) {
 	if (from === to) return true;
 	const transitions: Readonly<Record<typeof from, readonly typeof to[]>> = {
 		capturing: ['sealed', 'discarded'],
@@ -260,7 +260,7 @@ function stateCanTransition(
 function assertPauseSpansForward(
 	expected: FramescaperCaptureSessionManifestV1,
 	next: FramescaperCaptureSessionManifestV1,
-): void {
+) {
 	const prefix = next.clock.pauseSpans.slice(0, expected.clock.pauseSpans.length);
 	if (JSON.stringify(prefix) !== JSON.stringify(expected.clock.pauseSpans)) {
 		throw new Error('Framescaper capture pause evidence cannot move backward.');
@@ -274,7 +274,7 @@ function assertPauseSpansForward(
 function assertRecoveryDecisionForward(
 	expected: FramescaperCaptureSessionManifestV1,
 	next: FramescaperCaptureSessionManifestV1,
-): void {
+) {
 	if (expected.recoveryDecision !== null && next.recoveryDecision !== expected.recoveryDecision) {
 		throw new Error('A Framescaper capture recovery decision cannot change.');
 	}
@@ -329,6 +329,6 @@ function storagePrefix(stream: FramescaperCaptureStreamManifestV1): readonly num
 function playabilityCanTransition(
 	from: FramescaperCaptureStreamManifestV1['playability'],
 	to: FramescaperCaptureStreamManifestV1['playability'],
-): boolean {
+) {
 	return from === to || from === 'unknown';
 }

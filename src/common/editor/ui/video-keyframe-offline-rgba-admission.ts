@@ -37,7 +37,7 @@ export function planVideoKeyframeOfflineRgba(
 	return Object.freeze({ width, height, byteLength: Number(bytes) });
 }
 
-function dimension(value: unknown, name: string): number {
+function dimension(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)
 		|| Number(value) > VIDEO_PREVIEW_MAXIMUM_RENDER_DIMENSION) {
 		throw new RangeError(`Offline video output ${name} exceeds its hard limit.`);

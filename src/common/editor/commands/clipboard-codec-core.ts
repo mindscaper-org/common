@@ -251,7 +251,7 @@ function validateTracks(tracks: unknown[], schemaVersion: 1 | 2 | 3 | 4 | 5 | 6 
 	}
 }
 
-function normalizeClipVideoKeyframes(clip: DataRecord, name: string, owner: ClipboardDescriptorOwner): void {
+function normalizeClipVideoKeyframes(clip: DataRecord, name: string, owner: ClipboardDescriptorOwner) {
 	const descriptor = Object.getOwnPropertyDescriptor(clip, 'videoKeyframes');
 	if (clip.kind === 'audio') {
 		if (descriptor) throw new TypeError(`${name} is audio and must not carry videoKeyframes.`);
@@ -268,7 +268,7 @@ function normalizeClipVideoKeyframes(clip: DataRecord, name: string, owner: Clip
 	}, `${name}.videoKeyframes`);
 }
 
-function normalizeClipVideoComposition(clip: DataRecord, name: string): void {
+function normalizeClipVideoComposition(clip: DataRecord, name: string) {
 	const descriptor = Object.getOwnPropertyDescriptor(clip, 'videoComposition');
 	if (clip.kind === 'audio') {
 		if (descriptor) throw new TypeError(`${name} is audio and must not carry videoComposition.`);
@@ -362,7 +362,7 @@ function compareRational(left: Readonly<{ num: number; den: number }>, right: Re
 	return difference < 0n ? -1 : difference > 0n ? 1 : 0;
 }
 
-function denseArray(value: unknown[], name: string, maximumLength: number): void {
+function denseArray(value: unknown[], name: string, maximumLength: number) {
 	if (value.length > maximumLength) throw new RangeError(`${name} exceeds its maximum length.`);
 	for (const key of Reflect.ownKeys(value)) {
 		if (key === 'length') continue;
@@ -379,13 +379,13 @@ function denseArray(value: unknown[], name: string, maximumLength: number): void
 	}
 }
 
-function arrayIndex(value: string, length: number): boolean {
+function arrayIndex(value: string, length: number) {
 	if (!/^(?:0|[1-9]\d*)$/u.test(value)) return false;
 	const index = Number(value);
 	return Number.isSafeInteger(index) && index < length && String(index) === value;
 }
 
-function assertClosedRecord(value: DataRecord, allowed: ReadonlySet<string>, name: string): void {
+function assertClosedRecord(value: DataRecord, allowed: ReadonlySet<string>, name: string) {
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string' || !allowed.has(key)) throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
@@ -393,7 +393,7 @@ function assertClosedRecord(value: DataRecord, allowed: ReadonlySet<string>, nam
 	}
 }
 
-function assertEnumerableDataProperties(value: DataRecord, name: string): void {
+function assertEnumerableDataProperties(value: DataRecord, name: string) {
 	for (const key of Reflect.ownKeys(value)) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
 		if (typeof key !== 'string' || !descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
@@ -421,29 +421,29 @@ function isRecord(value: unknown): value is DataRecord {
 	return prototype === Object.prototype || prototype === null;
 }
 
-function canonicalId(value: unknown, name: string): string {
+function canonicalId(value: unknown, name: string) {
 	const result = nonEmptyString(value, name);
 	if (result !== result.trim()) throw new TypeError(`${name} must be a canonical string.`);
 	return result;
 }
 
-function nonEmptyString(value: unknown, name: string): string {
+function nonEmptyString(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 
-function safeInteger(value: unknown, name: string): number {
+function safeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Object.is(value, -0)) throw new RangeError(`${name} must be a safe integer.`);
 	return Number(value);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be a positive safe integer.`);
 	return result;
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return result;

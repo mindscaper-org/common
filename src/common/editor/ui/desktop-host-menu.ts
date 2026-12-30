@@ -231,7 +231,7 @@ function documentedItem(
 	return Object.freeze({ id, documentationId, label, onClick });
 }
 
-function sameControls(current: DesktopNativeTierControls, next: DesktopNativeTierControls): boolean {
+function sameControls(current: DesktopNativeTierControls, next: DesktopNativeTierControls) {
 	return current.probeHelperEnabled === next.probeHelperEnabled
 		&& current.probeHelperQuarantined === next.probeHelperQuarantined
 		&& current.audioHelperEnabled === next.audioHelperEnabled

@@ -115,7 +115,7 @@ function witnessCluster(ranges: WitnessRange[], end: number): WitnessCluster {
 	});
 }
 
-function assertWitnessOverlap(existing: readonly WitnessRange[], next: WitnessRange): void {
+function assertWitnessOverlap(existing: readonly WitnessRange[], next: WitnessRange) {
 	for (const prior of existing) {
 		const start = Math.max(prior.offset, next.offset);
 		const end = Math.min(prior.end, next.end);
@@ -127,7 +127,7 @@ function assertWitnessOverlap(existing: readonly WitnessRange[], next: WitnessRa
 	}
 }
 
-function firstOverlappingCluster(clusters: readonly WitnessCluster[], offset: number): number {
+function firstOverlappingCluster(clusters: readonly WitnessCluster[], offset: number) {
 	let low = 0;
 	let high = clusters.length;
 	while (low < high) {
@@ -177,7 +177,7 @@ function overlayWitness(
 	end: number,
 	clusters: readonly WitnessCluster[],
 	first: number,
-): void {
+) {
 	for (let index = first; index < clusters.length; index += 1) {
 		const cluster = clusters[index]!;
 		if (cluster.offset >= end) break;

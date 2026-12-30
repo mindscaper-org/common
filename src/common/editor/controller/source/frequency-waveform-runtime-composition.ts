@@ -159,7 +159,7 @@ export function createFrequencyWaveformRuntime(inputs: FrequencyWaveformRuntimeI
 				removedWindow = true;
 			}
 			if (removedAnalysis || removedWindow) dependencies.publishDocumentSnapshot();
-			const deletePersistedAnalysis = async (): Promise<void> => {
+			const deletePersistedAnalysis = async () => {
 				persistentFrequencyWaveformCacheBypass.add(sourceId);
 				if (!store.deleteAnalysis) return;
 				await store.deleteAnalysis(frequencyWaveformCacheKey(sourceId));
@@ -185,7 +185,7 @@ export function createFrequencyWaveformRuntime(inputs: FrequencyWaveformRuntimeI
 				await deletePersistedAnalysis().catch(() => undefined);
 			}
 		},
-		clearRuntime: (): void => {
+		clearRuntime: () => {
 			frequencyWaveformRuntimeGeneration += 1;
 			viewportRequests.clear();
 			sourceFrequencyAnalyses.clear();

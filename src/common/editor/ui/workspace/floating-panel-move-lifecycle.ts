@@ -7,17 +7,17 @@ export function retainFloatingPanelMoveLifecycle(
 	target: Pick<Window, 'addEventListener' | 'removeEventListener'>,
 	session: { current: FloatingWorkspacePanelMove | null },
 ): () => void {
-	const finish = (event: PointerEvent): void => {
+	const finish = (event: PointerEvent) => {
 		if (session.current?.finish(event)) session.current = null;
 	};
-	const move = (event: PointerEvent): void => {
+	const move = (event: PointerEvent) => {
 		if (event.pointerType === 'mouse' && event.button === 0 && (event.buttons & 1) === 0) finish(event);
 		else session.current?.move(event);
 	};
-	const cancel = (event: PointerEvent): void => {
+	const cancel = (event: PointerEvent) => {
 		if (session.current?.cancel(event)) session.current = null;
 	};
-	const escape = (event: KeyboardEvent): void => {
+	const escape = (event: KeyboardEvent) => {
 		if (event.key !== 'Escape' || !session.current) return;
 		event.preventDefault(); event.stopPropagation();
 		session.current.cancel(); session.current = null;

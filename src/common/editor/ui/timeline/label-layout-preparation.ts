@@ -31,7 +31,7 @@ let ownerDocument: Document | null = null;
 let ownerFonts: FontFaceSet | undefined;
 let measureContext: CanvasRenderingContext2D | null | undefined;
 
-function invalidateFont(): void {
+function invalidateFont() {
 	fontRevision++;
 	widths.clear(); textCharacters = 0; font = '';
 	for (const owner of preparedOwners.keys()) {
@@ -113,7 +113,7 @@ function immutableArray(labels: readonly TimelineLabelRange[]): boolean {
 	return true;
 }
 
-function canonicalFrozenArray(labels: readonly TimelineLabelRange[]): boolean {
+function canonicalFrozenArray(labels: readonly TimelineLabelRange[]) {
 	return Object.isFrozen(labels) && Object.getPrototypeOf(labels) === Array.prototype && !Object.hasOwn(labels, Symbol.iterator);
 }
 

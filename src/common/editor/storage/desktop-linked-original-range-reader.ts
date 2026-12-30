@@ -155,7 +155,7 @@ function assertRequest(
 	value: DesktopLinkedOriginalRangeRequest,
 	size: number,
 	label: string,
-): void {
+) {
 	if (!value || typeof value !== 'object'
 		|| !Number.isSafeInteger(value.offset) || value.offset < 0
 		|| !Number.isSafeInteger(value.length) || value.length < 1) {
@@ -169,7 +169,7 @@ function assertRequest(
 	}
 }
 
-function rangeHeader(request: DesktopLinkedOriginalRangeRequest, total?: number): string {
+function rangeHeader(request: DesktopLinkedOriginalRangeRequest, total?: number) {
 	const range = `bytes=${request.offset}-${request.offset + request.length - 1}`;
 	return total === undefined ? range : `${range.replace('=', ' ')}/${total}`;
 }
@@ -187,7 +187,7 @@ function readHeader(response: DesktopReadResponse, name: string, label: string):
 	return response.headers.get(name);
 }
 
-function readContentLength(response: DesktopReadResponse, label: string): number {
+function readContentLength(response: DesktopReadResponse, label: string) {
 	const value = readHeader(response, 'Content-Length', label);
 	if (value === null || !/^\d+$/u.test(value)) {
 		throw new Error(`Desktop ${label} range read requires an exact Content-Length.`);
@@ -208,8 +208,8 @@ function awaitWithAbort<Value>(operation: PromiseLike<Value>, signal?: AbortSign
 			return;
 		}
 		let settled = false;
-		const cleanup = (): void => signal.removeEventListener('abort', onAbort);
-		const onAbort = (): void => {
+		const cleanup = () => signal.removeEventListener('abort', onAbort);
+		const onAbort = () => {
 			if (settled) return;
 			settled = true;
 			cleanup();
@@ -229,7 +229,7 @@ function awaitWithAbort<Value>(operation: PromiseLike<Value>, signal?: AbortSign
 function cancelTransport(
 	value: ReadableStreamDefaultReader<Uint8Array> | ReadableStream<Uint8Array>,
 	reason: unknown,
-): void {
+) {
 	try {
 		void Promise.resolve(value.cancel(reason)).catch(() => undefined);
 	} catch {

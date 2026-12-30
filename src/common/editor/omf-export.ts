@@ -58,10 +58,10 @@ export function createOmfExport(request: OmfExportRequest): OmfExportResult {
 	const tracks = records(project.tracks), visibility = createInterchangeVisibility(tracks, project);
 	const silentEnds = silentInterchangeTrackEnds(tracks, clips, visibility);
 	let embeddedSize = 0;
-	function report(code: string, message: string, disposition: 'omitted' | 'converted' | 'missing' | 'preserved', scope: Data = {}, data: Data = {}): void {
+	function report(code: string, message: string, disposition: 'omitted' | 'converted' | 'missing' | 'preserved', scope: Data = {}, data: Data = {}) {
 		addDeliveryReportItem(draft, { code: `omf.${code}`, message, disposition, severity: disposition === 'preserved' ? 'info' : 'warning', scope, data });
 	}
-	function masterMob(fileMob: number, kind: number, rate: number, frameCount: number, name: string, start = 0): number {
+	function masterMob(fileMob: number, kind: number, rate: number, frameCount: number, name: string, start = 0) {
 		const master = writer.mob('MMOB', name);
 		const cut = writer.sourceClip(kind, frameCount - start, fileMob, start);
 		writer.ref(master, 'MOBJ:Slots', [writer.slot(cut, rate, 1, name)], true);
@@ -202,10 +202,10 @@ export function createOmfExport(request: OmfExportRequest): OmfExportResult {
 }
 
 function records(value: unknown): Data[] { return Array.isArray(value) ? value.filter((item): item is Data => Boolean(item) && typeof item === 'object') : []; }
-function integer(value: unknown, name: string, minimum = 0): number {
+function integer(value: unknown, name: string, minimum = 0) {
 	const n = Number(value); if (!Number.isSafeInteger(n) || n < minimum || n > 0x7fff_ffff) throw new RangeError(`OMF ${name} must fit a positive 32-bit edit-unit value.`); return n;
 }
-function maximumSourceExtent(sourceId: string, clips: Iterable<Data>): number {
+function maximumSourceExtent(sourceId: string, clips: Iterable<Data>) {
 	let length = 1;
 	for (const clip of clips) if (String(clip.sourceId) === sourceId) length = Math.max(length, Number(clip.sourceStartFrame ?? 0) + Number(clip.durationFrames ?? 0));
 	return length;

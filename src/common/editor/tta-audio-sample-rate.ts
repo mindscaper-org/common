@@ -21,7 +21,7 @@ export function inspectTtaAudioSampleRate(bytes: Uint8Array): number | null {
 	return sampleRate;
 }
 
-function crc32(bytes: Uint8Array): number {
+function crc32(bytes: Uint8Array) {
 	let value = 0xffff_ffff;
 	for (const byte of bytes) {
 		value ^= byte;

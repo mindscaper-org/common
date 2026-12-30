@@ -193,7 +193,7 @@ function overlapsPrimaryLane(binding: Binding, lane: readonly FrameRange[]): boo
 	return firstAfterStart !== undefined && firstAfterStart.start / projectSampleRate < end;
 }
 
-function matchesSourceProfile(source: ProjectSource | undefined, binding: Binding): boolean {
+function matchesSourceProfile(source: ProjectSource | undefined, binding: Binding) {
 	return Boolean(source && source.sampleRate === binding.sampleRate && source.channelCount === binding.channelCount);
 }
 

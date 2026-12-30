@@ -4,14 +4,14 @@ import { clamp } from '../foundation/number-clamp.ts';
 
 type NoiseColor = 'white' | 'pink' | 'brown';
 
-function xorshift(state: number): number {
+function xorshift(state: number) {
 	state ^= state << 13;
 	state ^= state >>> 17;
 	state ^= state << 5;
 	return state >>> 0;
 }
 
-function transform(matrix: Uint32Array, state: number): number {
+function transform(matrix: Uint32Array, state: number) {
 	let result = 0;
 	for (let bit = 0; bit < 32; bit += 1) if ((state >>> bit) & 1) result ^= matrix[bit];
 	return result >>> 0;

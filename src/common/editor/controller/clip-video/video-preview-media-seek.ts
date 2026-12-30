@@ -72,8 +72,8 @@ function queueSeek(source: VideoPreviewMediaSeekSource, targetSeconds: number, t
 			for (const event of CANCELLING_EVENTS) removeListener(event, cancel);
 		},
 	};
-	const cancel = (): void => { queued.cancel(); };
-	const drain = (): void => {
+	const cancel = () => { queued.cancel(); };
+	const drain = () => {
 		if (source.seeking === true || PENDING_SEEKS.get(source) !== queued) return;
 		queued.cancel();
 		if (!sameSource(source, queued)) return;
@@ -91,7 +91,7 @@ function queueSeek(source: VideoPreviewMediaSeekSource, targetSeconds: number, t
 	}
 }
 
-function sameSource(source: VideoPreviewMediaSeekSource, queued: PendingSeek): boolean {
+function sameSource(source: VideoPreviewMediaSeekSource, queued: PendingSeek) {
 	return source.src === queued.src && source.currentSrc === queued.currentSrc
 		&& source.srcObject === queued.srcObject;
 }

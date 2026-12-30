@@ -227,7 +227,7 @@ function resolveOptions(options: ScapeProjectDocumentOptions): Readonly<ScapePro
 	return resolveScapeProjectBinaryLimits(options.limits ?? {});
 }
 
-function ordinaryJson(value: unknown): string {
+function ordinaryJson(value: unknown) {
 	const text = JSON.stringify(value);
 	if (typeof text !== 'string') throw new TypeError('The Scape project cannot be serialized.');
 	return text;
@@ -319,7 +319,7 @@ function scheduleDecode(
 	stack: DecodeTraversal[],
 	item: DecodeTraversal,
 	budget: DecodeBudget,
-): void {
+) {
 	admitTraversal(item.depth, budget);
 	stack.push(item);
 }
@@ -368,7 +368,7 @@ function validateBinaryTag(
 	};
 }
 
-function validateCanonicalBase64(value: string, expectedBytes: number): void {
+function validateCanonicalBase64(value: string, expectedBytes: number) {
 	if (value.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/u.test(value)) {
 		throw new TypeError('Scape opaque binary base64 is malformed.');
 	}

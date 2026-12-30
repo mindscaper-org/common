@@ -104,7 +104,7 @@ export function createLocalAssistanceReactionReviewSession(
 		proposals,
 		selectedProposalIds,
 	});
-	const assertReview = (): void => {
+	const assertReview = () => {
 		if (phase !== 'review') throw new Error('This reaction review session no longer accepts decisions.');
 	};
 	const accept = async (proposalIds: readonly string[]): Promise<void> => {
@@ -142,11 +142,11 @@ export function createLocalAssistanceReactionReviewSession(
 			throw error;
 		}
 	};
-	const reject = async (): Promise<void> => {
+	const reject = async () => {
 		assertReview();
 		phase = 'rejected';
 	};
-	const cancel = async (): Promise<void> => {
+	const cancel = async () => {
 		assertReview();
 		phase = 'cancelled';
 		controller.abort(new DOMException('The reaction review was cancelled.', 'AbortError'));
@@ -303,7 +303,7 @@ function normalizeAuthority(value: LocalAssistanceRangeLabelAuthority): Normaliz
 function assertReviewWithinSelection(
 	review: AssistanceAudioTagsV1,
 	authority: NormalizedAuthority,
-): void {
+) {
 	const frameCount = reviewFrameCount(authority);
 	for (const [index, window] of review.windows.entries()) {
 		if (window.startSample >= frameCount) {
@@ -315,7 +315,7 @@ function assertReviewWithinSelection(
 	}
 }
 
-function reviewFrameCount(authority: NormalizedAuthority): number {
+function reviewFrameCount(authority: NormalizedAuthority) {
 	return Number(scaleSampleFrame(
 		authority.timelineEndFrame - authority.timelineStartFrame,
 		authority.sampleRate,
@@ -358,7 +358,7 @@ function assertCurrentState(
 	if (!sameJsonRepresentation(track, existing)) throw new AssistanceProposalStaleError();
 }
 
-function reactionTrackId(fence: AssistanceSelectionFence): string {
+function reactionTrackId(fence: AssistanceSelectionFence) {
 	const digest = bytesToHex(sha256(UTF8.encode(JSON.stringify({
 		operation: 'audio-tagging',
 		sourceId: fence.sourceId,
@@ -402,11 +402,11 @@ function normalizeThreshold(value: AssistanceReactionProposalOptions): number {
 	return threshold;
 }
 
-function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): void {
+function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence) {
 	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
-function validateDependencies(value: LocalAssistanceReactionDependencies): void {
+function validateDependencies(value: LocalAssistanceReactionDependencies) {
 	if (!value || typeof value !== 'object' || typeof value.currentAuthority !== 'function'
 		|| typeof value.captureProject !== 'function' || typeof value.assertProject !== 'function'
 		|| typeof value.commit !== 'function') {
@@ -433,7 +433,7 @@ function dataRecord(value: unknown): DataRecord | null {
 		? value as DataRecord : null;
 }
 
-function safeAdd(left: number, right: number, label: string): number {
+function safeAdd(left: number, right: number, label: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`The ${label} is invalid.`);
 	return result;

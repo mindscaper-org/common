@@ -143,7 +143,7 @@ function assertNoUnknownFields(
 	record: Readonly<Record<string, unknown>>,
 	known: readonly string[],
 	name: string,
-): void {
+) {
 	for (const key of Object.keys(record)) {
 		if (!known.includes(key)) throw new TypeError(`${name} has an unsupported field: ${key}.`);
 	}
@@ -301,7 +301,7 @@ function createMetadata(value: unknown, name: string): Readonly<Record<string, s
 	return Object.freeze(metadata);
 }
 
-function boundedFrames(value: unknown, name: string): number {
+function boundedFrames(value: unknown, name: string) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) {
 		throw new TypeError(`${name} must be a non-negative integer frame count.`);
 	}
@@ -337,7 +337,7 @@ function cloneExtensions(value: unknown, name: string): Readonly<Record<string, 
 	}
 }
 
-function canonicalString(value: unknown, name: string, maximumLength: number, allowEmpty: boolean): string {
+function canonicalString(value: unknown, name: string, maximumLength: number, allowEmpty: boolean) {
 	if (typeof value !== 'string' || (!allowEmpty && value.length === 0)) {
 		throw new TypeError(`${name} must be ${allowEmpty ? 'a string' : 'a non-empty string'}.`);
 	}

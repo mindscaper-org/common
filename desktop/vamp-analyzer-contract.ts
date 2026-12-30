@@ -377,7 +377,7 @@ function admittedArray<T>(
 	return Object.freeze(value.map(admit));
 }
 
-function uniqueIdentifiers(values: readonly Readonly<{ identifier: string }>[], label: string): void {
+function uniqueIdentifiers(values: readonly Readonly<{ identifier: string }>[], label: string) {
 	const identifiers = values.map(({ identifier: value }) => value);
 	if (new Set(identifiers).size !== identifiers.length) throw new TypeError(`Duplicate Vamp ${label} identifier.`);
 }
@@ -406,14 +406,14 @@ function openRecord(value: unknown, label: string): Record<string, unknown> {
 
 function text(
 	value: unknown, label: string, maximum: number = VAMP_ANALYZER_LIMITS.maximumTextLength,
-): string {
+) {
 	if (typeof value !== 'string' || value.length > maximum || value.includes('\0')) {
 		throw new TypeError(`Invalid Vamp ${label}.`);
 	}
 	return value;
 }
 
-function identifier(value: unknown, label: string): string {
+function identifier(value: unknown, label: string) {
 	const admitted = text(value, label, 256);
 	if (!/^[A-Za-z0-9][A-Za-z0-9._:+/-]{0,255}$/u.test(admitted)) throw new TypeError(`Invalid Vamp ${label}.`);
 	return admitted;
@@ -434,7 +434,7 @@ function nullablePositive(value: unknown, label: string): number | null {
 	return value === null ? null : positive(value, label);
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
 		throw new RangeError(`Invalid Vamp ${label}.`);
 	}
@@ -451,7 +451,7 @@ function enumeration<const Value extends string>(value: unknown, values: readonl
 	return value as Value;
 }
 
-function quantized(value: number, minimum: number, step: number): boolean {
+function quantized(value: number, minimum: number, step: number) {
 	const position = (value - minimum) / step;
 	return Math.abs(position - Math.round(position)) <= 1e-6;
 }

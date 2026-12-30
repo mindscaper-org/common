@@ -61,7 +61,7 @@ function snapshotInertCommandGraph(value: unknown, name: string): unknown {
 	const stack: SnapshotWork[] = [];
 	let nodes = 0;
 	let result: unknown;
-	const schedule = (work: VisitWork): void => {
+	const schedule = (work: VisitWork) => {
 		if (work.depth > limits.maximumTraversalDepth) {
 			throw new RangeError(`${name} exceeds its structural depth limit.`);
 		}
@@ -204,7 +204,7 @@ function requiredValueFunction(
 	return descriptor.value as (...args: unknown[]) => unknown;
 }
 
-function assignSnapshot(work: VisitWork, value: unknown, setRoot: (value: unknown) => void): void {
+function assignSnapshot(work: VisitWork, value: unknown, setRoot: (value: unknown) => void) {
 	if (work.target === null || work.key === null) {
 		setRoot(value);
 		return;
@@ -281,7 +281,7 @@ function ownDataValue(value: DataRecord, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function arrayIndex(value: string, length: number): boolean {
+function arrayIndex(value: string, length: number) {
 	if (!/^(?:0|[1-9]\d*)$/u.test(value)) return false;
 	const index = Number(value);
 	return Number.isSafeInteger(index) && index >= 0 && index < length && String(index) === value;

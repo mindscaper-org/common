@@ -60,7 +60,7 @@ function computationalFields(input: ClosedDomainRecord) {
 		inputs: field(input, 'inputs', label), nodes: field(input, 'nodes', label), outputNodeId: field(input, 'outputNodeId', label) };
 }
 
-function canonicalName(value: unknown): string {
+function canonicalName(value: unknown) {
 	const name = readCanonicalSafeVisualText(value, 'mask name', 256, false);
 	if (Reflect.apply(TRIM, name, []) !== name || name === '') throw new TypeError('A mask name requires nonempty trimmed canonical text.');
 	for (let index = 0; index < name.length; index++) {

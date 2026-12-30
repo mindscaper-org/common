@@ -235,7 +235,7 @@ function parseSelfTestJson(stdout: string): unknown {
 	catch { throw new Error('The media-host self-test returned malformed JSON.'); }
 }
 
-function assertBoundedControlResult(value: IsolatedNativeMediaHostControlResult): void {
+function assertBoundedControlResult(value: IsolatedNativeMediaHostControlResult) {
 	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length !== 3
 		|| typeof value.stdout !== 'string' || typeof value.stderr !== 'string'
@@ -245,19 +245,19 @@ function assertBoundedControlResult(value: IsolatedNativeMediaHostControlResult)
 	}
 }
 
-function selectedV20SelfTestError(): TypeError {
+function selectedV20SelfTestError() {
 	return new TypeError(
 		'The selected-V20 media-render self-test did not return its exact closed result.',
 	);
 }
 
-function selectedV28V14SelfTestError(): TypeError {
+function selectedV28V14SelfTestError() {
 	return new TypeError(
 		'The selected-V28/V14 carrier self-test did not return its exact closed result.',
 	);
 }
 
-function selfTestTimeout(options: FramescaperMediaHostSelfTestOptions): number {
+function selfTestTimeout(options: FramescaperMediaHostSelfTestOptions) {
 	if (!isNonArrayObject(options)
 		|| Reflect.ownKeys(options).some((key) => key !== 'timeoutMs' && key !== 'invokeControl')
 		|| (options.invokeControl !== undefined && typeof options.invokeControl !== 'function')) {
@@ -271,7 +271,7 @@ function selfTestTimeout(options: FramescaperMediaHostSelfTestOptions): number {
 	return value;
 }
 
-async function verifyDescriptor(descriptor: FramescaperMediaHostDescriptor): Promise<void> {
+async function verifyDescriptor(descriptor: FramescaperMediaHostDescriptor) {
 	await authenticateNativeMediaFile({
 		path: descriptor.path, byteLength: descriptor.byteLength,
 		sha256: descriptor.sha256, identity: descriptor.identity,

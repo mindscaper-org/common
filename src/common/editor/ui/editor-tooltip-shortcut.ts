@@ -20,8 +20,8 @@ const TOOLBAR_ACTIONS: Readonly<Record<string, string>> = {
 };
 const SCOPE = '[role="menu"], [role="dialog"], [role="alertdialog"]';
 const localizedLabel = localizedAudacityParityLabel as (label: string, copy: unknown) => string;
-const canonicalId = (id: string): string => transportShortcutDisplayActionId(resolveAudacityActionId(id === 'play' ? 'action://playback/play' : id));
-const normalizedLabel = (label: string): string => label.trim().replace(/(?:…|\.{3})$/u, '').replace(/\s+/gu, ' ');
+const canonicalId = (id: string) => transportShortcutDisplayActionId(resolveAudacityActionId(id === 'play' ? 'action://playback/play' : id));
+const normalizedLabel = (label: string) => label.trim().replace(/(?:…|\.{3})$/u, '').replace(/\s+/gu, ' ');
 
 /** Index current assignments once; labels are a fallback for controls without command metadata. */
 export function createEditorTooltipShortcutResolver(
@@ -31,7 +31,7 @@ export function createEditorTooltipShortcutResolver(
 ): TooltipShortcutResolver {
 	const bindings = new Map<string, string>();
 	const labels = new Map<string, Set<string>>();
-	const addLabel = (label: string, id: string): void => {
+	const addLabel = (label: string, id: string) => {
 		const key = normalizedLabel(label);
 		if (!key) return;
 		const candidates = labels.get(key) ?? new Set<string>();
@@ -46,7 +46,7 @@ export function createEditorTooltipShortcutResolver(
 		const definition = audacityActionDefinition(id);
 		if (definition) addLabel(localizedLabel(definition.label, copy), canonical);
 	}
-	const visit = (items: readonly TooltipShortcutMenu[]): void => {
+	const visit = (items: readonly TooltipShortcutMenu[]) => {
 		for (const item of items) {
 			if (item.items?.length) { visit(item.items); continue; }
 			if (!item.id) continue;

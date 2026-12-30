@@ -366,7 +366,7 @@ function superviseChild(options: Readonly<{
 	}).then((result) => result.status === 'complete' ? result.result : unavailable(result.reason));
 }
 
-function inspectReady(value: unknown, target: OperatingSystemAudioCodecTarget): void {
+function inspectReady(value: unknown, target: OperatingSystemAudioCodecTarget) {
 	const record = exactRecord(value, ['contractVersion', 'type', 'target'], 'OS audio codec helper ready');
 	if (record.contractVersion !== 1 || record.type !== 'ready' || record.target !== target) {
 		throw new TypeError('The OS audio codec helper ready message is invalid.');
@@ -515,7 +515,7 @@ function executionSignal(value: unknown): AbortSignal | undefined {
 	return value;
 }
 
-function validateOptions(options: OperatingSystemAudioCodecOperationRunnerOptions): void {
+function validateOptions(options: OperatingSystemAudioCodecOperationRunnerOptions) {
 	if (!options || typeof options !== 'object' || typeof options.scratchRoot !== 'string'
 		|| !isAbsolute(options.scratchRoot) || options.scratchRoot.includes('\0')
 		|| typeof options.verifyAddon !== 'function' || typeof options.spawn !== 'function') {
@@ -523,14 +523,14 @@ function validateOptions(options: OperatingSystemAudioCodecOperationRunnerOption
 	}
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, label: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function digest(value: Uint8Array): string { return createHash('sha256').update(value).digest('hex'); }
+function digest(value: Uint8Array) { return createHash('sha256').update(value).digest('hex'); }
 
 function unavailable(
 	reason: OperatingSystemAudioCodecUnavailableReason,

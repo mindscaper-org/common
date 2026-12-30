@@ -14,7 +14,7 @@ export function observeNativeDraftSelection(
 ): () => void {
 	if (!field || !reserve) return () => undefined;
 	let active = true;
-	const selected = (event: Event): void => {
+	const selected = (event: Event) => {
 		if (!active || event.target !== field || field.disabled || field.readOnly) return;
 		// Number inputs expose no range, but still dispatch their native select event.
 		const { selectionStart, selectionEnd } = field;

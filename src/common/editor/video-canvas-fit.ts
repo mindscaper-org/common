@@ -104,7 +104,7 @@ export function resolveVideoCanvasMaterializationSize(
 
 function validateGeometry(
 	fit: VideoCanvasFit, canvasWidth: number, canvasHeight: number, sourceWidth: number, sourceHeight: number,
-): void {
+) {
 	if (!isVideoCanvasFit(fit)) throw new RangeError(`Unsupported video canvas fit: ${String(fit)}.`);
 	for (const [value, name] of [
 		[canvasWidth, 'canvas width'], [canvasHeight, 'canvas height'],

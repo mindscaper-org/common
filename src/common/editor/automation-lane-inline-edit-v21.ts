@@ -246,7 +246,7 @@ function normalizedReplacement(
 		segments: readonly InterpolationShape[];
 	}>,
 	descriptor: ParameterDescriptor,
-): AutomationLaneV21 {
+) {
 	return normalizeAutomationLaneV21({
 		id: lane.id,
 		address: lane.address,
@@ -269,7 +269,7 @@ function positionAtFrame(
 function authoredPosition(
 	point: Readonly<AutomationLanePointV21>,
 	timebase: AutomationLaneV21['timebase'],
-): Rational {
+) {
 	return timebase === 'absolute-samples'
 		? Object.freeze({ num: point.position as number, den: 1 })
 		: point.position as Rational;
@@ -333,7 +333,7 @@ function shapeForKind(
 	});
 }
 
-function frameValue(value: unknown): number {
+function frameValue(value: unknown) {
 	if (!isSafeIntegerInRange(value, 0)) {
 		throw new RangeError('An automation edit frame must be a non-negative safe integer.');
 	}

@@ -186,7 +186,7 @@ export function createFramescaperCaptureDurableSessionCoordinator(
 		});
 	}
 
-	async function retireSettledSessions(projectId: string): Promise<void> {
+	async function retireSettledSessions(projectId: string) {
 		const manifests = await options.manifests.listProject(projectId);
 		for (const manifest of manifests) await retireSettledManifest(manifest);
 	}

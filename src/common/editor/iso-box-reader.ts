@@ -64,7 +64,7 @@ export function createIsoBoxReader(file: Blob, signal?: AbortSignal) {
 	return { read, boxes, trackId, trackSampleTable, fragmentSampleView, singleVisualSampleEntry };
 }
 
-function safeInteger(value: bigint): number {
+function safeInteger(value: bigint) {
 	const result = Number(value);
 	if (!Number.isSafeInteger(result)) invalid();
 	return result;

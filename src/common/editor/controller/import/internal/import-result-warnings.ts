@@ -18,7 +18,7 @@ export function createImportResultWithWarnings(copy: LegacyPort) {
 		const interchangeMessages = importInterchangeMessages(result);
 		if (!warnings.length && !interchangeMessages.length) return result;
 		const localized = new Map<string, LocalizedPresentationMessage>();
-		function remember(message: string, key: string): string { localized.set(message, { key, fallback: message }); return message; }
+		function remember(message: string, key: string) { localized.set(message, { key, fallback: message }); return message; }
 		const messages = [...new Set([...warnings.map((warning) => {
 			if (typeof warning === 'string') return warning;
 			if (warning?.code === 'bext-time-reference-conversion' || warning?.code === 'bext-spot-out-of-range') {

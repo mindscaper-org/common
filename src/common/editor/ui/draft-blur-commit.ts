@@ -39,7 +39,7 @@ export function cancelDraftEditOnEscape<Target extends DraftFieldTarget>(
 /** Let native blur publish a focused draft before pointer selection removes its field. */
 export function retainDraftBlurBeforePointerSelection(input: HTMLInputElement, ownedControl?: Element | null): () => void {
 	const document = input.ownerDocument;
-	const beforeSelection = (event: PointerEvent): void => {
+	const beforeSelection = (event: PointerEvent) => {
 		if (event.button === 0 && event.isPrimary !== false && event.target !== input
 			&& document.activeElement === input
 			&& !(event.target instanceof Node && ownedControl?.contains(event.target))) input.blur();

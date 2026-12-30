@@ -20,7 +20,7 @@ export function assertHoldTempoMapWireKeys(value: DataRecord): void {
 	}
 }
 
-function assertOnlyKeys(value: DataRecord, allowed: ReadonlySet<string>, name: string): void {
+function assertOnlyKeys(value: DataRecord, allowed: ReadonlySet<string>, name: string) {
 	const unsupported = Object.keys(value).find((key) => !allowed.has(key));
 	if (unsupported) throw new RangeError(`${name} has unsupported field ${unsupported}.`);
 }

@@ -59,7 +59,7 @@ export function openAraClipEditorSurface(options: Readonly<{
 	const root = createRoot(container)
 	const restoreFocus = captureNativeProcessingReturnFocus(document)
 	let closed = false
-	const onClose = (): void => {
+	const onClose = () => {
 		if (closed) return
 		closed = true
 		activeSurfaces.delete(controller)
@@ -89,7 +89,7 @@ export function AraClipEditorDialog({ bridge, clipEditing, controller, copy: hos
 	const [availability, setAvailability] = useState<NativePluginAvailability | null>(null)
 	const inventoryRequest = useRef(0)
 	const operation = useRef<AbortController | null>(null)
-	const refresh = useCallback(async (): Promise<void> => {
+	const refresh = useCallback(async () => {
 		const request = ++inventoryRequest.current
 		try {
 			const [payload, registry] = await Promise.all([bridge.nativePluginAvailability(), bridge.listNativePlugins()])
@@ -116,7 +116,7 @@ export function AraClipEditorDialog({ bridge, clipEditing, controller, copy: hos
 	useEffect(() => { if (state.phase === 'applied') onClose() }, [state.phase, onClose])
 	const busy = discoveryBusy || state.phase === 'opening' || state.phase === 'rendering'
 	const editing = state.phase === 'editing'
-	const perform = (work: (signal: AbortSignal) => Promise<void>): void => {
+	const perform = (work: (signal: AbortSignal) => Promise<void>) => {
 		if (operation.current) return
 		const owner = new AbortController()
 		operation.current = owner
@@ -133,7 +133,7 @@ export function AraClipEditorDialog({ bridge, clipEditing, controller, copy: hos
 		if (!bridge.applyNativeTierControl || !bridge.setNativePluginConsent || !scanNativePlugins) {
 			throw new AraOperationError('unavailable', copy.unavailable)
 		}
-		const scanRoot = async (rootId: string): Promise<void> => {
+		const scanRoot = async (rootId: string) => {
 			signal.throwIfAborted()
 			const outcome = await scanNativePlugins({ format: 'vst3', rootId })
 			signal.throwIfAborted()
@@ -167,7 +167,7 @@ export function AraClipEditorDialog({ bridge, clipEditing, controller, copy: hos
 		}
 		await refresh()
 	}
-	const close = (): void => {
+	const close = () => {
 		operation.current?.abort()
 		inventoryRequest.current += 1
 		void session.dispose().catch(() => undefined)

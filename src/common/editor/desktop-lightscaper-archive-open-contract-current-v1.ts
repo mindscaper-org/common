@@ -55,11 +55,11 @@ export function readDesktopLightscaperArchiveOpenAvailabilityCurrentV1(value: un
 	if (typeof available !== 'boolean') throw new TypeError('Lightscaper archive availability requires a boolean.');
 	return Object.freeze({ available });
 }
-function archiveId(value: unknown): string {
+function archiveId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new TypeError('Lightscaper archive requires its opaque native read identity.');
 	return value;
 }
-function nonnegativeInteger(value: unknown): number {
+function nonnegativeInteger(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0) || Object.is(value, -0)) throw new RangeError('Lightscaper archive requires canonical nonnegative integer facts.');
 	return value;
 }

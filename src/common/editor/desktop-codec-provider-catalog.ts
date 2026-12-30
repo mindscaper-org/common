@@ -271,7 +271,7 @@ function bundledBindings(
 		.map(({ capability: admitted, implementation }) => Object.freeze({ capability: admitted, implementation })));
 }
 
-function capability(value: DesktopCodecCapability): DesktopCodecCapability {
+function capability(value: DesktopCodecCapability) {
 	return cloneCapability(value);
 }
 
@@ -334,7 +334,7 @@ function cloneCapability(value: DesktopCodecCapability): DesktopCodecCapability 
 	return result;
 }
 
-function matchesCapability(operation: DesktopCodecOperation, admitted: DesktopCodecCapability): boolean {
+function matchesCapability(operation: DesktopCodecOperation, admitted: DesktopCodecCapability) {
 	const unresolvedDecodeGeometry = operation.direction === 'decode' && operation.mediaKind === 'audio'
 		&& operation.sampleRate === null && operation.channelCount === null;
 	return operation.direction === admitted.direction && operation.mediaKind === admitted.mediaKind
@@ -351,7 +351,7 @@ function matchesInteger(
 	value: number | null,
 	constraint: DesktopCodecIntegerConstraint | null,
 	allowUnknown = false,
-): boolean {
+) {
 	if (value === null && allowUnknown && constraint !== null) return true;
 	if (constraint === null || typeof constraint === 'number') return value === constraint;
 	return value !== null && value >= constraint.minimum && value <= constraint.maximum
@@ -437,23 +437,23 @@ function desktopTarget(value: unknown): DesktopCodecTarget {
 	return value as DesktopCodecTarget;
 }
 
-function nullableToken(value: unknown, label: string): string | null {
+function nullableToken(value: unknown, label: string) {
 	return value === null ? null : token(value, label);
 }
 
-function token(value: unknown, label: string): string {
+function token(value: unknown, label: string) {
 	if (typeof value !== 'string' || !TOKEN.test(value)) throw new TypeError(`The ${label} is invalid.`);
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}
 	return value as number;
 }
 
-function constraintId(value: DesktopCodecIntegerConstraint): string {
+function constraintId(value: DesktopCodecIntegerConstraint) {
 	return typeof value === 'number' ? String(value) : `${value.minimum}-${value.maximum}`;
 }
 
@@ -465,7 +465,7 @@ function unavailable(reason: string): DesktopCodecPreflightResult {
 	return Object.freeze({ disposition: 'unavailable', reason });
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason instanceof Error) throw signal.reason;
 	throw new DOMException('The desktop codec preflight was cancelled.', 'AbortError');

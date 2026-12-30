@@ -165,7 +165,7 @@ function restoreCurveMaps(
 	return clips;
 }
 
-function reconcileFeatureRequirements(project: DataRecord): void {
+function reconcileFeatureRequirements(project: DataRecord) {
 	const sources = recordArray(dataValue(project, 'sources', 'project'), 'project.sources');
 	const clips = recordArray(dataValue(project, 'clips', 'project'), 'project.clips');
 	const tracks = recordArray(dataValue(project, 'tracks', 'project'), 'project.tracks');

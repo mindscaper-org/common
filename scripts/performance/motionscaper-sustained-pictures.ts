@@ -25,7 +25,7 @@ export interface MotionSustainedPicture {
 	readonly index: number; readonly surface: MotionSurface;
 	readonly previewRgba: Uint8ClampedArray; readonly webmRgba: Uint8Array;
 }
-function geometry(surface: MotionSurface): void {
+function geometry(surface: MotionSurface) {
 	if (surface.width !== plan.width || surface.height !== plan.height) throw new Error('Sustained reference geometry differs.');
 	validateMotionSurface(surface);
 }

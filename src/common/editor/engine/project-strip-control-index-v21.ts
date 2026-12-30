@@ -14,7 +14,7 @@ export function createProjectVcaGainResolverV21(vcas: readonly MixerVcaV21[], re
 		const factor = respectMuteSolo && vca.mute ? 0 : vca.gain;
 		for (const key of members) gains.set(key, (gains.get(key) ?? 1) * factor);
 	}
-	return (ref, includeMaster): number => {
+	return (ref, includeMaster) => {
 		if (!includeMaster && ref.kind === 'master') return 1;
 		return gains.get(mixerEndpointKeyV21(ref)) ?? 1;
 	};
@@ -42,7 +42,7 @@ export function createProjectSoloGainResolverV21(
 	const topology = createMixerSignalTopologyV21(graph, { includeOutputs: false });
 	const related = soloRelatedStrips(topology, keys, soloKeys);
 	const audible = new Map<string, boolean>();
-	return (key): boolean => {
+	return (key) => {
 		const current = audible.get(key);
 		if (current !== undefined) return current;
 		const value = keys.has(key) ? related.has(key)

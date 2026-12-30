@@ -137,10 +137,10 @@ export class PhotoLibraryOriginalRecoveryV1 {
 	}
 }
 
-function readSignal(input: Readonly<Record<string, unknown>>): AbortSignal | undefined {
+function readSignal(input: Readonly<Record<string, unknown>>) {
 	return readCatalogOriginalRepairSignalV1({ signal: Object.hasOwn(input, 'signal') ? field(input, 'signal', 'original recovery request') : undefined });
 }
-function checkAbort(signal: AbortSignal): void { Reflect.apply(throwIfAborted, signal, []); }
+function checkAbort(signal: AbortSignal) { Reflect.apply(throwIfAborted, signal, []); }
 function readTarget(value: unknown): Readonly<PhotoLibraryOriginalRestoreTargetV1> {
 	const name = 'original restoration target', input = record(value, name, ['schemaVersion', 'catalogRevision', 'activeImportId', 'photoRevision', 'binding']);
 	if (field(input, 'schemaVersion', name) !== 1) throw new RangeError('Unsupported original restoration target.');
@@ -209,12 +209,12 @@ function readCursor(value: unknown): string | null | undefined {
 	if (typeof value !== 'string' || new TextEncoder().encode(value).byteLength > CURSOR_BYTES) throw new RangeError('Original inspection cursor exceeds2KiB.');
 	return value;
 }
-function nullableId(value: unknown): string | null { return value === null ? null : catalogOriginalId(value); }
-function integer(value: unknown): number {
+function nullableId(value: unknown) { return value === null ? null : catalogOriginalId(value); }
+function integer(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 0)) throw new RangeError('Original recovery requires a nonnegative safe revision or count.');
 	return value;
 }
-function text(value: unknown, maximum: number): string {
+function text(value: unknown, maximum: number) {
 	if (typeof value !== 'string' || value.length > maximum) throw new TypeError('Original recovery text exceeds its scalar bound.');
 	return value;
 }
@@ -222,10 +222,10 @@ function callback(value: unknown): (...args: never[]) => unknown {
 	if (typeof value !== 'function') throw new TypeError('Original recovery requires its borrowed Session callback.');
 	return value as (...args: never[]) => unknown;
 }
-function byteBound(value: object, maximum: number, name: string): void {
+function byteBound(value: object, maximum: number, name: string) {
 	if (new TextEncoder().encode(JSON.stringify(value)).byteLength > maximum) throw new RangeError(`${name} exceeds its scalar byte bound.`);
 }
-function failureMessage(value: unknown): string {
+function failureMessage(value: unknown) {
 	try { return errorDiagnosticMessage(value, 'Original recovery failed.').slice(0, 2048); }
 	catch { return 'Original recovery failed.'; }
 }

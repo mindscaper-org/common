@@ -66,25 +66,25 @@ interface AudacityClipPitchActionDependencies {
 export function createAudacityToolActionRuntime(
 	dependencies: AudacityToolActionDependencies,
 ) {
-	function setUiFlag(name: ExclusiveUiToolFlag, value: boolean): boolean {
+	function setUiFlag(name: ExclusiveUiToolFlag, value: boolean) {
 		if (Boolean(dependencies.getUiFlags()[name]) === value) return value;
 		return dependencies.setUiFlag(name, value);
 	}
 
-	function clearUiTools(except: ExclusiveUiToolFlag | null = null): void {
+	function clearUiTools(except: ExclusiveUiToolFlag | null = null) {
 		for (const name of EXCLUSIVE_UI_TOOL_FLAGS) {
 			if (name !== except) setUiFlag(name, false);
 		}
 	}
 
-	function clearExclusiveTools(except: ExclusiveUiToolFlag | null = null): void {
+	function clearExclusiveTools(except: ExclusiveUiToolFlag | null = null) {
 		if (dependencies.getSnapshot().sampleEdit?.mode === 'pencil') {
 			dependencies.setSampleEditMode(null);
 		}
 		clearUiTools(except);
 	}
 
-	function toggleUiTool(name: ExclusiveUiToolFlag): boolean {
+	function toggleUiTool(name: ExclusiveUiToolFlag) {
 		const enabled = !dependencies.getUiFlags()[name];
 		if (enabled) clearExclusiveTools(name);
 		return setUiFlag(name, enabled);

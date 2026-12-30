@@ -188,7 +188,7 @@ function boundedId(value: unknown, name: string): string {
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} must be a lowercase SHA-256 digest.`);
 	return value;
 }
@@ -207,7 +207,7 @@ function canonicalBlob(value: unknown): Blob {
 	}
 }
 
-function dimension(value: unknown, name: string): number {
+function dimension(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1, 65_536)) {
 		throw new RangeError(`${name} is outside its hard limit.`);
 	}

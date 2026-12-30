@@ -71,13 +71,13 @@ export interface LocalModelStoreOptions {
 	readonly randomBytes?: (size: number) => Uint8Array;
 }
 
-function errorCode(error: unknown): string | undefined {
+function errorCode(error: unknown) {
 	return isObjectValue(error) && 'code' in error
 		? String((error as { code?: unknown }).code)
 		: undefined;
 }
 
-function assertModelId(value: unknown): string {
+function assertModelId(value: unknown) {
 	if (typeof value !== 'string' || !MODEL_ID_PATTERN.test(value)) {
 		throw new TypeError('A local model id must be lowercase, dot or dash separated.');
 	}
@@ -91,7 +91,7 @@ function assertVersion(value: unknown): string {
 	return value;
 }
 
-function assertDigest(value: unknown): string {
+function assertDigest(value: unknown) {
 	if (typeof value !== 'string' || !SHA256_PATTERN.test(value)) {
 		throw new TypeError('A local model artifact digest must be a lowercase SHA-256 hex string.');
 	}

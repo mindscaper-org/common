@@ -86,7 +86,7 @@ export function audacityBrowserReverbTailFrames(sampleRate: number, params: Part
 	return Math.min(Number.MAX_SAFE_INTEGER, Math.ceil(frames));
 }
 
-function dampedCombDecay(feedback: number, damping: number, delay: number): number {
+function dampedCombDecay(feedback: number, damping: number, delay: number) {
 	const feedbackLog = Math.log(feedback);
 	if (damping === 0) return -feedbackLog / delay;
 	// Solve the positive exponential envelope of the damped feedback loop:
@@ -105,13 +105,13 @@ function dampedCombDecay(feedback: number, damping: number, delay: number): numb
 	return lower;
 }
 
-function numberInRange(value: unknown, fallback: number, minimum: number, maximum: number, name: string): number {
+function numberInRange(value: unknown, fallback: number, minimum: number, maximum: number, name: string) {
 	const number = Number(value ?? fallback);
 	if (!Number.isFinite(number) || number < minimum || number > maximum) throw new RangeError(`${name} must be between ${minimum} and ${maximum}.`);
 	return number;
 }
 
-function normalizeBoolean(value: unknown): boolean {
+function normalizeBoolean(value: unknown) {
 	if (typeof value === 'string') return value === 'true' || value === '1' || value === 'on';
 	return Boolean(value);
 }

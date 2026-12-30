@@ -37,7 +37,7 @@ function audacitySeekFrame(
 	sampleRate: unknown,
 	direction: number,
 	seconds: number,
-): number {
+) {
 	const position = Number(positionFrame) || 0;
 	const rate = Number(sampleRate) || 48_000;
 	return Math.max(0, position + direction * Math.round(rate * seconds));
@@ -132,7 +132,7 @@ export function createAudacityDeferredProjectActions(controller: DeferredProject
 			return null;
 		}
 	}
-	function current(expected: DeferredProjectOwner): boolean {
+	function current(expected: DeferredProjectOwner) {
 		const actual = owner();
 		return actual?.id === expected.id && actual.generation === expected.generation;
 	}

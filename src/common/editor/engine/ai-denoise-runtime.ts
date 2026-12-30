@@ -89,9 +89,9 @@ async function openNode(context: BaseAudioContext, channels: number): Promise<En
 		pair.port2.close(); node.disconnect();
 		cancelInitialization?.(new Error('AI denoising initialization was cancelled.'));
 	};
-	const onState = (): void => { if (context.state === 'closed') dispose(); };
-	const onFailure = (): void => dispose();
-	const onMessage = ({ data }: MessageEvent): void => { if (data?.type === 'error') dispose(); };
+	const onState = () => { if (context.state === 'closed') dispose(); };
+	const onFailure = () => dispose();
+	const onMessage = ({ data }: MessageEvent) => { if (data?.type === 'error') dispose(); };
 	context.addEventListener('statechange', onState);
 	node.addEventListener('processorerror', onFailure);
 	node.port.addEventListener('message', onMessage);
@@ -108,15 +108,15 @@ async function openNode(context: BaseAudioContext, channels: number): Promise<En
 				if (error) reject(error); else resolve();
 			};
 			cancelInitialization = finish;
-			node.port.onmessage = ({ data }: MessageEvent): void => {
+			node.port.onmessage = ({ data }: MessageEvent) => {
 				if (data?.type === 'attached') finish();
 				else if (data?.type === 'error') finish(new Error('AI denoising failed to initialize.'));
 			};
-			pair.port2.onmessage = ({ data }: MessageEvent): void => {
+			pair.port2.onmessage = ({ data }: MessageEvent) => {
 				if (data?.type === 'ready') node.port.postMessage({ type: 'attach' }, [pair.port2]);
 				else finish(new Error(typeof data?.message === 'string' ? data.message : 'AI denoising is unavailable.'));
 			};
-			pair.port2.onmessageerror = (): void => finish(new Error('AI denoising initialization failed.'));
+			pair.port2.onmessageerror = () => finish(new Error('AI denoising initialization failed.'));
 			pair.port2.start();
 			const sessionId = Array.from(crypto.getRandomValues(new Uint8Array(20)), byte => byte.toString(16).padStart(2, '0')).join('');
 			window.postMessage({ type: AI_DENOISE_CONNECT, request: { sessionId, sampleRate: AI_DENOISE_RATE, channelCount: channels } }, window.location.origin, [pair.port1]);

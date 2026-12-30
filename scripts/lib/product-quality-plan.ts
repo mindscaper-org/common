@@ -14,9 +14,9 @@ const productEntries = new Set([
 	'src/motionscaper/MotionscaperBootstrap.tsx',
 ]);
 
-const sorted = (values: Iterable<string>): string[] => [...new Set(values)].sort();
+const sorted = (values: Iterable<string>) => [...new Set(values)].sort();
 const product = (id: string | undefined): id is string => !!id && PRODUCT_IDS.includes(id);
-const matches = (file: string, rules: readonly string[] = []): boolean => rules.some(rule => matchesModulePattern(file, rule));
+const matches = (file: string, rules: readonly string[] = []) => rules.some(rule => matchesModulePattern(file, rule));
 
 function changedOwners(options: ModuleTestPlanOptions, graphs: readonly ModuleDependencyGraph[]): Map<string, string[]> | null {
 	const { changedPaths, policy, base } = options;

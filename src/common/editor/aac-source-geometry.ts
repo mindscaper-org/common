@@ -135,6 +135,6 @@ export async function readAacSourceMetadata(blob: Blob, signal?: AbortSignal): P
 	return null;
 }
 
-function ascii(bytes: Uint8Array, offset: number): string { return String.fromCharCode(...bytes.subarray(offset, offset + 4)); }
+function ascii(bytes: Uint8Array, offset: number) { return String.fromCharCode(...bytes.subarray(offset, offset + 4)); }
 function invalidGeometry(): never { throw new Error('The AAC source geometry does not match its encoded AAC-LC frames.'); }
 function invalidMetadata(): never { throw new Error('The AAC source metadata exceeds its bounded or valid MP4 box geometry.'); }

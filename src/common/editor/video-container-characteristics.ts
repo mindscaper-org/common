@@ -41,7 +41,7 @@ export async function readContainerVideoSourceCharacteristics(
 	const { BlobSource, Input, MATROSKA, MP4, QTFF, WEBM } = await import('mediabunny');
 	throwIfAborted(options.signal);
 	const input = new Input({ source: new BlobSource(blob), formats: [MP4, QTFF, MATROSKA, WEBM] });
-	const onAbort = (): void => input.dispose();
+	const onAbort = () => input.dispose();
 	options.signal?.addEventListener('abort', onAbort, { once: true });
 	try {
 		const tracks = await input.getTracks();
@@ -142,7 +142,7 @@ function boundedAspect(value: Readonly<{ num: number; den: number }>): Readonly<
 	return num === null || den === null ? null : Object.freeze({ num, den });
 }
 
-function boundedPositiveInteger(value: unknown, maximum: number): number | null {
+function boundedPositiveInteger(value: unknown, maximum: number) {
 	return isSafeIntegerInRange(value, 1) && Number(value) <= maximum
 		? Number(value)
 		: null;
@@ -153,6 +153,6 @@ function codecName(value: unknown): string | null {
 	return tag(CODEC_NAMES[value] ?? value);
 }
 
-function tag(value: unknown): string | null {
+function tag(value: unknown) {
 	return typeof value === 'string' && value.length <= 64 && TAG.test(value) ? value : null;
 }

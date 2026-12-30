@@ -38,7 +38,7 @@ interface Ports {
 	openFades(id: string): void;
 }
 
-function baseKey(event: Pick<KeyEvent, 'code' | 'key'>): string {
+function baseKey(event: Pick<KeyEvent, 'code' | 'key'>) {
 	if (event.code?.startsWith('Key')) return event.code.slice(3).toLowerCase();
 	if (event.code === 'BracketLeft') return '[';
 	if (event.code === 'BracketRight') return ']';
@@ -70,7 +70,7 @@ function currentHandle(target: HTMLElement): { family: Family; edge: Edge } | nu
 	return null;
 }
 
-function handleSelector(family: Family, edge: Edge): string {
+function handleSelector(family: Family, edge: Edge) {
 	return family === 'fade' ? `[data-clip-fade-handle="${edge === 'left' ? 'in' : 'out'}"]`
 		: `.clip-display__handle--${family}-${edge}`;
 }

@@ -514,20 +514,20 @@ function ceiling(value: Exact): bigint {
 	const quotient = value.numerator / value.denominator;
 	return value.numerator % value.denominator > 0n ? quotient + 1n : quotient;
 }
-function clamp(value: bigint, lower: bigint, upper: bigint): bigint { return value < lower ? lower : value > upper ? upper : value; }
-function checkedMultiply(left: bigint, right: bigint): bigint { return left * right; }
-function checkedAdd(left: bigint, right: bigint): bigint { return left + right; }
-function boundInput(value: bigint): void {
+function clamp(value: bigint, lower: bigint, upper: bigint) { return value < lower ? lower : value > upper ? upper : value; }
+function checkedMultiply(left: bigint, right: bigint) { return left * right; }
+function checkedAdd(left: bigint, right: bigint) { return left + right; }
+function boundInput(value: bigint) {
 	if (abs(value).toString(2).length > MAXIMUM_EXACT_INPUT_BITS) {
 		throw new RangeError('Exact retime input complexity exceeds 4,096 bits.');
 	}
 }
-function boundWorking(value: bigint): void {
+function boundWorking(value: bigint) {
 	if (abs(value).toString(2).length > MAXIMUM_EXACT_WORKING_BITS) {
 		throw new RangeError('Exact retime working complexity exceeds its fixed expression bound.');
 	}
 }
-function abs(value: bigint): bigint { return value < 0n ? -value : value; }
+function abs(value: bigint) { return value < 0n ? -value : value; }
 function gcd(left: bigint, right: bigint): bigint { while (right !== 0n) [left, right] = [right, left % right]; return left || 1n; }
 
 function rate(value: unknown, name: string): Readonly<{ num: number; den: number }> {
@@ -566,11 +566,11 @@ function denseArray(value: unknown, name: string, maximum: number): readonly unk
 	}
 	return value;
 }
-function id(value: unknown, name: string): string {
+function id(value: unknown, name: string) {
 	if (typeof value !== 'string' || value.length < 1 || value.length > 4_096) throw new TypeError(`${name} must be a bounded ID.`);
 	return value;
 }
-function nonNegativeInteger(value: unknown, name: string): number { const result = safeInteger(value, name); if (result < 0) throw new RangeError(`${name} must be non-negative.`); return result; }
-function positiveInteger(value: unknown, name: string): number { const result = safeInteger(value, name); if (result <= 0) throw new RangeError(`${name} must be positive.`); return result; }
-function outputIndex(value: unknown, count: number): number { const index = nonNegativeInteger(value, 'output ordinal'); if (index >= count) throw new RangeError('Output ordinal is outside its range.'); return index; }
+function nonNegativeInteger(value: unknown, name: string) { const result = safeInteger(value, name); if (result < 0) throw new RangeError(`${name} must be non-negative.`); return result; }
+function positiveInteger(value: unknown, name: string) { const result = safeInteger(value, name); if (result <= 0) throw new RangeError(`${name} must be positive.`); return result; }
+function outputIndex(value: unknown, count: number) { const index = nonNegativeInteger(value, 'output ordinal'); if (index >= count) throw new RangeError('Output ordinal is outside its range.'); return index; }
 function required<Value>(value: Value | null | undefined): Value { if (value == null) throw new RangeError('Expected exact retime state.'); return value; }

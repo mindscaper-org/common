@@ -21,7 +21,7 @@ interface WebFileLimitDialogProps {
 /** Offer the product's desktop build when a browser load exceeds local capacity. */
 export default function WebFileLimitDialog({ copy, productId, onClose }: WebFileLimitDialogProps) {
 	const descriptionId = useId();
-	const openDownload = (): void => {
+	const openDownload = () => {
 		const opened = globalThis.open?.(desktopDownloadUrl(productId), '_blank', 'noopener,noreferrer');
 		if (opened) opened.opener = null;
 	};

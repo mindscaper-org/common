@@ -33,7 +33,7 @@ export function projectArdourMuteRouting(strip: TimelineInterchangeStrip, routeI
 			automation: mainAutomation, ...(strip.output !== undefined && { output: strip.output }), ...(!!outputPortMap && { outputPortMap }) } };
 }
 
-function affects(point: string | undefined, target: MutePoint): boolean {
+function affects(point: string | undefined, target: MutePoint) {
 	if (point === undefined) return target !== 'PreFader';
 	if (/^\d+$/u.test(point)) return (Number(point) & { PreFader: 1, PostFader: 2, Main: 8 }[target]) !== 0;
 	const points = point.split(',').map(value => value.trim());

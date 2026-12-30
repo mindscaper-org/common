@@ -71,13 +71,13 @@ export function readDawprojectNotes(element: XmlElement, scope: MidiScope): Dawp
 		fadeLayers: scope.fadeLayers, contentStopFrame: scope.contentStopFrame, data, expressionsOmitted, staleMetadata: metadata !== null && !consistent };
 }
 
-function normalizedVelocity(element: XmlElement, key: string, fallback: number): number {
+function normalizedVelocity(element: XmlElement, key: string, fallback: number) {
 	const value = numberAttribute(element, key) ?? fallback;
 	if (value < 0 || value > 1) throw new RangeError(`DAWproject MIDI ${key} must be normalized.`);
 	return Math.round(value * 127);
 }
 
-function sameNotePerformance(left: readonly MidiNote[], right: readonly MidiNote[]): boolean {
+function sameNotePerformance(left: readonly MidiNote[], right: readonly MidiNote[]) {
 	return left.length === right.length && left.every((note, index) => {
 		const other = right[index];
 		return note.pitch === other.pitch && note.channel === other.channel && note.startFrame === other.startFrame

@@ -18,6 +18,6 @@ export function normalizeMotionTrackingApplication(value: unknown): MotionTracki
 }
 export function normalizeMotionTrackingBaseline(value: unknown): MotionTrackingBaseline {
 	const record = motionRecord(value, ['anchor', 'position', 'scale', 'rotation'], 'tracking baseline');
-	const vector = (value: unknown): MotionVector3 => motionArray(value, 3, 'tracking baseline vector', 3).map(value => motionNumber(value, 'tracking baseline coordinate')) as unknown as MotionVector3;
+	const vector = (value: unknown) => motionArray(value, 3, 'tracking baseline vector', 3).map(value => motionNumber(value, 'tracking baseline coordinate')) as unknown as MotionVector3;
 	return freezeMotionValue({ anchor: vector(record.anchor), position: vector(record.position), scale: vector(record.scale), rotation: vector(record.rotation) });
 }

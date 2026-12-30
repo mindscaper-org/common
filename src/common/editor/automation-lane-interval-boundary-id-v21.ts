@@ -18,7 +18,7 @@ export function createAutomationLaneBoundaryIdMinterV21(
 	pointIds: readonly string[],
 ): (tag: string) => string {
 	const taken = new Set(pointIds);
-	return (tag): string => {
+	return (tag) => {
 		const base = boundaryId(laneId, edit, tag);
 		let candidate = base;
 		for (let index = 1; taken.has(candidate); index += 1) {
@@ -36,7 +36,7 @@ function boundaryId(
 	laneId: string,
 	edit: AutomationLaneIntervalBoundaryEditV21,
 	tag: string,
-): string {
+) {
 	return `automation-edit-${bytesToHex(sha256(ID_ENCODER.encode(JSON.stringify([
 		'automation-lane-interval-edit-v21', laneId, edit.startFrame,
 		edit.endFrame, edit.insertedDurationFrames, tag,

@@ -11,7 +11,7 @@ export function buildNativeTestCmakeFixture(recipe: NativeTestFixtureRecipe, out
 	if (!cmake) throw new Error('Native CMake fixture recipe is absent.');
 	const buildRoot = join(dirname(outputPath), `.build-${recipe.kind}`);
 	mkdirSync(buildRoot);
-	const invoke = (arguments_: readonly string[]): void => {
+	const invoke = (arguments_: readonly string[]) => {
 		const result = spawnSync(recipe.compiler, [...arguments_], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
 		if (result.error || result.signal || result.status !== 0) throw new Error(`Native fixture ${recipe.kind} CMake failed: ${String(result.error ?? result.signal ?? '')}\n${String(result.stderr ?? result.stdout ?? '').slice(-8192)}`);
 	};

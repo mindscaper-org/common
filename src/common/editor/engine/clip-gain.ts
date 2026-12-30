@@ -41,7 +41,7 @@ export function scheduleProjectGains({
 	transportRate,
 }: ScheduleProjectGainsOptions): void {
 	const durationFrames = Math.max(1, getProjectDurationFrames(project), toFrame);
-	const scheduleEnvelope = (owner: EngineGainOwner | undefined, scheduled?: ScheduledGainParam): void => {
+	const scheduleEnvelope = (owner: EngineGainOwner | undefined, scheduled?: ScheduledGainParam) => {
 		if (!scheduled?.param || !Array.isArray(owner?.envelope) || !owner.envelope.length) return;
 		const events = compileProjectGainEvents(owner, {
 			fromFrame, toFrame, durationFrames, contextStartTime, sampleRate,

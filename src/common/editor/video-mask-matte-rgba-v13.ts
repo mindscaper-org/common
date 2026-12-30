@@ -99,7 +99,7 @@ function prepareBrushRequest(value: unknown, consume: unknown) {
 	const prepared = prepareVideoMaskMatteBrushInputsV1(field(input, 'graph', 'scoped brush mask request'), width, height);
 	return { input, prepared, width, height, signal, check };
 }
-function captureBrushCurrentFrame(request: ReturnType<typeof prepareBrushRequest>): Readonly<CapturedVideoMaskLuminanceFrameV1> | undefined {
+function captureBrushCurrentFrame(request: ReturnType<typeof prepareBrushRequest>) {
 	return videoMaskMatteUsesCurrentFrameV1(request.prepared.graph)
 		? captureVideoMaskLuminanceFrameV1(field(request.input, 'currentFrame', 'scoped brush mask request'), request.width, request.height) : undefined;
 }
@@ -119,18 +119,18 @@ async function runBrushGraph<Result>(request: ReturnType<typeof prepareBrushRequ
 		check(); const result = await consume(next.value); check(); return result;
 	} finally { work.return(new Uint8Array()); for (const backing of owned) wipeBacking(backing); }
 }
-function admitBrushScopeWorkingBytes(request: ReturnType<typeof prepareBrushRequest>, scope: unknown): void {
+function admitBrushScopeWorkingBytes(request: ReturnType<typeof prepareBrushRequest>, scope: unknown) {
 	assertMaskRasterSourceScopeV1(scope, request.prepared.references);
 	const bytes = BigInt(videoMaskMatteWorkingBytesV1(request.prepared.graph, request.width, request.height))
 		+ BigInt(maskRasterSourceScopeWorkingBytesV1(scope));
 	if (bytes > BigInt(VIDEO_MASK_MATTE_WORKING_LIMIT_V1)) throw new RangeError('Brush mask coverage exceeds its 64 MiB working budget.');
 }
 
-function dimension(value: unknown, name: string): number {
+function dimension(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1, 65_536)) throw new RangeError(`${name} must be a positive bounded dimension.`); return Number(value);
 }
-function wipe(bytes: Plane): void { if (Number(Reflect.apply(BUFFER_SIZE, bytes.buffer, []))) Uint8Array.prototype.fill.call(bytes, 0); }
-function wipeBacking(backing: ArrayBuffer): void { if (Number(Reflect.apply(BUFFER_SIZE, backing, []))) Uint8Array.prototype.fill.call(new Uint8Array(backing), 0); }
+function wipe(bytes: Plane) { if (Number(Reflect.apply(BUFFER_SIZE, bytes.buffer, []))) Uint8Array.prototype.fill.call(bytes, 0); }
+function wipeBacking(backing: ArrayBuffer) { if (Number(Reflect.apply(BUFFER_SIZE, backing, []))) Uint8Array.prototype.fill.call(new Uint8Array(backing), 0); }
 function assertSignal(value: unknown): asserts value is AbortSignal {
 	if (!isObjectValue(value)) throw new TypeError('Mask evaluation requires a native signal.');
 	Reflect.apply(CHECK, value, []);

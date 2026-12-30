@@ -146,20 +146,20 @@ function rebuild(
 	return sameJsonRepresentation(next, sequence) ? sequence : next;
 }
 
-function indexOfEntry(sequence: MasteringSequenceV23, entryId: string): number {
+function indexOfEntry(sequence: MasteringSequenceV23, entryId: string) {
 	const at = sequence.entries.findIndex((entry) => entry.id === entryId);
 	if (at < 0) throw new RangeError(`The mastering sequence has no entry ${entryId}.`);
 	return at;
 }
 
-function positionIndex(value: unknown, length: number): number {
+function positionIndex(value: unknown, length: number) {
 	if (!Number.isSafeInteger(value) || (value as number) < 0 || (value as number) >= length) {
 		throw new RangeError('A mastering sequence position must be an index within the sequence.');
 	}
 	return value as number;
 }
 
-function insertionIndex(value: unknown, length: number): number {
+function insertionIndex(value: unknown, length: number) {
 	if (!Number.isSafeInteger(value) || (value as number) < 0 || (value as number) > length) {
 		throw new RangeError('A mastering sequence insertion index must be within the sequence.');
 	}

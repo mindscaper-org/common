@@ -21,7 +21,7 @@ export function useExportDialogSubmission<Owner>(owner: Owner, onFailure: (cause
 			const submission = { owner };
 			active.current = submission;
 			setPending(submission);
-			const finish = (failure?: { readonly cause: unknown }): void => {
+			const finish = (failure?: { readonly cause: unknown }) => {
 				if (!owns(submission)) return;
 				active.current = null;
 				setPending(null);

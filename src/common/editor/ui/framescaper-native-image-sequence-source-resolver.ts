@@ -166,7 +166,7 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 		if (!OPAQUE_ID.test(requestId)) throw new TypeError('The native image-sequence decode request ID is invalid.');
 		source.requestId = requestId;
 		const abortScope = abortSignals([signal, lifetime.signal]);
-		const cancel = (): void => {
+		const cancel = () => {
 			const operation = options.bridge.cancelImageSequenceDecode({ requestId });
 			track(cancellation, Promise.resolve(operation));
 		};
@@ -256,7 +256,7 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 		});
 	}
 
-	async function retireOccurrence(occurrence: Occurrence): Promise<void> {
+	async function retireOccurrence(occurrence: Occurrence) {
 		if (!occurrence.retired) {
 			occurrence.retired = true;
 			occurrence.lifetime.abort(abortError('Native image-sequence occurrence was retired.'));
@@ -269,7 +269,7 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 		if (occurrence.source.references === 0) await releaseSource(occurrence.source);
 	}
 
-	async function releaseSource(source: SourceState): Promise<void> {
+	async function releaseSource(source: SourceState) {
 		if (source.release) return source.release;
 		const release = Promise.resolve().then(async () => {
 			if (source.pending) await source.pending.catch(() => undefined);
@@ -310,7 +310,7 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 		return disposePromise;
 	}
 
-	function assertOccurrenceCurrent(occurrence: Occurrence): void {
+	function assertOccurrenceCurrent(occurrence: Occurrence) {
 		if (disposed || occurrence.retired || occurrences.get(occurrence.key) !== occurrence) {
 			throw new Error('The native image-sequence occurrence is no longer current.');
 		}
@@ -464,9 +464,9 @@ function compareRational(left: Readonly<{ numerator: bigint; denominator: bigint
 
 function abortSignals(signals: readonly AbortSignal[]) {
 	const controller = new AbortController();
-	const abort = (signal: AbortSignal): void => controller.abort(signal.reason ?? abortError('Operation was cancelled.'));
+	const abort = (signal: AbortSignal) => controller.abort(signal.reason ?? abortError('Operation was cancelled.'));
 	const listeners = signals.map((signal) => {
-		const listener = (): void => abort(signal);
+		const listener = () => abort(signal);
 		if (signal.aborted) abort(signal); else signal.addEventListener('abort', listener, { once: true });
 		return Object.freeze({ signal, listener });
 	});
@@ -475,7 +475,7 @@ function abortSignals(signals: readonly AbortSignal[]) {
 	} });
 }
 
-function track(set: Set<Promise<unknown>>, promise: Promise<unknown>): void {
+function track(set: Set<Promise<unknown>>, promise: Promise<unknown>) {
 	set.add(promise);
 	void promise.catch(() => undefined).finally(() => set.delete(promise));
 }
@@ -485,7 +485,7 @@ function exactSignal(value: unknown): AbortSignal {
 	if (!(signal instanceof AbortSignal)) throw new TypeError('Native image-sequence source request requires an AbortSignal.');
 	return signal;
 }
-function abortError(message: string): DOMException { return new DOMException(message, 'AbortError'); }
+function abortError(message: string) { return new DOMException(message, 'AbortError'); }
 function positiveRate(value: unknown): value is Readonly<{ num: number; den: number }> {
 	return Boolean(value && typeof value === 'object'
 		&& Number.isSafeInteger((value as { num?: unknown }).num) && Number((value as { num: number }).num) > 0

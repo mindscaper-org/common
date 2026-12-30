@@ -166,7 +166,7 @@ function validatePostProcessor(value: JsonObject): void {
 	}
 }
 
-function validateAddedTokens(value: unknown): void {
+function validateAddedTokens(value: unknown) {
 	const entries = array(value, 'tokenizer added tokens');
 	if (entries.length !== SPECIAL_TOKENS.length) {
 		throw new TypeError('The nomic tokenizer added-token inventory is invalid.');
@@ -209,7 +209,7 @@ function validateTokenizerConfig(value: JsonObject): void {
 	}
 }
 
-function validateSpecialTokensMap(value: JsonObject): void {
+function validateSpecialTokensMap(value: JsonObject) {
 	const bindings = Object.freeze({
 		pad_token: '[PAD]', unk_token: '[UNK]', cls_token: '[CLS]',
 		sep_token: '[SEP]', mask_token: '[MASK]',
@@ -224,7 +224,7 @@ function validateSpecialTokensMap(value: JsonObject): void {
 	}
 }
 
-function validateModelConfig(value: JsonObject): void {
+function validateModelConfig(value: JsonObject) {
 	if (value.model_type !== 'nomic_bert' || !sameArray(value.architectures, ['NomicBertModel'])
 		|| value.hidden_size !== ASSISTANCE_NOMIC_EMBEDDING_DIMENSIONS
 		|| value.n_embd !== ASSISTANCE_NOMIC_EMBEDDING_DIMENSIONS
@@ -312,17 +312,17 @@ function appendWordPiece(target: number[], token: string, vocab: ReadonlyMap<str
 	target.push(...pieces);
 }
 
-function isPunctuation(value: string): boolean {
+function isPunctuation(value: string) {
 	const code = value.codePointAt(0)!;
 	return code >= 33 && code <= 47 || code >= 58 && code <= 64
 		|| code >= 91 && code <= 96 || code >= 123 && code <= 126 || PUNCTUATION.test(value);
 }
 
-function isControl(value: string): boolean {
+function isControl(value: string) {
 	return value !== '\t' && value !== '\n' && value !== '\r' && OTHER.test(value);
 }
 
-function isChinese(code: number): boolean {
+function isChinese(code: number) {
 	return code >= 0x4e00 && code <= 0x9fff || code >= 0x3400 && code <= 0x4dbf
 		|| code >= 0x20000 && code <= 0x2a6df || code >= 0x2a700 && code <= 0x2b73f
 		|| code >= 0x2b740 && code <= 0x2b81f || code >= 0x2b920 && code <= 0x2ceaf
@@ -354,17 +354,17 @@ function array(value: unknown, label: string): readonly unknown[] {
 	return value;
 }
 
-function sameArray(value: unknown, expected: readonly unknown[]): boolean {
+function sameArray(value: unknown, expected: readonly unknown[]) {
 	return Array.isArray(value) && sameJsonRepresentation(value, expected);
 }
 
-function specialTemplate(value: unknown, id: string, typeId: number): boolean {
+function specialTemplate(value: unknown, id: string, typeId: number) {
 	const entry = object(value, 'tokenizer special template');
 	const candidate = object(entry.SpecialToken, 'tokenizer special template value');
 	return candidate.id === id && candidate.type_id === typeId;
 }
 
-function sequenceTemplate(value: unknown, id: string, typeId: number): boolean {
+function sequenceTemplate(value: unknown, id: string, typeId: number) {
 	const entry = object(value, 'tokenizer sequence template');
 	const candidate = object(entry.Sequence, 'tokenizer sequence template value');
 	return candidate.id === id && candidate.type_id === typeId;

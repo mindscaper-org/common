@@ -24,7 +24,7 @@ export function readMotionLinkReceiveBridgeIntent(hash: string, senderOrigin: st
 	const value = params(hash, ['cap', 'session', 'sender', 'locale']);
 	if (value.get('sender') !== motionLinkOrigin(senderOrigin)) throw new Error('Motion bridge sender differs from its configured origin.'); return { ...common(value), senderOrigin };
 }
-function handshake(event: MessageEvent<unknown>, type: 'ready' | 'connect', session: string): boolean {
+function handshake(event: MessageEvent<unknown>, type: 'ready' | 'connect', session: string) {
 	const value = event.data;
 	return Boolean(value && typeof value === 'object' && Object.keys(value).length === 4 && 'protocol' in value && value.protocol === 'motion-link-window' && 'version' in value && value.version === 1 && 'type' in value && value.type === type && 'session' in value && value.session === session);
 }

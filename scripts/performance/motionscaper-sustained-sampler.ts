@@ -93,7 +93,7 @@ interface MemoryViolation {
 }
 function ceilingViolations(value: MotionSustainedMemorySample): readonly MemoryViolation[] {
 	const violations: MemoryViolation[] = [];
-	const check = (cap: MemoryCeiling, actualBytes: number, index?: number): void => {
+	const check = (cap: MemoryCeiling, actualBytes: number, index?: number) => {
 		if (actualBytes > plan[cap]) violations.push({ cap, actualBytes, maximumBytes: plan[cap], ...(index !== undefined && { index }) });
 	};
 	check('maximumRssBytes', value.rssBytes); check('maximumPssBytes', value.pssBytes);
@@ -105,7 +105,7 @@ function ceilingViolations(value: MotionSustainedMemorySample): readonly MemoryV
 /** A terminal rejection is evidence, never an accepted sample or a reason to retry. */
 async function retainMemoryRejection(output: FileHandle, logPath: string, row: Readonly<{
 	phase: string; memory: MotionOwnedMemorySample; targets: readonly MotionSustainedTelemetry[]; summary: MotionSustainedMemorySample;
-}>, refusal: Error): Promise<void> {
+}>, refusal: Error) {
 	let operation = 'serialize';
 	try {
 		const bytes = Buffer.from(`${JSON.stringify({ ...row, rejection: { message: refusal.message, violations: ceilingViolations(row.summary) } })}\n`);

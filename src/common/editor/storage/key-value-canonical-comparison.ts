@@ -72,7 +72,7 @@ function isJsonOmission(value: unknown): boolean {
 	return value === undefined || typeof value === 'function' || typeof value === 'symbol';
 }
 
-function writeComparisonText(digest: ComparisonDigest, type: string, value: string): void {
+function writeComparisonText(digest: ComparisonDigest, type: string, value: string) {
 	// JSON preserves lone UTF-16 surrogates; direct UTF-8 replaces them and can
 	// authenticate a different string or property name as the same CAS value.
 	const bytes = COMPARISON_UTF8.encode(JSON.stringify(value));
@@ -80,7 +80,7 @@ function writeComparisonText(digest: ComparisonDigest, type: string, value: stri
 	digest.update(bytes);
 }
 
-function writeComparisonBytes(digest: ComparisonDigest, value: Uint8Array): void {
+function writeComparisonBytes(digest: ComparisonDigest, value: Uint8Array) {
 	digest.update(COMPARISON_UTF8.encode(`binary:${value.byteLength}:`));
 	digest.update(value);
 }

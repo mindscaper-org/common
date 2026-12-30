@@ -56,7 +56,7 @@ function assertHighlightCandidates(
 		readonly videoOccurrenceId: string;
 		readonly audioOccurrenceId: string | null;
 	}>[],
-): void {
+) {
 	const source = videoSource(request, sourceId);
 	for (const candidate of candidates) {
 		assertHighlightRange(request, candidate);
@@ -74,7 +74,7 @@ function assertHighlightRange(
 		readonly videoOccurrenceId: string;
 		readonly audioOccurrenceId: string | null;
 	}>,
-): void {
+) {
 	const video = occurrenceSource(request, 'video', candidate.videoOccurrenceId);
 	const audio = candidate.audioOccurrenceId === null ? null
 		: occurrenceSource(request, 'audio', candidate.audioOccurrenceId);
@@ -89,7 +89,7 @@ function assertHighlightRange(
 function assertFrames(
 	source: AssistanceWorkflowSourceRangeV1,
 	frames: readonly Readonly<{ readonly sourceFrame: number }>[],
-): void {
+) {
 	if (frames.some(({ sourceFrame }) => sourceFrame < source.sourceStartFrame
 		|| sourceFrame >= source.sourceEndFrame)) {
 		throw new RangeError('Owned video frames exceed their exact aggregate source fence.');

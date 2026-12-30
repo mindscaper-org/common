@@ -282,7 +282,7 @@ function assertBaseOrTarget(
 	base: CapturePublicationProject,
 	target: CapturePublicationProject,
 	owner: string,
-): void {
+) {
 	if (!sameProject(value, base) && !sameProject(value, target)) {
 		throw new Error(`Framescaper capture ${owner} changed beyond the exact publication target.`);
 	}
@@ -324,11 +324,11 @@ async function loadExactBase<Project extends CapturePublicationProject>(
 	return base;
 }
 
-function projectDigest(project: CapturePublicationProject): string {
+function projectDigest(project: CapturePublicationProject) {
 	return digestScapeBytes(TEXT_ENCODER.encode(serializeScapeProjectDocument(project)));
 }
 
-function sameProject(left: CapturePublicationProject | null, right: CapturePublicationProject): boolean {
+function sameProject(left: CapturePublicationProject | null, right: CapturePublicationProject) {
 	return Boolean(left) && serializeScapeProjectDocument(left) === serializeScapeProjectDocument(right);
 }
 
@@ -343,7 +343,7 @@ function deterministicCommandTime(
 function assertOptions<
 	Project extends CapturePublicationProject,
 	History extends CapturePublicationHistory<Project>,
->(options: FramescaperCaptureProjectPublicationOptions<Project, History>): void {
+>(options: FramescaperCaptureProjectPublicationOptions<Project, History>) {
 	if (!options || typeof options !== 'object'
 		|| typeof options.projects?.load !== 'function'
 		|| typeof options.projects?.saveIfCurrent !== 'function'

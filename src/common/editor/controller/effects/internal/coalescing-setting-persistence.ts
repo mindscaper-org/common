@@ -14,7 +14,7 @@ export function createCoalescingSettingPersistence<Value extends object>(
 
 	return Object.freeze({ enqueue, flush });
 
-	function enqueue(value: Value): void {
+	function enqueue(value: Value) {
 		pending = value;
 		if (!writing) writing = drain();
 	}
@@ -42,7 +42,7 @@ export function createCoalescingSettingPersistence<Value extends object>(
 		}
 	}
 
-	async function flush(): Promise<void> {
+	async function flush() {
 		while (writing) await writing;
 	}
 }

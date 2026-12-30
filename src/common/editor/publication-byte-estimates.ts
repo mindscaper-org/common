@@ -150,11 +150,11 @@ function waveformPeakPayloadBytes(frames: bigint, channels: bigint): bigint {
 		* BigInt(Float32Array.BYTES_PER_ELEMENT);
 }
 
-function ceilDiv(value: bigint, divisor: bigint): bigint {
+function ceilDiv(value: bigint, divisor: bigint) {
 	return ((value - 1n) / divisor) + 1n;
 }
 
-function safeNonNegativeInteger(value: unknown, field: string): number {
+function safeNonNegativeInteger(value: unknown, field: string) {
 	const normalized = Number(value);
 	if (!isSafeIntegerInRange(normalized, 0)) {
 		throw new RangeError(`${field} must be a safe non-negative integer.`);
@@ -167,7 +167,7 @@ function safeIntegerRange(
 	minimum: number,
 	maximum: number,
 	field: string,
-): number {
+) {
 	const normalized = Number(value);
 	if (!Number.isSafeInteger(normalized) || normalized < minimum || normalized > maximum) {
 		throw new RangeError(`${field} must be a safe integer between ${minimum} and ${maximum}.`);
@@ -175,7 +175,7 @@ function safeIntegerRange(
 	return normalized;
 }
 
-function safeByteNumber(value: bigint, field: string): number {
+function safeByteNumber(value: bigint, field: string) {
 	if (value > MAXIMUM_SAFE_BYTES) {
 		throw new RangeError(`${field} exceeds the supported safe integer range.`);
 	}

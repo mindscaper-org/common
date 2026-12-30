@@ -53,7 +53,7 @@ function canonicalArray(values: readonly unknown[]): boolean {
 	}
 	return true;
 }
-function dataField(owner: object, field: string): boolean {
+function dataField(owner: object, field: string) {
 	const descriptor = Object.getOwnPropertyDescriptor(owner, field);
 	return Boolean(descriptor && 'value' in descriptor && (field !== 'actionId' || typeof descriptor.value === 'string'));
 }

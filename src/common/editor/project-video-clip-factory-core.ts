@@ -59,7 +59,7 @@ function nonEmptyString(value: unknown, name: string): string {
 	return value;
 }
 
-function safeInteger(value: unknown, minimum: number, name: string): number {
+function safeInteger(value: unknown, minimum: number, name: string) {
 	const number = Number(value);
 	if (!Number.isSafeInteger(number) || number < minimum) {
 		throw new RangeError(`${name} must be a safe integer greater than or equal to ${minimum}.`);
@@ -67,7 +67,7 @@ function safeInteger(value: unknown, minimum: number, name: string): number {
 	return number;
 }
 
-function positiveFinite(value: unknown, name: string): number {
+function positiveFinite(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number) || number <= 0) throw new RangeError(`${name} must be positive.`);
 	return number;

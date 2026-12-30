@@ -12,7 +12,7 @@ export interface AcxComplianceCheck {
 /** Audio limits from https://help.acx.com/s/article/what-are-the-acx-audio-submission-requirements. */
 export function createAcxComplianceReport(measurement: unknown) {
 	const source = measurement && typeof measurement === 'object' ? measurement as Record<string, unknown> : {};
-	const number = (key: string): number | null => typeof source[key] === 'number' && Number.isFinite(source[key]) ? source[key] : null;
+	const number = (key: string) => typeof source[key] === 'number' && Number.isFinite(source[key]) ? source[key] : null;
 	const frames = number('frameCount');
 	const rate = number('sampleRate');
 	const hasAudio = frames !== null && Number.isSafeInteger(frames) && frames > 0 && rate !== null && rate > 0;

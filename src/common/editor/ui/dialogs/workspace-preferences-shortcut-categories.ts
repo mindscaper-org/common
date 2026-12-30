@@ -53,7 +53,7 @@ export function createShortcutPlacementIndex(
 		const categoryId = `menu:${menu.id}`;
 		const categoryLabel = menu.label || menu.id;
 		byCategory.set(categoryId, { categoryId, categoryLabel, categoryOrder, order: 0 });
-		const visit = (items: readonly (ShortcutCategoryMenuEntry | null | undefined)[] = []): void => {
+		const visit = (items: readonly (ShortcutCategoryMenuEntry | null | undefined)[] = []) => {
 			for (const item of items) {
 				if (!item || item.divider || item.shortcutAssignable === false) continue;
 				if (item.items?.length) {

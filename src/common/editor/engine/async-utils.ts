@@ -19,7 +19,7 @@ export function abortable<Value>(
 	if (!signal) return Promise.resolve(promise);
 	if (signal.aborted) return Promise.reject(createAbortError());
 	return new Promise((resolve, reject) => {
-		const abort = (): void => reject(createAbortError());
+		const abort = () => reject(createAbortError());
 		signal.addEventListener('abort', abort, { once: true });
 		Promise.resolve(promise).then(
 			(value) => {

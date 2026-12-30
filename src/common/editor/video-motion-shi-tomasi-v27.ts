@@ -13,7 +13,7 @@ export function collectShiTomasiCandidatesV1(frame: GrayVideoFrameV1): Readonly<
 	if (width < 5 || height < 5) return { candidates, maximumScore };
 	const rowLength = width * 3;
 	const rows = new Float64Array(rowLength * 3);
-	function computeRow(y: number): void {
+	function computeRow(y: number) {
 		const gradientRow = y % 3 * rowLength;
 		const sourceRow = y * width;
 		for (let x = 1; x < width - 1; x += 1) {

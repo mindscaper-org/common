@@ -60,7 +60,7 @@ export function createMotionAudioPreview(options: MotionAudioPreviewOptions) {
 		snapshot,
 	};
 
-	function samplePosition(): number {
+	function samplePosition() {
 		if (!current) return played;
 		const output = current.output;
 		const now = output.currentTime;
@@ -69,9 +69,9 @@ export function createMotionAudioPreview(options: MotionAudioPreviewOptions) {
 	}
 	function snapshot(): MotionAudioPreviewState { return { status, position: output ? addRationals(startTime, divideRationals(samplePosition(), output.sampleRate)) : startTime, queuedBlocks: queued.size, underruns, error: errorMessage }; }
 	function notify(): void { options.onState?.(snapshot()); }
-	function valid(session: Playback): boolean { return !disposed && session === current && session.generation === generation && !session.cancellation.signal.aborted; }
-	function cancel(): void { samplePosition(); generation++; current?.cancellation.abort(); current = null; for (const item of queued) item.handle.stop(); queued.clear(); }
-	function fail(value: unknown): void { const error = asError(value); cancel(); status = 'error'; errorMessage = error.message; notify(); options.onError?.(error); }
+	function valid(session: Playback) { return !disposed && session === current && session.generation === generation && !session.cancellation.signal.aborted; }
+	function cancel() { samplePosition(); generation++; current?.cancellation.abort(); current = null; for (const item of queued) item.handle.stop(); queued.clear(); }
+	function fail(value: unknown) { const error = asError(value); cancel(); status = 'error'; errorMessage = error.message; notify(); options.onError?.(error); }
 	async function mixNext(session: Playback): Promise<MotionAudioMixBlock> {
 		const output = session.output;
 		const sampleCount = Math.min(blockSamples, session.total - session.cursor);
@@ -92,7 +92,7 @@ export function createMotionAudioPreview(options: MotionAudioPreviewOptions) {
 		for (const block of ready) { schedule(session, block, offset); offset += block.sampleCount; }
 		status = 'playing'; notify();
 	}
-	function schedule(session: Playback, block: MotionAudioMixBlock, offset: number): void {
+	function schedule(session: Playback, block: MotionAudioMixBlock, offset: number) {
 		const output = session.output;
 		const when = scheduledUntil;
 		const handle = output.schedule(block, when, () => {
@@ -103,12 +103,12 @@ export function createMotionAudioPreview(options: MotionAudioPreviewOptions) {
 		});
 		const item: Scheduled = { offset, count: block.sampleCount, when, handle }; queued.add(item); scheduledUntil += block.sampleCount / output.sampleRate;
 	}
-	function pump(session: Playback): void {
+	function pump(session: Playback) {
 		if (flight || !valid(session)) return;
 		const task = refill(session); flight = task;
 		void task.catch((error: unknown) => { if (valid(session)) fail(error); }).finally(() => { if (flight === task) flight = null; });
 	}
-	async function refill(session: Playback): Promise<void> {
+	async function refill(session: Playback) {
 		const output = session.output;
 		while (valid(session) && queued.size < maximumQueued && session.cursor < session.total) {
 			const offset = session.cursor; const block = await mixNext(session); if (!valid(session)) return;
@@ -117,4 +117,4 @@ export function createMotionAudioPreview(options: MotionAudioPreviewOptions) {
 		}
 	}
 }
-function asError(value: unknown): Error { return value instanceof Error ? value : new Error(String(value)); }
+function asError(value: unknown) { return value instanceof Error ? value : new Error(String(value)); }

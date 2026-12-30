@@ -239,7 +239,7 @@ async function replaceAppendMetadata(
 	expected: EncodedCaptureSpoolRecord,
 	next: EncodedCaptureSpoolRecord,
 	normalizeRecord: (value: unknown) => EncodedCaptureSpoolRecord,
-): Promise<void> {
+) {
 	const replace = values.replaceIfCurrentWhenCurrent!;
 	try {
 		if (await replace.call(
@@ -307,7 +307,7 @@ function normalizePacket(value: EncodedCapturePacket, expected: EncodedCaptureSp
 	return Object.freeze({ sequence, ptsMicroseconds, durationMicroseconds, payload });
 }
 
-function prefixMatches(record: EncodedCaptureSpoolRecord, prefix: EncodedCaptureAcknowledgedPrefix): boolean {
+function prefixMatches(record: EncodedCaptureSpoolRecord, prefix: EncodedCaptureAcknowledgedPrefix) {
 	return record.packetCount === prefix.packetCount && record.chunkCount === prefix.chunkCount
 		&& record.byteLength === prefix.byteLength
 		&& record.firstPtsMicroseconds === prefix.firstPtsMicroseconds
@@ -322,7 +322,7 @@ function identity(record: EncodedCaptureSpoolRecord) {
 		sourceId: record.sourceId,
 	});
 }
-function assertSameOwnership(left: EncodedCaptureSpoolRecord, right: EncodedCaptureSpoolRecord): void {
+function assertSameOwnership(left: EncodedCaptureSpoolRecord, right: EncodedCaptureSpoolRecord) {
 	for (const key of [
 		'version', 'projectId', 'sessionId', 'streamId', 'spoolId', 'spoolToken', 'sourceId', 'mimeType', 'createdAt',
 	] as const) if (left[key] !== right[key]) throw new Error(`Encoded capture append intent changed ${key}.`);
@@ -331,10 +331,10 @@ function sameObservedRecord(
 	value: unknown,
 	expected: EncodedCaptureSpoolRecord,
 	normalizeRecord: (value: unknown) => EncodedCaptureSpoolRecord,
-): boolean {
+) {
 	if (value === undefined || value === null) return false;
 	try { return sameRecord(normalizeRecord(value), expected); } catch { return false; }
 }
-function sameRecord(left: EncodedCaptureSpoolRecord, right: EncodedCaptureSpoolRecord): boolean {
+function sameRecord(left: EncodedCaptureSpoolRecord, right: EncodedCaptureSpoolRecord) {
 	return sameJsonRepresentation(left, right);
 }

@@ -73,7 +73,7 @@ export function trackAutomationSelectionContainsLane(
 
 function firstAvailableTarget(
 	targets: readonly TrackAutomationControlTargetIdentity[],
-): TrackAutomationControlTargetIdentity | null {
+) {
 	return targets.find(({ disabledReason }) => !disabledReason) ?? null;
 }
 
@@ -81,7 +81,7 @@ function frozenEntries(entries: readonly (readonly [string, string])[]): TrackAu
 	return Object.freeze(Object.fromEntries(entries));
 }
 
-function sameState(left: TrackAutomationControlsState, right: TrackAutomationControlsState): boolean {
+function sameState(left: TrackAutomationControlsState, right: TrackAutomationControlsState) {
 	const leftEntries = Object.entries(left);
 	const rightEntries = Object.entries(right);
 	return leftEntries.length === rightEntries.length

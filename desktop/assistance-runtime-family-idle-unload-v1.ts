@@ -36,7 +36,7 @@ export function createAssistanceIdleUnloadScheduler(
 	const clearTimeoutImpl = options.clearTimeoutImpl ?? clearTimeout;
 	const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
-	function cancel(key: string): void {
+	function cancel(key: string) {
 		const timer = timers.get(key);
 		if (timer === undefined) return;
 		timers.delete(key);
@@ -62,7 +62,7 @@ export function createAssistanceIdleUnloadScheduler(
 	});
 }
 
-function validateIdleUnloadMs(value: unknown): number {
+function validateIdleUnloadMs(value: unknown) {
 	if (!Number.isSafeInteger(value) || (value as number) < 1
 		|| (value as number) > MAXIMUM_IDLE_UNLOAD_MS) {
 		throw new RangeError('The assistance idle-unload interval is invalid.');

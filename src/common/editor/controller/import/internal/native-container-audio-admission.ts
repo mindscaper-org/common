@@ -174,4 +174,4 @@ function adtsHeader(bytes: Uint8Array): Readonly<{ rate: number; frameLength: nu
 	if (!rate || bytes.length < headerLength || frameLength <= headerLength) return null;
 	return { rate, frameLength, configuration: (bytes[2] & 1) * 4 + (bytes[3] >> 6) };
 }
-function ascii(bytes: Uint8Array, offset: number, length: number): string { return String.fromCharCode(...bytes.subarray(offset, offset + length)); }
+function ascii(bytes: Uint8Array, offset: number, length: number) { return String.fromCharCode(...bytes.subarray(offset, offset + length)); }

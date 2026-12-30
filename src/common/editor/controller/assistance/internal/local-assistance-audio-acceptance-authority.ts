@@ -123,7 +123,7 @@ function sourceRecord(value: unknown): DataRecord | null {
 	return nonArrayRecordOrNull(value);
 }
 
-function integer(value: unknown, minimum: number, label: string): number {
+function integer(value: unknown, minimum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}

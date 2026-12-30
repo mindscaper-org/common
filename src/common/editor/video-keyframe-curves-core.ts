@@ -82,20 +82,20 @@ export function createVideoKeyframeCurveOwner(owners: CurveOwners) {
 		value: unknown,
 		options: VideoKeyframeNormalizationOptions | unknown,
 		name = 'video keyframes',
-	): VideoKeyframeCurves {
+	) {
 		return normalizeVideoKeyframeCurves(value, options, name);
 	}
 	function isDefaultVideoKeyframeCurves(
 		value: unknown,
 		options: VideoKeyframeNormalizationOptions | unknown,
-	): boolean {
+	) {
 		return normalizeVideoKeyframeCurves(value, options).curves.length === 0;
 	}
 	function videoKeyframeCurvesEqual(
 		left: unknown,
 		right: unknown,
 		options: VideoKeyframeNormalizationOptions | unknown,
-	): boolean {
+	) {
 		const normalizedLeft = normalizeVideoKeyframeCurves(left, options, 'left video keyframes');
 		const normalizedRight = normalizeVideoKeyframeCurves(right, options, 'right video keyframes');
 		return timeDomainsEqual(normalizedLeft.timeDomain, normalizedRight.timeDomain)
@@ -285,7 +285,7 @@ export function createVideoKeyframeCurveOwner(owners: CurveOwners) {
 			descriptor: descriptor(numericBound(parameter.min), numericBound(parameter.max), parameter.integer),
 		});
 	}
-	function validateCropPaths(entries: readonly NormalizedCurveEntry[], composition: VideoClipComposition, name: string): void {
+	function validateCropPaths(entries: readonly NormalizedCurveEntry[], composition: VideoClipComposition, name: string) {
 		validateCropPair(entries, 'crop.left', 'crop.right', composition.crop.left, composition.crop.right, name);
 		validateCropPair(entries, 'crop.top', 'crop.bottom', composition.crop.top, composition.crop.bottom, name);
 	}
@@ -316,7 +316,7 @@ export function createVideoKeyframeCurveOwner(owners: CurveOwners) {
 		}
 	}
 
-	function compositionCurve(entries: readonly NormalizedCurveEntry[], parameterId: VideoKeyframeCompositionParameterId): CompiledInterpolationCurve | null {
+	function compositionCurve(entries: readonly NormalizedCurveEntry[], parameterId: VideoKeyframeCompositionParameterId) {
 		return entries.find(({ target }) => target.kind === 'composition' && target.parameterId === parameterId)?.curve ?? null;
 	}
 
@@ -350,7 +350,7 @@ export function createVideoKeyframeCurveOwner(owners: CurveOwners) {
 		}
 	}
 
-	function assertCropAperture(first: number, second: number, name: string): void {
+	function assertCropAperture(first: number, second: number, name: string) {
 		if (1 - (first + second) < VIDEO_KEYFRAME_MINIMUM_APERTURE) {
 			throw new RangeError(`${name} paired crop values must retain the keyframed minimum aperture.`);
 		}
@@ -412,13 +412,13 @@ export function createVideoKeyframeCurveOwner(owners: CurveOwners) {
 		return true;
 	}
 
-	function timeDomainsEqual(left: VideoKeyframeTimeDomain, right: VideoKeyframeTimeDomain): boolean {
+	function timeDomainsEqual(left: VideoKeyframeTimeDomain, right: VideoKeyframeTimeDomain) {
 		return rationalsEqual(left.authoredDuration, right.authoredDuration)
 			&& rationalsEqual(left.viewStart, right.viewStart)
 			&& rationalsEqual(left.viewDuration, right.viewDuration);
 	}
 
-	function targetsEqual(left: VideoKeyframeTarget, right: VideoKeyframeTarget): boolean {
+	function targetsEqual(left: VideoKeyframeTarget, right: VideoKeyframeTarget) {
 		return left.kind === right.kind && left.parameterId === right.parameterId
 			&& (left.kind === 'composition' || (right.kind === 'video-effect' && left.effectId === right.effectId));
 	}
@@ -429,15 +429,15 @@ export function createVideoKeyframeCurveOwner(owners: CurveOwners) {
 			: Object.freeze({ kind: target.kind, effectId: target.effectId, parameterId: target.parameterId });
 	}
 
-	function shiftedAnchor(anchor: Readonly<{ position: Rational; value: number }>, offset: Rational): Readonly<{ position: Rational; value: number }> {
+	function shiftedAnchor(anchor: Readonly<{ position: Rational; value: number }>, offset: Rational) {
 		return Object.freeze({ position: addRationals(anchor.position, offset), value: anchor.value });
 	}
 
-	function anchorsEqual(left: Readonly<{ position: Rational; value: number }>, right: Readonly<{ position: Rational; value: number }>): boolean {
+	function anchorsEqual(left: Readonly<{ position: Rational; value: number }>, right: Readonly<{ position: Rational; value: number }>) {
 		return rationalsEqual(left.position, right.position) && left.value === right.value;
 	}
 
-	function rationalsEqual(left: Rational, right: Rational): boolean {
+	function rationalsEqual(left: Rational, right: Rational) {
 		return left.num === right.num && left.den === right.den;
 	}
 
@@ -445,13 +445,13 @@ export function createVideoKeyframeCurveOwner(owners: CurveOwners) {
 		return Object.freeze({ minimum, maximum, integer });
 	}
 
-	function effectDefinition(type: string): VideoEffectDefinition {
+	function effectDefinition(type: string) {
 		return owners.definition(type);
 	}
 
-	function canonicalEvaluatedValue(value: number): number { return value === 0 ? 0 : value; }
+	function canonicalEvaluatedValue(value: number) { return value === 0 ? 0 : value; }
 	function field(record: ClosedDomainRecord, key: string, name: string): unknown { return readClosedDomainField(record, key, name); }
-	function nonEmptyString(value: unknown, name: string): string {
+	function nonEmptyString(value: unknown, name: string) {
 		if (typeof value !== 'string' || !value.length) throw new TypeError(`${name} must be a non-empty string.`);
 		return value;
 	}
@@ -460,7 +460,7 @@ export function createVideoKeyframeCurveOwner(owners: CurveOwners) {
 		return value;
 	}
 
-	function numericBound(value: number | undefined): number {
+	function numericBound(value: number | undefined) {
 		if (typeof value !== 'number') throw new RangeError('The numeric target requires registered numeric bounds.');
 		return value;
 	}

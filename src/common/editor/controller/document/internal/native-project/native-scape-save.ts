@@ -363,6 +363,6 @@ async function publishDirectScape(
 	return publication;
 }
 
-function savedScapeFileName(saved: NativeSavedFile, fallback: string): string {
+function savedScapeFileName(saved: NativeSavedFile, fallback: string) {
 	return typeof saved.fileName === 'string' && saved.fileName ? saved.fileName : fallback;
 }

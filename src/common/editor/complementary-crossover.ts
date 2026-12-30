@@ -66,13 +66,13 @@ export class ComplementaryCrossover {
 	}
 }
 
-function validateSampleRate(value: number): void {
+function validateSampleRate(value: number) {
 	if (!Number.isFinite(value) || value <= 0) {
 		throw new RangeError('Crossover sample rate must be finite and positive.');
 	}
 }
 
-function validateChannelCount(value: number): number {
+function validateChannelCount(value: number) {
 	if (!Number.isSafeInteger(value) || value <= 0) {
 		throw new RangeError('Crossover channel count must be a positive safe integer.');
 	}

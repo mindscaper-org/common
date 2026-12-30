@@ -116,7 +116,7 @@ export function createVideoRetimeHtmlVideoSeekPort(
 		readonly mediaTime: number;
 	}> | null = null;
 
-	const assertCurrent = (): void => {
+	const assertCurrent = () => {
 		if (terminalError !== null) throw terminalError;
 		try {
 			assertGeneration();
@@ -131,7 +131,7 @@ export function createVideoRetimeHtmlVideoSeekPort(
 		}
 	};
 
-	const pause = (): void => {
+	const pause = () => {
 		assertCurrent();
 	};
 
@@ -192,7 +192,7 @@ export function createVideoRetimeHtmlVideoSeekPort(
 							const retryTarget = start + Math.min(MAXIMUM_RETRY_INSET_SECONDS, (targetSeconds - start) / 2);
 							cancelFrame(frameCallbackId);
 							seek.frameCallbackId = null;
-							const retry = (): void => {
+							const retry = () => {
 								seek.seekComplete = false;
 								try {
 									assertCurrent();
@@ -319,7 +319,7 @@ export function createVideoRetimeHtmlVideoSeekPort(
 		return seek;
 	}
 
-	function requestFailure(seek: ActiveSeek, error: Error): void {
+	function requestFailure(seek: ActiveSeek, error: Error) {
 		if (seek.settled || seek.failure !== null) return;
 		seek.failure = error;
 		if (seek.frameCallbackId !== null) {
@@ -329,7 +329,7 @@ export function createVideoRetimeHtmlVideoSeekPort(
 		if (!seek.seekIssued || !video.seeking) finishRejection(seek, error);
 	}
 
-	function maybeSettle(seek: ActiveSeek): void {
+	function maybeSettle(seek: ActiveSeek) {
 		if (seek.settled) return;
 		if (seek.failure !== null) {
 			if (!seek.seekIssued || !video.seeking) finishRejection(seek, seek.failure);
@@ -345,13 +345,13 @@ export function createVideoRetimeHtmlVideoSeekPort(
 		finishSuccess(seek, seek.presentedMediaTime);
 	}
 
-	function finishSuccess(seek: ActiveSeek, mediaTime: number): void {
+	function finishSuccess(seek: ActiveSeek, mediaTime: number) {
 		if (!beginSettlement(seek)) return;
 		cachedPresentation = Object.freeze({ request: seek.request, mediaTime });
 		seek.resolve(Object.freeze({ mediaTime }));
 	}
 
-	function finishRejection(seek: ActiveSeek, error: Error): void {
+	function finishRejection(seek: ActiveSeek, error: Error) {
 		if (!beginSettlement(seek)) return;
 		seek.reject(error);
 	}
@@ -380,13 +380,13 @@ export function createVideoRetimeHtmlVideoSeekPort(
 	return Object.freeze({ pause, assertCurrent, present });
 }
 
-function mediaTimeInRequestedInterval(mediaTime: number, request: ActiveSeek['request']): boolean {
+function mediaTimeInRequestedInterval(mediaTime: number, request: ActiveSeek['request']) {
 	return Number.isFinite(mediaTime)
 		&& mediaTime >= request.intervalStartSeconds
 		&& mediaTime < request.intervalEndSeconds;
 }
 
-function authoredCallbackTime(mediaTime: number, request: ActiveSeek['request']): number {
+function authoredCallbackTime(mediaTime: number, request: ActiveSeek['request']) {
 	// Browser decoders can round or truncate a reporting boundary to a whole
 	// microsecond. A representation shared by both boundaries proves neither.
 	const atStart = reportsBoundary(mediaTime, request.intervalStartSeconds);
@@ -397,12 +397,12 @@ function authoredCallbackTime(mediaTime: number, request: ActiveSeek['request'])
 	return mediaTime;
 }
 
-function reportsBoundary(mediaTime: number, boundary: number): boolean {
+function reportsBoundary(mediaTime: number, boundary: number) {
 	const micros = boundary * 1_000_000;
 	return mediaTime === Math.round(micros) / 1_000_000 || mediaTime === Math.floor(micros) / 1_000_000;
 }
 
-function samePresentationRequest(left: ActiveSeek['request'], right: ActiveSeek['request']): boolean {
+function samePresentationRequest(left: ActiveSeek['request'], right: ActiveSeek['request']) {
 	return left.drawableSourceFrame === right.drawableSourceFrame
 		&& left.intervalStartSeconds === right.intervalStartSeconds
 		&& left.intervalEndSeconds === right.intervalEndSeconds
@@ -480,11 +480,11 @@ function videoSourceIdentity(video: HTMLVideoElement): VideoSourceIdentity {
 	return { currentSrc, src, srcObject: video.srcObject };
 }
 
-function sameVideoSourceIdentity(left: VideoSourceIdentity, right: VideoSourceIdentity): boolean {
+function sameVideoSourceIdentity(left: VideoSourceIdentity, right: VideoSourceIdentity) {
 	return left.currentSrc === right.currentSrc && left.src === right.src && left.srcObject === right.srcObject;
 }
 
-function boundedTimeout(value: unknown): number {
+function boundedTimeout(value: unknown) {
 	if (!Number.isSafeInteger(value) || Number(value) <= 0 || Number(value) > MAXIMUM_TIMEOUT_MS) {
 		throw new RangeError(`Retime preview timeoutMs must be a positive safe integer no greater than ${MAXIMUM_TIMEOUT_MS}.`);
 	}
@@ -501,16 +501,16 @@ function functionValue(value: unknown, name: string): () => void {
 	return value as () => void;
 }
 
-function mediaElementError(video: HTMLVideoElement, fallback: string): Error {
+function mediaElementError(video: HTMLVideoElement, fallback: string) {
 	return video.error === null
 		? new Error(fallback)
 		: new Error(`${fallback} MediaError code ${video.error.code}.`);
 }
 
-function errorValue(value: unknown, fallback: string): Error {
+function errorValue(value: unknown, fallback: string) {
 	return value instanceof Error ? value : new Error(value == null ? fallback : String(value));
 }
 
-function abortError(): DOMException {
+function abortError() {
 	return new DOMException('The retime preview seek was cancelled.', 'AbortError');
 }

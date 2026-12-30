@@ -139,7 +139,7 @@ function rainbowColors(projection: FrequencyWaveformProjection, theme: Frequency
 function drawSummaryCenterLine(
 	context: CanvasRenderingContext2D,
 	options: FrequencyWaveformChannelDrawingOptions,
-): void {
+) {
 	if (!options.centerLineColor) return;
 	context.strokeStyle = options.centerLineColor;
 	context.beginPath();
@@ -148,13 +148,13 @@ function drawSummaryCenterLine(
 	context.stroke();
 }
 
-function columnAt(x: number, width: number, columnCount: number): number {
+function columnAt(x: number, width: number, columnCount: number) {
 	if (!columnCount) return 0;
 	const normalized = clampNumber(Number(x) / Math.max(Number.EPSILON, width), 0, 1);
 	return Math.min(columnCount - 1, Math.floor(normalized * columnCount));
 }
 
-function finiteOpacity(value: number): number {
+function finiteOpacity(value: number) {
 	if (!Number.isFinite(value)) return 1;
 	return clampNumber(value, 0, 1);
 }

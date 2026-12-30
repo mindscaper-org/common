@@ -156,17 +156,17 @@ async function readAdmittedBody(
 	}
 }
 
-function assertReady(options: FileSizeWarningOptions): void {
+function assertReady(options: FileSizeWarningOptions) {
 	options.signal?.throwIfAborted();
 	options.assertCurrent?.();
 }
 
-function previewMimeType(value: string): string {
+function previewMimeType(value: string) {
 	if (!PREVIEW_MIME_TYPES.has(value)) throw new TypeError('The Freesound preview response was not OGG audio.');
 	return value;
 }
 
-function originalMimeType(value: string, format: string): string {
+function originalMimeType(value: string, format: string) {
 	if (value.startsWith('audio/') || value === 'application/ogg') return value;
 	if (value && value !== 'application/octet-stream') {
 		throw new TypeError('The Freesound original response was not audio.');
@@ -190,7 +190,7 @@ function contentDispositionFileName(value: string | null): string | null {
 	return quoted ?? bare?.trim() ?? null;
 }
 
-function safeFileName(value: string, fallback: string): string {
+function safeFileName(value: string, fallback: string) {
 	const leaf = value.replace(/\\/gu, '/').split('/').at(-1) ?? '';
 	const sanitized = Array.from(leaf, (character) => {
 		const code = character.codePointAt(0)!;
@@ -199,7 +199,7 @@ function safeFileName(value: string, fallback: string): string {
 	return sanitizeSuggestedFileName(sanitized && sanitized !== '.' && sanitized !== '..' ? sanitized : fallback);
 }
 
-function previewFileName(value: string, soundId: number): string {
+function previewFileName(value: string, soundId: number) {
 	const safeName = safeFileName(value, `freesound-${soundId}`);
 	return sanitizeSuggestedFileName(safeName.toLowerCase().endsWith('.ogg') ? safeName : `${safeName}.ogg`);
 }

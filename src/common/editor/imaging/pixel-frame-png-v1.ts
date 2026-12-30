@@ -114,6 +114,6 @@ function writeChunk(output: Uint8Array, offset: number, type: string, data: Uint
 }
 
 function yieldTask(): Promise<void> { return new Promise(resolve => { setTimeout(resolve, 0); }); }
-function wipe(buffer: ArrayBuffer): void {
+function wipe(buffer: ArrayBuffer) {
 	if (Number(Reflect.apply(BUFFER_SIZE, buffer, [])) > 0) new Uint8Array(buffer).fill(0);
 }

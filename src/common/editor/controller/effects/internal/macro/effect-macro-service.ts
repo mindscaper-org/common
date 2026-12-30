@@ -330,7 +330,7 @@ export function createEffectMacroService<Buffer = MacroRenderBuffer>(runtime: Ef
 	function chainOutputFrames(
 		effects: readonly MaterializedMacroEffect[],
 		durationFrames: number,
-	): number {
+	) {
 		let frames = durationFrames;
 		for (const effect of effects) {
 			if (macroStepUsesRealtimeRack(effect)) continue;
@@ -529,11 +529,11 @@ function assertOwnership<Buffer>(runtime: EffectMacroServiceRuntime<Buffer>, own
 	runtime.projectGeneration.assertCurrent(ownership.project);
 }
 
-function ownershipIsCurrent<Buffer>(runtime: EffectMacroServiceRuntime<Buffer>, ownership: EffectMacroOwnership): boolean {
+function ownershipIsCurrent<Buffer>(runtime: EffectMacroServiceRuntime<Buffer>, ownership: EffectMacroOwnership) {
 	return taskIsCurrent(ownership.task) && projectIsCurrent(runtime, ownership.project);
 }
 
-function taskIsCurrent(task: EditorTaskScope): boolean {
+function taskIsCurrent(task: EditorTaskScope) {
 	return isCurrentAssertion(() => task.assertCurrent());
 }
 
@@ -541,7 +541,7 @@ function projectIsCurrent<Buffer>(runtime: EffectMacroServiceRuntime<Buffer>, to
 	return isCurrentAssertion(() => runtime.projectGeneration.assertCurrent(token));
 }
 
-function isCancellation(error: unknown): boolean {
+function isCancellation(error: unknown) {
 	return isObjectValue(error)
 		&& (('name' in error && error.name === 'AbortError')
 			|| ('code' in error && (error.code === 'PROJECT_CHANGED' || error.code === 'DISPOSED')));

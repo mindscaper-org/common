@@ -19,6 +19,6 @@ export function dawprojectMarkerAuthoredColor(annotation: Readonly<Record<string
 	return record(record(annotation.opaqueExtensions)[DAWPROJECT_MARKER_METADATA_KEY]).color;
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : {};
 }

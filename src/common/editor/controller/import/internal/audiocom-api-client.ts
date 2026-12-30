@@ -30,7 +30,7 @@ export function createAudiocomApiClient(options: ClientOptions = {}): AudiocomAp
 	const desktop = location?.protocol === 'soundscaper-app:';
 	const apiOrigin = selectedAudiocomApiOrigin(options.apiOrigin);
 	const fetchImpl = createRecoveringOnlineFetch(options.fetch ?? globalThis.fetch.bind(globalThis));
-	const requestUrl = (path: string): string => desktop
+	const requestUrl = (path: string) => desktop
 		? `${DESKTOP_PREFIX}${path}` : new URL(path, location?.origin ?? 'https://soundscaper.org').href;
 	const request = (path: string, init: RequestInit = {}): Promise<Response> => {
 		const headers = new Headers(init.headers); headers.set('X-Audiocom-Api-Origin', apiOrigin);
@@ -126,7 +126,7 @@ export function assertAudiocomAuthorizationUrl(value: string, location?: Pick<Lo
 	return url.href;
 }
 
-function isPreviewOrigin(origin: string): boolean {
+function isPreviewOrigin(origin: string) {
 	return /^https:\/\/(?:[a-z0-9-]+\.)?soundscaper-5ki\.pages\.dev$/u.test(origin);
 }
 
@@ -172,7 +172,7 @@ function record(value: unknown): Record<string, unknown> {
 	if (!isNonArrayObject(value)) throw new Error('Invalid audio.com response.');
 	return value as Record<string, unknown>;
 }
-function text(value: unknown): string { return stringOr(value, ''); }
+function text(value: unknown) { return stringOr(value, ''); }
 function requiredString(value: unknown): string {
 	if (!isNonEmptyString(value) || value.length > 8_192) throw new Error('Invalid audio.com response text.');
 	return value;
@@ -213,7 +213,7 @@ async function parseResponseData(response: Response): Promise<unknown> {
 	}
 	return body.data;
 }
-function uploadMime(file: File): string {
+function uploadMime(file: File) {
 	const types: Record<string, string> = { wav: 'audio/wav', wave: 'audio/wav', rf64: 'audio/wav', bw64: 'audio/wav', mp3: 'audio/mpeg', flac: 'audio/flac', wv: 'audio/x-wavpack', aif: 'audio/aiff', aiff: 'audio/aiff', ogg: 'audio/ogg', oga: 'audio/ogg', m4a: 'audio/mp4' };
 	return types[file.name.toLowerCase().split('.').at(-1) ?? ''] ?? file.type;
 }

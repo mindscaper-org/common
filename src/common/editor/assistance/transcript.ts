@@ -68,7 +68,7 @@ export interface TranscriptDraft {
 	readonly segments: readonly TranscriptDraftSegment[];
 }
 
-function assertFrame(value: unknown, label: string): number {
+function assertFrame(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < 0) {
 		throw new RangeError(`${label} must be a non-negative integer sample frame.`);
 	}

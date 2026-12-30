@@ -82,7 +82,7 @@ export function createInterchangeVisibility(
 	const muteMayOpen = interchangeMuteAutomationMayOpen(project);
 	const graph = project === undefined ? null : createMixerGraphAudibilityV21(project, { muteMayOpen });
 
-	const contributes = (track: TrackLike): boolean => {
+	const contributes = (track: TrackLike) => {
 		if (track?.type === 'video') return videoComposes(track);
 		if (track?.type !== 'audio') return false;
 		if (graph) return graph.audibleTrack(String(track.id));

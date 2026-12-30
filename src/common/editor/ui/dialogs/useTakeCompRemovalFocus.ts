@@ -24,7 +24,7 @@ export function useTakeCompRemovalFocus(editor: RefObject<HTMLElement | null>,
 		(editor.current?.querySelector<HTMLElement>('[data-take-comp-group]')
 			?? close.current?.querySelector<HTMLElement>('button'))?.focus();
 	}, [close, disabled, editor, groups, projectId]);
-	return (control: HTMLElement, groupId: string): void => {
+	return (control: HTMLElement, groupId: string) => {
 		removal.current = control.ownerDocument.activeElement === control ? { control, projectId, groupId } : null;
 	};
 }

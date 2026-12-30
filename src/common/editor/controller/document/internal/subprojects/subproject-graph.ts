@@ -20,7 +20,7 @@ export class MissingSubprojectError extends ReferenceError {
 
 export function assertFollowingSubprojectsAvailable(node: ResolvedSubprojectNode, libraryId: string, desktopFiles = false): void {
 	const checked = new Set<ResolvedSubprojectNode>();
-	function visit(current: ResolvedSubprojectNode): void {
+	function visit(current: ResolvedSubprojectNode) {
 		if (checked.has(current)) return;
 		checked.add(current);
 		for (const { link, node: child } of current.children) {

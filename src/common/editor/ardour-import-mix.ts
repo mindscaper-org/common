@@ -153,13 +153,13 @@ export function ardourMixStrip(route: XmlElement, time: ArdourSessionTime, sampl
 	return projectArdourMuteRouting(strip, routeId, route.attributes.name ?? '', mutePoint, nativeMute, muteAutomation, routeInactive, ardourRouteHasFlag(route, 'MasterOut'));
 }
 
-function flag(value: string | undefined): boolean { return ['1', 'yes', 'true'].includes(value ?? ''); }
+function flag(value: string | undefined) { return ['1', 'yes', 'true'].includes(value ?? ''); }
 
-function finite(value: string | undefined): number {
+function finite(value: string | undefined) {
 	if (value === undefined || !value.trim() || !Number.isFinite(Number(value))) throw new RangeError('Invalid Ardour automation value.');
 	return Number(value);
 }
-function control(node: XmlElement, name: string, fallback: number): number {
+function control(node: XmlElement, name: string, fallback: number) {
 	const value = childElements(node, 'Controllable').find(child => child.attributes.name === name)?.attributes.value;
 	return value === undefined ? fallback : finite(value);
 }

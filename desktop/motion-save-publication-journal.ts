@@ -133,4 +133,4 @@ export async function motionSavePublicationEligibility(path: string, file: FileH
 	if (actual !== before.journal.sha256) return 'independent';
 	return `${before.journal.transactionId}:${before.journal.phase}`;
 }
-function transaction(value: unknown): string { if (typeof value !== 'string' || !/^[a-f0-9-]{36}$/u.test(value)) throw new Error('Invalid Motion Save transaction identity.'); return value; }
+function transaction(value: unknown) { if (typeof value !== 'string' || !/^[a-f0-9-]{36}$/u.test(value)) throw new Error('Invalid Motion Save transaction identity.'); return value; }

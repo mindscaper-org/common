@@ -18,7 +18,7 @@ export async function readImportedMetadataTags(file: Blob, signal?: AbortSignal)
 		source: new BlobSource(file, { maxCacheSize: 4 * 1024 * 1024, useStreamReader: false }),
 		formats: ALL_FORMATS,
 	});
-	const retire = (): void => input.dispose();
+	const retire = () => input.dispose();
 	signal?.addEventListener('abort', retire, { once: true });
 	try {
 		const tags = await input.getMetadataTags(); signal?.throwIfAborted(); return tags;

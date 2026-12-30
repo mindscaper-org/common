@@ -99,7 +99,7 @@ function CompatibleFramescaperOpenFxAddForm({ model, onAuthor, copy }: Required<
 	));
 	const targets = model.targets.filter(({ context }) => context === state.context);
 	const target = targets.find(({ targetId }) => targetId === state.targetId) ?? null;
-	const selectPlugin = (pluginHandle: string): void => {
+	const selectPlugin = (pluginHandle: string) => {
 		try {
 			setState(stateForPlugin(model, pluginHandle));
 			setStatus('ready'); setError('');
@@ -107,14 +107,14 @@ function CompatibleFramescaperOpenFxAddForm({ model, onAuthor, copy }: Required<
 			setError(feedbackFailure(failure));
 		}
 	};
-	const selectContext = (contextValue: string): void => {
+	const selectContext = (contextValue: string) => {
 		const context = plugin.supportedContexts.find((candidate) => candidate === contextValue);
 		const nextTarget = context === undefined ? undefined
 			: model.targets.find((candidate) => candidate.context === context);
 		if (!context || !nextTarget) return;
 		setState((current) => ({ ...current, context, targetId: nextTarget.targetId }));
 	};
-	const submit = (event: React.FormEvent): void => {
+	const submit = (event: React.FormEvent) => {
 		event.preventDefault(); setStatus('working'); setError('');
 		let request: FramescaperOpenFxAuthoringRequestNativeMedia;
 		try { request = buildFramescaperOpenFxAuthoringRequestNativeMedia(model, state); }
@@ -315,7 +315,7 @@ function parseKeyframes(
 	return parsed as readonly Readonly<{ frame: number; value: number }>[];
 }
 
-function requiredText(value: unknown, name: string): string {
+function requiredText(value: unknown, name: string) {
 	if (typeof value !== 'string') throw new TypeError(`${name} must be text.`);
 	return value;
 }
@@ -329,7 +329,7 @@ function textParameter(type: OfxParameterDescriptorV1['type']): boolean {
 	return type === 'integer' || type === 'choice' || type === 'string' || type === 'custom';
 }
 
-function pluginLabel(plugin: ReturnType<typeof framescaperOpenFxPluginProjectionV1>): string {
+function pluginLabel(plugin: ReturnType<typeof framescaperOpenFxPluginProjectionV1>) {
 	return `${plugin.pluginId} ${plugin.version.major}.${plugin.version.minor}`;
 }
 

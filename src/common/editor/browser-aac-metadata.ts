@@ -13,7 +13,7 @@ export function browserAacMetadataTags(
 	metadata = canonicalAacMetadata(metadata);
 	const tags: MetadataTags = {};
 	const consumed = new Set<string>();
-	const text = (source: string, target: keyof MetadataTags): void => {
+	const text = (source: string, target: keyof MetadataTags) => {
 		const value = metadata[source];
 		if (value === undefined) return;
 		(tags as Record<string, unknown>)[target] = value;

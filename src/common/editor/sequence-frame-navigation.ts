@@ -93,13 +93,13 @@ export function stepSampleBySequenceFrames(
 	return sequenceFrameBoundarySample(Math.max(0, safeSum(base, delta)), rate, sampleRate);
 }
 
-function safeSum(left: number, right: number): number {
+function safeSum(left: number, right: number) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError('A sequence frame position exceeds the safe integer range.');
 	return result;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must be non-negative.`);
 	return result;

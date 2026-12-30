@@ -27,7 +27,7 @@ export function registerMotionSavedFileIpc(options: MotionSavedFileIpcOptions): 
 		if (!result) throw new Error('Unknown Motion saved-file renderer owner.'); return result;
 	}
 	const registered: string[] = [];
-	function handle(channel: string, listener: (event: unknown, value: unknown) => Promise<unknown>): void { options.handle(channel, listener); registered.push(channel); }
+	function handle(channel: string, listener: (event: unknown, value: unknown) => Promise<unknown>) { options.handle(channel, listener); registered.push(channel); }
 	try {
 		handle(MOTION_SAVED_FILE_CHANNELS.select, async (event, value) => { normalizeMotionSavedFileSelect(value); return authority(event, true).select(); });
 		handle(MOTION_SAVED_FILE_CHANNELS.poll, async (event, value) => { const request = normalizeMotionSavedFilePoll(value); return authority(event).poll(request); });
@@ -38,7 +38,7 @@ export function registerMotionSavedFileIpc(options: MotionSavedFileIpcOptions): 
 		const failures: unknown[] = []; for (const channel of registered) try { options.removeHandler(channel); } catch (cleanup) { failures.push(cleanup); }
 		if (failures.length) throw new AggregateError([error, ...failures], 'Motion saved-file registration and cleanup failed.', { cause: error }); throw error;
 	}
-	async function revokeOwner(owner: object): Promise<void> { const authority = owners.get(owner); if (!authority) return; await authority.dispose(); owners.delete(owner); }
+	async function revokeOwner(owner: object) { const authority = owners.get(owner); if (!authority) return; await authority.dispose(); owners.delete(owner); }
 	return Object.freeze({ revokeOwner, async dispose() {
 		disposed = true; const failures: unknown[] = [];
 		for (const channel of registered) try { options.removeHandler(channel); } catch (error) { failures.push(error); }

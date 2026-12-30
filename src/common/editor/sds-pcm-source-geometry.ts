@@ -29,6 +29,6 @@ export function inspectSdsPcmSourceGeometry(bytes: Uint8Array): SdsPcmSourceGeom
 	return Object.freeze({ sampleRate, channelCount: 1, frameCount });
 }
 
-function sevenBitInteger(bytes: Uint8Array, offset: number): number {
+function sevenBitInteger(bytes: Uint8Array, offset: number) {
 	return bytes[offset] + bytes[offset + 1] * 128 + bytes[offset + 2] * 16_384;
 }

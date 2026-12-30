@@ -266,7 +266,7 @@ function collection(
 	return Object.freeze({ field, identity, type, idField, expectedField, valueField });
 }
 
-function documentCharacterLimit(surface: FramescaperFinishingSurface, savedLength: number): number {
+function documentCharacterLimit(surface: FramescaperFinishingSurface, savedLength: number) {
 	return MAXIMUM_DOCUMENT_CHARACTERS + (surface === 'captions' ? savedLength : 0);
 }
 
@@ -301,7 +301,7 @@ function projectRecord(value: unknown): Record<string, unknown> {
 	return project;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }

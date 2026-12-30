@@ -155,7 +155,7 @@ function projectEffectRack(
 	return changed ? { ...owner, effects } : owner;
 }
 
-function recordValue(value: unknown): Record<string, unknown> | null {
+function recordValue(value: unknown) {
 	return isNonArrayObject(value)
 		? value as Record<string, unknown>
 		: null;

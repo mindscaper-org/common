@@ -260,7 +260,7 @@ export function validateFrequencyWaveformWindow(value: unknown): FrequencyWavefo
 	return window as FrequencyWaveformWindow;
 }
 
-function validateLevel(level: unknown, blockSize: number, bucketCount: number, channels: number): void {
+function validateLevel(level: unknown, blockSize: number, bucketCount: number, channels: number) {
 	const candidate = level as Partial<FrequencyWaveformLevel> | null;
 	if (!candidate || typeof candidate !== 'object' || candidate.blockSize !== blockSize
 		|| !candidate.bands || typeof candidate.bands !== 'object') {
@@ -280,38 +280,38 @@ function validateLevel(level: unknown, blockSize: number, bucketCount: number, c
 	validateFloat32Length(candidate.centroid?.weights, bucketCount);
 }
 
-function validateFloat32Length(value: unknown, length: number): void {
+function validateFloat32Length(value: unknown, length: number) {
 	if (!(value instanceof Float32Array) || value.length !== length) {
 		throw new RangeError('Frequency waveform arrays do not match the pyramid geometry.');
 	}
 }
 
-function validateFrameCount(value: unknown): number {
+function validateFrameCount(value: unknown) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) {
 		throw new RangeError('Invalid frequency waveform frame count.');
 	}
 	return value;
 }
 
-function validateChannelCount(value: unknown): number {
+function validateChannelCount(value: unknown) {
 	frequencyWaveformVisualChannelCount(Number(value));
 	return Number(value);
 }
 
-function validateSampleRate(value: unknown): number {
+function validateSampleRate(value: unknown) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1 || value > 768_000) {
 		throw new RangeError('The sample rate must be an integer between 1 and 768000 Hz.');
 	}
 	return value;
 }
 
-function validateBlockSize(value: unknown): number {
+function validateBlockSize(value: unknown) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
 		throw new RangeError('Invalid frequency waveform block size.');
 	}
 	return value;
 }
 
-function interpolate(left: number, right: number, amount: number): number {
+function interpolate(left: number, right: number, amount: number) {
 	return Math.round(left + (right - left) * amount);
 }

@@ -18,7 +18,7 @@ export function assistanceElectronEventPort(event: unknown): HelperDataPlaneIoPo
 	// list. Keep generic worker transfers intact and clone bytes at this boundary.
 	const postMessage = port.postMessage.bind(port);
 	return Object.freeze({
-		postMessage: (message: unknown): void => { postMessage(message); },
+		postMessage: (message: unknown) => { postMessage(message); },
 		on: port.on.bind(port),
 		...(typeof port.off === 'function' && { off: port.off.bind(port) }),
 		...(typeof port.removeListener === 'function' && { removeListener: port.removeListener.bind(port) }),
@@ -27,7 +27,7 @@ export function assistanceElectronEventPort(event: unknown): HelperDataPlaneIoPo
 	});
 }
 
-function closePort(value: unknown): void {
+function closePort(value: unknown) {
 	if (value && typeof value === 'object' && typeof (value as { close?: unknown }).close === 'function') {
 		try { (value as { close(): void }).close(); } catch { /* already closed */ }
 	}

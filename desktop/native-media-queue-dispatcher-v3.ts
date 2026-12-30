@@ -188,7 +188,7 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 			preparationPhase = 'execute';
 			const currentPrepared = prepared;
 			const request = currentPrepared.request;
-			const relayAbort = (): void => abort.abort(request?.signal?.reason);
+			const relayAbort = () => abort.abort(request?.signal?.reason);
 			if (request?.signal?.aborted) relayAbort();
 			else request?.signal?.addEventListener('abort', relayAbort, { once: true });
 			let reportingProgress = true;
@@ -196,7 +196,7 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 			let result: unknown;
 			try {
 				abort.signal.throwIfAborted();
-				const onProgress = (value: number | null): void => {
+				const onProgress = (value: number | null) => {
 					if (!reportingProgress || abort.signal.aborted) return;
 					request?.onProgress?.(value);
 					if (value === null || value === lastProgress) return;
@@ -339,11 +339,11 @@ function assertQueuePlan(record: NativeQueueRecordV3): void {
 	}
 }
 
-function recordRequiresCarrier(record: NativeQueueRecordV3): boolean {
+function recordRequiresCarrier(record: NativeQueueRecordV3) {
 	return nativeQueueRecordRequiresRendererCarrier(record);
 }
 
-function assertPreparedJob(record: NativeQueueRecordV3, prepared: PreparedNativeMediaQueueJobV3): void {
+function assertPreparedJob(record: NativeQueueRecordV3, prepared: PreparedNativeMediaQueueJobV3) {
 	const expected: NativeMediaHelperPoolJobKind = record.taskKind === 'proxy-generation'
 		? 'media-proxy' : 'media-render';
 	if (!prepared || typeof prepared !== 'object' || typeof prepared.publish !== 'function'

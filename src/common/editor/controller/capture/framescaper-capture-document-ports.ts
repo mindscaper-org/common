@@ -98,6 +98,6 @@ function projectAdmission(runtime: FramescaperCaptureDocumentDependencies['runti
 	};
 }
 
-function isCurrentFrame(value: DocumentProject | null | undefined): boolean {
+function isCurrentFrame(value: DocumentProject | null | undefined) {
 	return value?.schemaFamily === 'framescaper' && value.schemaVersion === 1;
 }

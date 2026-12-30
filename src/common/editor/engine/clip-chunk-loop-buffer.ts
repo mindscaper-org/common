@@ -45,7 +45,7 @@ function loopCache(sources: ReadonlyMap<unknown, EngineChunkSource>): CachedLoop
 	return cache;
 }
 
-function retainLoop(cache: CachedLoop[], source: EngineChunkSource, key: string, buffer: AudioBuffer): void {
+function retainLoop(cache: CachedLoop[], source: EngineChunkSource, key: string, buffer: AudioBuffer) {
 	const bytes = buffer.length * buffer.numberOfChannels * Float32Array.BYTES_PER_ELEMENT;
 	if (bytes > MAXIMUM_BYTES || cache.some(entry => entry.source === source && entry.key === key)) return;
 	let total = bytes + cache.reduce((sum, entry) => sum + entry.bytes, 0);

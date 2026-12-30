@@ -25,7 +25,7 @@ interface FrameOptions {
 /** Full-raster source decode is separate from the intentionally downscaled preview extractor. */
 export function createLocalAssistanceVideoKeyingFramePreparation(dependencies: VideoKeyingFramePreparationDependencies) {
 	return async function* prepare(run: LocalAssistanceVideoKeyingRun, options: FrameOptions): AsyncIterable<Blob> {
-		const current = (): void => { options.signal.throwIfAborted(); options.assertCurrent(); };
+		const current = () => { options.signal.throwIfAborted(); options.assertCurrent(); };
 		current();
 		if (run.width > 4_096 || run.height > 4_096) throw new RangeError('CorridorKey supports source rasters up to 4096 pixels per axis.');
 		const frameBytes = run.width * run.height * 4;

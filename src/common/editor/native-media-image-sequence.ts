@@ -289,7 +289,7 @@ function exactFrameRate(value: unknown): NativeMediaImageSequenceRateV1 {
 	return Object.freeze({ num: num as number, den: den as number });
 }
 
-function greatestCommonDivisor(left: number, right: number): number {
+function greatestCommonDivisor(left: number, right: number) {
 	while (right !== 0) [left, right] = [right, left % right];
 	return left;
 }

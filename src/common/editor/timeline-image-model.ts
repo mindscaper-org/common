@@ -347,7 +347,7 @@ function exact(
 	return record;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !STABLE_ID.test(value)) throw new TypeError(`${name} must be a stable ID.`);
 	return value;
 }
@@ -360,12 +360,12 @@ function safeText(value: unknown, name: string): string {
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} digest must be lowercase SHA-256.`);
 	return value;
 }
 
-function decimalTicks(value: unknown, name: string, positive = false): string {
+function decimalTicks(value: unknown, name: string, positive = false) {
 	if (typeof value !== 'string' || !DECIMAL_TICKS.test(value)) throw new TypeError(`${name} ticks must be a canonical decimal string.`);
 	const ticks = BigInt(value);
 	// Asset duration remains bounded; elapsed hold phase carries no additional pixels.
@@ -383,21 +383,21 @@ function boundedBigInt(value: unknown, positive: boolean, name: string): bigint 
 	return value;
 }
 
-function positiveInteger(value: unknown, maximum: number, name: string): number {
+function positiveInteger(value: unknown, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < 1 || (value as number) > maximum) {
 		throw new RangeError(`${name} must be an integer from 1 through ${maximum}.`);
 	}
 	return value as number;
 }
 
-function nonNegativeInteger(value: unknown, maximum: number, name: string): number {
+function nonNegativeInteger(value: unknown, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < 0 || (value as number) > maximum) {
 		throw new RangeError(`${name} must be a non-negative safe integer.`);
 	}
 	return value as number;
 }
 
-function greatestCommonDivisor(left: number, right: number): number {
+function greatestCommonDivisor(left: number, right: number) {
 	let a = left;
 	let b = right;
 	while (b !== 0) [a, b] = [b, a % b];

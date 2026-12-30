@@ -227,7 +227,7 @@ function resizeMask(graph: ReturnType<typeof normalizeVideoMaskMatteGraphV1>, wi
 	});
 }
 
-function maskWidth(graph: ReturnType<typeof normalizeVideoMaskMatteGraphV1> | undefined): number {
+function maskWidth(graph: ReturnType<typeof normalizeVideoMaskMatteGraphV1> | undefined) {
 	const output = graph?.nodes.find(({ id }) => id === graph.outputNodeId);
 	return output?.kind === 'vector-shape' ? output.width : 1;
 }
@@ -270,7 +270,7 @@ function sequenceAudioSources(project: Data, sequenceId: string): readonly Frame
 		.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
 }
 
-function displayAudioSourceName(source: Data): string {
+function displayAudioSourceName(source: Data) {
 	return typeof source.name === 'string' && source.name.trim() ? source.name : String(source.id);
 }
 
@@ -300,7 +300,7 @@ function finite(value: unknown, minimum: number, maximum: number, name: string):
 	return value === 0 ? 0 : value;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) {
 		throw new TypeError(`${name} must be a stable ID.`);
 	}

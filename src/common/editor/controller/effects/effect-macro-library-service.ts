@@ -69,17 +69,17 @@ export function createEffectMacroLibraryService(runtime: EffectMacroLibraryServi
 		flush: persistence.flush,
 	});
 
-	function isReadOnly(): boolean {
+	function isReadOnly() {
 		return runtime.state.effectMacrosReadOnly === true;
 	}
 
-	function assertWritable(): void {
+	function assertWritable() {
 		if (isReadOnly()) {
 			throw new RangeError('The macro library is read-only because its saved data could not be loaded.');
 		}
 	}
 
-	function listMacros(): readonly EffectMacroLibraryEntry[] {
+	function listMacros() {
 		return listEffectMacros(runtime.state.effectMacros) as readonly EffectMacroLibraryEntry[];
 	}
 
@@ -99,7 +99,7 @@ export function createEffectMacroLibraryService(runtime: EffectMacroLibraryServi
 		return true;
 	}
 
-	function commit(next: EffectMacroLibraryState): void {
+	function commit(next: EffectMacroLibraryState) {
 		runtime.state.effectMacros = next;
 		runtime.publishDocumentSnapshot();
 		persistence.enqueue(next);

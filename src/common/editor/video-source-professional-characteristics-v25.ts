@@ -284,11 +284,11 @@ function rational(value: unknown, name: string): VideoSourceV25Rational {
 	return Object.freeze({ num: Number(num), den: Number(den) });
 }
 
-function rationalExceeds(left: VideoSourceV25Rational, right: VideoSourceV25Rational): boolean {
+function rationalExceeds(left: VideoSourceV25Rational, right: VideoSourceV25Rational) {
 	return BigInt(left.num) * BigInt(right.den) > BigInt(right.num) * BigInt(left.den);
 }
 
-function lightLevel(value: unknown, name: string): number {
+function lightLevel(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0) || Number(value) > MAXIMUM_LIGHT_LEVEL) {
 		throw new VideoSourceProfessionalCharacteristicsV25Error(`${name} must be a bounded light level.`);
 	}
@@ -340,7 +340,7 @@ function rejectUnknownKeys(
 	value: Record<string, unknown>,
 	allowed: readonly string[],
 	name: string,
-): void {
+) {
 	for (const key of Object.keys(value)) {
 		if (!allowed.includes(key)) {
 			throw new VideoSourceProfessionalCharacteristicsV25Error(`${name} carries unsupported key ${key}.`);

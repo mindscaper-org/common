@@ -85,7 +85,7 @@ export default function VideoRetimeDialog({
 		setExactMapText(exactMapSeed);
 	}, [exactMapSeed]);
 
-	const perform = (operation: () => unknown, success: PresentationFeedback): void => {
+	const perform = (operation: () => unknown, success: PresentationFeedback) => {
 		setPending(true);
 		setError('');
 		void runAwaitedAudioEditorOperation(run, operation)
@@ -95,7 +95,7 @@ export default function VideoRetimeDialog({
 			})
 			.finally(() => { setPending(false); });
 	};
-	const invoke = (action: keyof VideoRetimeActions, extra: Readonly<Record<string, unknown>> = {}): void => {
+	const invoke = (action: keyof VideoRetimeActions, extra: Readonly<Record<string, unknown>> = {}) => {
 		if (!model.commandAuthority) return;
 		perform(() => controller.actions.sequences[action]({ ...model.commandAuthority, ...extra }),
 			{ key: 'videoRetimeApplied' });
@@ -103,7 +103,7 @@ export default function VideoRetimeDialog({
 	const invokeParsed = (
 		action: keyof VideoRetimeActions,
 		buildExtra: () => Readonly<Record<string, unknown>>,
-	): void => {
+	) => {
 		try {
 			invoke(action, buildExtra());
 		} catch (parseError: unknown) {
@@ -198,6 +198,6 @@ function RationalField({ label: fieldLabel, value, onChange }: Readonly<{
 		onChange={(event) => onChange(event.currentTarget.value)} /></label>;
 }
 
-function label(copy: Readonly<Record<string, string>>, key: string, fallback: string): string {
+function label(copy: Readonly<Record<string, string>>, key: string, fallback: string) {
 	return copy[`ui.videoRetime.${key}`] || copy[key] || fallback;
 }

@@ -147,18 +147,18 @@ function parseFormat(
 	return Object.freeze({ sampleRate, channelCount, blockAlign });
 }
 
-function ascii(input: Uint8Array, offset: number): string {
+function ascii(input: Uint8Array, offset: number) {
 	if (input.byteLength - offset < 4) return '';
 	return String.fromCharCode(input[offset]!, input[offset + 1]!, input[offset + 2]!, input[offset + 3]!);
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, label: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw invalid(`The decoded FFmpeg WAV ${label} is outside its bound.`);
 	}
 	return Number(value);
 }
 
-function invalid(message: string): DesktopAudioFfmpegWaveOutputError {
+function invalid(message: string) {
 	return new DesktopAudioFfmpegWaveOutputError(message);
 }

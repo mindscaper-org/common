@@ -82,7 +82,7 @@ async function withCrossContextLock<Result>(
 	return withLocalLock(name, operation);
 }
 
-function isNodeTestRuntime(): boolean {
+function isNodeTestRuntime() {
 	const processValue = (globalThis as {
 		readonly process?: { readonly release?: { readonly name?: unknown } };
 	}).process;
@@ -103,7 +103,7 @@ async function withLocalLock<Result>(name: string, operation: () => Promise<Resu
 	}
 }
 
-function spoolLockName(identity: CaptureSpoolLockIdentity): string {
+function spoolLockName(identity: CaptureSpoolLockIdentity) {
 	return [
 		'soundscaper:framescaper-capture-spool-v1',
 		identity.storageKind,
@@ -113,7 +113,7 @@ function spoolLockName(identity: CaptureSpoolLockIdentity): string {
 	].join(':');
 }
 
-function sessionLockName(identity: CaptureSessionLockIdentity): string {
+function sessionLockName(identity: CaptureSessionLockIdentity) {
 	return [
 		'soundscaper:framescaper-capture-session-v1',
 		encodeProjectIdKey(projectString(identity.projectId, 'capture session lock projectId')),

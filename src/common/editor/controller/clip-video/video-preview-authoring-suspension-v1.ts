@@ -17,7 +17,7 @@ function publish(value: State): unknown[] {
 	for (const listener of value.listeners) try { listener(); } catch (error) { if (!errors.some(value => Object.is(value, error))) errors.push(error); }
 	return errors;
 }
-function refuse(errors: readonly unknown[]): void {
+function refuse(errors: readonly unknown[]) {
 	if (errors.length === 1) throw errors[0];
 	if (errors.length) throw new AggregateError(errors, 'Accepted preview retirement failed.', { cause: errors[0] });
 }

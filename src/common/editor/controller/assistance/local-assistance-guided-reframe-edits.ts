@@ -80,7 +80,7 @@ export function validateLocalAssistanceGuidedReframeDraftV1(
 	return draft;
 }
 
-function assertTargetAspect(value: AssistanceOwnedReframePathV1, crop: Crop): void {
+function assertTargetAspect(value: AssistanceOwnedReframePathV1, crop: Crop) {
 	const width = (1 - crop.left - crop.right) * value.authority.width;
 	const height = (1 - crop.top - crop.bottom) * value.authority.height;
 	const target = value.path.targetAspect.width / value.path.targetAspect.height;

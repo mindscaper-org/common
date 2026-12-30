@@ -237,7 +237,7 @@ export function audacityAnnotationExportOriginCrossing(annotation: TimelineAnnot
 	return endFrame === annotation.endFrame ? { startSeconds, endSeconds } : null;
 }
 
-function canonicalAnnotationName(value: string): string {
+function canonicalAnnotationName(value: string) {
 	return value.replace(INVALID_ANNOTATION_NAME_TEXT, ' ')
 		.slice(0, AUDIO_EDITOR_TIMELINE_ANNOTATION_LIMITS.maximumNameCodeUnits)
 		.replace(/[\uD800-\uDBFF]$/u, '')
@@ -258,13 +258,13 @@ function canonicalId(value: unknown, name: string): string {
 	return value;
 }
 
-function finiteNumber(value: unknown, name: string): number {
+function finiteNumber(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new RangeError(`${name} must be finite.`);
 	return number;
 }
 
-function safeAdd(value: number, increment: number, name: string): number {
+function safeAdd(value: number, increment: number, name: string) {
 	const result = value + increment;
 	if (!Number.isSafeInteger(result) || result < 0) throw new RangeError(`${name} is outside the safe frame domain.`);
 	return result;

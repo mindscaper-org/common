@@ -67,18 +67,18 @@ export function createNativePluginScanController(port: ScanPort, timers: ScanTim
 	let generation = 0;
 	let stopPolling: (() => void) | null = null;
 	const listeners = new Set<() => void>();
-	const publish = (patch: Partial<NativePluginScanSnapshot>): void => {
+	const publish = (patch: Partial<NativePluginScanSnapshot>) => {
 		snapshot = Object.freeze({ ...snapshot, ...patch });
 		for (const listener of listeners) listener();
 	};
-	const cancel = (): void => {
+	const cancel = () => {
 		generation += 1;
 		stopPolling?.();
 		stopPolling = null;
 		if (snapshot.status === 'running') publish({ status: 'cancelled', currentFolder: '' });
 	};
 	const execute = async (batch: number): Promise<void> => {
-		const alive = (): boolean => !disposed && generation === batch;
+		const alive = () => !disposed && generation === batch;
 		try {
 			const availability = await port.nativePluginAvailability();
 			if (!alive()) return;
@@ -88,7 +88,7 @@ export function createNativePluginScanController(port: ScanPort, timers: ScanTim
 			publish({ ...EMPTY, generation: batch, status: 'running', total: folders.length });
 			let currentRootId = '';
 			let polling = false;
-			const poll = async (): Promise<void> => {
+			const poll = async () => {
 				if (polling || !alive()) return;
 				polling = true;
 				const rootId = currentRootId;
@@ -145,7 +145,7 @@ export function createNativePluginScanController(port: ScanPort, timers: ScanTim
 			stopPolling = null;
 		}
 	};
-	const scan = (): Promise<void> => {
+	const scan = () => {
 		if (inFlight !== null) return inFlight;
 		if (disposed) return Promise.resolve();
 		const operation = execute(++generation);
@@ -174,7 +174,7 @@ export function createNativePluginScanController(port: ScanPort, timers: ScanTim
 	});
 }
 
-function canScan(availability: NativePluginScanAvailability): boolean {
+function canScan(availability: NativePluginScanAvailability) {
 	return availability.enabled && !availability.quarantined && availability.payload.status === 'available';
 }
 

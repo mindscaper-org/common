@@ -218,7 +218,7 @@ function validArtifact(value: unknown, maximumBytes: number): value is LocalMode
 function exactCallbackBinding(
 	value: unknown,
 	expected: AssistanceWorkflowModelBindingV1,
-): boolean {
+) {
 	if (!isRecord(value) || !exactKeys(value, [
 		'bindingVersion', 'stageId', 'slotId', 'modelId', 'version', 'artifactSha256s',
 	]) || !Array.isArray(value.artifactSha256s)) return false;
@@ -248,14 +248,14 @@ function unavailableOrThrow(error: unknown, signal: AbortSignal): null {
 	return null;
 }
 
-function digest(bytes: Uint8Array): string {
+function digest(bytes: Uint8Array) {
 	return createHash('sha256').update(bytes).digest('hex');
 }
 
-function sameStrings(left: readonly unknown[], right: readonly unknown[]): boolean {
+function sameStrings(left: readonly unknown[], right: readonly unknown[]) {
 	return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
-function exactKeys(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
+function exactKeys(value: Readonly<Record<string, unknown>>, keys: readonly string[]) {
 	return sameStrings(Object.keys(value).sort(), [...keys].sort());
 }

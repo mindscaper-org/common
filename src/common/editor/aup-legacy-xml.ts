@@ -115,7 +115,7 @@ async function readLegacyAupText(input: LegacyAupXmlFile): Promise<string> {
 	return input.text();
 }
 
-function utf8ByteLength(xml: string): number {
+function utf8ByteLength(xml: string) {
 	let bytes = 0;
 	for (let index = 0; index < xml.length; index += 1) {
 		const first = xml.charCodeAt(index);
@@ -240,7 +240,7 @@ function parseLegacyAupXml(xml: string, limits: Readonly<LegacyAupXmlLimits>): L
 	return roots[0];
 }
 
-function invalidXml(message: string): LegacyAupError {
+function invalidXml(message: string) {
 	return new LegacyAupError(message, 'INVALID_PROJECT_XML');
 }
 
@@ -250,6 +250,6 @@ function xmlLimitError(
 	limit: keyof LegacyAupXmlLimits,
 	maximum: number,
 	observed: number,
-): LegacyAupError {
+) {
 	return new LegacyAupError(message, code, { limit, maximum, observed });
 }

@@ -47,7 +47,7 @@ export function prepareOwnedHighlightCropKeyframesV1(
 		throw new RangeError('Accepted Reframe evidence disagrees with Highlight target aspect.');
 	}
 	const path = evidence?.result.path.keyframes ?? [];
-	const lower = (target: number): number => {
+	const lower = (target: number) => {
 		let first = 0, end = path.length;
 		while (first < end) {
 			const middle = first + Math.floor((end - first) / 2);

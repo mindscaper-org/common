@@ -64,7 +64,7 @@ async function execute(id: number, request: BundledVideoWorkerRequest): Promise<
 		respond({ type: 'error', message: thrownValueMessage(error) });
 	} finally { busy = false; }
 
-	function respond(result: BundledVideoWorkerResponse, transfer: Transferable[] = []): void {
+	function respond(result: BundledVideoWorkerResponse, transfer: Transferable[] = []) {
 		scope.postMessage({ id, result }, transfer);
 	}
 }

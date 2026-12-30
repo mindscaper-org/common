@@ -56,12 +56,12 @@ export function createMicrophoneMeterService(
 		dispose,
 	});
 
-	function setRoutedLoudnessMeter(meter: RoutedInputLoudnessMeter | null, key: string | null = null): void {
+	function setRoutedLoudnessMeter(meter: RoutedInputLoudnessMeter | null, key: string | null = null) {
 		routedLoudnessMeter = meter;
 		routedLoudnessMeterKey = meter ? key : null;
 	}
 
-	function clearRoutedLoudnessMeter(): void {
+	function clearRoutedLoudnessMeter() {
 		routedLoudnessMeter = null;
 		routedLoudnessMeterKey = null;
 		state.inputMeter = null;
@@ -76,11 +76,11 @@ export function createMicrophoneMeterService(
 		return normalizeRoute(route ?? dependencies.getPreferredInput?.(), dependencies.defaultDeviceId);
 	}
 
-	function getRouteKey(route: RecordingDeviceRoute = getRoute()): string {
+	function getRouteKey(route: RecordingDeviceRoute = getRoute()) {
 		return `${route.deviceId}:${route.channelStart}:${route.channelCount}`;
 	}
 
-	function invalidate(): number {
+	function invalidate() {
 		pendingContextRelease?.();
 		pendingContextRelease = null;
 		generation += 1;
@@ -190,7 +190,7 @@ export function createMicrophoneMeterService(
 			}
 			source = nativeSource || context.createMediaStreamSource(stream);
 			const sourceConnections: AudioNodePort[] = [];
-			const connectSource = (destination: AudioNodePort): void => {
+			const connectSource = (destination: AudioNodePort) => {
 				source?.connect?.(destination);
 				sourceConnections.push(destination);
 			};
@@ -260,7 +260,7 @@ export function createMicrophoneMeterService(
 				splitter,
 				stream,
 			};
-			const handleEnded = (): void => {
+			const handleEnded = () => {
 				if (session === nextSession) reconcileInput({ endedSession: nextSession });
 			};
 			for (const track of stream.getAudioTracks?.() || []) {
@@ -380,7 +380,7 @@ export function createMicrophoneMeterService(
 		return true;
 	}
 
-	function handleTransportState(previousState: string, nextState: string): void {
+	function handleTransportState(previousState: string, nextState: string) {
 		if (previousState !== nextState && nextState !== 'recording') {
 			state.inputLoudnessMeasurementExplicitlyRunning = false;
 		}
@@ -394,7 +394,7 @@ export function createMicrophoneMeterService(
 		}
 	}
 
-	function pauseLoudnessMeasurement(kind = 'input'): boolean {
+	function pauseLoudnessMeasurement(kind = 'input') {
 		if (kind === 'input') {
 			state.inputLoudnessMeasurementManuallyPaused = true;
 			state.inputLoudnessMeasurementExplicitlyRunning = false;
@@ -406,7 +406,7 @@ export function createMicrophoneMeterService(
 		return true;
 	}
 
-	function continueLoudnessMeasurement(kind = 'input'): boolean {
+	function continueLoudnessMeasurement(kind = 'input') {
 		if (kind === 'input') {
 			state.inputLoudnessMeasurementManuallyPaused = false;
 			state.inputLoudnessMeasurementExplicitlyRunning = state.transportState !== 'recording';
@@ -420,7 +420,7 @@ export function createMicrophoneMeterService(
 		return true;
 	}
 
-	function resetLoudnessMeasurement(kind = 'input'): boolean {
+	function resetLoudnessMeasurement(kind = 'input') {
 		if (kind === 'input') {
 			session?.loudnessMeter?.reset();
 			session?.loudnessMeter?.requestSnapshot?.();
@@ -431,7 +431,7 @@ export function createMicrophoneMeterService(
 		return true;
 	}
 
-	function setRecordingInputGain(value: unknown, normalize: (value: unknown) => number): number {
+	function setRecordingInputGain(value: unknown, normalize: (value: unknown) => number) {
 		state.recordingInputGain = normalize(value);
 		state.recorder?.setInputGain?.(state.recordingInputGain);
 		session?.loudnessMeter?.setInputGain(state.recordingInputGain);
@@ -440,7 +440,7 @@ export function createMicrophoneMeterService(
 		return state.recordingInputGain;
 	}
 
-	function dispose(): void {
+	function dispose() {
 		state.microphoneMetering = false;
 		replacement.dispose();
 		invalidate();
@@ -458,11 +458,11 @@ export function createMicrophoneMeterService(
 		return analyser;
 	}
 
-	function routedCaptureOwnsMeter(): boolean {
+	function routedCaptureOwnsMeter() {
 		return Boolean(state.recorder && state.recordingEntries?.length);
 	}
 
-	function publishLoudnessReading(reading: unknown): void {
+	function publishLoudnessReading(reading: unknown) {
 		if (!session?.loudnessMeter || routedCaptureOwnsMeter()) return;
 		state.inputMeter = reading && typeof reading === 'object' && inputChannels.length
 			? { ...reading, channels: inputChannels }
@@ -474,12 +474,12 @@ export function createMicrophoneMeterService(
 		dependencies.publishTelemetrySnapshot();
 	}
 
-	function operationIsStale(operationGeneration: number, force: boolean): boolean {
+	function operationIsStale(operationGeneration: number, force: boolean) {
 		const recordingOwnsMeter = force && (state.recordingStarting || state.recordingAdmissionPending || state.recorder !== null);
 		return generation !== operationGeneration || (!state.microphoneMetering && !recordingOwnsMeter) || state.disposed;
 	}
 
-	function releaseIfUnused(deviceId: string, stream: MicrophoneMeterSession['stream'] | null, ownerGeneration: number): void {
+	function releaseIfUnused(deviceId: string, stream: MicrophoneMeterSession['stream'] | null, ownerGeneration: number) {
 		if (!stream || !canReleaseInput() || session?.deviceId === deviceId) return;
 		if (generation !== ownerGeneration && state.microphoneMetering && getRoute().deviceId === deviceId) return;
 		const retained = dependencies.recordingCapturePool.getHardware?.(deviceId);
@@ -488,7 +488,7 @@ export function createMicrophoneMeterService(
 		dependencies.syncRecordingPoolSnapshot();
 	}
 
-	function canReleaseInput(): boolean {
+	function canReleaseInput() {
 		return !state.preferences.recording.retainInputs
 			&& !state.recorder
 			&& !(state.recordingStarting || state.recordingAdmissionPending)
@@ -509,7 +509,7 @@ function normalizeRoute(
 	});
 }
 
-function disconnect(node: AudioNodePort | null | undefined): void {
+function disconnect(node: AudioNodePort | null | undefined) {
 	try {
 		node?.disconnect?.();
 	} catch {
@@ -517,7 +517,7 @@ function disconnect(node: AudioNodePort | null | undefined): void {
 	}
 }
 
-function disconnectFrom(source: AudioNodePort | null, destination: AudioNodePort): void {
+function disconnectFrom(source: AudioNodePort | null, destination: AudioNodePort) {
 	try { (source?.disconnect as ((target: AudioNodePort) => void) | undefined)?.(destination); }
 	catch { /* Web Audio nodes may already be disconnected during partial construction. */ }
 }

@@ -280,7 +280,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 	async function admitPower(
 		request: AssistanceRuntimeFamilyJobRequestV1,
 		runOptions: AssistanceRuntimeFamilyRunOptions,
-	): Promise<void> {
+	) {
 		const port = options.powerEtiquette;
 		if (port === undefined) return;
 		const outcome = await awaitAssistancePowerAdmission({
@@ -380,7 +380,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 		return descriptor;
 	}
 
-	function assertMemoryAdmission(request: AssistanceRuntimeFamilyJobRequestV1): void {
+	function assertMemoryAdmission(request: AssistanceRuntimeFamilyJobRequestV1) {
 		const total = options.totalMemoryBytes();
 		const available = options.availableMemoryBytes();
 		const floor = ASSISTANCE_RUNTIME_FAMILY_DEFINITIONS[request.familyId].minimumSystemMemoryBytes;
@@ -396,7 +396,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 		slot: FamilySlot,
 		process: AssistanceRuntimeFamilyProcess,
 		code: number | null,
-	): void {
+	) {
 		if (expectedTerminations.delete(process)) return;
 		if (slot.process === process) slot.process = null;
 		const active = slot.active;
@@ -444,7 +444,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 			'The runtime-family job was cancelled after worker termination.'));
 	}
 
-	async function resourceViolation(slot: FamilySlot, active: ActiveJob, message: string): Promise<void> {
+	async function resourceViolation(slot: FamilySlot, active: ActiveJob, message: string) {
 		if (active.settled) return;
 		active.cancelling = true;
 		slot.crashes.record();
@@ -456,7 +456,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 		slot: FamilySlot,
 		process: AssistanceRuntimeFamilyProcess,
 		request: AssistanceRuntimeFamilyJobRequestV1,
-	): Promise<void> {
+	) {
 		const active = slot.active;
 		if (!active || active.process !== process || active.settled) return;
 		active.cancelling = true;
@@ -475,7 +475,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 		try { await process.terminate(); return true; }
 		catch { return false; }
 	}
-	async function shutdownProcess(slot: FamilySlot, process: AssistanceRuntimeFamilyProcess): Promise<void> {
+	async function shutdownProcess(slot: FamilySlot, process: AssistanceRuntimeFamilyProcess) {
 		expectedTerminations.add(process);
 		if (slot.process === process) slot.process = null;
 		await process.shutdown();
@@ -492,7 +492,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 		unloadWhenIdle(slot);
 	}
 
-	function unloadWhenIdle(slot: FamilySlot): void {
+	function unloadWhenIdle(slot: FamilySlot) {
 		if (disposed || slot.process === null) return;
 		idleUnloads.schedule(slot.familyId, () => {
 			const process = slot.process;
@@ -514,7 +514,7 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 		});
 	}
 
-	function clearQuarantine(familyId: AssistanceRuntimeFamilyId): void {
+	function clearQuarantine(familyId: AssistanceRuntimeFamilyId) {
 		if (!Object.hasOwn(slots, familyId)) throw new TypeError('The runtime-family id is invalid.');
 		slots[familyId].crashes.clear();
 	}
@@ -533,12 +533,12 @@ export function createAssistanceRuntimeFamilyRouter(options: AssistanceRuntimeFa
 		}
 		return processes;
 	}
-	function dispose(): void {
+	function dispose() {
 		const processes = beginDisposal();
 		shutdownBarrier.abortAdmissions();
 		for (const process of processes) void process.terminate();
 	}
-	function shutdown(): Promise<void> {
+	function shutdown() {
 		gracefulDisposal = true;
 		const processes = beginDisposal();
 		return shutdownBarrier.shutdown(processes.map((process) => () => process.shutdown()),

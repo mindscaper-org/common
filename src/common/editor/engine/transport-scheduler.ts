@@ -232,7 +232,7 @@ async [ENGINE_ENSURE_MASTER_LOUDNESS_METER](context) {
 		this.masterLoudnessMeterChannelCount = meterChannelCount;
 		this.masterLoudnessMeterChannelWeights = meterChannelWeights;
 		const lifecycleGeneration = this.lifecycleGeneration;
-		const requestIsCurrent = (): boolean => !this.disposed
+		const requestIsCurrent = () => !this.disposed
 			&& this.lifecycleGeneration === lifecycleGeneration
 			&& this.context === context
 			&& this.masterLoudnessMeterChannelCount === meterChannelCount

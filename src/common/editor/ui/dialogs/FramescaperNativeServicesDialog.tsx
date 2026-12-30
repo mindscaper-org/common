@@ -105,7 +105,7 @@ function NativeServicesDialog({
 		snapshot: initialSnapshot,
 	});
 	const snapshot = externalSnapshot ?? state.snapshot ?? pendingSnapshot();
-	const perform = useCallback((action: FramescaperNativeServicesDialogAction): void => {
+	const perform = useCallback((action: FramescaperNativeServicesDialogAction) => {
 		dispatch({ type: 'begin', action });
 		void runFramescaperNativeServicesAction(store, action, projectActions).then(dispatch);
 	}, [projectActions, store]);
@@ -301,7 +301,7 @@ function WatchPanel({ copy, snapshot, busy, perform, context, lifecycleMethods }
 	const grantId = missingSelection ? '' : selectedRoot?.grantId ?? '';
 	const canCreate = lifecycleMethods.includes('createWatch')
 		&& context.projectId !== null && grantId !== '';
-	const create = (): void => {
+	const create = () => {
 		if (!canCreate || context.projectId === null) return;
 		perform({
 			type: 'watch-create', schemaFamily: 'framescaper', schemaVersion: 1,

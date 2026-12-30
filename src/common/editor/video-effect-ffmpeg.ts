@@ -25,13 +25,13 @@ export interface VideoEffectGraphContext {
 	readonly height: number;
 }
 
-function numberToken(value: unknown, name: string): string {
+function numberToken(value: unknown, name: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new RangeError(`${name} must be finite.`);
 	return String(number === 0 ? 0 : number);
 }
 
-function colorToken(value: unknown): string {
+function colorToken(value: unknown) {
 	const number = Number(value);
 	if (!isSafeIntegerInRange(number, 0, 0xffffff)) {
 		throw new RangeError('Packed video effect color must be a 24-bit integer.');

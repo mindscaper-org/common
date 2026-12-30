@@ -67,7 +67,7 @@ export function createMotionAudioMixer(options: MotionAudioMixerOptions): Motion
 	};
 }
 
-function sourceRatio(current: MotionEvaluatedAudio, previous: ReadonlyMap<string, MotionEvaluatedAudio>, next: ReadonlyMap<string, MotionEvaluatedAudio>, sourceRate: number, outputRate: number): number {
+function sourceRatio(current: MotionEvaluatedAudio, previous: ReadonlyMap<string, MotionEvaluatedAudio>, next: ReadonlyMap<string, MotionEvaluatedAudio>, sourceRate: number, outputRate: number) {
 	if (current.playbackRate !== null) return Math.abs(current.playbackRate.num / current.playbackRate.den) * sourceRate / outputRate;
 	const distances = [previous, next].flatMap((values) => {
 		const neighbor = values.get(current.occurrenceId); if (!neighbor) return [];

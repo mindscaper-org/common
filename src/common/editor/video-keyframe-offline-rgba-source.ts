@@ -354,7 +354,7 @@ function authorityFor(presentation: PresentationSnapshot): SourceAuthority {
 	});
 }
 
-function sameAuthority(left: SourceAuthority, right: SourceAuthority): boolean {
+function sameAuthority(left: SourceAuthority, right: SourceAuthority) {
 	return left.identity === right.identity
 		&& left.decodedWidth === right.decodedWidth
 		&& left.decodedHeight === right.decodedHeight
@@ -362,7 +362,7 @@ function sameAuthority(left: SourceAuthority, right: SourceAuthority): boolean {
 		&& left.displayHeight === right.displayHeight;
 }
 
-function assertCurrentRecord(record: SourceRecord, presentation: PresentationSnapshot): void {
+function assertCurrentRecord(record: SourceRecord, presentation: PresentationSnapshot) {
 	if (record.sourceId !== presentation.sourceId
 		|| record.identity !== presentation.identity
 		|| record.presentation.drawable !== presentation.drawable
@@ -375,7 +375,7 @@ function assertCurrentRecord(record: SourceRecord, presentation: PresentationSna
 	}
 }
 
-function occurrenceIdentity(clipId: string, sourceId: string): string {
+function occurrenceIdentity(clipId: string, sourceId: string) {
 	return `${clipId.length}:${clipId}${sourceId}`;
 }
 
@@ -403,7 +403,7 @@ async function attemptCleanup(dispose: () => PromiseLike<void> | void): Promise<
 	}
 }
 
-function aggregateFailure(primary: unknown, cleanup: unknown): AggregateError {
+function aggregateFailure(primary: unknown, cleanup: unknown) {
 	return new AggregateError(
 		[primary, cleanup],
 		'Offline video source operation and cleanup did not both succeed.',
@@ -437,7 +437,7 @@ function boundedId(value: unknown, name: string): string {
 	return value;
 }
 
-function dimension(value: unknown, name: string): number {
+function dimension(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1, 65_536)) {
 		throw new RangeError(`Offline video source ${name} is outside its hard limit.`);
 	}
@@ -449,6 +449,6 @@ function functionValue<Value extends (...args: never[]) => unknown>(value: unkno
 	return value as Value;
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw new DOMException('The offline video frame render was cancelled.', 'AbortError');
 }

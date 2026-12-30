@@ -97,14 +97,14 @@ export function createVocoderProcessor({ sampleRate, channelCount, params = {} }
 			}
 		}
 	}
-	function configureLevels(): void {
+	function configureLevels() {
 		trackGain = Math.sqrt(settings.carrierLevel / 100);
 		noiseGain = (settings.noiseLevel / 100) ** 2;
 		radarGain = Math.sqrt(settings.radarLevel / 100);
 		outputGain = 10 ** (settings.outputGain / 20);
 		radarIncrement = settings.radarFrequency / sampleRate;
 	}
-	function reset(): void {
+	function reset() {
 		for (let band = 0; band < capacity; band += 1) {
 			analysis[band].reset(); carrier[band].reset(); synthesis[band].reset();
 			for (const section of envelope[band]) section.reset();

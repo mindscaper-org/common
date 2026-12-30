@@ -63,7 +63,7 @@ export default function RoutingInspectorForm({ owner, savedValues, continuousNum
 }
 
 /** Native arrow steps remain useful without restricting an authored continuous value. */
-function continuousFormValid(form: HTMLFormElement, names: readonly string[]): boolean {
+function continuousFormValid(form: HTMLFormElement, names: readonly string[]) {
 	const controls = [...form.querySelectorAll<HTMLInputElement>('input')]
 		.filter(input => input.type === 'number' && names.includes(input.name));
 	const steps = controls.map(input => input.step);

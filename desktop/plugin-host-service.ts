@@ -436,25 +436,25 @@ function closedRecord<const Field extends string>(
 	return value as Readonly<Record<Field, unknown>>
 }
 
-function opaqueId(value: unknown, label: string): string {
+function opaqueId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value)) {
 		throw new TypeError(`A bounded opaque ${label} is required.`)
 	}
 	return value
 }
 
-function latency(value: unknown): number {
+function latency(value: unknown) {
 	const result = nonNegativeInteger(value, 'plug-in latency')
 	if (result > 1_048_576) throw new RangeError('Native plug-in latency exceeds the PDC ceiling.')
 	return result
 }
 
-function nonNegativeInteger(value: unknown, label: string): number {
+function nonNegativeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`Native ${label} is invalid.`)
 	return Number(value)
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError('A lowercase SHA-256 digest is required.')
 	}

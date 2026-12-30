@@ -190,7 +190,7 @@ function ProjectVideoProxyDialog({
 			setProgress(null);
 		});
 	};
-	const generate = (regenerate: boolean): void => {
+	const generate = (regenerate: boolean) => {
 		if (!runtime || !selectedSourceId) return;
 		perform(regenerate ? 'regenerate' : 'generate', (signal) => runtime[
 			regenerate ? 'regenerate' : 'generate'
@@ -199,11 +199,11 @@ function ProjectVideoProxyDialog({
 			onProgress: (next) => { setProgress(next); },
 		}));
 	};
-	const detach = (): void => {
+	const detach = () => {
 		if (!runtime || !selectedSourceId) return;
 		perform('detach', () => runtime.detach(selectedSourceId));
 	};
-	const attachCandidate = (candidate: Blob): void => {
+	const attachCandidate = (candidate: Blob) => {
 		if (!runtime || !selectedSourceId) return;
 		perform('attach', (signal) => withWebFileLoadLimitContext(() => runtime.attachExisting(selectedSourceId, candidate, {
 			...(!!signal && { signal }),
@@ -419,7 +419,7 @@ function proxyTrustLabel(
 	copy: Readonly<Record<string, string>>,
 	attachmentPresent: boolean,
 	trust: FramescaperVideoProxyPreviewTrust,
-): string {
+) {
 	if (!attachmentPresent) return label(copy, 'videoProxyNotAttached', VIDEO_PROXY_ADDITIONAL_COPY.videoProxyNotAttached);
 	if (trust === 'verified') {
 		return label(copy, 'videoProxyVerified', VIDEO_PROXY_ADDITIONAL_COPY.videoProxyVerified);
@@ -450,7 +450,7 @@ function relinkChoice(value: unknown): FramescaperVideoProxyOriginalRelinkCandid
 	});
 }
 
-async function releaseRelinkChoice(fileService: ProxyFileService, choice: FramescaperVideoProxyOriginalRelinkCandidate): Promise<void> {
+async function releaseRelinkChoice(fileService: ProxyFileService, choice: FramescaperVideoProxyOriginalRelinkCandidate) {
 	if (!await fileService.releaseLinkedVideoOriginal?.(choice.locator)) {
 		throw new Error('The unused linked-video locator was not released.');
 	}
@@ -494,18 +494,18 @@ async function applyOriginalRelink(
 	}
 }
 
-function phaseLabel(copy: Readonly<Record<string, string>>, phase: string): string {
+function phaseLabel(copy: Readonly<Record<string, string>>, phase: string) {
 	const key = `videoProxyPhase${phase[0]?.toUpperCase() ?? ''}${phase.slice(1)}`;
 	const source: Readonly<Record<string, string>> = VIDEO_PROXY_ADDITIONAL_COPY;
 	return label(copy, key, source[key] ?? phase);
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) {
 		throw signal.reason ?? new DOMException('Proxy attachment was cancelled.', 'AbortError');
 	}
 }
 
-function label(copy: Readonly<Record<string, string>>, key: string, fallback: string): string {
+function label(copy: Readonly<Record<string, string>>, key: string, fallback: string) {
 	return copy[`ui.videoProxy.${key}`] || copy[key] || fallback;
 }

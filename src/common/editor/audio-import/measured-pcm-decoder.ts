@@ -75,7 +75,7 @@ function batchDecoder(decoder: Decoder): Decoder & { measureRemaining(maximumByt
 	const valuesPerPacket = LARGE_AUDIO_PCM_CHUNK_FRAMES * decoder.channelCount;
 	let remaining: Float32Array<ArrayBuffer> | null = null;
 	let offset = 0, ended = false, closed = false;
-	const next = (): void => {
+	const next = () => {
 		remaining = decoder.read();
 		offset = 0;
 		if (!remaining) { ended = true; return; }
@@ -124,5 +124,5 @@ function batchDecoder(decoder: Decoder): Decoder & { measureRemaining(maximumByt
 	};
 }
 
-function invalidGeometry(): RangeError { return new RangeError('The decoder returned invalid PCM geometry.'); }
-function invalidExtent(): RangeError { return new RangeError('The measured PCM extent is invalid or exceeds one hour.'); }
+function invalidGeometry() { return new RangeError('The decoder returned invalid PCM geometry.'); }
+function invalidExtent() { return new RangeError('The measured PCM extent is invalid or exceeds one hour.'); }

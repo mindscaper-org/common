@@ -511,7 +511,7 @@ function tempoMapOf(project: DataRecord): HoldTempoMap | null {
 	return map as unknown as HoldTempoMap;
 }
 
-function masterChannels(context: DawprojectExportContext): number {
+function masterChannels(context: DawprojectExportContext) {
 	const channels = Number(context.project.masterChannels);
 	return isSafeIntegerInRange(channels, 1) ? channels : 2;
 }
@@ -526,7 +526,7 @@ function countTracks(nodes: readonly DawprojectStructureNode[]): number {
 	return nodes.reduce((total, node) => total + (node.kind === 'track' ? 1 : countTracks(node.children)), 0);
 }
 
-function rationalValue(value: unknown, fallback: number): number {
+function rationalValue(value: unknown, fallback: number) {
 	if (typeof value === 'number') return finiteNumberOr(value, fallback);
 	const rational = record(value);
 	const num = Number(rational.num);

@@ -133,7 +133,7 @@ export function matchClipSpreadsheetSourceFiles<SourceFile extends ClipSpreadshe
 	}
 }
 
-function addMatch<SourceFile>(index: Map<string, FileMatch<SourceFile>>, key: string, file: SourceFile): void {
+function addMatch<SourceFile>(index: Map<string, FileMatch<SourceFile>>, key: string, file: SourceFile) {
 	const previous = index.get(key);
 	if (previous === undefined) index.set(key, file);
 	else if (previous !== file && previous !== AMBIGUOUS) index.set(key, AMBIGUOUS);

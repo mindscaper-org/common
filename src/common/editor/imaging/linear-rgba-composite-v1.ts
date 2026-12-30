@@ -41,4 +41,4 @@ function blend(backdrop: number, source: number, mode: LinearRgbaBlendModeV1): n
 	return source;
 }
 
-function clamp(value: number): number { return clampNumber(value, 0, 1); }
+function clamp(value: number) { return clampNumber(value, 0, 1); }

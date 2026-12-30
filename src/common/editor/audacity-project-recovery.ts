@@ -125,7 +125,7 @@ function recoverDocument(database: unknown,
 		else unavailable.add(blockId);
 		return block;
 	};
-	const fullyUnavailable = (blockId: number): boolean => {
+	const fullyUnavailable = (blockId: number) => {
 		const block = readBlock(blockId);
 		return !block || block.nonFiniteSamples + block.unreadableRanges.reduce((total, range) => total + range.end - range.start, 0) >= block.usableFrames;
 	};
@@ -135,7 +135,7 @@ function recoverDocument(database: unknown,
 		return block.usableFrames || undefined;
 	};
 	const report = createAup4CompatibilityReport('open', { discardedCloudMetadata: sanitized.report }) as RecoveryReport;
-	const add = (item: RecoveryItem): void => { addAup4CompatibilityItem(report, item); };
+	const add = (item: RecoveryItem) => { addAup4CompatibilityItem(report, item); };
 	add({ code: 'AUDACITY_RECOVERY_COPY', severity: 'warning', disposition: 'converted', scope: { kind: 'project' },
 		data: { originalFilePreserved: true }, message: 'A recovered editing copy was created. The original Audacity file is unchanged; review the losses before exporting a new project file.' });
 	if (selected.document.unreadableUnusedDictionaryNames) add({
@@ -248,7 +248,7 @@ function blockLossItem({ scope, blockId, startFrame, originalFrames, sampleRate,
 		message: `Audio block ${blockId}: ${silentFrames} of ${originalFrames} samples were replaced with silence. Clip placement and duration were preserved.` };
 }
 
-function setAttribute(node: XmlNode, name: string, value: number): void {
+function setAttribute(node: XmlNode, name: string, value: number) {
 	const entry = node.content.filter((item) => item.kind === 'attribute' && item.name === name).at(-1);
 	if (entry) { entry.value = value; entry.type = 'long-long'; }
 	else node.content.unshift({ kind: 'attribute', name, type: 'long-long', value });
@@ -257,7 +257,7 @@ function failure(candidate: Candidate, error: unknown): Failure {
 	return { source: candidate.source, generation: candidate.generation,
 		code: error instanceof Error && 'code' in error ? String(error.code) : 'INVALID_PROJECT_XML', message: errorMessage(error) };
 }
-function errorMessage(error: unknown): string { return error instanceof Error ? error.message : String(error ?? 'Unreadable project data.'); }
-function unrecoverable(error: unknown): Aup4Error {
+function errorMessage(error: unknown) { return error instanceof Error ? error.message : String(error ?? 'Unreadable project data.'); }
+function unrecoverable(error: unknown) {
 	return new Aup4Error(`No readable Audacity project document could be recovered. Keep the original file and any -wal/-shm files. For SQLite page recovery, try Audacity Project Tools on a copy. ${errorMessage(error)}`, 'AUDACITY_RECOVERY_FAILED');
 }

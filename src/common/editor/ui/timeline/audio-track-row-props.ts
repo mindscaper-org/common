@@ -31,7 +31,7 @@ const SET_HAS = SET_PROTOTYPE.has;
 const SET_SIZE = Object.getOwnPropertyDescriptor(SET_PROTOTYPE, 'size')!.get!;
 const entries = (preview: DragPreview | null | undefined) => preview?.previews ?? (preview ? [preview] : []);
 
-function hasLargerNativeSelection(source: ReadonlySet<string>, localSize: number): boolean {
+function hasLargerNativeSelection(source: ReadonlySet<string>, localSize: number) {
 	if (Object.getPrototypeOf(source) !== SET_PROTOTYPE
 		|| Object.getOwnPropertyDescriptor(source, Symbol.iterator)
 		|| SET_PROTOTYPE[Symbol.iterator] !== SET_ITERATOR) return false;

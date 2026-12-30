@@ -123,7 +123,7 @@ function dataValue(descriptor: PropertyDescriptor, name: string): unknown {
 	return descriptor.value;
 }
 
-function canonicalArrayIndex(value: string, length: number): boolean {
+function canonicalArrayIndex(value: string, length: number) {
 	const index = Number(value);
 	return Number.isInteger(index) && index >= 0 && index < length && String(index) === value;
 }

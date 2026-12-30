@@ -109,7 +109,7 @@ export async function runVideoKeyframeVideoOperation<Output>(
 	return Object.freeze({ encoded, delivered });
 }
 
-function assertReady(signal: AbortSignal | undefined, assertCurrent: (() => void) | undefined): void {
+function assertReady(signal: AbortSignal | undefined, assertCurrent: (() => void) | undefined) {
 	if (signal?.aborted) throw signal.reason ?? createAbortError('The operation was aborted.');
 	assertCurrent?.();
 }

@@ -64,17 +64,17 @@ function VideoClipFadeControls({ controller, project, clip, selected, visibleSta
 	const current = preview ?? envelope;
 	const scale = clip.durationFrames / rawClip.sequenceFrameCount;
 	const width = (visibleEndFrame - visibleStartFrame) / sampleRate * pixelsPerSecond;
-	const boundary = (edge: 'in' | 'out'): number => ((clip.timelineStartFrame + (edge === 'in'
+	const boundary = (edge: 'in' | 'out') => ((clip.timelineStartFrame + (edge === 'in'
 		? current.fadeInFrames * scale : clip.durationFrames - current.fadeOutFrames * scale)) - visibleStartFrame) / sampleRate * pixelsPerSecond;
-	const update = (edge: 'in' | 'out', value: number): void => {
+	const update = (edge: 'in' | 'out', value: number) => {
 		run(() => controller.actions.edit.commit(createSetVideoKeyframesCommand(rawClip.id, rawClip.videoKeyframes, createVideoFadeKeyframes(rawClip, edge, value))));
 	};
-	const durationAt = (session: Gesture, clientX: number): number => {
+	const durationAt = (session: Gesture, clientX: number) => {
 		const delta = (clientX - session.startX) / pixelsPerSecond * sampleRate / scale;
 		return Math.max(0, Math.min(rawClip.sequenceFrameCount - (session.edge === 'in' ? envelope.fadeOutFrames : envelope.fadeInFrames),
 			Math.round(session.initial + (session.edge === 'in' ? delta : -delta))));
 	};
-	const finishGesture = (session: Gesture, clientX: number): void => {
+	const finishGesture = (session: Gesture, clientX: number) => {
 		gesture.current = null; setPreview(null);
 		const duration = durationAt(session, clientX);
 		if (!blocked && duration !== session.initial) update(session.edge, duration);

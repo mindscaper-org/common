@@ -155,7 +155,7 @@ export function createLocalAssistanceListenerAuthority(): Readonly<{
 
 function defaultModels(
 	snapshot: SelectionSnapshot, operation: AssistanceOperation, mode?: LocalAssistanceShotDetectionMode,
-): readonly string[] {
+) {
 	return Object.freeze(localAssistanceModelTaskSlots(operation, mode).flatMap((slot) => {
 		const compatible = snapshot.models.filter((model) => slot.includes(model.task)
 			&& localAssistanceModelCompatible(operation, model, mode));

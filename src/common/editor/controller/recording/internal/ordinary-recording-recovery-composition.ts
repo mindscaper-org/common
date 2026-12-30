@@ -31,7 +31,7 @@ export function createOrdinaryRecordingRecoveryComposition(dependencies: Recordi
 			dependencies.publishProjectState();
 		},
 	});
-	const load = (projectId: string): Promise<ProjectDocument | null> => store.loadProject
+	const load = (projectId: string) => store.loadProject
 		? store.loadProject(projectId) : store.projectRepository!.load(projectId);
 	let preparedLoss = 0;
 	const service = store.analysisRepository && store.projectRepository ? createOrdinaryRecordingRecoveryService({
@@ -95,7 +95,7 @@ export function createOrdinaryRecordingRecoveryComposition(dependencies: Recordi
 		},
 		deleteSource: (sourceId) => store.deleteSource(sourceId),
 	}) : null;
-	async function assertDurableWriteAuthority(target: ProjectDocument): Promise<void> {
+	async function assertDurableWriteAuthority(target: ProjectDocument) {
 		const fenced = store.saveProjectIfCurrentWithWriteFence;
 		if (!fenced) return;
 		const writeFence = dependencies.getProjectWriteFence?.(target.id);

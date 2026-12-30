@@ -29,7 +29,7 @@ export default function MicrophoneBleedDialog({ controller, snapshot, copy, onCl
 	const blocked = selectAudioEditorEditBlock(snapshot).blocked || !snapshot.ready || !snapshot.project;
 	useEffect(() => () => { pending.current?.abort(); pending.current = null; }, [session]);
 	useEffect(() => { if (session !== openedSession) onClose(); }, [session, openedSession, onClose]);
-	const close = (): void => { pending.current?.abort(); onClose(); };
+	const close = () => { pending.current?.abort(); onClose(); };
 	const apply = (): void => {
 		if (blocked || pending.current || session !== openedSession) return;
 		const cancellation = new AbortController();

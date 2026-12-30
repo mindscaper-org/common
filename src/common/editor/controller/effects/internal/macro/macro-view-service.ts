@@ -101,7 +101,7 @@ export function createMacroViewService(runtime: Runtime) {
 	}
 
 	/** History restores track fields; transient view state needs its own compensation. */
-	async function restoreTransient(saved: ReturnType<typeof captureTransient>): Promise<void> {
+	async function restoreTransient(saved: ReturnType<typeof captureTransient>) {
 		if (restorationOwner !== saved.owner || project().id !== saved.view.projectId) return;
 		applyTransient(saved.view, saved.allowBelowProjectFitZoom);
 		const binding = viewport?.projectId === saved.view.projectId ? viewport : null;
@@ -110,13 +110,13 @@ export function createMacroViewService(runtime: Runtime) {
 		});
 	}
 
-	function applyTransient(request: Readonly<Record<string, unknown>>, allowBelowProjectFit = true): void {
+	function applyTransient(request: Readonly<Record<string, unknown>>, allowBelowProjectFit = true) {
 		if ('pixelsPerSecond' in request) runtime.setZoom(request.pixelsPerSecond as number, allowBelowProjectFit);
 		if ('view' in request) runtime.setView(request.view as TrackDisplayMode);
 		if ('autoFitTrackHeight' in request) runtime.setAutoFitTrackHeight(request.autoFitTrackHeight as boolean);
 	}
 
-	async function writeScroll(binding: NonNullable<typeof viewport>, request: Readonly<Record<string, unknown>>, assertCurrent: () => void): Promise<void> {
+	async function writeScroll(binding: NonNullable<typeof viewport>, request: Readonly<Record<string, unknown>>, assertCurrent: () => void) {
 		const previous = binding.port.read();
 		await binding.port.write({ scrollX: request.scrollX as number ?? previous.scrollX, scrollY: request.scrollY as number ?? previous.scrollY }, () => {
 			assertCurrent();
@@ -154,7 +154,7 @@ function object(value: unknown): Readonly<Record<string, unknown>> {
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function keys(value: Readonly<Record<string, unknown>>, allowed: readonly string[]): void {
+function keys(value: Readonly<Record<string, unknown>>, allowed: readonly string[]) {
 	if (Object.keys(value).some(key => !allowed.includes(key))) throw new RangeError('Unknown view option.');
 }
 
@@ -163,6 +163,6 @@ function number(value: unknown, name: string, minimum: number): number {
 	return value;
 }
 
-function boolean(value: unknown, name: string): void {
+function boolean(value: unknown, name: string) {
 	if (typeof value !== 'boolean') throw new TypeError(`${name} must be a boolean.`);
 }

@@ -55,12 +55,12 @@ export function reinterpretPcmChannels(channels: Float32Array[], inputFormat: st
 	return output;
 }
 
-function integerSample(value: number, scale: number): number {
+function integerSample(value: number, scale: number) {
 	if (!Number.isFinite(value)) throw new RangeError('PCM conversion requires finite samples.');
 	return clampUpperFirst(Math.round(value * scale), -scale, scale - 1);
 }
 
-function write(data: DataView, offset: number, sample: number, format: StoredPcmFormat): void {
+function write(data: DataView, offset: number, sample: number, format: StoredPcmFormat) {
 	if (format === 'float32') data.setFloat32(offset, sample, true);
 	else if (format === 'float64') data.setFloat64(offset, sample, true);
 	else if (format === 'int16') data.setInt16(offset, integerSample(sample, 32768), true);
@@ -73,7 +73,7 @@ function write(data: DataView, offset: number, sample: number, format: StoredPcm
 	}
 }
 
-function read(data: DataView, offset: number, format: StoredPcmFormat): number {
+function read(data: DataView, offset: number, format: StoredPcmFormat) {
 	if (format === 'float32') return data.getFloat32(offset, true);
 	if (format === 'float64') return data.getFloat64(offset, true);
 	if (format === 'int32') return data.getInt32(offset, true) / 2147483648;

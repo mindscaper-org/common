@@ -413,7 +413,7 @@ export function rootIdFor(format: PluginFormat, path: string): string {
 	return `r${createHash('sha256').update(`${format}\u0000${path}`).digest('hex').slice(0, 15)}`;
 }
 
-function customRootCount(state: FormatState): number {
+function customRootCount(state: FormatState) {
 	let count = 0;
 	for (const root of state.admitted.values()) {
 		if (root.origin === 'custom') count += 1;
@@ -461,7 +461,7 @@ export function assertPluginRootPath(value: unknown): string {
  * bare drive letter still names one, and control characters have no business
  * in a label — anything that survives neither is replaced by a generic name.
  */
-function displayName(persisted: unknown, path: string): string {
+function displayName(persisted: unknown, path: string) {
 	if (typeof persisted === 'string') {
 		const kept = sanitizeSegment(persisted);
 		if (kept) return kept;
@@ -476,7 +476,7 @@ function sanitizeSegment(value: string): string | null {
 	return cleaned.slice(0, 64);
 }
 
-function trimTrailingSeparator(value: string, separator: string): string {
+function trimTrailingSeparator(value: string, separator: string) {
 	return value.endsWith(separator) && value.length > 1 ? value.slice(0, -1) : value;
 }
 

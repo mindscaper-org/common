@@ -509,19 +509,19 @@ function pointValueChecked(value: unknown, name: string): VideoPointV1 {
 	});
 }
 
-function pixel(frame: GrayVideoFrameV1, x: number, y: number): number {
+function pixel(frame: GrayVideoFrameV1, x: number, y: number) {
 	return frame.samples[y * frame.width + x]!;
 }
 
-function inside(frame: GrayVideoFrameV1, x: number, y: number, margin: number): boolean {
+function inside(frame: GrayVideoFrameV1, x: number, y: number, margin: number) {
 	return x >= margin && y >= margin && x <= frame.width - 1 - margin && y <= frame.height - 1 - margin;
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	return boundedInteger(value, 1, 65_536, name);
 }
 
-function boundedInteger(value: unknown, minimum: number, maximum: number, name: string): number {
+function boundedInteger(value: unknown, minimum: number, maximum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`${name} is outside its integer bound.`);
 	}

@@ -7,9 +7,9 @@ import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 export function waitForPlaybackBoundary(engine: EngineRuntimeHost, frame: number, signal: AbortSignal, current: () => void): Promise<void> {
 	return new Promise((resolve, reject) => {
 		let timer: ReturnType<typeof setTimeout> | undefined;
-		const cleanup = (): void => { clearTimeout(timer); signal.removeEventListener('abort', abort); };
-		const abort = (): void => { cleanup(); reject(createAbortError()); };
-		const poll = (): void => {
+		const cleanup = () => { clearTimeout(timer); signal.removeEventListener('abort', abort); };
+		const abort = () => { cleanup(); reject(createAbortError()); };
+		const poll = () => {
 			try {
 				current();
 				const remaining = frame - engine.getPositionFrames();

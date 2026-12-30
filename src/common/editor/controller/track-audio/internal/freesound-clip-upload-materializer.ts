@@ -238,14 +238,14 @@ interface MutableProject extends Record<string, unknown> {
 	};
 }
 
-function isProductionMixerProject(project: object): boolean {
+function isProductionMixerProject(project: object) {
 	return hasProductionMixerProjectAuthority(project) || isProductionMixerProjectSchema(project);
 }
 
 function projectedOutputChannelCount(
 	project: FreesoundClipMaterializerProject,
 	source: MaterializerSource,
-): number {
+) {
 	if (!isProductionMixerProject(project)) {
 		return boundedChannelCount(project.masterChannels ?? source.channelCount ?? 2);
 	}
@@ -290,7 +290,7 @@ function cleanMixNode(value: object): Record<string, unknown> {
 	};
 }
 
-function findClip(project: FreesoundClipMaterializerProject, value: string): RenderableMaterializerClip {
+function findClip(project: FreesoundClipMaterializerProject, value: string) {
 	return locateClip(project, value).clip;
 }
 
@@ -337,20 +337,20 @@ function renderedChannels(rendered: FreesoundRenderedClipAudio, expectedFrames: 
 	return channels;
 }
 
-function assertWavSize(frameCount: number, channelCount: number, maximumBytes: number): void {
+function assertWavSize(frameCount: number, channelCount: number, maximumBytes: number) {
 	const layout = inspectWavLayout({ totalFrames: frameCount, channelCount, bitDepth: 24, float: false });
 	if (layout.byteLength > maximumBytes) {
 		throw new RangeError('The rendered clip exceeds the 100 MB Freesound upload limit.');
 	}
 }
 
-function boundedChannelCount(value: unknown): number {
+function boundedChannelCount(value: unknown) {
 	const channels = positiveInteger(value, 'rendered channel count');
 	if (channels > 64) throw new RangeError('The isolated clip render has too many channels.');
 	return channels;
 }
 
-function cleanTitle(value: unknown): string {
+function cleanTitle(value: unknown) {
 	if (typeof value !== 'string') return '';
 	const text = replaceControlCharacters(value, ' ').replace(/\s+/gu, ' ').trim();
 	let title = '';
@@ -361,19 +361,19 @@ function cleanTitle(value: unknown): string {
 	return title;
 }
 
-function fileStem(value: string): string {
+function fileStem(value: string) {
 	const safe = replaceControlCharacters(value, '-').replace(/[\\/:*?"<>|]+/gu, '-')
 		.replace(/^\.+/u, '').trim();
 	return fitExportFileName(safe || 'soundscaper-clip', '', '.wav').slice(0, -4);
 }
 
-function replaceControlCharacters(value: string, replacement: string): string {
+function replaceControlCharacters(value: string, replacement: string) {
 	return Array.from(value, (character) => {
 		const code = character.codePointAt(0)!;
 		return code < 32 || code === 127 ? replacement : character;
 	}).join('');
 }
 
-function staleProjectError(): DOMException {
+function staleProjectError() {
 	return new DOMException('The project changed while preparing the Freesound upload.', 'AbortError');
 }

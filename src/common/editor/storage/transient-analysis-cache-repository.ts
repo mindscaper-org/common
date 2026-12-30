@@ -381,16 +381,16 @@ function closedRecord(
 	return result;
 }
 
-function canonicalCacheKey(value: unknown): string {
+function canonicalCacheKey(value: unknown) {
 	if (!isTransientAnalysisCacheKey(value)) throw new TypeError('A canonical transient analysis cache key is required.');
 	return value;
 }
 
-function transientAnalysisCacheEntryKeyIfCanonical(payloadKey: string): string | null {
+function transientAnalysisCacheEntryKeyIfCanonical(payloadKey: string) {
 	return isTransientAnalysisCacheKey(payloadKey) ? transientAnalysisCacheEntryKey(payloadKey) : null;
 }
 
-function canonicalTimestamp(value: unknown): string {
+function canonicalTimestamp(value: unknown) {
 	if (typeof value !== 'string') throw new TypeError('A transient analysis cache LRU timestamp is required.');
 	const timestamp = Date.parse(value);
 	if (!Number.isSafeInteger(timestamp) || timestamp < 0 || timestamp > MAXIMUM_TIMESTAMP
@@ -400,21 +400,21 @@ function canonicalTimestamp(value: unknown): string {
 	return value;
 }
 
-function lowercaseSha256(value: unknown): string {
+function lowercaseSha256(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError('A lowercase SHA-256 digest is required for transient cache metadata.');
 	}
 	return value;
 }
 
-function nonNegativeSafeInteger(value: unknown, field: string): number {
+function nonNegativeSafeInteger(value: unknown, field: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`${field} must be a non-negative safe integer.`);
 	}
 	return Object.is(value, -0) ? 0 : Number(value);
 }
 
-function assertFits(size: number, limits: NormalizedDerivativeCacheLimits): void {
+function assertFits(size: number, limits: NormalizedDerivativeCacheLimits) {
 	if (limits.maximumEntries === 0 || size > limits.maximumBytes || limits.maximumAgeMs === 0) {
 		throw new RangeError('The transient analysis cache entry cannot fit within its configured limits.');
 	}

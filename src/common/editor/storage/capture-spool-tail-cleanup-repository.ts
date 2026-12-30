@@ -90,7 +90,7 @@ async function tailPrepared(
 	metadataKey: string,
 	replacementMetadata: unknown,
 	intent: CaptureSpoolTailCleanupV1,
-): Promise<boolean> {
+) {
 	return sameJsonRepresentation(await values.get(metadataKey), replacementMetadata)
 		&& sameJsonRepresentation(await values.get(tailCleanupKey(intent)), intent);
 }
@@ -118,7 +118,7 @@ function normalizeTailCleanup(value: unknown): CaptureSpoolTailCleanupV1 {
 	return tailCleanup(record as unknown as CaptureSpoolTailCleanupIdentity);
 }
 
-function tailCleanupKey(value: CaptureSpoolTailCleanupIdentity): string {
+function tailCleanupKey(value: CaptureSpoolTailCleanupIdentity) {
 	return `${KEY_PREFIX}${value.storageKind}:${encodeProjectIdKey(value.projectId)}:${encodeURIComponent(value.spoolId)}`;
 }
 
@@ -136,7 +136,7 @@ function closedDataRecord(value: unknown, keys: readonly string[], name: string)
 	return Object.freeze(result);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }

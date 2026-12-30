@@ -53,7 +53,7 @@ export function createFramescaperCaptureDisplaySelection(
 		},
 	});
 
-	async function refreshInventory(): Promise<void> {
+	async function refreshInventory() {
 		const operation = new AbortController();
 		pending?.abort();
 		pending = operation;

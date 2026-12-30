@@ -65,7 +65,7 @@ export async function deleteStaleIndexedChunks(database: IDBDatabase, options: S
 	}
 }
 
-function indexCoversChunkStore(database: IDBDatabase, storeName: string, indexName: string): Promise<boolean> {
+function indexCoversChunkStore(database: IDBDatabase, storeName: string, indexName: string) {
 	return transact(database, storeName, 'readonly', async stores => {
 		const store = stores[storeName];
 		if (!store.indexNames.contains(indexName)) return false;

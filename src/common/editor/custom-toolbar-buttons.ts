@@ -46,7 +46,7 @@ export function normalizeCustomToolbarButtons(value: unknown = []): CustomToolba
 	return buttons;
 }
 
-function buttonString(button: object, field: keyof CustomToolbarButton, path: string): string {
+function buttonString(button: object, field: keyof CustomToolbarButton, path: string) {
 	const descriptor = Object.getOwnPropertyDescriptor(button, field);
 	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${path}.${field} must be an enumerable data property.`);

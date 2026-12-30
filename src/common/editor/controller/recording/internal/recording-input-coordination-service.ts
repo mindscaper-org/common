@@ -225,7 +225,7 @@ export function createRecordingInputCoordinationService<Stream = RecordingMediaS
 		restartMetering: boolean,
 		generation: number | null,
 		operation: RecordingInputOperationScope,
-	): Promise<void> {
+	) {
 		operation.assertCurrent();
 		if (restartMetering
 			&& state.microphoneMetering
@@ -254,7 +254,7 @@ export function createRecordingInputCoordinationService<Stream = RecordingMediaS
 		if (!state.disposed) runtime.publishDocumentSnapshot();
 	}
 
-	function reconcileRouteHealth(): void {
+	function reconcileRouteHealth() {
 		const open = new Map(state.recordingPoolSources.map((source) => [source.key, source]));
 		for (const [trackId, route] of Object.entries(state.recordingRouting.routes)) {
 			const previous = state.recordingRouteHealth[trackId];
@@ -272,7 +272,7 @@ export function createRecordingInputCoordinationService<Stream = RecordingMediaS
 
 	function reconcileMicrophoneMeterInput(
 		options: Readonly<{ endedSession?: MicrophoneMeterSession | null }> = {},
-	): boolean {
+	) {
 		return runtime.meter.reconcileInput(options);
 	}
 }

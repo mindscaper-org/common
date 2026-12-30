@@ -113,7 +113,7 @@ export function projectFeatureVideoClipRenderV1Playback<Project extends object>(
 	return Object.freeze({ project: projected, metadata });
 }
 
-function assertDescriptor(descriptor: ProjectFeatureVideoClipRenderV1Descriptor): void {
+function assertDescriptor(descriptor: ProjectFeatureVideoClipRenderV1Descriptor) {
 	if (descriptor.featureId !== PROJECT_FEATURE_CAPABILITY_IDS.videoEffects) {
 		throw new RangeError('A video clip rendered fallback requires the maintained video-effects feature.');
 	}
@@ -179,7 +179,7 @@ function assertSourceGeometry(
 	}
 }
 
-function sameFrameRate(left: unknown, right: unknown): boolean {
+function sameFrameRate(left: unknown, right: unknown) {
 	if (left === right) return true;
 	if (!isRecord(left) || !isRecord(right)) return false;
 	return dataProperty(left, 'num', 'fallback source frameRate')

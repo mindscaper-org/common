@@ -3,7 +3,7 @@ import { MENU_TOOLTIP_COPY, MENU_TOOLTIP_DEFINITIONS } from '../../i18n/editor-m
 import { EDITOR_ENGLISH_COPY } from '../../i18n/editor-copy-inventory.ts';
 import { resolveEditorCopyScope } from '../../i18n/editor-copy-scope.ts';
 
-function normalizedLabel(label: string): string {
+function normalizedLabel(label: string) {
 	return label.replace(/…|\.{3}/gu, '').replace(/\s+/gu, ' ').trim();
 }
 

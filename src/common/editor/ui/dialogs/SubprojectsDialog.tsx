@@ -59,14 +59,14 @@ export default function SubprojectsDialog({ controller, snapshot, copy, onClose,
 		return canAccessSubprojectLink(link, libraryId, desktop)
 			&& (file ? availableFiles.has(file) : candidateIds.has(link.projectId));
 	};
-	function perform(operation: () => unknown | PromiseLike<unknown>): void {
+	function perform(operation: () => unknown | PromiseLike<unknown>) {
 		if (blocked || pending.current) return;
 		pending.current = true; setBusy(true); setError('');
 		void Promise.resolve().then(operation).catch((cause: unknown) => {
 			if (mounted.current) setError(feedbackFailure(cause));
 		}).finally(() => { pending.current = false; if (mounted.current) setBusy(false); });
 	}
-	const close = (): void => { if (!pending.current) onClose(); };
+	const close = () => { if (!pending.current) onClose(); };
 	return <AudioEditorDialogShell title={text.title} onClose={close} closeOnEscape={!busy} width={600}
 		footer={<DialogFooter className="audio-editor-dialog-footer" rightContent={<Button variant="secondary" disabled={busy} onClick={close}>{text.close}</Button>} />}>
 		<div className="kw-audio-editor-dialog__form" aria-busy={busy}>
@@ -99,7 +99,7 @@ export default function SubprojectsDialog({ controller, snapshot, copy, onClose,
 }
 
 type Candidate = Awaited<ReturnType<SubprojectActionFacade['candidates']>>[number];
-function candidateLabel(candidate: Candidate, candidates: readonly Candidate[]): string {
+function candidateLabel(candidate: Candidate, candidates: readonly Candidate[]) {
 	const duplicates = candidates.filter(other => other.id !== candidate.id && other.title === candidate.title);
 	if (!duplicates.length) return candidate.title;
 	const date = candidateDate(candidate.updatedAt);

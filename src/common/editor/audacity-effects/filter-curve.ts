@@ -34,7 +34,7 @@ export function filterCurveGain(
 	}
 	const left = points[low]!;
 	const right = points[high]!;
-	const coordinate = (value: number): number => linearFrequencyScale ? value : Math.log(Math.max(1, value));
+	const coordinate = (value: number) => linearFrequencyScale ? value : Math.log(Math.max(1, value));
 	const amount = (coordinate(at) - coordinate(left.frequency))
 		/ (coordinate(right.frequency) - coordinate(left.frequency));
 	return left.gain + (right.gain - left.gain) * amount;

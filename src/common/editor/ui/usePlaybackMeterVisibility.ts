@@ -17,7 +17,7 @@ export function observePlaybackMeterVisibility(owner: object, strip: StripRef, e
 	activatePlaybackMeterDemand(owner);
 	let release: (() => void) | undefined;
 	let disposed = false;
-	const update = (visible: boolean): void => {
+	const update = (visible: boolean) => {
 		if (disposed) return;
 		if (visible) release ??= acquirePlaybackMeterDemand(owner, strip);
 		else { release?.(); release = undefined; }

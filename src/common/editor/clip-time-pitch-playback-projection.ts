@@ -27,12 +27,12 @@ export function clipTimePitchPlaybackProjection<Clip extends RuntimePersistedCli
 	return Object.freeze({ ...clip, ...resolved, speedRatio: effectivePlaybackSpeed(resolved, project.sampleRate!, source.sampleRate) });
 }
 
-function needsEffectivePlaybackSpeed(clip: RuntimePersistedClip): boolean {
+function needsEffectivePlaybackSpeed(clip: RuntimePersistedClip) {
 	return clip.kind === 'audio' && clip.anchor === 'musical' && clip.musicalExtent === 'beat'
 		&& clip.linkPitchAndTempo !== true && clip.warpMap == null && !readClipLoop(clip);
 }
 
-function effectivePlaybackSpeed(clip: RuntimeClipProjection, sampleRate: number, sourceRate: unknown): number {
+function effectivePlaybackSpeed(clip: RuntimeClipProjection, sampleRate: number, sourceRate: unknown) {
 	if (typeof sourceRate !== 'number' || !isSafeIntegerInRange(sourceRate, 1)) {
 		throw new RangeError('The musical clip source sample rate is unavailable.');
 	}

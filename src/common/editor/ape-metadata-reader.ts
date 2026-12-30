@@ -109,7 +109,7 @@ export async function readApeMetadataTags(file: Blob, signal?: AbortSignal): Pro
 }
 
 function artworkMimeType(bytes: Uint8Array): string {
-	const starts = (...signature: number[]): boolean => signature.every((byte, index) => bytes[index] === byte);
+	const starts = (...signature: number[]) => signature.every((byte, index) => bytes[index] === byte);
 	if (starts(137, 80, 78, 71, 13, 10, 26, 10)) return 'image/png';
 	if (starts(255, 216, 255)) return 'image/jpeg';
 	const text = new TextDecoder().decode(bytes.subarray(0, 12));
@@ -144,7 +144,7 @@ async function wavPackZeroPaddingStart(file: Blob, offset: number, end: number, 
 function readLegacyId3Tags(bytes: Uint8Array): Readonly<Record<string, unknown>> {
 	const tags: Record<string, unknown> = { raw: { TAG: bytes.slice(3) } };
 	const decoder = new TextDecoder('windows-1252');
-	const text = (start: number, length: number): string => {
+	const text = (start: number, length: number) => {
 		const value = bytes.subarray(start, start + length);
 		const end = value.indexOf(0);
 		return decoder.decode(end < 0 ? value : value.subarray(0, end)).trimEnd();

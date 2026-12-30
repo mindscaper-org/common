@@ -220,7 +220,7 @@ function preflightParticipants(
 	project: FrameTrimDataRecord,
 	participants: readonly FrameCanonicalTrimParticipant[],
 	predicate: FrameCanonicalTrackLockPredicate | undefined,
-): void {
+) {
 	if (!participants.some(({ video }) => video !== null)) {
 		throw new RangeError('A frame-canonical slip/slide requires a video participant.');
 	}
@@ -243,7 +243,7 @@ function preflightParticipants(
 function assertCommonSlideVideoAuthority(
 	participants: readonly FrameCanonicalTrimParticipant[],
 	authority: FrameCanonicalTrimParticipant,
-): void {
+) {
 	const video = authority.video!;
 	for (const item of participants) {
 		if (!item.video) continue;
@@ -284,7 +284,7 @@ function slipSlideMode(value: unknown): 'slip' | 'slide' {
 	return value;
 }
 
-function saturatedSafeDifference(left: number, right: number): number {
+function saturatedSafeDifference(left: number, right: number) {
 	const difference = BigInt(left) - BigInt(right);
 	const maximum = BigInt(Number.MAX_SAFE_INTEGER);
 	if (difference > maximum) return Number.MAX_SAFE_INTEGER;

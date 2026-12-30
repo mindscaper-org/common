@@ -26,7 +26,7 @@ interface State {
 	started: boolean;
 }
 const PREPARED = new WeakMap<object, State>();
-function same(a: LinearKernelDescriptorV1, b: LinearKernelDescriptorV1): boolean {
+function same(a: LinearKernelDescriptorV1, b: LinearKernelDescriptorV1) {
 	return a.schemaVersion === b.schemaVersion && a.width === b.width && a.height === b.height && a.sampleFormat === b.sampleFormat
 		&& a.primaries === b.primaries && a.transfer === b.transfer;
 }
@@ -34,7 +34,7 @@ function current(value: unknown): State {
 	const state = isObjectValue(value) ? PREPARED.get(value) : undefined;
 	if (!state) throw new TypeError('Masked execution requires its private attempt token.'); return state;
 }
-function authorities(state: State): void {
+function authorities(state: State) {
 	state.checkSource();
 	assertPixelFrameWebGl2MaskReceiptsCurrentV1(state.receipts, state.phase.checkpointPlan);
 	if (state.scope !== undefined || state.checkpoints.metadata.masks.references.length) assertMaskRasterSourceScopeV1(state.scope, state.checkpoints.metadata.masks.references);

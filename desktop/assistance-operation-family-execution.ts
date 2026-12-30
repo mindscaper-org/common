@@ -381,7 +381,7 @@ function assertPinnedBinding(
 	binding: AssistanceOperationModelBinding,
 	requirement: Readonly<{ modelId: string; version: string; artifactSha256s: readonly string[] }>,
 	label: string,
-): void {
+) {
 	if (binding.modelId !== requirement.modelId || binding.version !== requirement.version
 		|| JSON.stringify(binding.artifactSha256s)
 			!== JSON.stringify(requirement.artifactSha256s)) {
@@ -493,7 +493,7 @@ function resourceLimits(task: AssistanceRuntimeFamilyTask): Readonly<{
 	});
 }
 
-function modelUnavailable(error: unknown): boolean {
+function modelUnavailable(error: unknown) {
 	return error instanceof Error
 		&& /is not installed|does not match the current catalog entry|failed its integrity check/u
 			.test(error.message);

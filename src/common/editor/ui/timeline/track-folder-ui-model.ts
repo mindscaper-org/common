@@ -193,7 +193,7 @@ export type TrackFolderMoveIntent = Readonly<{
 }> | null;
 
 /** Child-relative index of a node among every child of its parent, tracks included. */
-function childIndexOf(plan: TrackListRowPlan, sequenceId: string, parentFolderId: string | null, nodeId: string): number {
+function childIndexOf(plan: TrackListRowPlan, sequenceId: string, parentFolderId: string | null, nodeId: string) {
 	let index = 0;
 	for (const entry of plan.entries) {
 		const entrySequenceId = entry.kind === 'folder' ? entry.row.sequenceId : entry.sequenceId;
@@ -206,7 +206,7 @@ function childIndexOf(plan: TrackListRowPlan, sequenceId: string, parentFolderId
 	return -1;
 }
 
-function childCountOf(plan: TrackListRowPlan, sequenceId: string, parentFolderId: string | null): number {
+function childCountOf(plan: TrackListRowPlan, sequenceId: string, parentFolderId: string | null) {
 	return plan.entries.filter((entry) => {
 		const entrySequenceId = entry.kind === 'folder' ? entry.row.sequenceId : entry.sequenceId;
 		const entryParent = entry.kind === 'folder' ? entry.row.parentFolderId : entry.parentFolderId;

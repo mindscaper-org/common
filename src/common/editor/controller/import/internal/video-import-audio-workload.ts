@@ -31,7 +31,7 @@ export function explicitVideoAacLcGeometry(config: AudioDecoderConfig | null): R
 	const bytes = ArrayBuffer.isView(config.description)
 		? new Uint8Array(config.description.buffer, config.description.byteOffset, config.description.byteLength) : new Uint8Array(config.description);
 	let position = 0;
-	const read = (count: number): number => {
+	const read = (count: number) => {
 		if (position + count > bytes.length * 8) return -1;
 		let value = 0;
 		while (count--) value = value * 2 + ((bytes[position >> 3] >> (7 - (position++ & 7))) & 1);
@@ -56,7 +56,7 @@ export interface VideoAudioWorkloadReader {
 
 /** One import owns its bounded movie bytes and demuxer until all programme checks settle. */
 export async function createVideoAudioWorkloadReader(file: Blob, signal?: AbortSignal): Promise<VideoAudioWorkloadReader> {
-	let dispose = (): void => {};
+	let dispose = () => {};
 	const unavailable = (): VideoAudioWorkloadReader => ({
 		async read() { signal?.throwIfAborted(); return null; }, dispose,
 	});
@@ -70,7 +70,7 @@ export async function createVideoAudioWorkloadReader(file: Blob, signal?: AbortS
 		const lifetime = new AbortController();
 		const activeSignal = signal ? AbortSignal.any([signal, lifetime.signal]) : lifetime.signal;
 		const workloads = new Map<number, Promise<VideoAudioWorkload | null>>();
-		dispose = (): void => {
+		dispose = () => {
 			if (disposed) return;
 			disposed = true; workloads.clear();
 			lifetime.abort(new Error('The video audio workload reader is disposed.'));
@@ -164,11 +164,11 @@ export function assertDecodedVideoAudioWorkload(decoded: ImportedVideoDecodedAud
 		if (plane?.length !== frames) throw new RangeError('The decoded video audio channel lengths differ.');
 	}
 }
-function fits(frames: number, channels: number): boolean {
+function fits(frames: number, channels: number) {
 	const bytes = frames * channels * Float32Array.BYTES_PER_ELEMENT;
 	return isSafeIntegerInRange(frames, 1) && Number.isSafeInteger(bytes) && bytes <= MAXIMUM_VIDEO_AUDIO_PCM_BYTES;
 }
-function resampledFrames(frames: number, from: number, to: number): number {
+function resampledFrames(frames: number, from: number, to: number) {
 	if (!Number.isSafeInteger(frames * to) || !isSafeIntegerInRange(from, 1) || !isSafeIntegerInRange(to, 1, 768_000)) return Infinity;
 	return Math.ceil(frames * to / from);
 }
@@ -218,7 +218,7 @@ function codedAacPacketCount(bytes: Uint8Array, trackId: number, rate: number, f
 		const matches = children(parent).filter(box => box.type === type);
 		return matches.length === 1 ? matches[0] : null;
 	};
-	const word = (box: Box, offset: number): number => {
+	const word = (box: Box, offset: number) => {
 		if (offset < 0 || offset + 4 > box.end - box.body) throw new RangeError('Movie field extent.');
 		return view.getUint32(box.body + offset);
 	};

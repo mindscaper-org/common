@@ -33,7 +33,7 @@ export function cancelProjectRefresh(engine: EngineRuntimeHost): void {
 export function retireProjectGraph(engine: EngineRuntimeHost, graph: ProjectGraph, atTime: number, retireResource?: () => void): void {
 	const graphs = retired.get(engine) ?? new Map<ProjectGraph, RetiredGraph>();
 	retired.set(engine, graphs);
-	const dispose = (): void => { disposeGraph(graph, true); retireResource?.(); };
+	const dispose = () => { disposeGraph(graph, true); retireResource?.(); };
 	const schedule = (): ReturnType<typeof setTimeout> => {
 		const remaining = atTime - (engine.context?.currentTime ?? atTime);
 		const timer = setTimeout(() => {

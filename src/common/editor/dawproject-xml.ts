@@ -95,7 +95,7 @@ export function serializeXmlDocument(root: XmlElement): string {
 	return `${lines.join('\n')}\n`;
 }
 
-function serializeInto(element: XmlElement, depth: number, lines: string[], indents: string[]): void {
+function serializeInto(element: XmlElement, depth: number, lines: string[], indents: string[]) {
 	// One serialization owns at most 65 strings (4,160 combined characters).
 	const indent = depth <= DAWPROJECT_XML_LIMITS.maximumDepth
 		? indents[depth] ?? (indents[depth] = '  '.repeat(depth)) : '  '.repeat(depth);
@@ -158,7 +158,7 @@ export function parseXmlDocumentResult(text: string, limits: XmlParseLimits = DA
 	let root: XmlElement | null = null;
 	let elements = 0;
 	let failure: Error | null = null;
-	const fail = (error: Error): void => {
+	const fail = (error: Error) => {
 		failure ??= error;
 	};
 	parser.on('error', (error) => { fail(error instanceof Error ? error : new Error(String(error))); });
@@ -186,7 +186,7 @@ export function parseXmlDocumentResult(text: string, limits: XmlParseLimits = DA
 		for (const [key, value] of Object.entries(tag.attributes)) attributes[key] = String(value);
 		stack.push({ name: tag.name, attributes, children: [], textBytes: 0, text: [] });
 	});
-	const appendText = (value: string): void => {
+	const appendText = (value: string) => {
 		if (failure) return;
 		const open = stack.at(-1);
 		if (!open) return;
@@ -268,11 +268,11 @@ export function* walkXml(element: XmlElement): Generator<XmlElement> {
 
 const XML_NAME = /^[A-Za-z_][\w.-]*$/u;
 
-function isXmlName(value: string): boolean {
+function isXmlName(value: string) {
 	return XML_NAME.test(value);
 }
 
-function utf8ByteLength(text: string): number {
+function utf8ByteLength(text: string) {
 	let bytes = 0;
 	for (const character of text) {
 		const code = character.codePointAt(0)!;

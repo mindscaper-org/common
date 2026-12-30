@@ -323,7 +323,7 @@ function itemChoices(
 	}));
 }
 
-function assertCompletedResult(value: unknown, workflow: AssistanceWorkflowV1): void {
+function assertCompletedResult(value: unknown, workflow: AssistanceWorkflowV1) {
 	const row = exactRecord(value,
 		['contractVersion', 'jobId', 'workflowId', 'stageIds', 'outputs'], 'completed workflow result');
 	if (row.contractVersion !== 1 || row.jobId !== workflow.jobId || row.workflowId !== workflow.workflowId
@@ -345,7 +345,7 @@ function exactTerminalClaim(
 function assertSemanticSourceAuthority(
 	workflow: AssistanceWorkflowV1,
 	semantics: ReadonlyMap<string, unknown>,
-): void {
+) {
 	for (const semantic of semantics.values()) {
 		if (!isNonArrayObject(semantic)) continue;
 		const sourceId = (semantic as Readonly<Record<string, unknown>>).sourceId;
@@ -394,4 +394,4 @@ function array(value: unknown): unknown[] {
 	return value;
 }
 
-function plural(count: number, singular: string): string { return count === 1 ? singular : `${singular}s`; }
+function plural(count: number, singular: string) { return count === 1 ? singular : `${singular}s`; }

@@ -50,7 +50,7 @@ export function createSesxService(runtime: NativeProjectServiceRuntime, helpers:
 			const operation = helpers.beginProjectTask('native-project-open');
 			const preparation = desktopMedia ? null : runtime.lifetime.startTask('sesx-browser-preparation', { scope: EDITOR_PROJECT_TASK_SCOPE });
 			const signal = preparation ? AbortSignal.any([operation.task.signal, preparation.signal]) : operation.task.signal;
-			const assertReady = (): void => {
+			const assertReady = () => {
 				preparation?.assertCurrent();
 				helpers.assertOwnership(operation.task, operation.projectToken);
 			};
@@ -223,6 +223,6 @@ function mediaLookupPath(reference: SesxAudioReference): string | null {
 		&& !/[\\/]/u.test(name) && !/^[a-z]:/iu.test(name) && !hasControlCharacter(name) ? name : null;
 }
 
-function hasControlCharacter(value: string): boolean {
+function hasControlCharacter(value: string) {
 	return [...value].some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
 }

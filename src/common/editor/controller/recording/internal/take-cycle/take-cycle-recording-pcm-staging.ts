@@ -80,7 +80,7 @@ function snapshotChannels(
 	return Object.freeze(value.map((channel) => channel.slice()));
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (!signal.aborted) return;
 	throw signal.reason instanceof Error ? signal.reason : new DOMException('Take cycle recording aborted.', 'AbortError');
 }

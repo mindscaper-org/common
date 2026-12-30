@@ -262,7 +262,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 		return dependencies.sources.discardStageIfCurrent(action.stageReceipt);
 	}
 
-	async function abortStagedWriter(sourceToken: string): Promise<void> {
+	async function abortStagedWriter(sourceToken: string) {
 		await stagedWriters.get(sourceToken)?.writer.abort();
 		stagedWriters.delete(sourceToken);
 	}
@@ -321,7 +321,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 		return evidence;
 	}
 
-	function requireWriteFence(projectId: string): string {
+	function requireWriteFence(projectId: string) {
 		const token = dependencies.getProjectWriteFence?.(projectId);
 		if (!token) throw new Error('Take cycle project publication has no current write authority.');
 		return token;
@@ -381,12 +381,12 @@ export function createTakeCycleRecordingRepositoryComposition(
 	}
 
 	function applyProjectCommand(base: TakeCycleProjectDocument, command: AudioEditorCommand,
-		options: Readonly<{ readonly now?: Date | string }>): TakeCycleProjectDocument {
+		options: Readonly<{ readonly now?: Date | string }>) {
 		return dependencies.applyProjectCommand?.(base, command, options)
 			?? applyDefaultTakeCycleProjectCommand(base, command, options);
 	}
 
-	function validateProject(value: unknown): void {
+	function validateProject(value: unknown) {
 		if (dependencies.validateProject) dependencies.validateProject(value);
 		else validateAudioEditorProjectV17(value);
 	}
@@ -458,7 +458,7 @@ function sameEvidence(
 	evidence: TakeCycleProjectPublicationEvidence,
 	envelope: TakeCycleRecoveryEnvelope,
 	kind: 'base' | 'target',
-): boolean {
+) {
 	return evidence.projectId === envelope.projectFence.projectId
 		&& evidence.revision === (kind === 'base'
 			? envelope.projectFence.baseRevision : envelope.projectFence.targetRevision)
@@ -466,20 +466,20 @@ function sameEvidence(
 			? envelope.projectFence.baseSha256 : envelope.projectFence.targetSha256);
 }
 
-function documentDigest(document: string): string {
+function documentDigest(document: string) {
 	return digestScapeBytes(TEXT_ENCODER.encode(document));
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	return takeCycleStableId(value, name, 160);
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1) throw new RangeError(`${name} must be a positive safe integer.`);
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return Number(value);
 }

@@ -29,7 +29,7 @@ export function ensureLiveAnalysisTap(
 	let splitter: ChannelSplitterNode | null = null;
 	const stereo: AnalyserNode[] = [];
 	const spectrumChannels: AnalyserNode[] = [];
-	const configureSpectrum = (analyser: AnalyserNode): void => {
+	const configureSpectrum = (analyser: AnalyserNode) => {
 		analyser.fftSize = SPECTRUM_FFT_SIZE;
 		analyser.smoothingTimeConstant = 0.4;
 		analyser.minDecibels = -120;

@@ -318,12 +318,12 @@ function exactGeometry(
 	return result;
 }
 
-function assertReady(request: LocalAssistanceSelectedVideoFramePackRequest): void {
+function assertReady(request: LocalAssistanceSelectedVideoFramePackRequest) {
 	request.signal.throwIfAborted();
 	request.assertCurrent();
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}

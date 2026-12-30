@@ -55,7 +55,7 @@ export function normalizeFramescaperRawImageSourceForProfileV1<Mode extends Prof
 	if (width * height > LIMITS.maximumPixelsPerFrame) throw new RangeError('Frame RAW natural output exceeds its pixel bound.');
 	return Object.freeze({ ...base, schemaVersion: 4, develop, developed: Object.freeze({ width, height }), provenance, raw }) as Readonly<FramescaperRawImageSourceForProfileV1<Mode>>;
 }
-function dimension(value: unknown): number {
+function dimension(value: unknown) {
 	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1) || value > LIMITS.maximumDimension) throw new RangeError('Frame RAW natural dimension exceeds its bound.');
 	return value;
 }

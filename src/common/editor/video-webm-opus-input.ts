@@ -74,13 +74,13 @@ export async function writeResampledVideoOpus(options: Readonly<{
 	const resampler = createSampleRateConverter(inputSampleRate, VIDEO_OPUS_SAMPLE_RATE, channelCount);
 	let packet = new Uint8Array(VIDEO_OPUS_PACKET_FRAMES * frameBytes);
 	let fill = 0, sent = 0, converted = 0;
-	const submit = async (frames: number): Promise<void> => {
+	const submit = async (frames: number) => {
 		await write({ data: packet.subarray(0, frames * frameBytes), frameCount: frames, timestamp: sent / VIDEO_OPUS_SAMPLE_RATE });
 		sent += frames;
 		packet = new Uint8Array(VIDEO_OPUS_PACKET_FRAMES * frameBytes);
 		fill = 0;
 	};
-	const spool = async (values: readonly Float32Array[]): Promise<void> => {
+	const spool = async (values: readonly Float32Array[]) => {
 		const frames = values[0]?.length ?? 0;
 		for (let offset = 0; offset < frames;) {
 			const count = Math.min(frames - offset, VIDEO_OPUS_PACKET_FRAMES - fill);

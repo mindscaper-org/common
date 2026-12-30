@@ -182,7 +182,7 @@ async function readOwnerPage(
 	signal: AbortSignal | undefined, detachChunk: DetachSourceChunk, overlays?: readonly StorageRecord[],
 ): Promise<LocatedSourceChunk | null> {
 	const end = Math.min(tokens.length, offset + OWNER_PAGE_SIZE);
-	const checkMiss = async (ownerIndex: number): Promise<void> => {
+	const checkMiss = async (ownerIndex: number) => {
 		const expected = checkSourceOverridePosition(overlays?.[ownerIndex], index, false);
 		if (expected !== undefined) assertOverrideCount(expected, await request(store.index('sourceToken').count(tokens[ownerIndex])));
 	};
@@ -232,7 +232,7 @@ function countMemorySourceChunks(rows: Iterable<unknown>): Map<string, number> {
 	return counts;
 }
 
-function assertOverrideCount(expected: number, actual: number): void {
+function assertOverrideCount(expected: number, actual: number) {
 	if (actual < expected) throw new Error('A derived source is missing stored replacement chunks.');
 	if (actual > expected) throw new Error('A derived source has extra stored replacement chunks.');
 }

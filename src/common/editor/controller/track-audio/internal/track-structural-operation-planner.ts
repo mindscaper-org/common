@@ -334,13 +334,13 @@ function timedBlock(project: ControllerProject, block: StructuralBlock, lookups:
 	});
 }
 
-function assertBlockUnlocked(lookups: StructuralLookups, block: StructuralBlock): void {
+function assertBlockUnlocked(lookups: StructuralLookups, block: StructuralBlock) {
 	const trackById = lookups.tracks;
 	const locked = block.trackIds.find((trackId) => trackById.get(trackId)?.locked === true);
 	if (locked) throw new RangeError(`Structural operation refused for locked track ${locked}.`);
 }
 
-function safeFrame(value: number | undefined, label: string): number {
+function safeFrame(value: number | undefined, label: string) {
 	if (!Number.isSafeInteger(value) || (value ?? -1) < 0) {
 		throw new RangeError(`${label} must be a non-negative safe integer.`);
 	}

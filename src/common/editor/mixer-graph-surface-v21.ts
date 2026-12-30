@@ -118,12 +118,12 @@ export function isMixerTrackSurfaceSendV21(
 		&& hasSurfaceChannelMap(edge, widths?.sourceChannels, destinationChannels);
 }
 
-function sendEdgeId(trackId: string, sendId: string): string {
+function sendEdgeId(trackId: string, sendId: string) {
 	return surfaceEdgeId(`send:track:${trackId}:mixer-node:${sendId}`, ['send', 'track', trackId, 'mixer-node', sendId]);
 }
 
 /** Keep ordinary persisted IDs, and frame exceptional endpoint tuples unambiguously. */
-function surfaceEdgeId(legacyId: string, parts: readonly string[]): string {
+function surfaceEdgeId(legacyId: string, parts: readonly string[]) {
 	if (legacyId.length <= 256 && !parts.slice(2).some(part => part.includes(':'))) return legacyId;
 	return `mixer-surface-${bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(parts))))}`;
 }
@@ -132,7 +132,7 @@ function hasSurfaceChannelMap(
 	edge: MixerEdgeV21,
 	sourceChannels: number | undefined,
 	destinationChannels: number | undefined,
-): boolean {
+) {
 	if (sourceChannels === undefined || destinationChannels === undefined) return true;
 	const expected = defaultMixerChannelMapV21(sourceChannels, destinationChannels);
 	return edge.channelMap.length === expected.length
@@ -371,19 +371,19 @@ function normalizeAddedStrip(
 	};
 }
 
-function optionalText(value: Record<string, unknown>, field: string, fallback: string): string {
+function optionalText(value: Record<string, unknown>, field: string, fallback: string) {
 	if (!Object.hasOwn(value, field)) return fallback;
 	if (typeof value[field] !== 'string') throw new TypeError(`Mixer bus ${field} must be text.`);
 	return value[field];
 }
 
-function optionalNumber(value: Record<string, unknown>, field: string, fallback: number): number {
+function optionalNumber(value: Record<string, unknown>, field: string, fallback: number) {
 	if (!Object.hasOwn(value, field)) return fallback;
 	if (typeof value[field] !== 'number') throw new TypeError(`Mixer bus ${field} must be a canonical number.`);
 	return value[field];
 }
 
-function optionalBoolean(value: Record<string, unknown>, field: string, fallback: boolean): boolean {
+function optionalBoolean(value: Record<string, unknown>, field: string, fallback: boolean) {
 	if (!Object.hasOwn(value, field)) return fallback;
 	if (typeof value[field] !== 'boolean') throw new TypeError(`Mixer bus ${field} must be boolean.`);
 	return value[field];
@@ -420,7 +420,7 @@ function trackAssignment(
 	};
 }
 
-function edgeTouchesNode(edge: MixerEdgeV21, nodeId: string): boolean {
+function edgeTouchesNode(edge: MixerEdgeV21, nodeId: string) {
 	if (edge.source.kind === 'mixer-node' && edge.source.id === nodeId) return true;
 	if (edge.destination.kind === 'mixer-node' && edge.destination.id === nodeId) return true;
 	return edge.destination.kind === 'effect-sidechain'
@@ -428,7 +428,7 @@ function edgeTouchesNode(edge: MixerEdgeV21, nodeId: string): boolean {
 		&& edge.destination.strip.id === nodeId;
 }
 
-function stripCollection(graph: MixerGraphV21, kind: 'group' | 'send'): readonly MixerStripV21[] {
+function stripCollection(graph: MixerGraphV21, kind: 'group' | 'send') {
 	return kind === 'group' ? graph.groups : graph.sends;
 }
 

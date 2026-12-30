@@ -113,7 +113,7 @@ function flacFrameBlockSize(bytes: Uint8Array, geometry: FlacGeometry, frames: n
 	return rate === geometry.sampleRate ? blockSize : 0;
 }
 
-function frameSampleRate(bytes: Uint8Array, code: number, offset: number, streamRate: number): number {
+function frameSampleRate(bytes: Uint8Array, code: number, offset: number, streamRate: number) {
 	if (code < 12) return SAMPLE_RATES[code] || streamRate;
 	if (code === 12) return (bytes[offset] ?? 0) * 1000;
 	const value = (bytes[offset] ?? 0) * 256 + (bytes[offset + 1] ?? 0);

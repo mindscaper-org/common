@@ -63,18 +63,18 @@ import type {
 	EngineRuntimeHost,
 } from './runtime-types.ts';
 const DEFAULT_SCRUB_FRAME_MS = 50;
-function monotonicMilliseconds(): number {
+function monotonicMilliseconds() {
 	return globalThis.performance?.now?.() ?? Date.now();
 }
-function isAbortError(error: unknown): boolean {
+function isAbortError(error: unknown) {
 	return Boolean(error && typeof error === 'object' && 'name' in error && error.name === 'AbortError');
 }
 
-function playbackRequestIsCurrent(engine: EngineRuntimeHost, generation: number): boolean {
+function playbackRequestIsCurrent(engine: EngineRuntimeHost, generation: number) {
 	return !engine.disposed && engine.project !== null && engine.scrubGeneration === generation;
 }
 
-function assertPlaybackRequestCurrent(engine: EngineRuntimeHost, generation: number): void {
+function assertPlaybackRequestCurrent(engine: EngineRuntimeHost, generation: number) {
 	if (!playbackRequestIsCurrent(engine, generation)) throw createAbortError();
 }
 export const engineTransportControlMethods = {

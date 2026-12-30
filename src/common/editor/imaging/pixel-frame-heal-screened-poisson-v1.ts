@@ -104,11 +104,11 @@ export async function applyRepairHealV1(original: Uint8Array<ArrayBuffer>, outpu
 		}
 		budget.check();
 
-		function cellAt(x: number, y: number): number {
+		function cellAt(x: number, y: number) {
 			return x < halo!.x || y < halo!.y || x >= halo!.x + halo!.width || y >= halo!.y + halo!.height
 				? -1 : (y - halo!.y) * halo!.width + x - halo!.x;
 		}
 	});
 }
 
-function clamp(value: number): number { return clampNumber(value, 0, 1); }
+function clamp(value: number) { return clampNumber(value, 0, 1); }

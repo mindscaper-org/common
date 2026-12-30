@@ -85,7 +85,7 @@ function coversSpan(
 	spans: readonly ResolvedClipSpan[],
 	startSample: number,
 	endSample: number,
-): boolean {
+) {
 	let covered = startSample;
 	for (const span of [...spans].sort((left, right) => left.timelineStartFrame - right.timelineStartFrame)) {
 		if (span.timelineStartFrame > covered) return false;

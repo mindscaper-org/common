@@ -67,7 +67,7 @@ export async function runAssistanceRuntimeFamilyWorkerJobV1(
 		request.grant, options.signal,
 	);
 	let active = true;
-	const onProgress = (value: number): void => {
+	const onProgress = (value: number) => {
 		options.signal?.throwIfAborted();
 		if (!active || !isFiniteNumber(value) || value < 0 || value > 1) {
 			throw new TypeError('Runtime-family worker progress must be a finite ratio in [0, 1].');

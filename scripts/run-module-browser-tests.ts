@@ -35,7 +35,7 @@ export function analyzeModuleBrowserCollection(value: unknown): BrowserCollectio
 	const root = config.rootDir;
 	const files = new Set<string>();
 	let testCount = 0;
-	const visit = (value: unknown): void => {
+	const visit = (value: unknown) => {
 		const suite = record(value, 'suite');
 		for (const value of rows(suite.specs ?? [], 'specs')) {
 			const spec = record(value, 'spec');
@@ -74,7 +74,7 @@ export function selectedModuleBrowserReport(value: unknown, selectedFiles: reado
 	return { ...report, suites: rows(report.suites, 'suites').flatMap(selectSuite) };
 }
 
-function requestsJsonList(args: readonly string[]): boolean {
+function requestsJsonList(args: readonly string[]) {
 	let reporter: string | undefined;
 	for (let index = 0; index < args.length; index++) {
 		const argument = args[index];
@@ -112,7 +112,7 @@ function collect(root: string, args: readonly string[], environment: NodeJS.Proc
 	return { ...analyzeModuleBrowserCollection(report), report };
 }
 
-function skip(root: string, environment: NodeJS.ProcessEnv, list = false): number {
+function skip(root: string, environment: NodeJS.ProcessEnv, list = false) {
 	if (list) {
 		process.stdout.write(JSON.stringify({ config: { rootDir: resolve(root, 'tests/browser') }, suites: [] }) + '\n');
 		return 0;

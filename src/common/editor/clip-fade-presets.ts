@@ -28,7 +28,7 @@ export function fadeShapeForGlyph(shape: ClipFadeShape | undefined): number | 'l
 	return shape === undefined ? 'linear' : editableClipFadeExponent(shape);
 }
 
-function matchesShape(shape: ClipFadeShape | undefined, preset: ClipFadeShape | undefined): boolean {
+function matchesShape(shape: ClipFadeShape | undefined, preset: ClipFadeShape | undefined) {
 	if (typeof shape !== 'number' || typeof preset !== 'number') return shape === preset;
 	return Math.abs(shape - preset) <= PRESET_SHAPE_EPSILON;
 }

@@ -47,7 +47,7 @@ export function createStoredProjectOpenActions<Project extends StoredProject>(
 		let activationQueue = runtime.state.projectQueue, activationStarted = false;
 		const previousProjectId = runtime.getProjectId?.();
 		let expectedProjectId = previousProjectId;
-		const isCurrent = (): boolean => {
+		const isCurrent = () => {
 			runtime.assertActive?.();
 			return generation === requestGeneration && activationQueue === runtime.state.projectQueue
 				&& expectedProjectId === runtime.getProjectId?.();
@@ -78,7 +78,7 @@ export function createStoredProjectOpenActions<Project extends StoredProject>(
 	async function activate(
 		projectId: string,
 		options: StoredProjectOpenOptions = {},
-	): Promise<unknown> {
+	) {
 		return openWithRecovery(projectId, async (isCurrent, activateProject) => {
 			const openTab = runtime.sessionTab(projectId);
 			if (openTab) return activateProject(() => options.adoptSessionRevision === true

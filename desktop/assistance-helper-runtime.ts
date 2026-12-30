@@ -241,7 +241,7 @@ async function fileGrant(
 	}
 	const hash = createHash('sha256');
 	const stream = openFileReadStream(path);
-	const abortStream = (): void => { stream.destroy(streamAbortError(signal)); };
+	const abortStream = () => { stream.destroy(streamAbortError(signal)); };
 	signal?.addEventListener('abort', abortStream, { once: true });
 	try {
 		for await (const chunk of stream) {

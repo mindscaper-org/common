@@ -248,7 +248,7 @@ function boundedIdentifier(value: unknown, name: string, maximumLength: number):
 	return value;
 }
 
-function boundedVersion(value: unknown): string {
+function boundedVersion(value: unknown) {
 	if (typeof value !== 'string' || value.length > 96 || !VERSION_PATTERN.test(value)) {
 		throw new RangeError('Reviewed effect package version must be an exact semantic version.');
 	}
@@ -262,7 +262,7 @@ function boundedText(value: unknown, name: string, maximumLength: number): strin
 	return value;
 }
 
-function boundedInteger(value: unknown, name: string, minimum: number, maximum: number): number {
+function boundedInteger(value: unknown, name: string, minimum: number, maximum: number) {
 	if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
 		throw new RangeError(`Reviewed effect ${name} must be an integer from ${minimum} to ${maximum}.`);
 	}

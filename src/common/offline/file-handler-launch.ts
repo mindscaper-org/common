@@ -99,8 +99,8 @@ export function installFileHandlerLaunchConsumer(
 	const reportFailure = options.onError ?? defaultReport;
 	let settlement = Promise.resolve();
 	let released = false;
-	const isReleased = (): boolean => released;
-	const onError = (error: unknown): void => {
+	const isReleased = () => released;
+	const onError = (error: unknown) => {
 		if (released) return;
 		try { reportFailure(error); } catch { /* The observer cannot interrupt file delivery. */ }
 	};
@@ -253,7 +253,7 @@ async function resolveLaunchedFile(handle: unknown, onError: (error: unknown) =>
 	}
 }
 
-function notify(handler: LaunchedFilesHandler, files: LaunchedFiles): void {
+function notify(handler: LaunchedFilesHandler, files: LaunchedFiles) {
 	const onError = report;
 	try {
 		const result = handler(files) as { then?: unknown } | null | undefined;
@@ -282,6 +282,6 @@ function inertInstallation(
 	});
 }
 
-function defaultReport(error: unknown): void {
+function defaultReport(error: unknown) {
 	console.error('A file the operating system launched the editor with could not be opened:', error);
 }

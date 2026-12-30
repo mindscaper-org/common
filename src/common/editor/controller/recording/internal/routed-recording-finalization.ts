@@ -39,7 +39,7 @@ function requireString(value: unknown, field: string): string {
 	return value;
 }
 
-function requireNumber(value: unknown, field: string): number {
+function requireNumber(value: unknown, field: string) {
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new TypeError(`Recording entry ${field} is invalid.`);
 	return number;

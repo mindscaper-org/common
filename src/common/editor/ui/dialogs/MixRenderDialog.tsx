@@ -113,7 +113,7 @@ export default function MixRenderDialog({
 	const pending = operation.pending !== null;
 	const submitDisabled = operation.disabled;
 	const feedback = error || (lockedReplacement ? copy.mixRenderLockedOriginals : '');
-	const submit = (): void => {
+	const submit = () => {
 		const options = {
 			mixDown,
 			renderEffects,

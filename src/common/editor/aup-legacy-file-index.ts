@@ -95,7 +95,7 @@ function choosePackage<File>(folders: ReadonlyMap<string, ReadonlyMap<string, Fo
 	return [];
 }
 
-function addPaths<File>(index: FileIndex<File>, file: File, paths: readonly string[]): void {
+function addPaths<File>(index: FileIndex<File>, file: File, paths: readonly string[]) {
 	for (const path of paths) if (path) {
 		addMatch(index.exact, path, file);
 		addMatch(index.basename, filenameOf(path), file);
@@ -126,7 +126,7 @@ function longestAliasPathMatches<File extends SelectedFile>(candidates: Readonly
 	return matches;
 }
 
-function addMatch<File>(index: Map<string, Set<File>>, key: string, file: File): void {
+function addMatch<File>(index: Map<string, Set<File>>, key: string, file: File) {
 	const matches = index.get(key) ?? new Set<File>();
 	matches.add(file);
 	index.set(key, matches);
@@ -137,18 +137,18 @@ function onlyMatch<File>(matches: ReadonlySet<File>, filename: string, alias: bo
 	return matches.values().next().value!;
 }
 
-function ambiguousMatch(filename: string, alias: boolean, matches: number): LegacyAupError {
+function ambiguousMatch(filename: string, alias: boolean, matches: number) {
 	return new LegacyAupError(`Multiple selected files match ${alias ? 'the Audacity audio alias' : 'legacy block'} ${filename}.`,
 		alias ? 'AMBIGUOUS_ALIAS_FILE' : 'AMBIGUOUS_BLOCK_FILE', { filename, matches });
 }
 
-function directoryLabel(value: unknown): string {
+function directoryLabel(value: unknown) {
 	const name = typeof value === 'string' ? selectedPath(value) : '';
 	return !name.includes('/') && !name.includes(':') && name !== '.' && name !== '..' ? name : '';
 }
 
-function filenameOf(path: string): string { return path.slice(path.lastIndexOf('/') + 1); }
+function filenameOf(path: string) { return path.slice(path.lastIndexOf('/') + 1); }
 
-function selectedPath(value: unknown): string { return String(value || '').replaceAll('\\', '/'); }
+function selectedPath(value: unknown) { return String(value || '').replaceAll('\\', '/'); }
 
 export function normalizedPath(value: unknown): string { return selectedPath(value).toLowerCase(); }

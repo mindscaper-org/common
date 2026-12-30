@@ -14,7 +14,7 @@ type RackParams = Readonly<Record<string, unknown>>;
 type GestureBegin = () => unknown;
 type GestureCommit = (params: RackParams) => unknown;
 
-function supportsNativeCommit(type: string): boolean {
+function supportsNativeCommit(type: string) {
 	return type === 'auto-tune' || isStandardEffect(type) || isAdditionalContinuousAudacityEffect(type) || ['audacity-echo', 'audacity-graphic-eq', 'audacity-filter-curve-eq', 'audacity-compressor', 'audacity-limiter', 'audacity-reverb', 'audacity-click-removal'].includes(type);
 }
 

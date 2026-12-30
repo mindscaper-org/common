@@ -19,7 +19,7 @@ export interface EffectPluginHeaderHost {
 
 const EMPTY: HeaderSnapshot = Object.freeze({});
 const noSubscription = (): (() => void) => () => undefined;
-const emptySnapshot = (): HeaderSnapshot => EMPTY;
+const emptySnapshot = () => EMPTY;
 
 /** Native menu windows also run in a separate React root and subscribe to the same controller. */
 export function useEffectPluginHeaderHost(value: unknown) {

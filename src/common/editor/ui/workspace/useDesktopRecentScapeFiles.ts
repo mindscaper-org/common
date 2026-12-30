@@ -7,7 +7,7 @@ export function useDesktopRecentScapeFiles(files: DesktopScapeFilePort | null | 
 	useEffect(() => {
 		if (!files) return;
 		let request = 0;
-		const reload = (): void => {
+		const reload = () => {
 			const current = ++request;
 			void files.recent().then(entries => {
 				if (current === request) setRecent(entries);

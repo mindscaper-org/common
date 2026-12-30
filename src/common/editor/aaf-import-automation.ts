@@ -106,18 +106,18 @@ function readCurve(file: AafObjectTable, parameter: AafObject, issues: DeliveryR
 	if (!points.length || points.some((point, index) => point.time < 0 || point.time > 1 || index > 0 && point.time <= points[index - 1].time)) throw new RangeError('Invalid AAF automation control point positions.');
 	return { points, hold: interpolation === CONSTANT };
 }
-function indirect(object: AafObject, pid: number): number {
+function indirect(object: AafObject, pid: number) {
 	const bytes = object.properties.get(pid)?.data;
 	if (bytes?.length !== 25 || bytes[0] !== 0x4c || aafHex(bytes.subarray(1, 17)) !== '0001010300000000060e2b3401040101') throw new TypeError('AAF audio automation requires rational indirect values.');
 	return rational(bytes.subarray(17));
 }
-function rational(bytes: Uint8Array | undefined): number {
+function rational(bytes: Uint8Array | undefined) {
 	if (bytes?.length !== 8) throw new TypeError('Invalid AAF automation rational.');
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length), denominator = view.getInt32(4, true);
 	if (denominator <= 0) throw new RangeError('Invalid AAF automation denominator.');
 	return view.getInt32(0, true) / denominator;
 }
-function seconds(value: Rational): number { return value.num / value.den; }
+function seconds(value: Rational) { return value.num / value.den; }
 function evaluate(curve: AafImportCurve, time: number): number {
 	const first = curve.points[0];
 	if (time <= first.time) return first.value;

@@ -252,7 +252,7 @@ export function insertAup3SampleBlock(database: unknown, block: Aup3SampleBlock)
 	return Number(adapter.value('SELECT last_insert_rowid()'));
 }
 
-function assertPinnedHeader(applicationId: number, userVersion: number): void {
+function assertPinnedHeader(applicationId: number, userVersion: number) {
 	if (applicationId !== AUP3_APPLICATION_ID) {
 		throw new Aup3Error('The SQLite application id is not Audacity.', 'NOT_AUDACITY_PROJECT');
 	}
@@ -261,7 +261,7 @@ function assertPinnedHeader(applicationId: number, userVersion: number): void {
 	}
 }
 
-function assertPinnedPageSize(adapter: SqliteAdapter): void {
+function assertPinnedPageSize(adapter: SqliteAdapter) {
 	if (Number(adapter.value('PRAGMA page_size')) !== AUP3_PAGE_SIZE) {
 		throw new Aup3Error('The Audacity database does not use the native 64 KiB page size.', 'UNSUPPORTED_PROFILE');
 	}
@@ -297,7 +297,7 @@ function validateAup3SchemaObjects(objects: readonly Aup3SchemaObject[]): void {
 	}
 }
 
-function validateAup3Columns(adapter: SqliteAdapter): void {
+function validateAup3Columns(adapter: SqliteAdapter) {
 	for (const [table, expected] of Object.entries(AUP3_COLUMN_PROFILE)) {
 		const actual = adapter.rows(`PRAGMA table_xinfo(${table})`).map((row) => ({
 			name: String(row[1]), type: String(row[2]).toUpperCase(),
@@ -312,9 +312,9 @@ function validateAup3Columns(adapter: SqliteAdapter): void {
 	}
 }
 
-function assertAup3DocumentProfile(document: Aup3ProjectDocument): void {
+function assertAup3DocumentProfile(document: Aup3ProjectDocument) {
 	const roots = document.roots ?? [];
-	const visit = (entry: Aup3XmlEntry): void => {
+	const visit = (entry: Aup3XmlEntry) => {
 		if (entry.kind === 'blob') {
 			throw new Aup3Error('Audacity 3 binary XML cannot contain blob fields.', 'UNSUPPORTED_PROFILE');
 		}
@@ -374,7 +374,7 @@ function pruneOrphanSampleBlocks(adapter: SqliteAdapter): Readonly<{
 	return { deleted: orphanIds.length, referenced: referenced.size };
 }
 
-function databaseAdapter(database: unknown): SqliteAdapter {
+function databaseAdapter(database: unknown) {
 	return createAup4DatabaseAdapter(database) as SqliteAdapter;
 }
 

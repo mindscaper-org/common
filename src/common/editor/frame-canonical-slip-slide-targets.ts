@@ -179,7 +179,7 @@ function uniqueAtBoundary(
 	return candidates[0];
 }
 
-function assertSimpleAvLinks(participants: readonly FrameCanonicalTrimParticipant[]): void {
+function assertSimpleAvLinks(participants: readonly FrameCanonicalTrimParticipant[]) {
 	frameCanonicalLinkedVideoCompanions(
 		participants,
 		participants.filter(({ video }) => video !== null),
@@ -190,7 +190,7 @@ function assignRole(
 	roleByClipId: Map<string, FrameCanonicalSlipSlideRole>,
 	clipId: string,
 	role: FrameCanonicalSlipSlideRole,
-): void {
+) {
 	const prior = roleByClipId.get(clipId);
 	if (prior && prior !== role) throw new RangeError(`Slide relation ${clipId} crosses ${prior} and ${role} roles.`);
 	roleByClipId.set(clipId, role);

@@ -29,4 +29,4 @@ export default class CheckAllBrowserReporter implements Reporter {
 	onEnd(_result: FullResult): void { /* The scheduler reports the shard exit status. */ }
 }
 
-function formatError(error: TestError): string { return error.stack ?? error.message ?? String(error.value); }
+function formatError(error: TestError) { return error.stack ?? error.message ?? String(error.value); }

@@ -314,7 +314,7 @@ function projectedAudioClips(
 function compareCandidateOrder(
 	left: ProjectedAudioClipCandidate,
 	right: ProjectedAudioClipCandidate,
-): number {
+) {
 	return left.trackIndex - right.trackIndex || left.documentIndex - right.documentIndex;
 }
 
@@ -409,7 +409,7 @@ function finiteNumber(value: unknown, name: string): number {
 	return value;
 }
 
-function nonEmptyId(value: unknown, name: string): string {
+function nonEmptyId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !value.length) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }

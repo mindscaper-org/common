@@ -195,7 +195,7 @@ async function hasChosenLegacyModels(configRoot: string): Promise<boolean> {
 	}
 }
 
-function hasLegacyRenderInputs(path: string): boolean {
+function hasLegacyRenderInputs(path: string) {
 	try {
 		const metadata = lstatSync(path);
 		if (!metadata.isDirectory() || metadata.isSymbolicLink()) {

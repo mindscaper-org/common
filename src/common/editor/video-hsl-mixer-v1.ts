@@ -55,9 +55,9 @@ export function prepareHslMixerEffectV1(value:unknown):Readonly<PreparedHslMixer
 	return Object.freeze({type,enabled,neutral:KEYS.every(key=>params[key]===0),params0:tuple('Hue',0),params1:tuple('Hue',4),
 		params2:tuple('Saturation',0),params3:tuple('Saturation',4),params4:tuple('Luminance',0),params5:tuple('Luminance',4)});
 }
-function nearest(n:number,d:number):number{return Math.floor((n+d/2)/d);}
-function clamp(n:number,low:number,high:number):number{return clampNumber(n, low, high);}
-function interpolate(a:Tuple,b:Tuple,left:number,distance:number,width:number):number {
+function nearest(n:number,d:number){return Math.floor((n+d/2)/d);}
+function clamp(n:number,low:number,high:number){return clampNumber(n, low, high);}
+function interpolate(a:Tuple,b:Tuple,left:number,distance:number,width:number) {
 	const right=(left+1)%8,first=left<4?a[left]!:b[left-4]!,last=right<4?a[right]!:b[right-4]!;
 	return first+nearest((last-first)*distance,width);
 }

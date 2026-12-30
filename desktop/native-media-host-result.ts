@@ -195,7 +195,7 @@ function optionalExactRecord(
 	value: unknown,
 	keys: readonly string[],
 	optional = true,
-): void {
+) {
 	if (optional && value === null) return;
 	exactKeys(nestedRecord(value), keys);
 }
@@ -262,33 +262,33 @@ function parsedRecord(stdout: string): Record<string, unknown> {
 	return parsed as Record<string, unknown>;
 }
 
-function common(record: Record<string, unknown>, operation: NativeMediaHelperPoolJobKind): void {
+function common(record: Record<string, unknown>, operation: NativeMediaHelperPoolJobKind) {
 	if (record.contractVersion !== 1 || record.operation !== operation) invalid();
 }
 
-function exactKeys(record: Record<string, unknown>, expected: readonly string[]): void {
+function exactKeys(record: Record<string, unknown>, expected: readonly string[]) {
 	const keys = Object.keys(record);
 	if (keys.length !== expected.length || keys.some((key) => !expected.includes(key))) invalid();
 }
 
-function safeInteger(value: unknown): number {
+function safeInteger(value: unknown) {
 	if (!Number.isSafeInteger(value)) return invalid();
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown): number {
+function nonNegativeInteger(value: unknown) {
 	const admitted = safeInteger(value);
 	if (admitted < 0) return invalid();
 	return admitted;
 }
 
-function positiveInteger(value: unknown): number {
+function positiveInteger(value: unknown) {
 	const admitted = nonNegativeInteger(value);
 	if (admitted === 0) return invalid();
 	return admitted;
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !SHA256.test(value)) return invalid();
 	return value;
 }

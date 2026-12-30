@@ -8,6 +8,6 @@ interface TransientAnalysisWorkerScope {
 }
 
 const scope = globalThis as TransientAnalysisWorkerScope;
-scope.onmessage = (event): void => {
+scope.onmessage = (event) => {
 	scope.postMessage(executeTransientAnalysisWorkerRequest(event.data));
 };

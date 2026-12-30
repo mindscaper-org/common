@@ -8,8 +8,8 @@ function fields(value: unknown): Fields {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid CDP observation.');
 	return value as Fields;
 }
-function text(value: unknown): string { if (typeof value !== 'string') throw new Error('Missing CDP identity.'); return value; }
-function bytes(value: unknown): number { if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) throw new Error('Invalid CDP memory measurement.'); return value; }
+function text(value: unknown) { if (typeof value !== 'string') throw new Error('Missing CDP identity.'); return value; }
+function bytes(value: unknown) { if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) throw new Error('Invalid CDP memory measurement.'); return value; }
 export interface MotionSustainedTarget {
 	readonly targetId: string; readonly sessionId: string; readonly type: string; readonly url: string;
 	readonly attachedAt: string; detachedAt: string | null; ready: boolean;

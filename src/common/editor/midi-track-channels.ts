@@ -2,7 +2,7 @@
 import type { MidiFileEvent, MidiFileTrack } from './midi-file-types.ts';
 import type { MidiClipData, MidiNote } from './midi-model.ts';
 
-function eventChannel(event: MidiFileEvent): number | undefined {
+function eventChannel(event: MidiFileEvent) {
 	return event.status >= 0x80 && event.status < 0xf0 ? event.status & 15 : undefined;
 }
 

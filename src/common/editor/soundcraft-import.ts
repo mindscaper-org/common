@@ -15,7 +15,7 @@ export function parseSoundcraftDocument(text: string): TimelineInterchangeDocume
 	boundDawJson(root);
 	if (root.format_version !== 1 && root.format_version !== 0) throw new RangeError('Unsupported SoundCraft format_version.');
 	const sampleRate = dawInteger(root.sample_rate, 'SoundCraft sample rate', 1);
-	const seconds = (value: unknown): Rational => divideRationals(dawInteger(value, 'SoundCraft sample position'), sampleRate);
+	const seconds = (value: unknown) => divideRationals(dawInteger(value, 'SoundCraft sample position'), sampleRate);
 	const issues: TimelineInterchangeDocument['issues'][number][] = [];
 	const omit = (code: string, message: string) => { issues.push(timelineImportIssue('soundcraft', code, message)); };
 	const sources = new Map<string, TimelineInterchangeMedia>();
@@ -165,8 +165,8 @@ function soundcraftMovies(value: unknown, issues: TimelineInterchangeDocument['i
 	return [...movies.values()];
 }
 
-function sourceId(value: unknown): string { return String(dawInteger(value, 'SoundCraft ID')); }
-function dbGain(value: number): number {
+function sourceId(value: unknown) { return String(dawInteger(value, 'SoundCraft ID')); }
+function dbGain(value: number) {
 	const gain = 10 ** (value / 20);
 	if (!Number.isFinite(gain)) throw new RangeError('SoundCraft gain is outside the finite range.');
 	return gain;

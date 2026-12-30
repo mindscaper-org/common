@@ -27,7 +27,7 @@ export function normalizeAup4LoopMaterial(value: unknown): Aup4LoopMaterial | nu
 }
 
 /** Round boundaries in the native sample clock without unsafe frame multiplication. */
-function scaledLoopFrames(frames: number, loop: Aup4LoopMaterial, nativePeriodFrames: number): number {
+function scaledLoopFrames(frames: number, loop: Aup4LoopMaterial, nativePeriodFrames: number) {
 	const period = BigInt(loop.periodFrames);
 	const result = (BigInt(frames) * BigInt(nativePeriodFrames) + period / 2n) / period;
 	if (result > BigInt(Number.MAX_SAFE_INTEGER)) throw exportError('Audacity-project loop material exceeds the safe frame range.', 'INVALID_SNAPSHOT');

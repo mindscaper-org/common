@@ -36,7 +36,7 @@ export async function createFramescaperCapturePreviewResources<Stream, Track>(
 	const surfaces = new Map<string, FramescaperCapturePreviewSurface>();
 	const levelMonitors = new Map<string, FramescaperCaptureLevelMonitor>();
 	let disposal: Promise<void> | null = null;
-	const dispose = (): Promise<void> => disposal ??= disposePreviewResources(
+	const dispose = () => disposal ??= disposePreviewResources(
 		[...surfaces.values(), ...levelMonitors.values()],
 		'Capture preview resources did not release cleanly.',
 	);

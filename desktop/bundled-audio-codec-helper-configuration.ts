@@ -100,7 +100,7 @@ function dependencyDescriptors(value: unknown, expected: readonly string[]) {
 	}));
 }
 
-function relativePath(value: unknown): string {
+function relativePath(value: unknown) {
 	if (typeof value !== 'string' || value.startsWith('/') || value.includes('\\')
 		|| value.split('/').includes('..') || Buffer.byteLength(value) > PATH_BYTES) {
 		throw new TypeError('The bundled audio codec dependency path is invalid.');
@@ -108,7 +108,7 @@ function relativePath(value: unknown): string {
 	return value;
 }
 
-function absolutePath(value: unknown, label: string): string {
+function absolutePath(value: unknown, label: string) {
 	if (typeof value !== 'string' || !isAbsolute(value) || value.includes('\0')
 		|| Buffer.byteLength(value) > PATH_BYTES || value.split(/[\\/]/u).includes('..')) {
 		throw new TypeError(`The bundled audio codec ${label} path is invalid.`);
@@ -116,14 +116,14 @@ function absolutePath(value: unknown, label: string): string {
 	return value;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The bundled audio codec ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function sha256(value: unknown, label: string): string {
+function sha256(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError(`The bundled audio codec ${label} digest is invalid.`);
 	}

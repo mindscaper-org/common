@@ -21,7 +21,7 @@ export default function DraggableCropOverlay({ crop, label, onCrop }: Readonly<{
 		const top = boundedPosition((event.clientY - bounds.top) / bounds.height - height / 2, height);
 		void onCrop({ left, top, right: unit(1 - width - left), bottom: unit(1 - height - top) });
 	};
-	const release = (event: ReactPointerEvent<HTMLDivElement>): void => {
+	const release = (event: ReactPointerEvent<HTMLDivElement>) => {
 		if (activePointer.current !== event.pointerId) return;
 		activePointer.current = null;
 		if (event.currentTarget.hasPointerCapture(event.pointerId)) {
@@ -48,10 +48,10 @@ export default function DraggableCropOverlay({ crop, label, onCrop }: Readonly<{
 			height: `${(1 - crop.top - crop.bottom) * 100}%` }} /></div>;
 }
 
-function boundedPosition(value: number, extent: number): number {
+function boundedPosition(value: number, extent: number) {
 	return unit(clampUpperFirst(value, 0, 1 - extent));
 }
 
-function unit(value: number): number {
+function unit(value: number) {
 	return Math.round(value * 1_000_000_000) / 1_000_000_000;
 }

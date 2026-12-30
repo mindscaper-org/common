@@ -44,7 +44,7 @@ export function createOpfsPcmWriterLifecycle(options: OpfsPcmWriterLifecycleOpti
 	let abortStarted = false, released = false, removed = false;
 	return { path: options.path, write, close, remove: abort, abort };
 
-	async function write(chunk: OpfsPcmChunk): Promise<void> {
+	async function write(chunk: OpfsPcmChunk) {
 		if (closing || abortStarted) throw closedWriter();
 		const geometry = {
 			channelCount: Number(chunk.channelCount),
@@ -72,7 +72,7 @@ export function createOpfsPcmWriterLifecycle(options: OpfsPcmWriterLifecycleOpti
 		});
 	}
 
-	function abort(): Promise<void> {
+	function abort() {
 		abortStarted = true;
 		return aborting ??= discard().catch((error: unknown) => {
 			aborting = undefined;
@@ -111,6 +111,6 @@ export function createOpfsPcmWriterLifecycle(options: OpfsPcmWriterLifecycleOpti
 	}
 }
 
-function closedWriter(): Error {
+function closedWriter() {
 	return new Error('The OPFS source writer is closed.');
 }

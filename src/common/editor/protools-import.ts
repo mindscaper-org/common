@@ -57,4 +57,4 @@ export function parseProToolsDocument(bytes: Uint8Array, options: Readonly<{ fil
 		tracks, media: [...media.values()], issues };
 }
 
-function audioPath(name: string): string { return /[\\/]/u.test(name) ? name : `Audio Files/${name}`; }
+function audioPath(name: string) { return /[\\/]/u.test(name) ? name : `Audio Files/${name}`; }

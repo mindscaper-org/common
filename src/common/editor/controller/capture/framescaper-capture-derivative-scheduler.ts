@@ -162,7 +162,7 @@ async function scheduleVideoProxy(
 	project: FramescaperCaptureDerivativeProject,
 	source: FramescaperCaptureDerivativeSource,
 	failures: unknown[],
-): Promise<void> {
+) {
 	if (!options.scheduleProxy) return;
 	try {
 		await options.scheduleProxy(Object.freeze({
@@ -184,7 +184,7 @@ async function generateAudioDerivative(
 	options: FramescaperCaptureDerivativeSchedulerOptions,
 	source: FramescaperCaptureDerivativeSource,
 	failures: unknown[],
-): Promise<void> {
+) {
 	try {
 		const storageKey = sourceStorageKey(source);
 		const metadata = await options.store.getSourceMetadata(storageKey);
@@ -237,7 +237,7 @@ async function disposeExtractor(
 	source: FramescaperCaptureDerivativeSource,
 	extractor: FramescaperCaptureVideoFrameExtractor,
 	failures: unknown[],
-): Promise<void> {
+) {
 	try {
 		await extractor.dispose();
 	} catch (error) {
@@ -429,21 +429,21 @@ function isCapturedSource(value: Record<string, unknown>): value is FramescaperC
 		&& (value.storageKey === undefined || typeof value.storageKey === 'string');
 }
 
-function sourceStorageKey(source: FramescaperCaptureDerivativeSource): string {
+function sourceStorageKey(source: FramescaperCaptureDerivativeSource) {
 	return nonEmptyText(source.storageKey ?? source.id, `${source.id} storage key`);
 }
 
-function sourceReportsAlpha(source: FramescaperCaptureDerivativeSource): boolean {
+function sourceReportsAlpha(source: FramescaperCaptureDerivativeSource) {
 	const characteristics = source.characteristics;
 	return Boolean(isNonArrayObject(characteristics)
 		&& (characteristics as Readonly<Record<string, unknown>>).hasAlpha === true);
 }
 
-function derivativeError(operation: string, cause: unknown): Error {
+function derivativeError(operation: string, cause: unknown) {
 	return new Error(`Framescaper capture ${operation} derivative failed.`, { cause });
 }
 
-function assertOptions(options: FramescaperCaptureDerivativeSchedulerOptions): void {
+function assertOptions(options: FramescaperCaptureDerivativeSchedulerOptions) {
 	if (!options || typeof options !== 'object'
 		|| typeof options.getOriginProject !== 'function'
 		|| typeof options.activateStoredSource !== 'function'
@@ -459,7 +459,7 @@ function assertOptions(options: FramescaperCaptureDerivativeSchedulerOptions): v
 	}
 }
 
-function nonEmptyText(value: unknown, name: string): string {
+function nonEmptyText(value: unknown, name: string) {
 	const text = trimmedStringOr(value, '');
 	if (!text) throw new TypeError(`${name} is required.`);
 	return text;
@@ -472,7 +472,7 @@ function nonNegativeFinite(value: unknown, name: string): number {
 	return value === 0 ? 0 : value;
 }
 
-function sha256(value: unknown, name: string): string {
+function sha256(value: unknown, name: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError(`${name} must be a lowercase SHA-256 digest.`);
 	}

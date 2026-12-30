@@ -160,7 +160,7 @@ export function adaptNativeAudioInventory(value: unknown): NativeAudioInventory 
  * in. Left to a stable sort the survivor would follow enumeration order, and
  * with it the channel map the editor saves routes against.
  */
-function compareAdmittedNativeAudioDevices(first: AdmittedNativeAudioDevice, second: AdmittedNativeAudioDevice): number {
+function compareAdmittedNativeAudioDevices(first: AdmittedNativeAudioDevice, second: AdmittedNativeAudioDevice) {
 	if (first.id !== second.id) return compareNativeAudioText(first.id, second.id);
 	if (first.isDefault !== second.isDefault) return first.isDefault ? -1 : 1;
 	if (first.channels.length !== second.channels.length) return second.channels.length - first.channels.length;
@@ -181,7 +181,7 @@ function plainRecord(value: unknown, label: string): Readonly<Record<string, unk
 	return value as Readonly<Record<string, unknown>>;
 }
 
-function boundedLabel(value: unknown, field: string): string {
+function boundedLabel(value: unknown, field: string) {
 	if (value == null) return '';
 	if (typeof value !== 'string' || value.length > NATIVE_AUDIO_MAXIMUM_LABEL_LENGTH) {
 		throw new RangeError(`A native audio device ${field} must be bounded text.`);

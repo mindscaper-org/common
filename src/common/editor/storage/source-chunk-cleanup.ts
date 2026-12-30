@@ -73,7 +73,7 @@ function rawSpoolTokens(entry: unknown): string[] {
 	return inventory == null ? [] : normalizeRawPcmSpoolGlobalInventory(inventory).entries.map(({ spoolToken }) => spoolToken);
 }
 
-function isStale(value: unknown, retainedTokens: ReadonlySet<string>, cutoff: number): boolean {
+function isStale(value: unknown, retainedTokens: ReadonlySet<string>, cutoff: number) {
 	if (!value || typeof value !== 'object') return false;
 	const { sourceToken, createdAt } = value as { sourceToken?: unknown; createdAt?: unknown };
 	return (typeof sourceToken !== 'string' || !retainedTokens.has(sourceToken)) && Number(createdAt) < cutoff;

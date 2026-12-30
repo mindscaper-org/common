@@ -20,11 +20,11 @@ export function createMotionSavedFileConnection(options: MotionSavedFileConnecti
 	let compositionId = options.compositionId;
 	let selecting: Promise<void> | null = null, flight: Promise<void> | null = null, stopping: Promise<void> | null = null, timer: ReturnType<typeof setTimeout> | null = null;
 	let interruptionFailure: unknown = null;
-	function update(status: MotionSavedFileConnectionState['status'], error: unknown = null, receipt = state.receipt): void {
+	function update(status: MotionSavedFileConnectionState['status'], error: unknown = null, receipt = state.receipt) {
 		state = Object.freeze({ status, name: watch?.name ?? null, receipt, error }); options.onState?.(state);
 	}
-	function clearTimer(): void { if (timer !== null) clearTimeout(timer); timer = null; }
-	function schedule(): void {
+	function clearTimer() { if (timer !== null) clearTimeout(timer); timer = null; }
+	function schedule() {
 		clearTimer(); if (!watch || disposed || blocked || stopping || abort?.signal.aborted) return;
 		timer = setTimeout(() => { timer = null; void refresh(); }, interval);
 	}
@@ -68,7 +68,7 @@ export function createMotionSavedFileConnection(options: MotionSavedFileConnecti
 		})();
 		try { await selecting; } finally { selecting = null; schedule(); }
 	}
-	async function disconnect(): Promise<void> {
+	async function disconnect() {
 		if (stopping) return stopping; clearTimer(); abort?.abort(); update('disconnecting');
 		stopping = (async () => {
 			const failures: unknown[] = [];

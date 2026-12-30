@@ -69,7 +69,7 @@ export function createStaleBuildController(options: StaleBuildControllerOptions)
 		for (const listener of [...listeners]) listener(current);
 	};
 
-	const check = (): void => {
+	const check = () => {
 		if (pending) return;
 		settle('checking');
 		pending = probe({ moduleUrl: options.moduleUrl }).then((verdict) => {

@@ -64,7 +64,7 @@ export function processReviewedEffectOffline(
 		let settled = false;
 		let processingStarted = false;
 		let timer: TimerHandle | null = null;
-		const armTimer = (milliseconds: number, message: string): void => {
+		const armTimer = (milliseconds: number, message: string) => {
 			if (timer != null) globalThis.clearTimeout(timer);
 			timer = globalThis.setTimeout(() => settle(() => reject(reviewedEffectError(
 				'TIMEOUT',
@@ -72,7 +72,7 @@ export function processReviewedEffectOffline(
 			))), milliseconds);
 			unrefTimer(timer);
 		};
-		const cleanup = (): void => {
+		const cleanup = () => {
 			if (timer != null) globalThis.clearTimeout(timer);
 			options.signal?.removeEventListener('abort', onAbort);
 			worker.removeEventListener('message', onMessage);
@@ -80,13 +80,13 @@ export function processReviewedEffectOffline(
 			worker.removeEventListener('error', onWorkerError);
 			worker.terminate();
 		};
-		const settle = (operation: () => void): void => {
+		const settle = (operation: () => void) => {
 			if (settled) return;
 			settled = true;
 			cleanup();
 			operation();
 		};
-		const onAbort = (): void => settle(() => reject(reviewedEffectError(
+		const onAbort = () => settle(() => reject(reviewedEffectError(
 			'REQUEST_ABORTED',
 			'Reviewed effect request was aborted.',
 			options.signal?.reason,
@@ -150,11 +150,11 @@ export function processReviewedEffectOffline(
 				settle(() => reject(error));
 			}
 		};
-		const onMessageError = (): void => settle(() => reject(reviewedEffectError(
+		const onMessageError = () => settle(() => reject(reviewedEffectError(
 			'WORKER_PROTOCOL',
 			'Reviewed effect worker returned an unreadable response.',
 		)));
-		const onWorkerError = (event: WorkerEvent): void => settle(() => reject(reviewedEffectError(
+		const onWorkerError = (event: WorkerEvent) => settle(() => reject(reviewedEffectError(
 			'PROCESSING_FAILED',
 			event.error instanceof Error
 				? event.error.message
@@ -233,7 +233,7 @@ function defaultWorkerFactory(): ReviewedEffectWorkerPort {
 	}) as ReviewedEffectWorkerPort;
 }
 
-function unrefTimer(timer: TimerHandle): void {
+function unrefTimer(timer: TimerHandle) {
 	const candidate: unknown = timer;
 	if (!candidate || typeof candidate !== 'object' || !('unref' in candidate)) return;
 	const unref = (candidate as { readonly unref?: unknown }).unref;

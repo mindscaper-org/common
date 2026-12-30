@@ -10,7 +10,7 @@ export function createSoundscaperNativeRendererAudioInventory(options: Readonly<
 	closeSessions(): Promise<void>;
 }>) {
 	const inventories = new Map<string, NativeAudioInventory>();
-	async function publish(): Promise<void> {
+	async function publish() {
 		if (!options.publish) return;
 		const values = [...inventories.values()].sort((left, right) => left.backend < right.backend ? -1 : left.backend > right.backend ? 1 : 0);
 		await options.publish(Object.freeze({ backend: 'native', status: 'ready', detail: '',

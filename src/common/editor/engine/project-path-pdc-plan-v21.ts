@@ -157,7 +157,7 @@ export function compileProjectPathPdcPlanV21(
 	})
 }
 
-function normalizeSampleRate(value: unknown): number {
+function normalizeSampleRate(value: unknown) {
 	if (!Number.isSafeInteger(value) || (value as number) < 8_000 || (value as number) > 768_000) {
 		throw new TypeError('PDC sampleRate must be an integer from 8000 through 768000')
 	}
@@ -193,7 +193,7 @@ function rackEffects(host: ProjectEffectHostV21 | undefined): readonly EngineEff
 	)))
 }
 
-function rackActive(host: ProjectEffectHostV21 | undefined): boolean {
+function rackActive(host: ProjectEffectHostV21 | undefined) {
 	return host?.effectsActive !== false
 }
 
@@ -249,7 +249,7 @@ function createVertexStates(
 	return states
 }
 
-function stripEffects(strip: MixerStripV21): readonly EngineEffect[] {
+function stripEffects(strip: MixerStripV21) {
 	return strip.effects as readonly unknown[] as readonly EngineEffect[]
 }
 
@@ -290,7 +290,7 @@ function createDependencies(
  * moment of computation, so a future change to createDependencies fails loudly instead
  * of silently misaligning audio.
  */
-function exactCompensationFrames(frames: number, edgeId: string): number {
+function exactCompensationFrames(frames: number, edgeId: string) {
 	if (!isSafeIntegerInRange(frames, 0)) {
 		throw new TypeError(`PDC edge ${edgeId} requires impossible compensation`)
 	}

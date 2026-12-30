@@ -223,7 +223,7 @@ export async function downloadLocalModelArtifact(
 	return Object.freeze({ blobPath, resumedFromBytes: downloaded.resumedFromBytes, transferredBytes });
 }
 
-function cancelBody(body: Response['body']): void {
+function cancelBody(body: Response['body']) {
 	try { void body?.cancel?.().catch(() => undefined); }
 	catch { /* A locked or already-ended response cannot delay recovery. */ }
 }

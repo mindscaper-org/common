@@ -90,13 +90,13 @@ export async function readMatroskaAudioTracks(
 	return null;
 }
 
-function hasMatroskaSignature(bytes: Uint8Array): boolean {
+function hasMatroskaSignature(bytes: Uint8Array) {
 	return bytes.length >= 4 && new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0) === EBML;
 }
 
 function matroskaElementHeader(bytes: Uint8Array, offset: number, limit: number): ElementHeader | null {
 	if (offset >= limit) return null;
-	const width = (first: number): number => {
+	const width = (first: number) => {
 		let width = 1;
 		while (width <= 8 && !(first & (128 >>> (width - 1)))) width++;
 		return width;

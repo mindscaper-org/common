@@ -384,7 +384,7 @@ async function writePrepared(
 	prepared: PreparedOutput,
 	execution: AssistanceWorkflowStageExecutionV1,
 	custody: AssistanceWorkflowOwnedVideoHighlightStageCustodyV1,
-): Promise<void> {
+) {
 	const path = await custody.openOutput(prepared.token, execution.signal);
 	const handle = await open(path, 'w');
 	try {
@@ -481,7 +481,7 @@ function assertCustodyCorrelation(
 	execution: AssistanceWorkflowStageExecutionV1,
 	claim: AssistanceWorkflowInputClaimV1 | AssistanceWorkflowOutputClaimV1,
 	direction: 'input' | 'output',
-): void {
+) {
 	if (!assistanceWorkflowCustodyCorrelatesClaimV1(token, {
 		workflowId: execution.request.workflowId,
 		jobId: execution.request.jobId,
@@ -491,7 +491,7 @@ function assertCustodyCorrelation(
 	}
 }
 
-function assertInputMedia(token: AssistanceWorkflowCustodyClaimV1, spec: InputSpec): void {
+function assertInputMedia(token: AssistanceWorkflowCustodyClaimV1, spec: InputSpec) {
 	const admitted = spec.kind === 'json' ? [JSON_MEDIA, `application/vnd.soundscaper.${token.role}+json`]
 		: spec.kind === 'matrix' ? [MATRIX_MEDIA]
 			: ['video/mp4', 'video/quicktime', 'video/webm', 'video/x-matroska'];
@@ -555,13 +555,13 @@ function parseJson(bytes: Uint8Array, label: string): unknown {
 	catch { throw new TypeError(`The ${label} input is not strict JSON.`); }
 }
 
-function workflowIdentity(request: AssistanceWorkflowV1): string {
+function workflowIdentity(request: AssistanceWorkflowV1) {
 	return createHash('sha256').update(JSON.stringify(request)).digest('hex');
 }
 
 async function disposeResolvedInputs(
 	resolved: Readonly<Record<string, ResolvedInput | null>>,
-): Promise<void> {
+) {
 	for (const input of Object.values(resolved).reverse()) await input?.dispose?.();
 }
 
@@ -580,11 +580,11 @@ function input(slotId: string, kind: InputKind, optional = false): InputSpec {
 	return Object.freeze({ slotId, kind, ...(!!optional && { optional: true }) });
 }
 
-function outputMaximum(stageId: StageId): number {
+function outputMaximum(stageId: StageId) {
 	return stageId === 'sample-shot-frames' ? ASSISTANCE_BINARY_MAXIMUM_BYTES : stageId === 'plan-crops' ? ASSISTANCE_GUIDED_TERMINAL_JSON_MAXIMUM_BYTES : MAXIMUM_JSON_BYTES;
 }
 
-function digestChunks(chunks: readonly Uint8Array[]): string {
+function digestChunks(chunks: readonly Uint8Array[]) {
 	const hash = createHash('sha256');
 	for (const chunk of chunks) hash.update(chunk);
 	return hash.digest('hex');

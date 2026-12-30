@@ -14,7 +14,7 @@ export function createMotionRenderAudio(plan: MotionRenderPlan, lease: MotionRen
 	const format = normalizeMotionAudioFormat({ sampleRate: output.sampleRate, channels: output.channels, sampleCount: 0 });
 	const startSample = multiplyRationals(divideRationals(plan.firstFrame, plan.frameRate), format.sampleRate);
 	let written = 0;
-	const boundary = (frame: number): number => {
+	const boundary = (frame: number) => {
 		const numerator = BigInt(frame) * BigInt(format.sampleRate) * BigInt(plan.frameRate.den); const denominator = BigInt(plan.frameRate.num);
 		const samples = (numerator + denominator - 1n) / denominator;
 		if (samples > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError('Motion delivery exceeds exact audio sample coordinates.');

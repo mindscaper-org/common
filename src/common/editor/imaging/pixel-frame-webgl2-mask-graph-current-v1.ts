@@ -66,7 +66,7 @@ export function preparePixelFrameWebGl2MaskGraphCurrentV1(graphValue: unknown,
 	const graph = admitted.graph, nodes = new Map(graph.nodes.map(node => [node.id, node]));
 	const ordered: Readonly<VideoMaskMatteNodeV1>[] = [], reached = new Set<string>();
 	const uses = new Map<string, number>();
-	const visit = (id: string): void => {
+	const visit = (id: string) => {
 		if (reached.has(id)) return; reached.add(id);
 		const node = nodes.get(id)!;
 		for (const child of children(node)) { uses.set(child, (uses.get(child) ?? 0) + 1); visit(child); }

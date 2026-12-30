@@ -38,7 +38,7 @@ function importedClipFades(event: FadeEvent, startFrame: number, durationFrames:
 	if (layers.length === 1 && startFrame === first.startFrame && durationFrames === first.endFrame - first.startFrame) {
 		return { fadeInFrames: first.fadeInFrames, fadeOutFrames: first.fadeOutFrames };
 	}
-	const valueAt = (frame: number): number => layers.reduce((gain, layer) => gain * evaluateClipTransitionGainAt(
+	const valueAt = (frame: number) => layers.reduce((gain, layer) => gain * evaluateClipTransitionGainAt(
 		startFrame + frame - layer.startFrame, layer.endFrame - layer.startFrame, {
 			fadeInFrames: layer.fadeInFrames, fadeOutFrames: layer.fadeOutFrames, crossfadeInRanges: [], crossfadeOutRanges: [],
 		}), 1);

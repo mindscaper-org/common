@@ -70,11 +70,11 @@ function publicationMetrics(
 	});
 }
 
-function microsecondsToFrame(microseconds: number, sampleRate: number): number {
+function microsecondsToFrame(microseconds: number, sampleRate: number) {
 	return roundRational(BigInt(microseconds) * BigInt(sampleRate), 1_000_000n, 'point');
 }
 
-function positiveInteger(value: unknown, name: string): number {
+function positiveInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${name} must be positive.`);
 	return Number(value);
 }

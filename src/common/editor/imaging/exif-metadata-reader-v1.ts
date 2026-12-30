@@ -65,7 +65,7 @@ export function readExifMetadataV1(bytes: Uint8Array): Readonly<ImageExifMetadat
 	return Object.freeze(result);
 }
 
-function readAscii(bytes: Uint8Array, copyright = false): string {
+function readAscii(bytes: Uint8Array, copyright = false) {
 	if (bytes.length > IMAGE_METADATA_LIMITS_V1.maximumStringBytes) failMetadata('metadata-limit');
 	if (bytes[bytes.length - 1] !== 0) failMetadata('malformed-exif');
 	let text = '';

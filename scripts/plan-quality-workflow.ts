@@ -17,8 +17,8 @@ const axes = ['node', 'browser', 'firefox'] as const;
 export function boundProductQualityRunners(plans: ReadonlyMap<string, RepositoryModulePlan>): Map<string, RepositoryModulePlan> {
 	const limited = plans.size < 4 ? new Map(plans) : new Map([...plans].map(([id, plan]) => [id, { ...plan,
 		qualityShardLimits: { node: 5, browser: 3, firefox: 4, ...plan.qualityShardLimits, browserParallel: 1 } }]));
-	const count = (run: ReturnType<typeof qualityExecution>): number => run.node.length + (run.browser.length ? run.browserParallel : 0) + run.firefox.length + Number(run.gpu);
-	const active = (): number => [...limited.values()].reduce((total, plan) => total + count(qualityExecution(plan)), 0);
+	const count = (run: ReturnType<typeof qualityExecution>) => run.node.length + (run.browser.length ? run.browserParallel : 0) + run.firefox.length + Number(run.gpu);
+	const active = () => [...limited.values()].reduce((total, plan) => total + count(qualityExecution(plan)), 0);
 	while (active() > MAX_ACTIVE_RUNNERS) {
 		const ranked = [...limited].map(([id, plan]) => ({ id, plan, run: qualityExecution(plan) }))
 			.sort((a, b) => count(b.run) - count(a.run) || a.id.localeCompare(b.id));
@@ -50,7 +50,7 @@ function distributedPlans(collect: ReturnType<typeof prepareRepositoryModulePlan
 	return distributed;
 }
 
-function coversQualityPlan(required: ReadonlyMap<string, RepositoryModulePlan>, candidate: ReadonlyMap<string, RepositoryModulePlan>): boolean {
+function coversQualityPlan(required: ReadonlyMap<string, RepositoryModulePlan>, candidate: ReadonlyMap<string, RepositoryModulePlan>) {
 	return [...required].every(([scope, plan]) => {
 		const covered = candidate.get(scope);
 		if (covered?.mode !== plan.mode || covered.productGate !== plan.productGate) return false;

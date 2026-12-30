@@ -78,12 +78,12 @@ function measurements(input: Record<string, unknown>) {
 function migrate(value: LegacyFingerprint): MotionSaveFingerprint {
 	return { ...canonicalNativeChildFileIdentity({ dev: value.dev, ino: value.ino }), size: value.size, mtimeMs: value.mtimeMs, ctimeMs: value.ctimeMs };
 }
-function seal(value: WireJournal): string { return createHash('sha256').update(JSON.stringify(value)).digest('hex'); }
-function transaction(value: unknown): string {
+function seal(value: WireJournal) { return createHash('sha256').update(JSON.stringify(value)).digest('hex'); }
+function transaction(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9-]{36}$/u.test(value)) throw new Error('Invalid Motion Save transaction identity.');
 	return value;
 }
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) throw new Error('Invalid Motion Save digest.');
 	return value;
 }

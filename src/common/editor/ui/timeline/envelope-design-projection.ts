@@ -65,14 +65,14 @@ export function projectTimelineEnvelopeDesignPoints(
 	return entry.points;
 }
 
-function remove(cache: OwnerCache, entry: Projection): void {
+function remove(cache: OwnerCache, entry: Projection) {
 	if (!cache.recent.delete(entry.id)) return;
 	cache.retainedPoints -= entry.weight;
 	const envelope = entry.envelope.deref();
 	if (envelope) cache.byEnvelope.delete(envelope);
 }
 
-function validScalars(sampleRate: number, start: number, end: number): boolean {
+function validScalars(sampleRate: number, start: number, end: number) {
 	return Number.isFinite(sampleRate) && sampleRate > 0
 		&& Number.isFinite(start) && start >= 0
 		&& typeof end === 'number' && (end === Infinity || Number.isFinite(end) && end >= 0);

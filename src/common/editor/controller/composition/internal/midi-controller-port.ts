@@ -26,9 +26,9 @@ export function createMidiControllerPort() {
 			if (owner && owner !== value) throw new Error('The MIDI controller owner is already bound.');
 			owner = value;
 		},
-		settled: async (expectedProject?: MidiProject, readiness?: PromiseLike<unknown>): Promise<void> => { await owner?.settled(expectedProject, readiness); },
-		followSelection: (before: MidiProject, after: MidiProject): void => { owner?.followSelection(before, after); },
-		hasPendingEdits: (): boolean => owner?.hasPendingEdits() ?? false,
+		settled: async (expectedProject?: MidiProject, readiness?: PromiseLike<unknown>) => { await owner?.settled(expectedProject, readiness); },
+		followSelection: (before: MidiProject, after: MidiProject) => { owner?.followSelection(before, after); },
+		hasPendingEdits: () => owner?.hasPendingEdits() ?? false,
 		commitTransfer(command: AudioEditorCommand, preview: (command: AudioEditorCommand) => MidiTransferSnapshot,
 			selection?: MidiTransferSelection, options?: ProjectChangedOptions): unknown {
 			if (!owner) throw new Error('The MIDI controller is not ready.');

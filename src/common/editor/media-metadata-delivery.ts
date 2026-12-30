@@ -58,7 +58,7 @@ function parseTimedLyrics(value: string): TimedLyric[] | null {
 	return lyrics;
 }
 
-function lyricIndex(lyrics: readonly TimedLyric[], start: bigint, rate: bigint): number {
+function lyricIndex(lyrics: readonly TimedLyric[], start: bigint, rate: bigint) {
 	let low = 0, high = lyrics.length;
 	while (low < high) {
 		const middle = (low + high) >>> 1;

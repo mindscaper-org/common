@@ -60,7 +60,7 @@ export async function nativeSurroundVorbisAdmission(file: Blob, signal?: AbortSi
 	const { Input, BlobSource, OGG, EncodedPacketSink } = await import('mediabunny');
 	signal?.throwIfAborted();
 	const input = new Input({ source: new BlobSource(file, { maxCacheSize: 4 * 1024 ** 2, useStreamReader: false }), formats: [OGG] });
-	const retire = (): void => input.dispose(); signal?.addEventListener('abort', retire, { once: true });
+	const retire = () => input.dispose(); signal?.addEventListener('abort', retire, { once: true });
 	try {
 		const tracks = await raceAbortableRead(() => input.getAudioTracks(), signal); signal?.throwIfAborted();
 		const track = tracks[0];
@@ -96,6 +96,6 @@ export async function nativeSurroundVorbisAdmission(file: Blob, signal?: AbortSi
 	} finally { signal?.removeEventListener('abort', retire); input.dispose(); }
 }
 
-function ascii(bytes: Uint8Array, start: number, length: number): string {
+function ascii(bytes: Uint8Array, start: number, length: number) {
 	return String.fromCharCode(...bytes.subarray(start, start + length));
 }

@@ -136,7 +136,7 @@ export async function findAudioIdentificationPage(file: Blob, codec: 'opus' | 'v
 	return null;
 }
 
-function pageSize(bytes: Uint8Array, offset: number): number {
+function pageSize(bytes: Uint8Array, offset: number) {
 	const segments = bytes[offset + 26];
 	if (offset + 27 + segments > bytes.length) return 0;
 	let size = 27 + segments;
@@ -144,7 +144,7 @@ function pageSize(bytes: Uint8Array, offset: number): number {
 	return offset + size <= bytes.length ? size : 0;
 }
 
-function verifyPageChecksum(page: Uint8Array): void {
+function verifyPageChecksum(page: Uint8Array) {
 	let checksum = 0;
 	for (let index = 0; index < page.length; index += 1) {
 		checksum ^= (index >= 22 && index < 26 ? 0 : page[index]) << 24;
@@ -155,6 +155,6 @@ function verifyPageChecksum(page: Uint8Array): void {
 	}
 }
 
-function ascii(bytes: Uint8Array, offset: number, count: number): string {
+function ascii(bytes: Uint8Array, offset: number, count: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + count));
 }

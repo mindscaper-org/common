@@ -127,15 +127,15 @@ function normalizeAuthority(value: LocalAssistanceTranscriptCleanupAuthority): N
 	return Object.freeze({ ...authority, project: value.project, trackId });
 }
 
-function timelineFrame(sourceFrame: number, authority: NormalizedAuthority): number {
+function timelineFrame(sourceFrame: number, authority: NormalizedAuthority) {
 	return localAssistanceSourceFrameToTimelineFrame(sourceFrame, authority);
 }
 
-function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence): void {
+function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelectionFence) {
 	if (!sameJsonRepresentation(left, right)) throw new AssistanceProposalStaleError();
 }
 
-function validateDependencies(value: LocalAssistanceGuidedCleanupAcceptanceDependencies): void {
+function validateDependencies(value: LocalAssistanceGuidedCleanupAcceptanceDependencies) {
 	if (!value || typeof value !== 'object' || typeof value.currentAuthority !== 'function'
 		|| typeof value.captureProject !== 'function' || typeof value.assertProject !== 'function'
 		|| typeof value.commit !== 'function') {

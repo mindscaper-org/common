@@ -57,17 +57,17 @@ export function useLocalAudioFolders(copy: Copy) {
 		return () => { current = false; };
 	}, [copy.favoriteStorageFailed, favorites, folder]);
 
-	function navigate(next: readonly LocalAudioFolder[]): void {
+	function navigate(next: readonly LocalAudioFolder[]) {
 		setError(''); setNotice(''); setFolders(next);
 	}
 
-	function chooseWithInput(path: readonly string[] | null): void {
+	function chooseWithInput(path: readonly string[] | null) {
 		expectedPath.current = path;
 		setNotice(path ? copy.chooseFavorite : '');
 		inputRef.current?.click();
 	}
 
-	async function chooseFolder(): Promise<void> {
+	async function chooseFolder() {
 		const scope = globalThis as typeof globalThis & { showDirectoryPicker?: (options: { mode: 'read' }) => Promise<LocalAudioDirectoryHandle> };
 		if (!scope.showDirectoryPicker) { chooseWithInput(null); return; }
 		setChoosing(true);
@@ -96,7 +96,7 @@ export function useLocalAudioFolders(copy: Copy) {
 		navigate(chain);
 	}
 
-	async function openFavorite(favorite: LocalAudioFavorite): Promise<void> {
+	async function openFavorite(favorite: LocalAudioFavorite) {
 		const handle = favorite.handle;
 		if (!handle) {
 			const chain = selection.current && selectionPath(selection.current, favorite.path);
@@ -114,7 +114,7 @@ export function useLocalAudioFolders(copy: Copy) {
 		finally { setChoosing(false); }
 	}
 
-	async function writeFavorite(write: () => Promise<void>): Promise<void> {
+	async function writeFavorite(write: () => Promise<void>) {
 		if (saving) return;
 		setSaving(true); setError('');
 		try {
@@ -124,7 +124,7 @@ export function useLocalAudioFolders(copy: Copy) {
 		finally { setSaving(false); }
 	}
 	const removeFavorite = (id: string) => writeFavorite(() => store.remove(id));
-	async function toggleFavorite(): Promise<void> {
+	async function toggleFavorite() {
 		if (!folder || match?.folder !== folder || !favorites) return;
 		if (match.favorite) await removeFavorite(match.favorite.id);
 		else await writeFavorite(() => store.save(buildLocalAudioFavorite(folder)));

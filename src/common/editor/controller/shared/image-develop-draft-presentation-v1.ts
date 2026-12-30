@@ -175,7 +175,7 @@ function prepare(value: ImageDevelopDraftPresentationViewV1): Readonly<ImageDeve
 	return Object.freeze({ develop: normalizeImageDevelopStateCurrentV1(field(input, 'develop', 'image draft presentation')), after: after as HTMLCanvasElement,
 		...(raw !== undefined && { maskOverlay: prepareImageDevelopMaskOverlaySelectionV1(raw), maskOverlayMode: mode, overlay: overlay as HTMLCanvasElement }) });
 }
-function diagnostic(error: unknown): string {
+function diagnostic(error: unknown) {
 	try { const descriptor = error && typeof error === 'object' ? Object.getOwnPropertyDescriptor(error, 'message') : undefined;
 		if (descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string') return descriptor.value.slice(0, 2048);
 	} catch { /* Native opaque failures remain available to drain and Close. */ }

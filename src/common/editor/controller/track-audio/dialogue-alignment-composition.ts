@@ -16,8 +16,8 @@ export function createDialogueAlignmentComposition(deps: TrackAudioCompositionDe
 		render: deps.renderDryTrackRange, preflightStorage: deps.preflightStorage, commit: deps.commit,
 		setProcessing: deps.setEffectProcessing, publish: deps.publishDocumentSnapshot,
 	}));
-	const stopPreview = async (): Promise<void> => { await preview?.stop(); };
-	const discard = async (): Promise<void> => { await stopPreview(); (await service)?.discard(); };
+	const stopPreview = async () => { await preview?.stop(); };
+	const discard = async () => { await stopPreview(); (await service)?.discard(); };
 	deps.lifetime.signal.addEventListener('abort', () => { void discard().catch(deps.handleError); }, { once: true });
 	return Object.freeze({
 		async prepare(options: DialogueAlignmentOptions, signal?: AbortSignal) {

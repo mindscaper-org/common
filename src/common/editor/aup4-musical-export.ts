@@ -125,7 +125,7 @@ function rationalNumber(value: unknown, name: string): number {
 	return result;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const number = Number(value);
 	if (!isSafeIntegerInRange(number, 1)) throw new RangeError(`${name} is invalid.`);
 	return number;

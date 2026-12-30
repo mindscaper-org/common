@@ -82,7 +82,7 @@ export function createAssistanceWorkflowConsentAuthority(
 		return JSON.stringify(request) === JSON.stringify(owned.request);
 	}
 
-	function purge(nowMs: number): void {
+	function purge(nowMs: number) {
 		for (const [grantId, owned] of grants) {
 			if (owned.projection.expiresAtMs <= nowMs) grants.delete(grantId);
 		}
@@ -119,7 +119,7 @@ function optionalGrant(value: unknown): AssistanceWorkflowConsentGrantV1 | null 
 	});
 }
 
-function sameGrant(left: AssistanceWorkflowConsentGrantV1, right: AssistanceWorkflowConsentGrantV1): boolean {
+function sameGrant(left: AssistanceWorkflowConsentGrantV1, right: AssistanceWorkflowConsentGrantV1) {
 	return left.grantVersion === right.grantVersion && left.grantId === right.grantId
 		&& left.jobId === right.jobId && left.workflowId === right.workflowId
 		&& left.expiresAtMs === right.expiresAtMs;
@@ -131,35 +131,35 @@ function reference(value: unknown): object {
 	return owner;
 }
 
-function optionalReference(value: unknown): object | null {
+function optionalReference(value: unknown) {
 	return value && (typeof value === 'object' || typeof value === 'function') ? value : null;
 }
 
-function opaqueId(value: unknown): string {
+function opaqueId(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f\d]{40}$/u.test(value)) {
 		throw new TypeError('The assistance workflow consent grant ID is invalid.');
 	}
 	return value;
 }
 
-function timestamp(value: unknown): number {
+function timestamp(value: unknown) {
 	const result = optionalTimestamp(value);
 	if (result === null) throw new RangeError('The assistance workflow consent clock is invalid.');
 	return result;
 }
 
-function optionalTimestamp(value: unknown): number | null {
+function optionalTimestamp(value: unknown) {
 	return isSafeIntegerInRange(value, 0) ? Number(value) : null;
 }
 
-function positiveInteger(value: unknown, label: string): number {
+function positiveInteger(value: unknown, label: string) {
 	if (!isSafeIntegerInRange(value, 1)) {
 		throw new RangeError(`The assistance workflow ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function expiry(nowMs: number, ttlMs: number): number {
+function expiry(nowMs: number, ttlMs: number) {
 	if (nowMs > Number.MAX_SAFE_INTEGER - ttlMs) {
 		throw new RangeError('The assistance workflow consent expiry is invalid.');
 	}

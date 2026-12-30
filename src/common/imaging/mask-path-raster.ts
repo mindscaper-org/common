@@ -87,7 +87,7 @@ function appendCrossings(edge: Edge, y: number, crossings: Crossing[]): void {
 	}
 }
 
-function cubic(a: number, b: number, c: number, d: number, t: number): number {
+function cubic(a: number, b: number, c: number, d: number, t: number) {
 	const inverse = 1 - t;
 	return inverse * inverse * inverse * a + 3 * inverse * inverse * t * b
 		+ 3 * inverse * t * t * c + t * t * t * d;

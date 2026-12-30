@@ -114,7 +114,7 @@ function normalizeRate(rate: RationalRate): RationalRate {
 	return normalized;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	if (signal.reason !== undefined) throw signal.reason;
 	throw new DOMException('Video timing probe was cancelled.', 'AbortError');

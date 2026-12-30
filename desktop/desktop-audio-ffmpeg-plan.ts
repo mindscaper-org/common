@@ -206,7 +206,7 @@ export function buildDesktopAudioFfmpegPlan(
 	});
 }
 
-function assertCompleteDtsHdContainer(input: Uint8Array): void {
+function assertCompleteDtsHdContainer(input: Uint8Array) {
 	const view = dataViewOf(input);
 	if (input.byteLength < 16 || view.getBigUint64(0) !== 0x4454534844484452n) {
 		throw new TypeError('The DTS-HD file is missing its DTSHDHDR chunk.');

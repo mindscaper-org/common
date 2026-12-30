@@ -52,7 +52,7 @@ function assertCurrent(
 		readonly evaluatedRef: Readonly<{ readonly current: EvaluatedFrame | null }> }>,
 	request: FramescaperSelectedFreezeCaptureRequest,
 	resolveSource: (project: Readonly<Record<string, unknown>>, clipId: string) => unknown,
-): void {
+) {
 	const project = record(input.projectRef.current, 'freeze preview project');
 	const evaluated = input.evaluatedRef.current;
 	const clip = Array.isArray(project.clips) ? project.clips

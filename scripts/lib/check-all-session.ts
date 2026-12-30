@@ -111,7 +111,7 @@ export function runSessionSystemctl(args: readonly string[], options: {
 		const child = spawn(command, commandArgs, { env: options.env, stdio: ['inherit', 'pipe', 'pipe'], signal });
 		let output = '';
 		let error: Error | undefined;
-		const capture = (chunk: Buffer): void => {
+		const capture = (chunk: Buffer) => {
 			output = (output + chunk.toString()).slice(-8_192);
 			options.log?.write(chunk);
 		};

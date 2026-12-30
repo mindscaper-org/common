@@ -257,7 +257,7 @@ function planTrimBlock(
 	delta: number,
 	resolvedSampleDelta: number,
 	result: Map<string, FrameCanonicalPlannedEdge>,
-): void {
+) {
 	const videos = participants.filter(({ video }) => video !== null);
 	const linked = frameCanonicalLinkedVideoCompanions(participants, videos);
 	for (const item of participants) {
@@ -434,7 +434,7 @@ function assertCanonicalEditPoint(
 	targets: Targets,
 	authority: Participant,
 	edge: FrameCanonicalTrimEdge,
-): void {
+) {
 	const authorityBoundary = edge === 'left' ? authority.video!.sequenceStart : authority.video!.sequenceEnd;
 	for (const item of targets.edge) {
 		if (!item.video) continue;
@@ -448,7 +448,7 @@ function assertCanonicalEditPoint(
 	}
 }
 
-function assertCommonVideoAuthority(participants: readonly Participant[], authority: Participant): void {
+function assertCommonVideoAuthority(participants: readonly Participant[], authority: Participant) {
 	const video = authority.video!;
 	for (const item of participants) {
 		if (!item.video) continue;
@@ -459,7 +459,7 @@ function assertCommonVideoAuthority(participants: readonly Participant[], author
 	}
 }
 
-function assertLinkCompanions(targets: Targets): void {
+function assertLinkCompanions(targets: Targets) {
 	for (const participants of [targets.edge, targets.neighbors, targets.shifted]) {
 		frameCanonicalLinkedVideoCompanions(
 			participants,
@@ -472,7 +472,7 @@ function assertUnlocked(
 	project: FrameTrimDataRecord,
 	participants: readonly Participant[],
 	predicate: FrameCanonicalRollRippleTrimRequest['isTrackLocked'],
-): void {
+) {
 	const checked = new Set<string>();
 	for (const { trackId, track } of participants) {
 		if (checked.has(trackId)) continue;
@@ -493,7 +493,7 @@ function operationProgramEditSample(
 	edge: FrameCanonicalTrimEdge,
 	delta: number,
 	sourceCutSample: number,
-): number {
+) {
 	if (mode === 'roll' || edge === 'right') return sourceCutSample;
 	return videoFrameToSampleFrame(
 		safeAdd(authority.video!.sequenceEnd, -delta, 'left ripple program edit frame'),
@@ -511,7 +511,7 @@ function oppositeEdge(edge: FrameCanonicalTrimEdge): FrameCanonicalTrimEdge {
 	return edge === 'left' ? 'right' : 'left';
 }
 
-function saturatedSafeDifference(left: number, right: number): number {
+function saturatedSafeDifference(left: number, right: number) {
 	const difference = BigInt(left) - BigInt(right);
 	const maximum = BigInt(Number.MAX_SAFE_INTEGER);
 	if (difference > maximum) return Number.MAX_SAFE_INTEGER;

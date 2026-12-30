@@ -29,7 +29,7 @@ export function createResampleHistoryBuffer(channelCount: number): Readonly<{
 	let storage: Float32Array[] = [];
 	let current: readonly Float32Array[] | null = null;
 	let activeFrames = 0;
-	const frames = (channels: readonly Float32Array[]): number => channels === current ? activeFrames : channels[0]!.length;
+	const frames = (channels: readonly Float32Array[]) => channels === current ? activeFrames : channels[0]!.length;
 	return {
 		frames,
 		append(previous, next) {

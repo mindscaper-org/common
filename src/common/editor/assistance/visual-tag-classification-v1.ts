@@ -97,7 +97,7 @@ function prompt<Tag extends AssistanceNonBiometricVisualTagV1>(tag: Tag, text: s
 	return Object.freeze({ tag, text });
 }
 
-function cosineForNormalizedVectors(left: Float32Array, right: Float32Array): number {
+function cosineForNormalizedVectors(left: Float32Array, right: Float32Array) {
 	let result = 0;
 	for (let index = 0; index < left.length; index += 1) result += left[index]! * right[index]!;
 	return clampNumber(result, -1, 1);
@@ -120,7 +120,7 @@ function classifyRow(
 		? [Object.freeze({ tag, score })] : []));
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}

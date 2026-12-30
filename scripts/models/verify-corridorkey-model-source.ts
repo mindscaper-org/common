@@ -38,7 +38,7 @@ function record(value: unknown, label: string): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function text(value: unknown, label: string): string {
+function text(value: unknown, label: string) {
 	assert.ok(typeof value === 'string' && value.trim() !== '', `${label} must be nonempty text.`);
 	return value;
 }

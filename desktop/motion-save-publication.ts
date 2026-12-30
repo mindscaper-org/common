@@ -72,7 +72,7 @@ export function createMotionSavePublication(input: Input): MotionSavePublication
 		if (!sameMotionSaveFile(journal.candidate, candidate) || !candidate || await hashMotionSavePath(input.path, candidate) !== input.sha256) throw new Error('Motion Save candidate changed before preparation completed.');
 		prepared = true; return receipt('prepared');
 	}
-	async function cleanupPublished(): Promise<void> {
+	async function cleanupPublished() {
 		await input.checkpoint?.('published-cleanup');
 		await assertMotionSaveDirectory(input.path, input.parent);
 		await rm(motionSaveBackupPath(input.path, input.transactionId), { force: true });
@@ -191,7 +191,7 @@ async function rollbackMotionSavePublication(path: string, captured: MotionReadS
 	await syncMotionSaveDirectory(path, parent);
 	return restored;
 }
-function assertExpected(expected: MotionSaveFingerprint | null, actual: MotionSaveFingerprint | null): void {
+function assertExpected(expected: MotionSaveFingerprint | null, actual: MotionSaveFingerprint | null) {
 	if (!sameJsonRepresentation(expected, actual)) throw new Error('The selected Motionscaper archive changed outside this save.');
 }
-function message(error: unknown): string { return (thrownValueMessage(error)).slice(0, 4096); }
+function message(error: unknown) { return (thrownValueMessage(error)).slice(0, 4096); }

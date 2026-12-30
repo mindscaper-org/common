@@ -51,7 +51,7 @@ export function* midiClipOccurrences(project: ProjectionProject, persistedClip: 
 		const timelineStart = Math.max(clip.timelineStartFrame, origin);
 		if (window && timelineStart >= window.toFrame) break;
 		const timelineEnd = Math.min(clip.timelineEndFrame, origin + periodFrames);
-		const source = (timeline: number): number => {
+		const source = (timeline: number) => {
 			const offset = timeline - origin;
 			return start + sourcePosition(clip.reversed === true ? periodFrames - offset : offset, sourceFrames, periodFrames);
 		};
@@ -63,7 +63,7 @@ export function* midiClipOccurrences(project: ProjectionProject, persistedClip: 
 }
 
 /** Keep exact integer boundaries exact, and retain fractional source windows. */
-function sourcePosition(offset: number, frames: number, period: number): number {
+function sourcePosition(offset: number, frames: number, period: number) {
 	const numerator = offset * frames;
 	if (Number.isSafeInteger(numerator)) return numerator / period;
 	const exact = BigInt(offset) * BigInt(frames), denominator = BigInt(period);

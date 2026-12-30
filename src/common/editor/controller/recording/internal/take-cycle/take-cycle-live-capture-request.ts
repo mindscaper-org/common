@@ -46,14 +46,14 @@ export function normalizeTakeCycleLiveLaneRequest(
 	});
 }
 
-function positiveInteger(value: unknown, name: string, maximum = Number.MAX_SAFE_INTEGER): number {
+function positiveInteger(value: unknown, name: string, maximum = Number.MAX_SAFE_INTEGER) {
 	if (!isSafeIntegerInRange(value, 1) || Number(value) > maximum) {
 		throw new RangeError(`${name} must be a supported positive safe integer.`);
 	}
 	return Number(value);
 }
 
-function nonNegativeInteger(value: unknown, name: string): number {
+function nonNegativeInteger(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${name} must be non-negative.`);
 	return Number(value);
 }

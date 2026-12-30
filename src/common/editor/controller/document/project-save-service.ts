@@ -173,12 +173,12 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 	}
 
 	/** Called only for a snapshot known to have been published or loaded from storage. */
-	function recordPersistedSnapshot(project: Project): void {
+	function recordPersistedSnapshot(project: Project) {
 		persistedSnapshots.set(project.id, structuredClone(project));
 		advancePersistedSnapshotEpoch(project.id);
 	}
 
-	function advancePersistedSnapshotEpoch(projectId: string): number {
+	function advancePersistedSnapshotEpoch(projectId: string) {
 		const epoch = (persistedSnapshotEpochs.get(projectId) ?? 0) + 1;
 		persistedSnapshotEpochs.set(projectId, epoch);
 		return epoch;
@@ -187,7 +187,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 	async function recordPersistedSnapshotFromStore(
 		projectId: string,
 		loadProject: (projectId: string) => Promise<unknown>,
-	): Promise<void> {
+	) {
 		const epoch = advancePersistedSnapshotEpoch(projectId);
 		const project = await loadProject(projectId);
 		if (persistedSnapshotEpochs.get(projectId) !== epoch) return;
@@ -246,19 +246,19 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 		return true;
 	}
 
-	function cancelScheduled(): void {
+	function cancelScheduled() {
 		const timer = state.autosaveTimer;
 		state.autosaveTimer = 0;
 		scheduledAutosave = null;
 		if (timer) clearTimer(timer);
 	}
 
-	function suspend(): void {
+	function suspend() {
 		suspensionCount += 1;
 		cancelScheduled();
 	}
 
-	function suspendProject(projectId: string): void {
+	function suspendProject(projectId: string) {
 		if (!isNonEmptyString(projectId)) {
 			throw new TypeError('A project save suspension requires a project ID.');
 		}
@@ -284,7 +284,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 	}
 
 	/** Retire captured snapshots while the caller holds project-scoped save suspension. */
-	function retireProjectSaves(projectId: string): void {
+	function retireProjectSaves(projectId: string) {
 		if (!isNonEmptyString(projectId)) {
 			throw new TypeError('Retiring project saves requires a project ID.');
 		}
@@ -499,28 +499,28 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 		await maintain(() => dependencies.refreshStorageUsage());
 	}
 
-	function notify(action: () => void): void {
+	function notify(action: () => void) {
 		try { action(); } catch (error) { reportFailure(error); }
 	}
 
-	async function maintain(action: () => Promise<unknown>): Promise<void> {
+	async function maintain(action: () => Promise<unknown>) {
 		try { await action(); } catch (error) { reportFailure(error); }
 	}
 
-	function reportFailure(error: unknown): void {
+	function reportFailure(error: unknown) {
 		try { dependencies.handleError(error); }
 		catch { /* An observer cannot replace the save outcome. */ }
 	}
 
-	function currentProjectSaveEpoch(projectId: string): number {
+	function currentProjectSaveEpoch(projectId: string) {
 		return projectSaveEpochs.get(projectId) ?? 0;
 	}
 
-	function ownsProjectSaveEpoch(projectId: string, epoch: number): boolean {
+	function ownsProjectSaveEpoch(projectId: string, epoch: number) {
 		return currentProjectSaveEpoch(projectId) === epoch;
 	}
 
-	function ownsWriteFence(projectId: string, writeFence: string | null): boolean {
+	function ownsWriteFence(projectId: string, writeFence: string | null) {
 		return !dependencies.isReadOnly()
 			&& (!dependencies.getWriteFence || Boolean(writeFence && dependencies.getWriteFence(projectId) === writeFence));
 	}

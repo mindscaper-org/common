@@ -47,7 +47,7 @@ export function createMonoConversionConfirmation(): MonoConversionConfirmation {
 	let sequence = 0;
 	let disposed = false;
 
-	const publish = (): void => { listeners.forEach((listener) => { listener(); }); };
+	const publish = () => { listeners.forEach((listener) => { listener(); }); };
 	const clear = (record: PendingConfirmation): boolean => {
 		if (pending !== record) return false;
 		pending = null;
@@ -98,7 +98,7 @@ export function createMonoConversionConfirmation(): MonoConversionConfirmation {
 		record.resolve(decision);
 		return true;
 	};
-	const dispose = (): void => {
+	const dispose = () => {
 		if (disposed) return;
 		disposed = true;
 		if (pending) rejectPending(pending, abortError('Mono conversion confirmation is disposed.'));
@@ -139,6 +139,6 @@ function boundedText(value: unknown, field: string): string {
 	return value;
 }
 
-function abortError(message: string): DOMException {
+function abortError(message: string) {
 	return new DOMException(message, 'AbortError');
 }

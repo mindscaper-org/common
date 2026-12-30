@@ -181,7 +181,7 @@ export function createTrackLockAdmission(
 		for (const track of newlyLocked) rememberLock(track, context);
 	}
 
-	function assertPersistedResult(projectValue: unknown): void {
+	function assertPersistedResult(projectValue: unknown) {
 		if (baselines.size === 0) return;
 		const project = record(projectValue, 'persisted project');
 		const context = createSnapshotContext(project, baselines);

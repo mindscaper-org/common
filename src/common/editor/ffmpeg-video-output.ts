@@ -407,7 +407,7 @@ function videoBlobExtension(mimeType: string): string {
 	return 'mp4';
 }
 
-function numberSetting(value: unknown): number | undefined {
+function numberSetting(value: unknown) {
 	return value === undefined ? undefined : Number(value);
 }
 
@@ -417,7 +417,7 @@ function signalOptions(
 	return signal ? { signal } : undefined;
 }
 
-function throwIfAborted(signal: AbortSignal | null | undefined): void {
+function throwIfAborted(signal: AbortSignal | null | undefined) {
 	if (!signal?.aborted) return;
 	throw signal.reason ?? createAbortError('The operation was aborted');
 }

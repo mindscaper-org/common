@@ -137,7 +137,7 @@ export function createMacroProgramService(runtime: MacroProgramServiceRuntime) {
 	 * way it always was; the loop around it stops before the next step, so a
 	 * cancelled macro never starts work the user has already asked it not to do.
 	 */
-	function cancelMacroProgram(): boolean {
+	function cancelMacroProgram() {
 		const stopped = runtime.cancelEffectMacro();
 		if (!running) return stopped;
 		cancelled = true;
@@ -166,12 +166,12 @@ export function createMacroProgramService(runtime: MacroProgramServiceRuntime) {
 		return null;
 	}
 
-	function assertNotCancelled(): void {
+	function assertNotCancelled() {
 		if (!cancelled) return;
 		throw Object.assign(new Error('The macro was cancelled.'), { name: 'AbortError' });
 	}
 
-	async function assertRunnable(steps: readonly MacroProgramStep[], exportNativeStep: MacroProgramRequest['exportNativeStep']): Promise<void> {
+	async function assertRunnable(steps: readonly MacroProgramStep[], exportNativeStep: MacroProgramRequest['exportNativeStep']) {
 		// Every un-runnable step is named before anything is applied. A macro that
 		// discovered its fortieth step was impossible would already have rewritten
 		// the audio the first thirty-nine touched.
@@ -187,7 +187,7 @@ export function createMacroProgramService(runtime: MacroProgramServiceRuntime) {
 }
 
 /** How many separate runs of effects the steps fall into. */
-function countEffectRuns(steps: readonly MacroProgramStep[]): number {
+function countEffectRuns(steps: readonly MacroProgramStep[]) {
 	let runs = 0;
 	let inRun = false;
 	for (const step of steps) {
@@ -201,6 +201,6 @@ function countEffectRuns(steps: readonly MacroProgramStep[]): number {
 	return runs;
 }
 
-function stepLabel(step: MacroProgramStep): string {
+function stepLabel(step: MacroProgramStep) {
 	return isMacroCommandStep(step) ? macroCommandStepLabel(step) : String(step.type ?? '');
 }

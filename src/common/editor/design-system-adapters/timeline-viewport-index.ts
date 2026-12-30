@@ -32,7 +32,7 @@ export function createTimelineViewportClipIndex<Clip extends TimelineViewportCli
 		return { clip, ordinal, start, end: addFrames(start, duration, 'clip') };
 	}).sort((left, right) => left.start - right.start || left.ordinal - right.ordinal);
 	const maximumEnds = new Float64Array(intervals.length);
-	const build = (first: number, last: number): number => {
+	const build = (first: number, last: number) => {
 		if (first >= last) return 0;
 		const middle = first + Math.floor((last - first) / 2);
 		const maximum = Math.max(intervals[middle].end, build(first, middle), build(middle + 1, last));

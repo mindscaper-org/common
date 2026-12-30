@@ -11,7 +11,7 @@ export function repairSelectionAvailable(
 	sourceSelectionFrames?: number | null,
 ): boolean {
 	const limit = AUDACITY_EFFECT_DEFINITIONS['audacity-repair'].maximumInputFrames;
-	const supported = (frames: number | undefined): boolean => typeof frames === 'number' && isSafeIntegerInRange(frames, 1) && frames <= limit;
+	const supported = (frames: number | undefined) => typeof frames === 'number' && isSafeIntegerInRange(frames, 1) && frames <= limit;
 	if (sourceSelectionFrames != null) return supported(sourceSelectionFrames);
 	if (!project) return false;
 	const selection = project.selection;

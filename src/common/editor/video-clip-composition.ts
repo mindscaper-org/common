@@ -234,7 +234,7 @@ function booleanValue(value: unknown, name: string): boolean {
 	return value;
 }
 
-function canonicalCompositionsEqual(left: VideoClipComposition, right: VideoClipComposition): boolean {
+function canonicalCompositionsEqual(left: VideoClipComposition, right: VideoClipComposition) {
 	return left.schemaVersion === right.schemaVersion
 		&& left.crop.left === right.crop.left
 		&& left.crop.top === right.crop.top

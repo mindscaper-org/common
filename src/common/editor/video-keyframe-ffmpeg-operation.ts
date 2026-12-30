@@ -68,7 +68,7 @@ export function createVideoKeyframeEncoderOperationRunner(
 	return <Output>(
 		operation: (lease: VideoKeyframeEncoderOperationLease) => Awaitable<Output>,
 		options?: VideoKeyframeEncoderOperationOptions,
-	): Promise<Output> => runVideoKeyframeEncoderOperation(host, operation, options);
+	) => runVideoKeyframeEncoderOperation(host, operation, options);
 }
 
 /** Lend one generation-scoped raw runtime only for the duration of its queued callback. */
@@ -90,10 +90,10 @@ export function runVideoKeyframeEncoderOperation<Output>(
 		let terminationRequested = false;
 		const pendingCalls = new Set<Promise<unknown>>();
 		const openStreams = new Set<VideoKeyframeFfmpegInputStream>();
-		const assertLease = (): void => {
+		const assertLease = () => {
 			if (!active) throw new Error('The video keyframe FFmpeg operation lease is no longer active.');
 		};
-		const assertUsable = (): void => {
+		const assertUsable = () => {
 			assertLease();
 			if (admittedHost.isRuntimeTerminated(runtimeValue)) {
 				throw new Error('The video keyframe FFmpeg operation lease runtime was terminated.');
@@ -109,7 +109,7 @@ export function runVideoKeyframeEncoderOperation<Output>(
 			);
 			return pending;
 		};
-		const incomplete = (): boolean => pendingCalls.size > 0 || openStreams.size > 0;
+		const incomplete = () => pendingCalls.size > 0 || openStreams.size > 0;
 		const retireIncomplete = (primary: unknown): unknown => {
 			if (!incomplete()) return primary;
 			try {
@@ -371,7 +371,7 @@ function inheritedDataFunction(value: unknown, key: string, name: string): (...a
 	throw new TypeError(`${name}.${key} must be a data property function.`);
 }
 
-function assertReady(options: VideoKeyframeEncoderOperationOptions): void {
+function assertReady(options: VideoKeyframeEncoderOperationOptions) {
 	if (options.signal?.aborted) throw options.signal.reason ?? createAbortError('The operation was aborted.');
 	options.assertCurrent?.();
 }

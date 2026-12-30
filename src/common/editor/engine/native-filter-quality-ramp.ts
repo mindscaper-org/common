@@ -8,7 +8,7 @@ import type { ScheduledParameterLinearRampTransform } from './scheduled-paramete
  */
 export const qualityFactorLinearRamp: ScheduledParameterLinearRampTransform = (start, end, tolerance, append) => {
 	let points = 0;
-	const subdivide = (left: number, right: number, from: number, to: number): void => {
+	const subdivide = (left: number, right: number, from: number, to: number) => {
 		// Linear interpolation error is bounded by max |Q''| / 8; the native
 		// segment is Q(t) = from * exp(t * log(to/from)).
 		const error = Math.max(from, to) * Math.log(to / from) ** 2 / 8;

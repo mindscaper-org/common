@@ -128,7 +128,7 @@ function nonEmpty(value: unknown, name: string): string {
 	return value;
 }
 
-function videoTrackTimescale(value: unknown): number {
+function videoTrackTimescale(value: unknown) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) {
 		throw new RangeError('A video proxy timescale must be a positive safe integer.');
 	}

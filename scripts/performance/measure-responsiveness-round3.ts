@@ -96,7 +96,7 @@ const warmups = 32;
 const trials = 9;
 const startedAt = new Date().toISOString();
 const temporary = await mkdtemp(resolve(tmpdir(), 'soundscaper-round3-kernels-'));
-const git = (root: string, args: readonly string[]): string => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
+const git = (root: string, args: readonly string[]) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
 const checkouts = roots.map(root => ({
 	root, revision: git(root, ['rev-parse', 'HEAD']),
 	trackedSourceChanges: git(root, ['status', '--porcelain', '--untracked-files=no', '--', 'src/common/editor']),
@@ -108,7 +108,7 @@ const host = {
 	freeMemoryBytesAtStart: freemem(), loadAverageAtStart: loadavg(),
 };
 
-function median(values: readonly number[]): number {
+function median(values: readonly number[]) {
 	const sorted = [...values].sort((left, right) => left - right);
 	return sorted[Math.floor(sorted.length / 2)];
 }

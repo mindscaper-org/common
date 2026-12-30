@@ -39,7 +39,7 @@ export function createLazyBrowserTrimMediaRuntime(
 		throw disposedError();
 	};
 
-	const retire = (runtime: DisposableTrimMediaRuntime): void => {
+	const retire = (runtime: DisposableTrimMediaRuntime) => {
 		if (retired === runtime) return;
 		retired = runtime;
 		runtime.dispose();
@@ -48,7 +48,7 @@ export function createLazyBrowserTrimMediaRuntime(
 	const runTrimMediaOperation = async <Output>(
 		operation: (lease: TrimMediaFfmpegRuntime) => Promise<Output>,
 		settings?: Readonly<{ signal?: AbortSignal }>,
-	): Promise<Output> => (await load()).runTrimMediaOperation(operation, settings);
+	) => (await load()).runTrimMediaOperation(operation, settings);
 
 	return Object.freeze({
 		runTrimMediaOperation,

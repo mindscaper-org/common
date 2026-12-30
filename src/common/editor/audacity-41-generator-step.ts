@@ -47,7 +47,7 @@ function dtmfSettings(params: Options, durationSeconds: number) {
 function amplitude(params: Options) { return numberSetting(params, 'Amplitude', 0.8, 0, 1); }
 function frequency(params: Options, key: string, fallback: number) { return numberSetting(params, key, fallback, 1, Number.MAX_VALUE); }
 
-function enumSetting(value: unknown, values: Readonly<Record<string, string>>): string {
+function enumSetting(value: unknown, values: Readonly<Record<string, string>>) {
 	if (typeof value !== 'string' || !Object.hasOwn(values, value)) throw new RangeError('Audacity generator has an unknown setting.');
 	return values[value];
 }

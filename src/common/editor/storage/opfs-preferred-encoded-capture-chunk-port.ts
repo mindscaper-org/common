@@ -305,10 +305,10 @@ function normalizeReference(value: unknown, token: string, index: number): OpfsC
 	});
 }
 
-function selectionKey(token: string): string {
+function selectionKey(token: string) {
 	return `${SELECTION_KEY_PREFIX}${encodeURIComponent(token)}`;
 }
 
-function referenceKey(token: string, index: number): string {
+function referenceKey(token: string, index: number) {
 	return `${REFERENCE_KEY_PREFIX}${encodeURIComponent(token)}:${String(index).padStart(10, '0')}`;
 }

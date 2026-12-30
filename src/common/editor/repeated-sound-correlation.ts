@@ -58,7 +58,7 @@ export async function findRepeatedSoundMatches(
 		}
 	}
 	if (exampleEnergy < length * 1e-12) throw new RangeError('The selected example is silent or constant.');
-	const score = (index: number): number => energies[index] < length * 1e-12 ? 0
+	const score = (index: number) => energies[index] < length * 1e-12 ? 0
 		: Math.min(1, Math.abs(dots[index]) / Math.sqrt(exampleEnergy * energies[index]));
 	const peaks: RepeatedSoundMatch[] = [];
 	let previous = -1, similarity = score(0);
@@ -74,7 +74,7 @@ export async function findRepeatedSoundMatches(
 }
 
 
-function validateChannels(channels: readonly Float32Array[]): number {
+function validateChannels(channels: readonly Float32Array[]) {
 	const length = channels[0]?.length ?? 0;
 	if (!length || channels.length > 32 || channels.some(channel => !(channel instanceof Float32Array) || channel.length !== length)) {
 		throw new RangeError('Audio channels must have matching, non-empty PCM geometry (at most 32 channels).');

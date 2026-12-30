@@ -366,7 +366,7 @@ function planVersionV2(value: unknown): NativeQueuePlanVersionV2 {
 	return value as NativeQueuePlanVersionV2;
 }
 
-function planPayloadV1(value: unknown, fingerprint: string): string {
+function planPayloadV1(value: unknown, fingerprint: string) {
 	if (typeof value !== 'string' || value.length === 0) {
 		throw new NativeQueueRecordError('A native queue record must carry its canonical plan payload.');
 	}
@@ -379,7 +379,7 @@ function planPayloadV1(value: unknown, fingerprint: string): string {
 	return value;
 }
 
-function assertExactStoredPlan(record: NativeQueueRecordV2): void {
+function assertExactStoredPlan(record: NativeQueueRecordV2) {
 	planPayloadV1(record.planPayload, record.planFingerprint);
 	assertStoredPlanFingerprint(record.planVersion, record.planPayload, record.planFingerprint);
 }
@@ -491,7 +491,7 @@ function createQueueRecordFields(
 	};
 }
 
-function inputFingerprints(value: unknown): void {
+function inputFingerprints(value: unknown) {
 	if (!Array.isArray(value)) {
 		throw new NativeQueueRecordError('A native queue record must list its input fingerprints.');
 	}
@@ -511,7 +511,7 @@ function inputFingerprints(value: unknown): void {
 	}
 }
 
-function reservations(value: unknown): void {
+function reservations(value: unknown) {
 	const record = plainRecord(value, 'native queue reservations');
 	exactKeys(record, RESERVATION_KEYS, 'native queue reservations');
 	const cpuCores = record.cpuCores;
@@ -529,7 +529,7 @@ function reservations(value: unknown): void {
 	}
 }
 
-function relativeDestination(value: unknown): string {
+function relativeDestination(value: unknown) {
 	try {
 		return assertNativeMediaRelativeDestination(value);
 	} catch (error) {
@@ -545,7 +545,7 @@ function progress(value: unknown): number | null {
 	return value;
 }
 
-function attempt(value: unknown): number {
+function attempt(value: unknown) {
 	const count = nonNegativeInteger(value, 'attempt');
 	if (count > NATIVE_QUEUE_MAXIMUM_ATTEMPTS) {
 		throw new NativeQueueRecordError('A native queue record exceeds its attempt ceiling.');

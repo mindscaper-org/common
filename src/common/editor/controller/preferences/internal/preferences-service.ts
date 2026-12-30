@@ -183,7 +183,7 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 		}
 	}
 
-	function update(patch: unknown): Promise<Preferences> {
+	function update(patch: unknown) {
 		return persist(dependencies.updatePreferences(dependencies.getPreferences(), patch));
 	}
 
@@ -194,7 +194,7 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 		return preferences;
 	}
 
-	function setWorkspace(workspaceId: string): Promise<Preferences> {
+	function setWorkspace(workspaceId: string) {
 		return persist(dependencies.applyWorkspace(dependencies.getPreferences(), workspaceId));
 	}
 
@@ -303,18 +303,18 @@ export function createEditorPreferencesService<Preferences extends EditorPrefere
 		return update({ shortcuts });
 	}
 
-	function createWorkspace(name: unknown, workspaceId: string): Promise<Preferences> {
+	function createWorkspace(name: unknown, workspaceId: string) {
 		return persist(dependencies.createWorkspace(dependencies.getPreferences(), {
 			id: workspaceId,
 			name: String(name || '').trim(),
 		}));
 	}
 
-	function updateWorkspace(workspaceId: string, changes: unknown = {}): Promise<Preferences> {
+	function updateWorkspace(workspaceId: string, changes: unknown = {}) {
 		return persist(dependencies.updateWorkspace(dependencies.getPreferences(), workspaceId, changes));
 	}
 
-	function deleteWorkspace(workspaceId: string): Promise<Preferences> {
+	function deleteWorkspace(workspaceId: string) {
 		return persist(dependencies.deleteWorkspace(dependencies.getPreferences(), workspaceId));
 	}
 }

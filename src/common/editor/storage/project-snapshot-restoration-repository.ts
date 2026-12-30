@@ -86,7 +86,7 @@ async function replaceProjectSnapshot(
 	});
 }
 
-function assertSnapshotProjectIdentity(projectId: string, snapshot: ProjectSnapshotForRestore): void {
+function assertSnapshotProjectIdentity(projectId: string, snapshot: ProjectSnapshotForRestore) {
 	if (snapshot.current !== null && snapshot.current?.id !== projectId) {
 		throw new Error('Project snapshot current document does not match its project identity.');
 	}
@@ -112,6 +112,6 @@ function revisionRows(
 	});
 }
 
-function canonicalProject(project: ProjectDocument): ProjectDocument {
+function canonicalProject(project: ProjectDocument) {
 	return compactProjectSourceMetadata(clone(project));
 }

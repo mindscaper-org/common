@@ -96,7 +96,7 @@ export function projectRecord(value: unknown, selectedClipIdValue: string | null
 	return { ...row, selectedClipId };
 }
 
-function assertTimelineProject(value: unknown): void {
+function assertTimelineProject(value: unknown) {
 	const identity = readProjectSchemaIdentity(value);
 	if (!isTimelineProjectSchemaFamily(identity.schemaFamily) || identity.schemaVersion !== PROJECT_SCHEMA_VERSION) {
 		throw new RangeError('Guided assistance requires the current timeline project schema.');

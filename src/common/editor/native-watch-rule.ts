@@ -163,7 +163,7 @@ export function watchRuleDescendsInto(rule: WatchRuleV1, entry: WatchDirectoryEn
 	return entry.depth < rule.maximumDepth;
 }
 
-function resolveDepth(value: number | undefined, recursive: boolean): number {
+function resolveDepth(value: number | undefined, recursive: boolean) {
 	if (!recursive) return 0;
 	const depth = value ?? NATIVE_WATCH_DEFAULT_DEPTH;
 	if (!isSafeIntegerInRange(depth, 1) || depth > NATIVE_WATCH_MAXIMUM_DEPTH) {

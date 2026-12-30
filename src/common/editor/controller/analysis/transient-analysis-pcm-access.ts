@@ -190,7 +190,7 @@ export function createTransientAnalysisPcmAccess(
 		return Object.freeze(channels);
 	}
 
-	function dispose(): void {
+	function dispose() {
 		if (lifetime.signal.aborted) return;
 		const error = new Error('Transient PCM access was disposed.');
 		lifetime.abort(error);
@@ -198,7 +198,7 @@ export function createTransientAnalysisPcmAccess(
 		memo.clear();
 	}
 
-	function assertUsable(signal: AbortSignal): void {
+	function assertUsable(signal: AbortSignal) {
 		throwIfAborted(lifetime.signal);
 		throwIfAborted(signal);
 	}
@@ -298,7 +298,7 @@ function canonicalChunk(
 	return value;
 }
 
-function sameSourceGeometry(metadata: StorageRecord, source: TransientAnalysisPcmSource): boolean {
+function sameSourceGeometry(metadata: StorageRecord, source: TransientAnalysisPcmSource) {
 	return metadata.id === sourceStorageKey(source)
 		&& metadata.frameCount === source.frameCount
 		&& metadata.channelCount === source.channelCount
@@ -306,7 +306,7 @@ function sameSourceGeometry(metadata: StorageRecord, source: TransientAnalysisPc
 		&& (source.sampleRate == null || metadata.sampleRate === source.sampleRate);
 }
 
-function sameStoredSourceAuthority(left: StorageRecord, right: StorageRecord): boolean {
+function sameStoredSourceAuthority(left: StorageRecord, right: StorageRecord) {
 	return sameStoredSourceIdentity(left, right)
 		&& left.frameCount === right.frameCount
 		&& left.channelCount === right.channelCount
@@ -314,18 +314,18 @@ function sameStoredSourceAuthority(left: StorageRecord, right: StorageRecord): b
 		&& left.sampleRate === right.sampleRate;
 }
 
-function sourceFingerprint(source: TransientAnalysisPcmSource): string {
+function sourceFingerprint(source: TransientAnalysisPcmSource) {
 	return JSON.stringify([
 		sourceStorageKey(source), source.frameCount, source.channelCount,
 		source.chunkFrames, source.sampleRate ?? null,
 	]);
 }
 
-function sourceStorageKey(source: TransientAnalysisPcmSource): string {
+function sourceStorageKey(source: TransientAnalysisPcmSource) {
 	return source.storageKey || source.id;
 }
 
-function generationChangedError(): Error {
+function generationChangedError() {
 	return new Error('The source PCM generation changed while its digest was resolved.');
 }
 
@@ -341,7 +341,7 @@ function awaitForCaller<Value>(promise: Promise<Value>, signal: AbortSignal): Pr
 	});
 }
 
-function maximumPcmBytes(value: unknown): number {
+function maximumPcmBytes(value: unknown) {
 	if (value === undefined) return TRANSIENT_ANALYSIS_MAXIMUM_PCM_BYTES;
 	if (!Number.isSafeInteger(value) || Number(value) < 1
 		|| Number(value) > TRANSIENT_ANALYSIS_MAXIMUM_PCM_BYTES) {
@@ -357,19 +357,19 @@ function stableId(value: unknown, message: string): string {
 	return value;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const normalized = nonNegativeSafeInteger(value, name);
 	if (normalized < 1) throw new RangeError(`${name} must be positive.`);
 	return normalized;
 }
 
-function boundedPositiveSafeInteger(value: unknown, maximum: number, name: string): number {
+function boundedPositiveSafeInteger(value: unknown, maximum: number, name: string) {
 	const normalized = positiveSafeInteger(value, name);
 	if (normalized > maximum) throw new RangeError(`${name} cannot exceed ${maximum}.`);
 	return normalized;
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (!signal?.aborted) return;
 	throw abortReason(signal);
 }

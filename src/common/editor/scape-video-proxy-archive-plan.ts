@@ -149,7 +149,7 @@ function addAsset(
 function sameAsset(
 	left: Readonly<ScapeVideoProxyArchiveAssetDescriptor>,
 	right: Readonly<ScapeVideoProxyArchiveAssetDescriptor>,
-): boolean {
+) {
 	return left.sourceId === right.sourceId
 		&& left.kind === right.kind
 		&& left.encoding === right.encoding
@@ -162,7 +162,7 @@ function sameAsset(
 function sameTimingBody(
 	left: Readonly<VideoTimingAssetReference>,
 	right: Readonly<VideoTimingAssetReference>,
-): boolean {
+) {
 	return left.encoding === right.encoding
 		&& left.storageKey === right.storageKey
 		&& left.sha256 === right.sha256
@@ -229,14 +229,14 @@ function snapshotClosedRecord<const Field extends string>(
 	return snapshot;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) {
 		throw new TypeError(`${name} must have a lowercase SHA-256 digest.`);
 	}
 	return value;
 }
 
-function videoMimeType(value: unknown): string {
+function videoMimeType(value: unknown) {
 	if (typeof value !== 'string' || value.length > 128 || !VIDEO_MIME_TYPE.test(value)) {
 		throw new TypeError('The video proxy archive MIME type is invalid.');
 	}

@@ -317,7 +317,7 @@ async function assertCurrent(
 	resolver: SoundscaperDeliveryRenderJobOptionsV1<unknown>['currentAuthority'],
 	description: SoundscaperDeliveryDescriptionV1,
 	signal: AbortSignal,
-): Promise<void> {
+) {
 	throwIfAborted(signal);
 	const current = await resolver(Object.freeze({ description, signal }));
 	throwIfAborted(signal);
@@ -389,14 +389,14 @@ function assertJob(value: unknown): asserts value is RenderJobPort<unknown, Soun
 	}
 }
 
-function messageType(value: unknown, label: string): string {
+function messageType(value: unknown, label: string) {
 	if (typeof value !== 'string' || value.trim() !== value || value.length === 0 || value.length > 256) {
 		throw new TypeError(`A bounded Soundscaper queue ${label} message type is required.`);
 	}
 	return value;
 }
 
-function jobId(value: unknown): string {
+function jobId(value: unknown) {
 	if (typeof value !== 'string' || !JOB_ID.test(value)) {
 		throw new TypeError('A bounded opaque Soundscaper delivery job id is required.');
 	}
@@ -419,7 +419,7 @@ function operationSignal(value: unknown): AbortSignal {
 	return value as AbortSignal;
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (!signal.aborted) return;
 	if (typeof signal.throwIfAborted === 'function') signal.throwIfAborted();
 	throw new DOMException('The Soundscaper delivery operation was aborted.', 'AbortError');

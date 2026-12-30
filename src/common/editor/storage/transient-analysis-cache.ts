@@ -320,7 +320,7 @@ function analysisFromRecord(
 function sameIdentity(
 	left: Readonly<TransientAnalysisIdentity>,
 	right: Readonly<TransientAnalysisIdentity>,
-): boolean {
+) {
 	return left.key === right.key
 		&& left.derivativeBindingVersion === right.derivativeBindingVersion
 		&& left.sourceSha256 === right.sourceSha256
@@ -334,14 +334,14 @@ function sameIdentity(
 function sameRange(
 	left: Readonly<TransientAnalysisSourceRange>,
 	right: Readonly<TransientAnalysisSourceRange>,
-): boolean {
+) {
 	return left.startFrame === right.startFrame && left.endFrame === right.endFrame;
 }
 
 function sameParameters(
 	left: Readonly<TransientAnalysisParameters>,
 	right: Readonly<TransientAnalysisParameters>,
-): boolean {
+) {
 	return left.windowFrames === right.windowFrames
 		&& left.hopFrames === right.hopFrames
 		&& left.baselineWindowHops === right.baselineWindowHops
@@ -449,13 +449,13 @@ function finiteStrength(value: unknown, index: number): number {
 	return value === 0 ? 0 : value;
 }
 
-function nonEmptyString(value: unknown, message: string): string {
+function nonEmptyString(value: unknown, message: string) {
 	const text = trimmedStringOr(value, '');
 	if (!text) throw new TypeError(message);
 	return text;
 }
 
-function nonNegativeSafeInteger(value: unknown, field: string): number {
+function nonNegativeSafeInteger(value: unknown, field: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 0) {
 		throw new RangeError(`${field} must be a non-negative safe integer.`);
 	}

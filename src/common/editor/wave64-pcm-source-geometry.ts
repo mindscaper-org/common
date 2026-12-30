@@ -39,7 +39,7 @@ export function inspectWave64PcmSourceGeometry(bytes: Uint8Array): Wave64PcmSour
 	return Object.freeze({ sampleRate: format.sampleRate, channelCount: format.channelCount, frameCount: dataBytes / format.blockAlign });
 }
 
-function guid(bytes: Uint8Array, offset: number, name: string): boolean {
+function guid(bytes: Uint8Array, offset: number, name: string) {
 	return offset <= bytes.length - 16 && [...name].every((value, index) => bytes[offset + index] === value.charCodeAt(0))
 		&& TAIL.every((value, index) => bytes[offset + 4 + index] === value);
 }

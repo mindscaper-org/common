@@ -81,7 +81,7 @@ function captureWorkletError(code: unknown): Error {
 	return error;
 }
 
-function safeNonnegativeInteger(value: unknown, label: string): number {
+function safeNonnegativeInteger(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || (value as number) < 0) {
 		throw new TypeError(`The realtime capture ${label} is invalid.`);
 	}

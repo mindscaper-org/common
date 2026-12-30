@@ -26,7 +26,7 @@ export function OutputTrackNameEditor({
 		input?.focus();
 		input?.select();
 	}, []);
-	const complete = (save: boolean, restoreKeyboardFocus: boolean): void => {
+	const complete = (save: boolean, restoreKeyboardFocus: boolean) => {
 		if (completedRef.current) return;
 		completedRef.current = true;
 		const nextName = name.trim();

@@ -157,6 +157,6 @@ export function allegroTimeField(value: string, sampleRate: number, timing: Timi
 	return { beat, frame: defer && beat !== null ? beat * sampleRate * 0.6 : allegroDuration(value, 0, timing, sampleRate) };
 }
 
-function beatPosition(value: string): number | null {
+function beatPosition(value: string) {
 	return value.split('+').every(term => /^[SIQHW]/iu.test(term)) ? allegroDuration(value, 0, beats, 1) : null;
 }

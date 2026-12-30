@@ -224,8 +224,8 @@ function signalBeforeMetadata(value: unknown): AbortSignal | undefined {
 	// Requests and option bags have separate owning closed-record admission.
 	return signal;
 }
-function digest(bytes: Uint8Array<ArrayBuffer>): string { const hash = sha256(bytes); try { return bytesToHex(hash); } finally { Reflect.apply(FILL, hash, [0]); } }
-function aligned(value: number): number { return Math.ceil(value / 4) * 4; }
-function retire(backing: ArrayBuffer, length: number): void {
+function digest(bytes: Uint8Array<ArrayBuffer>) { const hash = sha256(bytes); try { return bytesToHex(hash); } finally { Reflect.apply(FILL, hash, [0]); } }
+function aligned(value: number) { return Math.ceil(value / 4) * 4; }
+function retire(backing: ArrayBuffer, length: number) {
 	if (Reflect.apply(SIZE, backing, []) !== length) throw new TypeError('HDR encoded backing changed before physical retirement.'); Reflect.apply(FILL, new NativeBytes(backing), [0]);
 }

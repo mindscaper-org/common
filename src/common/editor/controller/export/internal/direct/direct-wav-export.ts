@@ -129,7 +129,7 @@ function canonicalWavEncoding(encoding: DirectWavEncoding | undefined) {
 	return encoding.bitDepth === bitDepth && encoding.floatingPoint === float ? { bitDepth, float } : null;
 }
 
-function hasExactWavLayout(plan: DirectWavPlan, encoding: NonNullable<ReturnType<typeof canonicalWavEncoding>>): boolean {
+function hasExactWavLayout(plan: DirectWavPlan, encoding: NonNullable<ReturnType<typeof canonicalWavEncoding>>) {
 	try {
 		const layout = inspectWavLayout({
 			...encoding,

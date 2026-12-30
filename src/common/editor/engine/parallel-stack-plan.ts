@@ -61,7 +61,7 @@ export function compileParallelStackPlan(project: EngineProject, options: Parall
 		...tracks.map(track => `track:${String(track.id)}`),
 		...mixerNodes.map(strip => `mixer-node:${strip.id}`), 'master',
 	], [...solos]) : null;
-	const audible = (key: string): boolean => related === null || related.has(key);
+	const audible = (key: string) => related === null || related.has(key);
 	const controls = createParallelStackControlIndex(graph);
 	const sidechainEffect = createParallelStackSidechainResolver();
 	let planeCount = 0;

@@ -194,7 +194,7 @@ function unitInterval(value: unknown, name: string): number {
 }
 
 /** Collapse negative zero, which has no stable JSON representation. */
-function canonicalCoefficient(value: number): number {
+function canonicalCoefficient(value: number) {
 	return value === 0 ? 0 : value;
 }
 

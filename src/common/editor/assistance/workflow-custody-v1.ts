@@ -233,7 +233,7 @@ export function assistanceWorkflowCustodySlotSpec(
 
 function externalInputSpec(
 	workflowId: AssistanceWorkflowId, stageId: string, inputSlotId: string,
-): SlotMediaSpec {
+) {
 	return assistanceWorkflowCustodySlotSpec(workflowId, stageId, 'input', inputSlotId);
 }
 
@@ -243,7 +243,7 @@ function assertProducer(
 	consumerSlotId: string,
 	claimId: string,
 	producer: AssistanceWorkflowCustodyProducerV1,
-): void {
+) {
 	const graph = assistanceWorkflowStageGraph(workflowId);
 	const consumerIndex = graph.findIndex(({ stageId }) => stageId === consumerStageId);
 	const producerIndex = graph.findIndex(({ stageId }) => stageId === producer.stageId);
@@ -277,36 +277,36 @@ function exactRecord(value: unknown, keys: readonly string[], label: string): Re
 	return row;
 }
 
-function slotId(value: unknown, label: string): string {
+function slotId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !SLOT.test(value)) throw new TypeError(`The workflow custody ${label} is invalid.`);
 	return value;
 }
 
-function opaqueId(value: unknown, label: string): string {
+function opaqueId(value: unknown, label: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`The workflow custody ${label} ID is invalid.`);
 	return value;
 }
 
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError('The workflow custody digest is invalid.');
 	return value;
 }
 
-function positiveBytes(value: unknown, label: string): number {
+function positiveBytes(value: unknown, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < 1 || Number(value) > MAXIMUM_BYTES) {
 		throw new RangeError(`The workflow custody ${label} is invalid.`);
 	}
 	return Number(value);
 }
 
-function admittedMediaType(value: unknown, admitted: readonly string[]): string {
+function admittedMediaType(value: unknown, admitted: readonly string[]) {
 	if (typeof value !== 'string' || !admitted.includes(value)) {
 		throw new TypeError('The workflow custody media type is incompatible with its slot.');
 	}
 	return value;
 }
 
-function enumText(value: unknown, expected: string, label: string): string {
+function enumText(value: unknown, expected: string, label: string) {
 	if (value !== expected) throw new TypeError(`The workflow ${label} is incompatible with its slot.`);
 	return expected;
 }

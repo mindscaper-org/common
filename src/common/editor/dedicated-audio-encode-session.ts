@@ -100,10 +100,10 @@ export async function openDedicatedAudioEncodeSession(
 		}
 		return Uint8Array.from(new Uint8Array(memory.buffer, outputPointer, length));
 	}
-	function assertWritable(): void {
+	function assertWritable() {
 		if (closed || finished) throw new Error('The incremental codec session is finished or closed.');
 	}
-	function close(): void {
+	function close() {
 		if (closed) return;
 		closed = true;
 		if (inputPointer) release(inputPointer);

@@ -61,7 +61,7 @@ function installTrackPlaylist(project: Data, trackId: string, state: TrackPlayli
 	}
 }
 
-function reservePlaylistIdentity(original: string, used: Set<string>): string {
+function reservePlaylistIdentity(original: string, used: Set<string>) {
 	let id = original, suffix = 1;
 	while (used.has(id)) id = `${original.slice(0, 100)}-playlist-${suffix++}`;
 	used.add(id);

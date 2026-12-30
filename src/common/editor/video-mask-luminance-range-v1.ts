@@ -21,7 +21,7 @@ export interface CapturedVideoMaskLuminanceFrameV1 {
 /** Unreachable range nodes acquire no current-frame authority. */
 export function videoMaskMatteUsesCurrentFrameV1(graph: Readonly<VideoMaskMatteGraphV1>): boolean {
 	const nodes = new Map(graph.nodes.map(node => [node.id, node])), seen = new Set<string>();
-	const visit = (id: string): boolean => {
+	const visit = (id: string) => {
 		if (seen.has(id)) return false; seen.add(id);
 		const node = nodes.get(id)!;
 		if (node.kind === 'luminance-range' || node.kind === 'color-range') return true;
@@ -58,6 +58,6 @@ export function videoMaskLuminanceRangeCoverageV1(node: Readonly<VideoLuminanceR
 	return Math.round(255 * Math.max(0, Math.min(1, ramp)));
 }
 
-function decode(byte: number, linear: boolean): number {
+function decode(byte: number, linear: boolean) {
 	return linear ? byte / 255 : SRGB_BYTE_TO_LINEAR[byte];
 }

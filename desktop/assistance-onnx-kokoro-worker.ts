@@ -253,7 +253,7 @@ function reviewVoiceStyles(bytes: Uint8Array): readonly Float32Array[] {
 	return styles;
 }
 
-function indexStyleRow(length: number, rows: readonly Float32Array[]): number {
+function indexStyleRow(length: number, rows: readonly Float32Array[]) {
 	if (length < 1 || length >= rows.length) {
 		throw new RangeError('The Kokoro voice has no style row for the token count.');
 	}
@@ -272,7 +272,7 @@ function reviewWaveform(value: Readonly<Record<string, AssistanceOnnxTensorV1>>)
 	return output.data;
 }
 
-function assertNames(actual: readonly string[], expected: readonly string[], label: string): void {
+function assertNames(actual: readonly string[], expected: readonly string[], label: string) {
 	if (actual.length !== expected.length || actual.some((name, index) => name !== expected[index])) {
 		throw new TypeError(`The Kokoro ONNX ${label} graph signature is invalid.`);
 	}

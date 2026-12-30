@@ -113,7 +113,7 @@ export function createVideoKeyframeStateOwner<Effect extends KeyframeStateEffect
 		composition: MutableComposition,
 		parameterId: string,
 		value: number,
-	): void {
+	) {
 		const [section, field] = parameterId.split('.');
 		if (section === 'crop' && isCropField(field)) {
 			composition.crop[field] = value;

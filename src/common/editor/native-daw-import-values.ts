@@ -40,7 +40,7 @@ export function dawBoolean(value: unknown, fallback = false): boolean {
 /** Bound every JSON branch, including fields outside the imported profile. */
 export function boundDawJson(root: unknown): void {
 	let count = 0;
-	const visit = (value: unknown, depth: number): void => {
+	const visit = (value: unknown, depth: number) => {
 		if (++count > TIMELINE_INTERCHANGE_MAXIMUM_ITEMS) throw new RangeError('Project item limit exceeded.');
 		if (depth > TIMELINE_INTERCHANGE_MAXIMUM_DEPTH) throw new RangeError('Project nesting depth limit exceeded.');
 		if (value && typeof value === 'object') {

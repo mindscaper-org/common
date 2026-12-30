@@ -303,7 +303,7 @@ function addLocatorReference(
 	}>>,
 	binding: LinkedOriginalBinding,
 	maximumReferences: number,
-): void {
+) {
 	const key = locatorReferenceKey(binding.kind, binding.locatorId);
 	const reference = references.get(key);
 	if (reference && reference.locatorRevision !== binding.locatorRevision) {
@@ -322,13 +322,13 @@ function addLocatorReference(
 function locatorReferenceKey(
 	kind: LinkedOriginalBinding['kind'],
 	locatorId: string,
-): string {
+) {
 	return JSON.stringify([kind, locatorId]);
 }
 
 function frozenLocatorReferences(
 	references: ReadonlyMap<string, LinkedOriginalLocatorReference>,
-): readonly LinkedOriginalLocatorReference[] {
+) {
 	return Object.freeze([...references.values()]
 		.sort((left, right) => (
 			compareCodeUnits(left.kind, right.kind) || compareCodeUnits(left.locatorId, right.locatorId)
@@ -346,7 +346,7 @@ function exactStorageAliases(bindings: LinkedOriginalBinding[]): readonly Linked
 	return Object.freeze(bindings);
 }
 
-function storageAliasIdentity(binding: LinkedOriginalBinding): string {
+function storageAliasIdentity(binding: LinkedOriginalBinding) {
 	return JSON.stringify([
 		binding.kind,
 		binding.storageKey,
@@ -362,7 +362,7 @@ function storageAliasIdentity(binding: LinkedOriginalBinding): string {
 function assertConsistentStorageAlias(
 	aliases: Map<string, string>,
 	binding: LinkedOriginalBinding,
-): void {
+) {
 	const identity = storageAliasIdentity(binding);
 	const expected = aliases.get(binding.storageKey);
 	if (expected !== undefined && expected !== identity) {
@@ -373,7 +373,7 @@ function assertConsistentStorageAlias(
 	aliases.set(binding.storageKey, identity);
 }
 
-function nextInventoryRecordCount(current: number, maximumRecords: number): number {
+function nextInventoryRecordCount(current: number, maximumRecords: number) {
 	const count = current + 1;
 	if (count > maximumRecords) {
 		throw new RangeError('Linked original binding inventory exceeds its record limit.');

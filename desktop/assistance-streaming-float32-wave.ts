@@ -386,7 +386,7 @@ async function writeExact(
 	kind: AssistanceFloat32WaveIoEventV1['kind'],
 	signal: AbortSignal | undefined,
 	onIo: ((event: AssistanceFloat32WaveIoEventV1) => void) | undefined,
-): Promise<void> {
+) {
 	if (bytes.byteLength < 1 || bytes.byteLength > ASSISTANCE_WAVE_RANGE_IO_MAXIMUM_BYTES) {
 		throw new RangeError('An assistance WAV write exceeds its exact I/O bound.');
 	}
@@ -461,6 +461,6 @@ function integer(value: unknown, minimum: number, maximum: number): value is num
 	return Number.isSafeInteger(value) && Number(value) >= minimum && Number(value) <= maximum;
 }
 
-function ascii(value: Uint8Array, offset: number): string {
+function ascii(value: Uint8Array, offset: number) {
 	return String.fromCharCode(...value.subarray(offset, offset + 4));
 }

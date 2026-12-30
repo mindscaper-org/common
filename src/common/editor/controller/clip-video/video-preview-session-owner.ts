@@ -29,12 +29,12 @@ export function createVideoPreviewSessionOwner<Session extends RetirableSession>
 			return Promise.resolve(work).then(() => undefined, (error: unknown) => { markFailure(error); throw error; });
 		} catch (error) { markFailure(error); return Promise.reject(error); }
 	}
-	function startBarrier(): Promise<void> {
+	function startBarrier() {
 		try {
 			return Promise.resolve(beforeReplace()).then(() => undefined, (error: unknown) => { markFailure(error); });
 		} catch (error) { markFailure(error); return Promise.resolve(); }
 	}
-	async function joinRetirement(retirement: Promise<void>, barrier: Promise<void>): Promise<void> {
+	async function joinRetirement(retirement: Promise<void>, barrier: Promise<void>) {
 		await Promise.allSettled([retirement, barrier]);
 		checkFailure();
 	}

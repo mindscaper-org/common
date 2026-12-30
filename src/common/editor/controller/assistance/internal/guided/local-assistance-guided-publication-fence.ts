@@ -58,7 +58,7 @@ export function createLocalAssistanceGuidedPublicationFenceResolver(
 	async function assertCurrentFence(
 		workflowValue: AssistanceWorkflowV1,
 		signal: AbortSignal,
-	): Promise<void> {
+	) {
 		const workflow = validateAssistanceWorkflow(workflowValue);
 		const current = await resolveCurrentFence(workflow, signal);
 		if (JSON.stringify(current) !== JSON.stringify(workflow.fence)) {
@@ -109,7 +109,7 @@ export function createLocalAssistanceGuidedPublicationFenceResolver(
 		primitiveFences: readonly AssistanceSelectionFence[],
 		digest: string,
 		signal: AbortSignal,
-	): Promise<void> {
+	) {
 		const inventory = inventorySources(await dependencies.selected.listSelectedMedia());
 		const sourceIds = transcriptSourceIds(project, digest);
 		if (sourceIds.size < 1) {
@@ -165,7 +165,7 @@ export function createLocalAssistanceGuidedPublicationFenceResolver(
 	function assertSelectedFence(
 		prepared: AssistanceSelectionFence,
 		mediaKind: 'audio' | 'video',
-	): void {
+	) {
 		const value = mediaKind === 'video' && dependencies.currentVideoSelectionFence
 			? dependencies.currentVideoSelectionFence() : dependencies.currentSelectionFence();
 		const selected = validateAssistanceSelectionFence(value);
@@ -217,7 +217,7 @@ function inventorySources(value: unknown): readonly Readonly<{
 	}));
 }
 
-function assertDependencies(value: LocalAssistanceGuidedPublicationFenceDependencies): void {
+function assertDependencies(value: LocalAssistanceGuidedPublicationFenceDependencies) {
 	if (!value || typeof value !== 'object' || typeof value.getProject !== 'function'
 		|| typeof value.captureProject !== 'function' || typeof value.assertProject !== 'function'
 		|| typeof value.currentSelectionFence !== 'function'
@@ -230,13 +230,13 @@ function assertDependencies(value: LocalAssistanceGuidedPublicationFenceDependen
 	}
 }
 
-function recordArray(value: unknown): Record<string, unknown>[] {
+function recordArray(value: unknown) {
 	return Array.isArray(value) ? value.filter((item): item is Record<string, unknown> => (
 		isNonArrayObject(item)
 	)) : [];
 }
 
-function recordValue(value: unknown): Record<string, unknown> | null {
+function recordValue(value: unknown) {
 	return isNonArrayObject(value) && !ArrayBuffer.isView(value)
 		? value as Record<string, unknown> : null;
 }

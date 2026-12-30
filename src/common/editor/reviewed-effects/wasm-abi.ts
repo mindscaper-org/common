@@ -248,13 +248,13 @@ function readExports(cursor: Cursor): ReadonlyMap<string, Readonly<{ kind: numbe
 function sameDescriptors(
 	actual: readonly WebAssembly.ModuleExportDescriptor[],
 	expected: readonly Readonly<{ name: string; kind: string }>[],
-): boolean {
+) {
 	return actual.length === expected.length && expected.every((descriptor) => actual.some(
 		(candidate) => candidate.name === descriptor.name && candidate.kind === descriptor.kind,
 	));
 }
 
-function sameNumbers(actual: readonly number[], expected: readonly number[]): boolean {
+function sameNumbers(actual: readonly number[], expected: readonly number[]) {
 	return actual.length === expected.length && actual.every((value, index) => value === expected[index]);
 }
 

@@ -83,7 +83,7 @@ export async function loadStoredVideoVisualDerivatives(options: Readonly<{
 			: store.loadVideoDerivative(sourceId, derivative));
 	}
 
-	function readDerivative<Value>(read: () => PromiseLike<Value>): Promise<Value | null> {
+	function readDerivative<Value>(read: () => PromiseLike<Value>) {
 		return readVideoVisualResource(() => raceAbortableRead(read, signal, 'immediate'), isCurrent);
 	}
 

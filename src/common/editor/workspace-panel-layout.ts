@@ -54,12 +54,12 @@ interface MutablePanelGroup {
 
 const DOCK_SET: ReadonlySet<unknown> = new Set(WORKSPACE_PANEL_DOCKS);
 
-function finiteOrder(value: unknown): number {
+function finiteOrder(value: unknown) {
 	const order = Number(value);
 	return Number.isFinite(order) ? order : Number.MAX_SAFE_INTEGER;
 }
 
-function groupIdOf(panel: WorkspacePanelPreference): string | null {
+function groupIdOf(panel: WorkspacePanelPreference) {
 	return typeof panel.tabGroup === 'string' && panel.tabGroup.trim() ? panel.tabGroup : null;
 }
 
@@ -103,7 +103,7 @@ function withDockExtent<Panel extends WorkspacePanelPreference>(
 
 function selectedMember<Panel extends WorkspacePanelPreference>(
 	entries: readonly (readonly [string, Panel])[],
-): string {
+) {
 	return entries.find(([, panel]) => panel.visible && panel.tabActive === true)?.[0]
 		?? entries.find(([, panel]) => panel.visible)?.[0]
 		?? entries.find(([, panel]) => panel.tabActive === true)?.[0]
@@ -299,7 +299,7 @@ function detachPanel<Panel extends WorkspacePanelPreference>(
 	}
 }
 
-function unusedGroupId(groups: readonly MutablePanelGroup[], preferred: string): string {
+function unusedGroupId(groups: readonly MutablePanelGroup[], preferred: string) {
 	const used = new Set(groups.flatMap((group) => group.groupId === null || group.memberIds.length < 2 ? [] : [group.groupId]));
 	if (!used.has(preferred)) return preferred;
 	let suffix = 2;
@@ -477,7 +477,7 @@ export function setWorkspacePanelVisibility<Panel extends WorkspacePanelPreferen
 	return canonicalizeWorkspacePanelGroups(next);
 }
 
-function normalizedPanelExtent(value: unknown, name: string, minimum = 80): number {
+function normalizedPanelExtent(value: unknown, name: string, minimum = 80) {
 	const extent = Number(value);
 	if (!Number.isFinite(extent) || extent < minimum || extent > 4_096) {
 		throw new RangeError(`${name} must be between ${minimum} and 4096.`);

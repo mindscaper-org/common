@@ -105,13 +105,13 @@ function matchEqBandBins(sampleRate: number, size: number) {
 	return bands;
 }
 
-function channelMean(channel: Float32Array, start: number, size: number): number {
+function channelMean(channel: Float32Array, start: number, size: number) {
 	let mean = 0;
 	for (let frame = 0; frame < size; frame++) mean += channel[start + frame] / size;
 	return mean;
 }
 
-function frameEnergy(channels: readonly Float32Array[], start: number, size: number, means: Float64Array | null, offset: number): number {
+function frameEnergy(channels: readonly Float32Array[], start: number, size: number, means: Float64Array | null, offset: number) {
 	let energy = 0;
 	for (const channel of channels) {
 		let sum = 0, squares = 0;

@@ -289,7 +289,7 @@ function resolveSource(
 	return added ? findControllerSource({ sources: inventory }, sourceId) : lookup.source(sourceId);
 }
 
-function isComposableExistingClip(clip: ControllerClip): boolean {
+function isComposableExistingClip(clip: ControllerClip) {
 	return clip.avLinkId == null
 		&& clip.groupId == null
 		&& finiteDefault(clip.trimStartFrames, 0) === 0
@@ -297,7 +297,7 @@ function isComposableExistingClip(clip: ControllerClip): boolean {
 		&& hasSupportedClipProcessing(clip);
 }
 
-function isComposableAudioDescriptor(descriptor: CommandObject): boolean {
+function isComposableAudioDescriptor(descriptor: CommandObject) {
 	return (descriptor.kind === undefined || descriptor.kind === 'audio')
 		&& descriptor.avLinkId == null
 		&& descriptor.groupId == null
@@ -306,7 +306,7 @@ function isComposableAudioDescriptor(descriptor: CommandObject): boolean {
 }
 
 /** Keep clip racks and complex time/pitch in their own clips when composing raw PCM. */
-function hasSupportedClipProcessing(clip: Readonly<Record<string, unknown>>): boolean {
+function hasSupportedClipProcessing(clip: Readonly<Record<string, unknown>>) {
 	return clip.warpMap == null
 		&& !(Array.isArray(clip.effects) && clip.effects.length > 0)
 		&& finiteDefault(clip.pitchCents, 0) === 0
@@ -315,7 +315,7 @@ function hasSupportedClipProcessing(clip: Readonly<Record<string, unknown>>): bo
 		&& clip.stretchToTempo !== true;
 }
 
-function sourceRangeIsValid(clip: Readonly<Record<string, unknown>>, source: ControllerSource): boolean {
+function sourceRangeIsValid(clip: Readonly<Record<string, unknown>>, source: ControllerSource) {
 	const start = safeFrame(clip.sourceStartFrame, 'clip sourceStartFrame');
 	const duration = positiveFrame(
 		clip.sourceDurationFrames ?? clip.durationFrames,
@@ -503,7 +503,7 @@ function rewriteCommandTree(
 	});
 }
 
-function estimatedOutputBytes(targets: readonly ExistingClipPasteTarget[]): number {
+function estimatedOutputBytes(targets: readonly ExistingClipPasteTarget[]) {
 	const bytes = targets.reduce((sum, target) => (
 		sum + target.outputFrames * target.channelCount * Float32Array.BYTES_PER_ELEMENT
 	), 0);
@@ -511,25 +511,25 @@ function estimatedOutputBytes(targets: readonly ExistingClipPasteTarget[]): numb
 	return bytes;
 }
 
-function boundedFrame(value: unknown, maximum: number): number {
+function boundedFrame(value: unknown, maximum: number) {
 	if (value === undefined) return 0;
 	return Math.min(maximum, safeFrame(value, 'clip fade frame'));
 }
 
-function finiteDefault(value: unknown, fallback: number): number {
+function finiteDefault(value: unknown, fallback: number) {
 	if (value === undefined) return fallback;
 	const number = Number(value);
 	if (!Number.isFinite(number)) throw new RangeError('Clip processing values must be finite.');
 	return number;
 }
 
-function positiveFrame(value: unknown, name: string): number {
+function positiveFrame(value: unknown, name: string) {
 	const frame = safeFrame(value, name);
 	if (frame <= 0) throw new RangeError(`${name} must be positive.`);
 	return frame;
 }
 
-function safeFrame(value: unknown, name: string): number {
+function safeFrame(value: unknown, name: string) {
 	const frame = Number(value);
 	if (!isSafeIntegerInRange(frame, 0)) throw new RangeError(`${name} must be a non-negative safe integer.`);
 	return frame;

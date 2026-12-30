@@ -25,11 +25,11 @@ function releaseWorker(worker: OneShotWorkerPort, completed: boolean): void {
 		worker.terminate();
 		return;
 	}
-	const retire = (): void => {
+	const retire = () => {
 		detach();
 		worker.terminate();
 	};
-	const detach = (): void => {
+	const detach = () => {
 		clearTimeout(timer);
 		worker.removeEventListener('error', retire);
 		worker.removeEventListener('messageerror', retire);

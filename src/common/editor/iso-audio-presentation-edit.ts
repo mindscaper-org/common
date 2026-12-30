@@ -82,7 +82,7 @@ export async function isolateIsoAudioProgramme(file: Blob, selectedTrackId: numb
 		? new File(parts, file.name, { type: file.type, lastModified: file.lastModified }) : new Blob(parts, { type: file.type });
 }
 
-function safeInteger(value: bigint): number {
+function safeInteger(value: bigint) {
 	const result = Number(value);
 	if (!Number.isSafeInteger(result)) invalid();
 	return result;

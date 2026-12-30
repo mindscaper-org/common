@@ -214,7 +214,7 @@ function copyStageName(value: object): string | undefined {
 	if (typeof stage !== 'string' || !COPY_STAGE.test(stage)) throw new TypeError('Invalid temporary library copy stage.');
 	return stage;
 }
-async function assertCopyStageParent(path: string): Promise<void> {
+async function assertCopyStageParent(path: string) {
 	if (!(await lstat(path)).isDirectory()) throw new Error('The temporary library copy stage must be inside its library location.');
 }
 async function availableTemporaryFolder(path: string): Promise<string | null> {
@@ -243,7 +243,7 @@ async function temporaryFolderIsWritable(path: string): Promise<boolean> {
 		throw error;
 	}
 }
-function folder(value: unknown): string {
+function folder(value: unknown) {
 	if (typeof value !== 'string' || value.length > 4096 || value.includes('\0') || !isAbsolute(value)) throw new TypeError('Temporary data folder must be an absolute directory.');
 	return resolve(value);
 }

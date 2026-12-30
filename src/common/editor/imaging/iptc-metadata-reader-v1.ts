@@ -106,7 +106,7 @@ export function readIptcMetadataV1(bytes: Uint8Array): Readonly<ImageIptcMetadat
 	return Object.freeze(result);
 }
 
-function decodeText(bytes: Uint8Array, encoding: 'ascii' | 'utf8', multiline: boolean): string {
+function decodeText(bytes: Uint8Array, encoding: 'ascii' | 'utf8', multiline: boolean) {
 	if (encoding === 'ascii' && bytes.some(byte => byte > 127)) failMetadata('unsupported-text-encoding');
 	let text: string;
 	try { text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes); }

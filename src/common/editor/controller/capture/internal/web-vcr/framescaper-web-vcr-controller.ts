@@ -74,12 +74,12 @@ export function createFramescaperWebVcrController(
 	let recoveryObserved = false;
 	let recoveryCleanupPromise: Promise<void> | null = null;
 	let frozen: Readonly<FramescaperWebVcrFrozenTake> | null = null;
-	function notify(): void {
+	function notify() {
 		try { options.onChange?.(); } catch { /* UI observers cannot own capture. */ }
 	}
 	function capture() { return options.getCapture(); }
 	const releasePreview = (): Promise<void> => activeCapturePhase() === 'previewing' ? capture().actions.release() : Promise.resolve();
-	function recoveryOwned(): boolean {
+	function recoveryOwned() {
 		const value = capture().snapshot;
 		return value.phase === 'recovery' && value.sources.length > 0
 			&& value.sources.every(({ sourceId }) => isWebVcrRecoveryOwner(sourceId));
@@ -118,10 +118,10 @@ export function createFramescaperWebVcrController(
 		});
 	}
 
-	function initialize(): Promise<void> {
+	function initialize() {
 		return initialization ??= Promise.resolve().then(initializeOnce);
 	}
-	async function initializeOnce(): Promise<void> {
+	async function initializeOnce() {
 		if (disposal) return;
 		if (!options.enabled) capability = unavailable('roadmap-gate');
 		else if (!bridge) capability = unavailable('desktop-bridge-unavailable');
@@ -141,7 +141,7 @@ export function createFramescaperWebVcrController(
 		notify();
 	}
 
-	function activate(): Promise<void> {
+	function activate() {
 		assertOperational();
 		return guestLifecycle.activate(activateReserved);
 	}
@@ -270,7 +270,7 @@ export function createFramescaperWebVcrController(
 		notify();
 	}
 
-	function stopAndImport(): Promise<void> {
+	function stopAndImport() {
 		assertOperational();
 		if (stopPromise) return stopPromise;
 		const operation = stopReserved();
@@ -301,7 +301,7 @@ export function createFramescaperWebVcrController(
 		}
 	}
 
-	async function clearBrowserData(): Promise<void> {
+	async function clearBrowserData() {
 		assertReadyControls();
 		return guestLifecycle.replace(clearBrowserDataReserved);
 	}
@@ -329,7 +329,7 @@ export function createFramescaperWebVcrController(
 		});
 	}
 
-	async function setResolution(resolutionValue: WebVcrResolution): Promise<void> {
+	async function setResolution(resolutionValue: WebVcrResolution) {
 		assertReadyControls();
 		const resolution = normalizeWebVcrResolution(resolutionValue);
 		if (capability.status !== 'available' || resolution === '4k'
@@ -344,13 +344,13 @@ export function createFramescaperWebVcrController(
 			accept: receiveHostSnapshot, retire: disposeGuest, restorePreview: restorePreviewAfterControlFailure, warn,
 		}));
 	}
-	async function setAspect(value: WebVcrAspect): Promise<void> {
+	async function setAspect(value: WebVcrAspect) {
 		assertReadyControls();
 		if (host!.autoCrop) throw new Error('Web VCR aspect is locked during automatic crop.');
 		const aspect = normalizeWebVcrAspect(value);
 		await dispatch({ kind: 'set-crop', crop: constrainWebVcrCropToAspect(host!.crop, aspect, host!.captureSurface), aspect });
 	}
-	async function setCrop(value: Readonly<WebVcrNormalizedCrop>): Promise<void> {
+	async function setCrop(value: Readonly<WebVcrNormalizedCrop>) {
 		assertReadyControls();
 		if (host!.autoCrop) throw new Error('Web VCR manual crop is locked during automatic crop.');
 		await dispatch({ kind: 'set-crop', crop: normalizeWebVcrNormalizedCrop(value), aspect: host!.aspect });
@@ -364,7 +364,7 @@ export function createFramescaperWebVcrController(
 	}
 	async function dispatch(
 		value: WebVcrCommandInput,
-	): Promise<void> {
+	) {
 		const result = await dispatchResult(value);
 		if (result.kind !== 'snapshot') throw new Error('Web VCR command did not return a snapshot.');
 		receiveHostSnapshot(result.snapshot);
@@ -426,7 +426,7 @@ export function createFramescaperWebVcrController(
 		notify();
 	}
 
-	function warn(error: unknown): void {
+	function warn(error: unknown) {
 		try { options.onWarning?.(error); } catch { /* Warning sinks cannot own capture. */ }
 	}
 	function attachMonitor(value: Readonly<WebVcrAudioMonitor>): () => void {
@@ -435,12 +435,12 @@ export function createFramescaperWebVcrController(
 		return () => { if (monitor === value) monitor = null; };
 	}
 
-	function reportDimensions(value: Readonly<FramescaperWebVcrTakeDimensions>): void {
+	function reportDimensions(value: Readonly<FramescaperWebVcrTakeDimensions>) {
 		dimensions = validateFramescaperWebVcrTakeDimensions(frozen, value);
 		notify();
 	}
 
-	async function prepareCapture(): Promise<void> {
+	async function prepareCapture() {
 		assertReadyReference();
 		await bridge!.prepareCapture(requiredSessionReference());
 	}
@@ -448,7 +448,7 @@ export function createFramescaperWebVcrController(
 	async function setHostCaptureState(
 		state: WebVcrCaptureState,
 		recordingToken?: string,
-	): Promise<void> {
+	) {
 		if (!bridge) throw new Error('Web VCR desktop bridge is unavailable.');
 		if (state === 'preparing' && !recordingToken) throw new Error('Web VCR recording token is unavailable.');
 		const reference = requiredSessionReference();
@@ -458,7 +458,7 @@ export function createFramescaperWebVcrController(
 		if (!accepted) throw new Error(`Web VCR desktop host rejected the ${state} capture transition.`);
 	}
 
-	function ensureHostRecovery(): Promise<void> {
+	function ensureHostRecovery() {
 		if (hostRecoveryRequested) return hostRecoveryPromise ?? Promise.resolve();
 		hostRecoveryRequested = true;
 		hostRecoveryPromise = setHostCaptureState('recovery')
@@ -496,12 +496,12 @@ export function createFramescaperWebVcrController(
 		dimensions = null;
 	}
 
-	async function sealForShutdown(): Promise<void> {
+	async function sealForShutdown() {
 		await capture().actions.sealForShutdown();
 		if (recoveryOwned() && modeActive && host) await ensureHostRecovery();
 	}
 
-	function releaseMonitor(): void {
+	function releaseMonitor() {
 		const current = monitor;
 		monitor = null;
 		current?.dispose();
@@ -512,7 +512,7 @@ export function createFramescaperWebVcrController(
 		try { await bridge?.dispose(reference); }
 		finally { if (host?.sessionId === reference.sessionId && host.generation === reference.generation) host = null; }
 	}
-	function dispose(): Promise<void> {
+	function dispose() {
 		return disposal ??= Promise.resolve().then(() => settleWebVcrGuestTeardown(
 			() => { const detach = unsubscribe; unsubscribe = null; detach?.(); },
 			releaseMonitor,
@@ -520,11 +520,11 @@ export function createFramescaperWebVcrController(
 		));
 	}
 
-	function assertReadyReference(): void {
+	function assertReadyReference() {
 		assertAvailable();
 		if (!modeActive || !host) throw new Error('Web VCR guest is not open.');
 	}
-	function assertReadyControls(): void {
+	function assertReadyControls() {
 		assertReadyReference();
 		if (uiPhase() !== 'ready' || guestLifecycle.replacing) throw new Error('Web VCR controls are locked during capture.');
 	}
@@ -536,13 +536,13 @@ export function createFramescaperWebVcrController(
 		if (!reference) throw new Error('Web VCR session reference is unavailable.');
 		return reference;
 	}
-	function assertAvailable(): void {
+	function assertAvailable() {
 		if (capability.status !== 'available' || !capability.resolutions.includes('1080p')) {
 			throw new Error('Web VCR is unavailable.');
 		}
 	}
 
-	function assertOperational(): void {
+	function assertOperational() {
 		if (disposal) throw new Error('Web VCR controller is disposed.');
 	}
 

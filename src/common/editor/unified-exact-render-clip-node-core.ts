@@ -85,7 +85,7 @@ export function normalizeUnifiedExactRenderClipNodeCore<PictureState>(
 	});
 }
 
-function timingFrameCount(value: UnifiedExactRenderSourceTiming): number {
+function timingFrameCount(value: UnifiedExactRenderSourceTiming) {
 	return value.kind === 'cfr' ? value.frameCount : value.reference.frameCount;
 }
 
@@ -97,21 +97,21 @@ function rate(value: unknown, name: string): RationalRate {
 	return Object.freeze({ num, den });
 }
 
-function sameRate(left: RationalRate, right: RationalRate): boolean {
+function sameRate(left: RationalRate, right: RationalRate) {
 	return left.num === right.num && left.den === right.den;
 }
 
 
-function integer(value: unknown, name: string, minimum: number): number {
+function integer(value: unknown, name: string, minimum: number) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`${name} must be a safe integer of at least ${minimum}.`);
 	}
 	return Number(value);
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} must be a canonical stable ID.`);
 	return value;
 }
 
-function gcd(left: number, right: number): number { while (right !== 0) [left, right] = [right, left % right]; return left; }
+function gcd(left: number, right: number) { while (right !== 0) [left, right] = [right, left % right]; return left; }

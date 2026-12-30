@@ -108,7 +108,7 @@ export function createVideoNavigationService(
 	let disposed = false;
 	let lastPositionFrame: number | null = null;
 
-	const abort = (): void => dispose();
+	const abort = () => dispose();
 	dependencies.lifetime.signal.addEventListener('abort', abort, { once: true });
 	if (dependencies.lifetime.signal.aborted) dispose();
 
@@ -215,24 +215,24 @@ export function createVideoNavigationService(
 		if (shouldPublish) publish();
 	}
 
-	function reconcileProjectChange(shouldPublish = true): void {
+	function reconcileProjectChange(shouldPublish = true) {
 		if (sessionProjectIdentity !== NO_PROJECT_SESSION
 			&& sessionProjectIdentity !== currentProjectIdentity()) stopForProjectChange(shouldPublish);
 	}
 
-	function ensureTimer(): void {
+	function ensureTimer() {
 		if (timer !== null) return;
 		timer = dependencies.setInterval(tick, intervalMilliseconds);
 	}
 
-	function clearTimer(): void {
+	function clearTimer() {
 		if (timer === null) return;
 		const active = timer;
 		timer = null;
 		dependencies.clearInterval(active);
 	}
 
-	function tick(): void {
+	function tick() {
 		if (disposed || rate === 0 || !anchor) return;
 		try {
 			dependencies.lifetime.assertActive();
@@ -363,7 +363,7 @@ export function createVideoNavigationService(
 		return dependencies.getProjectIdentity?.() ?? dependencies.getProject();
 	}
 
-	function endActiveScrub(): void {
+	function endActiveScrub() {
 		if (!scrubActive) return;
 		scrubActive = false;
 		dependencies.endScrub();
@@ -403,17 +403,17 @@ export function createVideoNavigationService(
 	});
 }
 
-function atEndInDirection(anchor: VideoShuttleAnchor): boolean {
+function atEndInDirection(anchor: VideoShuttleAnchor) {
 	return anchor.rate < 0
 		? anchor.anchorSequenceFrame <= 0
 		: anchor.anchorSequenceFrame >= anchor.programEndSequenceFrame;
 }
 
-function clampProgramPosition(value: unknown, geometry: VideoProgramGeometry): number {
+function clampProgramPosition(value: unknown, geometry: VideoProgramGeometry) {
 	return Math.min(geometry.programEndSample, programPosition(value));
 }
 
-function programPosition(value: unknown): number {
+function programPosition(value: unknown) {
 	const position = Number(value);
 	if (!Number.isFinite(position)) throw new RangeError('A program position must be finite.');
 	const rounded = Math.round(position);

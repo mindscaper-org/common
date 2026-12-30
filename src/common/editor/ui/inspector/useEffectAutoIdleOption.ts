@@ -10,7 +10,7 @@ export function useEffectAutoIdleOption(controller: unknown, key: string, name: 
 	return {
 		enabled: effectAutoIdleEnabled(preferences, key),
 		disabled: !realtime || !host,
-		onChange: (enabled: boolean): void => {
+		onChange: (enabled: boolean) => {
 			if (!host || !realtime) return;
 			run(() => host.actions.preferences.update({ advanced: {
 				effectAutoIdleOverrides: withEffectAutoIdleOverride(host.getSnapshot().preferences?.advanced ?? {}, key, name, enabled),

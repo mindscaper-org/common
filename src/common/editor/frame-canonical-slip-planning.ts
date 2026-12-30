@@ -259,7 +259,7 @@ function clampAuthorityTarget(
 	requested: number,
 	minimumTau: ExactSourceTime,
 	maximumTau: ExactSourceTime,
-): number {
+) {
 	const frameCount = view.kind === 'cfr' ? view.frameCount : view.index.frameCount;
 	let bounded = clamp(requested, 0, frameCount);
 	if (bounded > origin) {
@@ -275,7 +275,7 @@ function positiveJumpTarget(
 	origin: number,
 	current: number,
 	blockers: readonly CollapseBlocker[],
-): number {
+) {
 	let threshold: ExactSourceTime | null = null;
 	for (const blocker of blockers) {
 		if (!blocker.lower) return origin;
@@ -295,7 +295,7 @@ function negativeJumpTarget(
 	origin: number,
 	current: number,
 	blockers: readonly CollapseBlocker[],
-): number {
+) {
 	let threshold: ExactSourceTime | null = null;
 	for (const blocker of blockers) {
 		if (!blocker.upper) return origin;
@@ -316,7 +316,7 @@ function greatestBoundary(
 	minimum: number,
 	maximum: number,
 	predicate: (tau: ExactSourceTime) => boolean,
-): number {
+) {
 	let low = minimum;
 	let high = maximum;
 	let answer = low;
@@ -336,7 +336,7 @@ function leastBoundary(
 	minimum: number,
 	maximum: number,
 	predicate: (tau: ExactSourceTime) => boolean,
-): number {
+) {
 	let low = minimum;
 	let high = maximum;
 	let answer = high;
@@ -350,7 +350,7 @@ function leastBoundary(
 	return answer;
 }
 
-function authorityTau(view: VideoSourceTimingView, origin: number, boundary: number): ExactSourceTime {
+function authorityTau(view: VideoSourceTimingView, origin: number, boundary: number) {
 	return sourceTimeDifference(videoBoundaryTime(view, boundary), videoBoundaryTime(view, origin));
 }
 
@@ -361,10 +361,10 @@ function omitUnchanged(
 	return Object.fromEntries(Object.entries(changes).filter(([field, value]) => item.clip[field] !== value));
 }
 
-function earlierTime(left: ExactSourceTime, right: ExactSourceTime): ExactSourceTime {
+function earlierTime(left: ExactSourceTime, right: ExactSourceTime) {
 	return compareSourceTimes(left, right) <= 0 ? left : right;
 }
 
-function laterTime(left: ExactSourceTime, right: ExactSourceTime): ExactSourceTime {
+function laterTime(left: ExactSourceTime, right: ExactSourceTime) {
 	return compareSourceTimes(left, right) >= 0 ? left : right;
 }

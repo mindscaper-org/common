@@ -38,7 +38,7 @@ export function useTimelinePointerFrame<Event extends PointerFrameEvent>(
 	useEffect(() => {
 		const owner = globalThis.window;
 		if (!owner) return;
-		const forwardOutsideDrag = (event: PointerEvent): void => {
+		const forwardOutsideDrag = (event: PointerEvent) => {
 			const session = pointerSession.current;
 			const target = session?.captureTarget;
 			if (session?.kind !== 'move' || !target

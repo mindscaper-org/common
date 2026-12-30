@@ -27,6 +27,6 @@ export function withinHelpTooltipPointerPath(
 	return hull.every((start, index) => cross(start, hull[(index + 1) % hull.length], pointer) >= 0);
 }
 
-function cross(start: Point, end: Point, point: Point): number {
+function cross(start: Point, end: Point, point: Point) {
 	return (end.x - start.x) * (point.y - start.y) - (end.y - start.y) * (point.x - start.x);
 }

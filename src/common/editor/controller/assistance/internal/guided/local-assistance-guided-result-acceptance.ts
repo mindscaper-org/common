@@ -248,7 +248,7 @@ function createSession(
 	const snapshot = (): LocalAssistanceGuidedAcceptanceSnapshot => Object.freeze({
 		workflowId, phase, choices: review.choices, selectedIds,
 	});
-	const assertReview = (): void => {
+	const assertReview = () => {
 		if (phase !== 'review') throw new Error('This Guided acceptance session no longer accepts decisions.');
 	};
 	const accept = async (
@@ -278,12 +278,12 @@ function createSession(
 			throw error;
 		}
 	};
-	const reject = async (): Promise<void> => {
+	const reject = async () => {
 		assertReview();
 		if (proposalSession) await proposalSession.reject();
 		phase = 'rejected';
 	};
-	const cancel = async (): Promise<void> => {
+	const cancel = async () => {
 		assertReview();
 		controller.abort(new DOMException('Guided result acceptance was cancelled.', 'AbortError'));
 		if (proposalSession) await proposalSession.cancel();
@@ -515,7 +515,7 @@ function normalizeDecision(
 function hasPort(
 	workflowId: SupportedWorkflowId,
 	dependencies: LocalAssistanceGuidedResultAcceptanceDependencies,
-): boolean {
+) {
 	if (workflowId === 'enhance-dialogue' || workflowId === 'reduce-reverb'
 		|| workflowId === 'separate-dialogue-music-effects') {
 		return Boolean(dependencies.acceptAudioResult);

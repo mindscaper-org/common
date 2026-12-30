@@ -93,4 +93,4 @@ export class FrequencyWaveformCentroidStream {
 		this.spectralLength -= FREQUENCY_WAVEFORM_HOP_SIZE;
 	}
 }
-function finiteSample(value: number | undefined): number { return finiteNumberOr(value, 0); }
+function finiteSample(value: number | undefined) { return finiteNumberOr(value, 0); }

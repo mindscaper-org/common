@@ -106,7 +106,7 @@ interface RawInstance {
 }
 
 /** FFmpeg reads a mounted file under its own name, so a hostile one is flattened. */
-function safeFfmpegFileName(value: string, fallback: string): string {
+function safeFfmpegFileName(value: string, fallback: string) {
 	const normalized = String(value || '').replaceAll('\0', '-').replace(/[\\/]/gu, '-');
 	return normalized || fallback;
 }

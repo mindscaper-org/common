@@ -103,7 +103,7 @@ export async function writeLinearSpatialEffectV1(prepared: PreparedLinearSpatial
 	check();
 }
 
-function sharpen(original: number, mean: number, effect: ReturnType<typeof prepareDetailSharpenEffectV1>): number {
+function sharpen(original: number, mean: number, effect: ReturnType<typeof prepareDetailSharpenEffectV1>) {
 	const delta = original - mean;
 	return Math.abs(delta) * 255 <= effect.threshold ? original : original + delta * effect.gainQ8 / 256;
 }

@@ -55,9 +55,9 @@ function report(value: unknown): MotionAeReportEntry {
 		status: motionEnum(r.status, ['editable', 'sampled', 'rendered', 'unsupported'], 'AE transfer status'), code: motionId(r.code), message: motionString(r.message, 'AE report message', 4096),
 		...(r.mediaId !== undefined && { mediaId: motionId(r.mediaId) }) };
 }
-function acyclic(ids: readonly string[], edges: (id: string) => readonly string[], name: string): void {
+function acyclic(ids: readonly string[], edges: (id: string) => readonly string[], name: string) {
 	const pending = new Set<string>(), done = new Set<string>();
-	function visit(id: string): void {
+	function visit(id: string) {
 		if (pending.has(id)) throw new RangeError(`AE ${name} cycle detected.`); if (done.has(id)) return;
 		pending.add(id); for (const target of edges(id)) visit(target); pending.delete(id); done.add(id);
 	}
@@ -96,7 +96,7 @@ function validateClosure(value: MotionAeExchange): void {
 		if (entry.mediaId !== undefined && !footage.has(entry.mediaId)) throw new Error('AE report media does not exist.');
 	}
 }
-function validatePropertyReports(properties: readonly MotionAeProperty[], layerId: string, report: readonly MotionAeReportEntry[], prefix = ''): void {
+function validatePropertyReports(properties: readonly MotionAeProperty[], layerId: string, report: readonly MotionAeReportEntry[], prefix = '') {
 	for (let index = 0; index < properties.length; index++) {
 		const property = properties[index], path = `${prefix}${index}:${property.matchName}`;
 		if (property.kind === 'group') { validatePropertyReports(property.children, layerId, report, `${path}/`); continue; }
@@ -158,7 +158,7 @@ export function normalizeMotionAeConversionReport(input: unknown, exchange: Moti
 	const entries = motionArray(input, limits.reportEntries, 'AE conversion report').map(report);
 	validateClosure({ ...exchange, report: entries }); requireByteBudget(JSON.stringify(entries)); return freezeMotionValue(entries);
 }
-function requireByteBudget(text: string): void {
+function requireByteBudget(text: string) {
 	if (text.length > limits.jsonBytes || new TextEncoder().encode(text).byteLength > limits.jsonBytes) throw new RangeError('AE exchange JSON byte budget exceeded.');
 }
 export function parseMotionAeExchange(text: string): MotionAeExchange { requireByteBudget(text); return normalizeMotionAeExchange(JSON.parse(text) as unknown); }

@@ -550,24 +550,24 @@ function canonicalEqual(left: unknown, right: unknown): boolean {
 	));
 }
 
-function ineligible(reason: AdmPassthroughIneligibilityReason): Readonly<{ eligible: false; reason: AdmPassthroughIneligibilityReason }> {
+function ineligible(reason: AdmPassthroughIneligibilityReason) {
 	return Object.freeze({ eligible: false, reason });
 }
 
 
-function admId(value: unknown, pattern: RegExp, name: string): string {
+function admId(value: unknown, pattern: RegExp, name: string) {
 	const normalized = nonEmptyText(value, name, 64).toUpperCase();
 	if (!pattern.test(normalized)) throw new RangeError(`${name} is not a valid ADM ID.`);
 	return normalized;
 }
 
-function admTrackRef(value: unknown, name: string): string {
+function admTrackRef(value: unknown, name: string) {
 	const normalized = nonEmptyText(value, name, 64).toUpperCase();
 	if (/^AT_[\dA-F]{8}_[\dA-F]{2}$/u.test(normalized)) return normalized;
 	if (/^AC_[\dA-F]{8}(?:_00)?$/u.test(normalized)) return normalized.replace(/_00$/u, '');
 	throw new RangeError(`${name} is not a valid ADM track or channel format ID.`);
 }
 
-function stripKey(kind: AdmTerminalStripKind, id: string): string {
+function stripKey(kind: AdmTerminalStripKind, id: string) {
 	return `${kind}\0${id}`;
 }

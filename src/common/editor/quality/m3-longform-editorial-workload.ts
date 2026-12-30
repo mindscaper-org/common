@@ -338,9 +338,9 @@ function xorshift32(seed: number): () => number {
 	};
 }
 
-function audioSourceId(index: number): string { return `m3-longform-audio-source-${String(index).padStart(2, '0')}`; }
-function audioClipId(index: number): string { return `m3-longform-audio-clip-${String(index).padStart(2, '0')}`; }
-function audioTrackId(index: number): string { return `m3-longform-audio-track-${String(index).padStart(2, '0')}`; }
-function videoSourceId(index: number): string { return `m3-longform-video-source-${String(index).padStart(2, '0')}`; }
-function videoClipId(index: number): string { return `m3-longform-video-clip-${String(index).padStart(2, '0')}`; }
-function videoTrackId(index: number): string { return `m3-longform-video-track-${String(index).padStart(2, '0')}`; }
+function audioSourceId(index: number) { return `m3-longform-audio-source-${String(index).padStart(2, '0')}`; }
+function audioClipId(index: number) { return `m3-longform-audio-clip-${String(index).padStart(2, '0')}`; }
+function audioTrackId(index: number) { return `m3-longform-audio-track-${String(index).padStart(2, '0')}`; }
+function videoSourceId(index: number) { return `m3-longform-video-source-${String(index).padStart(2, '0')}`; }
+function videoClipId(index: number) { return `m3-longform-video-clip-${String(index).padStart(2, '0')}`; }
+function videoTrackId(index: number) { return `m3-longform-video-track-${String(index).padStart(2, '0')}`; }

@@ -136,7 +136,7 @@ function normalizeOwner(value: unknown): VideoVisualPresentationOwnerV1 {
 	});
 }
 
-function optionalGrade(value: unknown): VideoColorGradeV1 | null {
+function optionalGrade(value: unknown) {
 	return value === null ? null : normalizeVideoColorGradeV1(value);
 }
 
@@ -144,7 +144,7 @@ function blendMode(value: unknown): VideoVisualPresentationV1['blendMode'] {
 	return oneOf(value, ['normal', 'multiply', 'screen', 'overlay', 'add'] as const, 'visual presentation blend mode');
 }
 
-function assertUnique(values: readonly string[], name: string): void {
+function assertUnique(values: readonly string[], name: string) {
 	const seen = new Set<string>();
 	for (const value of values) {
 		if (seen.has(value)) throw new RangeError(`${name} identity ${value} is duplicated.`);
@@ -162,12 +162,12 @@ function oneOf<const Values extends readonly string[]>(value: unknown, values: V
 	return value;
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	if (typeof value !== 'string' || !ID.test(value)) throw new TypeError(`${name} must be a stable ID.`);
 	return value;
 }
 
-function optionalId(value: unknown, name: string): string | null {
+function optionalId(value: unknown, name: string) {
 	return value === null ? null : stableId(value, name);
 }
 

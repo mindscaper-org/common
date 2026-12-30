@@ -62,7 +62,7 @@ export function bindSoundscaperPersistentDeliveryRuntime(
 	} }));
 }
 
-function assertRuntime(runtime: PersistentDeliveryRuntimeInput): void {
+function assertRuntime(runtime: PersistentDeliveryRuntimeInput) {
 	if (!runtime || typeof runtime !== 'object' || !runtime.exportService
 		|| typeof runtime.exportService.derivePersistentAudioDeliveryPlan !== 'function'
 		|| typeof runtime.exportService.executePersistentAudioDeliveryPlan !== 'function'

@@ -397,7 +397,7 @@ function probability(
 	value: number,
 	valueKind: AssistanceTransNetV2OutputValueKind,
 	label: string,
-): number {
+) {
 	if (!Number.isFinite(value)) {
 		throw new RangeError(`Every TransNetV2 ${label} ${valueKind === 'logits' ? 'logit' : 'probability'} must be finite.`);
 	}
@@ -413,7 +413,7 @@ function probability(
 	return Math.fround(sigmoid);
 }
 
-function assistanceTransNetV2BatchCount(frameCount: number): number {
+function assistanceTransNetV2BatchCount(frameCount: number) {
 	return Math.ceil(frameCount / ASSISTANCE_TRANSNET_V2_WINDOW_STEP_FRAMES);
 }
 
@@ -465,7 +465,7 @@ function outputValueKind(value: unknown): AssistanceTransNetV2OutputValueKind {
 	return value;
 }
 
-function exactDimensions(value: unknown, expected: readonly number[]): boolean {
+function exactDimensions(value: unknown, expected: readonly number[]) {
 	return Array.isArray(value) && value.length === expected.length
 		&& value.every((candidate, index) => candidate === expected[index]);
 }
@@ -486,7 +486,7 @@ function exactRecord<const Field extends string>(
 	return row;
 }
 
-function integer(value: unknown, minimum: number, maximum: number, label: string): number {
+function integer(value: unknown, minimum: number, maximum: number, label: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum) {
 		throw new RangeError(`The ${label} is invalid.`);
 	}

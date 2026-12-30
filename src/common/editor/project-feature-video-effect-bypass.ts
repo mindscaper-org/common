@@ -182,7 +182,7 @@ function projectClip(
 		: { clip, changed: false };
 }
 
-function stableId(value: unknown, name: string): string {
+function stableId(value: unknown, name: string) {
 	return projectFeatureBoundedString(
 		value,
 		name,

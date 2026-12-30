@@ -79,7 +79,7 @@ async function verifyStoredBody(
 	store: TranscriptBodyStore,
 	publication: TranscriptBodyBytes,
 	metadata: unknown,
-): Promise<void> {
+) {
 	assertStoredMetadata(metadata, publication);
 	const loaded = await store.loadMediaAsset(publication.reference.body.storageKey);
 	const bytes = await storedBytes(loaded);
@@ -92,7 +92,7 @@ async function verifyStoredBody(
 function assertStoredMetadata(
 	value: unknown,
 	publication: TranscriptBodyBytes,
-): void {
+) {
 	const metadata = dataRecord(value);
 	const body = publication.reference.body;
 	if (!metadata || metadata.sourceId !== body.storageKey

@@ -131,7 +131,7 @@ export function createFramescaperCaptureCanonicalPublicationService(
 function requiresValidatedImport(
 	manifest: FramescaperCaptureSessionManifestV1,
 	provenance: FramescaperCaptureCanonicalPublicationRequest['recoveryProvenance'],
-): boolean {
+) {
 	if (provenance !== 'import-as-is' || manifest.state !== 'sealed') return false;
 	if (manifest.streams.some(({ playability }) => playability === 'invalid')) {
 		throw new Error('An invalid capture stream cannot enter canonical publication.');
@@ -201,7 +201,7 @@ function scheduleDerivatives(
 	options: FramescaperCaptureCanonicalPublicationOptions,
 	manifest: FramescaperCaptureSessionManifestV1,
 	result: FramescaperCapturePublicationResult,
-): void {
+) {
 	if (!options.scheduleDerivatives) return;
 	const request = Object.freeze({
 		projectId: manifest.projectFence.projectId,
@@ -216,7 +216,7 @@ function scheduleDerivatives(
 		});
 }
 
-function assertOptions(options: FramescaperCaptureCanonicalPublicationOptions): void {
+function assertOptions(options: FramescaperCaptureCanonicalPublicationOptions) {
 	if (!options || typeof options !== 'object'
 		|| !options.manifests
 		|| typeof options.manifests.load !== 'function'

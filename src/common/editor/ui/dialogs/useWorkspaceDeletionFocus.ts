@@ -22,7 +22,7 @@ export function useWorkspaceDeletionFocus(picker: RefObject<HTMLDivElement | nul
 		if (document.activeElement !== request.control && document.activeElement !== document.body) return;
 		picker.current?.querySelector<HTMLElement>('.dropdown__trigger')?.focus({ preventScroll: true });
 	});
-	return (control: HTMLButtonElement, id: unknown): void => {
+	return (control: HTMLButtonElement, id: unknown) => {
 		pending.current = typeof id === 'string' && control.ownerDocument.activeElement === control
 			? { control, id, owner } : null;
 	};

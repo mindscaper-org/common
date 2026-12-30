@@ -124,6 +124,6 @@ function dataProperty(value: Record<string, unknown> | null, key: string): unkno
 	if (!Object.hasOwn(descriptor, 'value')) throw new TypeError(`Subproject ${key} must be a data property.`);
 	return descriptor.value;
 }
-function record(value: unknown): Record<string, unknown> | null {
+function record(value: unknown) {
 	return nonArrayRecordOrNull(value);
 }

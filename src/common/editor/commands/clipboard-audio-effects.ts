@@ -16,6 +16,6 @@ export function pastedAudioEffectRack(value: unknown, trackMap: Readonly<Record<
 	}) };
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> | null {
+function record(value: unknown) {
 	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Readonly<Record<string, unknown>> : null;
 }

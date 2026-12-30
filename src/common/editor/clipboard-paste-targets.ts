@@ -167,7 +167,7 @@ function createPasteDestinationReader<Track extends PasteTargetTrack>(
 		return null;
 	};
 
-	function append<Key>(index: Map<Key, PasteDestinationQueue<Track>>, key: Key, track: Track): void {
+	function append<Key>(index: Map<Key, PasteDestinationQueue<Track>>, key: Key, track: Track) {
 		const queue = index.get(key);
 		if (queue) queue.tracks.push(track);
 		else index.set(key, { tracks: [track], cursor: 0 });
@@ -185,7 +185,7 @@ export function hasLockedClipboardPasteTarget(
 		.some(group => group.some(({ target }) => target?.locked === true));
 }
 
-function isMediaTrack<Track extends PasteTargetTrack>(track: Track): boolean {
+function isMediaTrack<Track extends PasteTargetTrack>(track: Track) {
 	return (track.type === 'audio' || track.type === 'video') && Array.isArray(track.clipIds);
 }
 

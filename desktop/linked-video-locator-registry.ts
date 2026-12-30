@@ -337,14 +337,14 @@ function closedRecord(
 	return output;
 }
 
-function opaqueToken(value: unknown, label: string): string {
+function opaqueToken(value: unknown, label: string) {
 	if (typeof value !== 'string' || !/^[a-f0-9]{64}$/u.test(value)) {
 		throw new TypeError(`Persisted linked-video ${label} is invalid.`);
 	}
 	return value;
 }
 
-function absolutePath(value: unknown): string {
+function absolutePath(value: unknown) {
 	if (typeof value !== 'string' || !isAbsolute(value) || value.length > 4096
 		|| /[\u0000-\u001f]/u.test(value)) {
 		throw new TypeError('Persisted linked-video path is invalid.');
@@ -361,12 +361,12 @@ function displayName(value: unknown): string {
 	return value;
 }
 
-function positiveSafeInteger(value: unknown, label: string): number {
+function positiveSafeInteger(value: unknown, label: string) {
 	if (!isSafeIntegerInRange(value, 1)) throw new RangeError(`${label} is invalid.`);
 	return Number(value);
 }
 
-function nonnegativeSafeInteger(value: unknown, label: string): number {
+function nonnegativeSafeInteger(value: unknown, label: string) {
 	if (!isSafeIntegerInRange(value, 0)) throw new RangeError(`${label} is invalid.`);
 	return Number(value);
 }
@@ -389,7 +389,7 @@ async function registryMetadata(path: string): Promise<Stats | null> {
 	}
 }
 
-function errorCode(error: unknown): string | null {
+function errorCode(error: unknown) {
 	return error && typeof error === 'object' && 'code' in error
 		? String((error as Readonly<{ code?: unknown }>).code ?? '')
 		: null;

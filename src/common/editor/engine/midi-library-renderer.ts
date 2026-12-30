@@ -30,12 +30,12 @@ export async function openMidiLibraryRenderer(data: MidiClipData, open: () => Pr
 	let synth: MidiLibrarySynth | null = await prepareSynth();
 	let position = initialFrame, cursor = cursorAtStart;
 	let discard: Float32Array<ArrayBuffer>[] | undefined;
-	const closeSynth = (): void => {
+	const closeSynth = () => {
 		const previous = synth;
 		synth = null;
 		previous?.close();
 	};
-	const process = (active: MidiLibrarySynth, frames: number, output: Float32Array<ArrayBuffer>[]): void => {
+	const process = (active: MidiLibrarySynth, frames: number, output: Float32Array<ArrayBuffer>[]) => {
 		const end = position + frames;
 		while (position < end) {
 			while (cursor < events.length && events[cursor].frame <= position) active.send(events[cursor++].data);

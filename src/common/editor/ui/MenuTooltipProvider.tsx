@@ -18,7 +18,7 @@ function menuItem(target: EventTarget | null): HTMLElement | null {
 	return target instanceof Element ? target.closest(ITEM) : null;
 }
 
-function tooltipListbox(target: EventTarget | null): HTMLElement | null {
+function tooltipListbox(target: EventTarget | null) {
 	return target instanceof HTMLElement && target.matches('[role="listbox"][data-menu-option-tooltips]') ? target : null;
 }
 

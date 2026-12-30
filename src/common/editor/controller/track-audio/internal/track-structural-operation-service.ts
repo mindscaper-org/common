@@ -88,12 +88,12 @@ export function createTrackStructuralOperationService(
 		return commands.length ? dependencies.commit({ type: 'batch', commands }) : null;
 	}
 
-	function selectionEnd(project: ControllerProject): number {
+	function selectionEnd(project: ControllerProject) {
 		return resolveSelectionRange(project)?.endFrame
 			?? project.selection?.endFrame ?? dependencies.getPositionFrames();
 	}
 
-	function assertWritable(): void {
+	function assertWritable() {
 		dependencies.lifetime.assertActive();
 		if (dependencies.editingBlocked()) throw new RangeError('Editing is blocked.');
 	}

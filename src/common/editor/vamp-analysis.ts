@@ -391,7 +391,7 @@ function assertFeatureInsideRange(
 	duration: Readonly<VampTimestamp> | null,
 	request: Readonly<VampAnalysisRequest>,
 	index: number,
-): void {
+) {
 	const start = timestampNanoseconds(timestamp);
 	const end = start + (duration === null ? 0n : timestampNanoseconds(duration));
 	const frameCount = BigInt(request.endFrame - request.startFrame);
@@ -403,11 +403,11 @@ function assertFeatureInsideRange(
 	}
 }
 
-function timestampNanoseconds(value: Readonly<VampTimestamp>): bigint {
+function timestampNanoseconds(value: Readonly<VampTimestamp>) {
 	return BigInt(value.seconds) * NANOSECONDS_PER_SECOND + BigInt(value.nanoseconds);
 }
 
-function sameRequest(left: Readonly<VampAnalysisRequest>, right: Readonly<VampAnalysisRequest>): boolean {
+function sameRequest(left: Readonly<VampAnalysisRequest>, right: Readonly<VampAnalysisRequest>) {
 	return sameJsonRepresentation(left, right);
 }
 
@@ -461,18 +461,18 @@ function denseArray(value: unknown, name: string, maximum: number): readonly unk
 	return value;
 }
 
-function identifier(value: unknown, name: string): string {
+function identifier(value: unknown, name: string) {
 	return text(value, name, false, MAXIMUM_ID_CHARACTERS);
 }
 
-function text(value: unknown, name: string, empty: boolean, maximum = MAXIMUM_TEXT_CHARACTERS): string {
+function text(value: unknown, name: string, empty: boolean, maximum = MAXIMUM_TEXT_CHARACTERS) {
 	if (typeof value !== 'string' || (!empty && value.length === 0) || value.length > maximum || value.includes('\0')) {
 		throw new TypeError(`${name} must be ${empty ? 'a' : 'a non-empty'} bounded string.`);
 	}
 	return value;
 }
 
-function digest(value: unknown, name: string): string {
+function digest(value: unknown, name: string) {
 	if (typeof value !== 'string' || !SHA256.test(value)) throw new TypeError(`${name} must be lowercase hexadecimal.`);
 	return value;
 }
@@ -488,29 +488,29 @@ function positiveFinite(value: unknown, name: string): number {
 	return result;
 }
 
-function safeInteger(value: unknown, name: string): number {
+function safeInteger(value: unknown, name: string) {
 	if (typeof value !== 'number' || !Number.isSafeInteger(value)) throw new TypeError(`${name} must be a safe integer.`);
 	return value;
 }
 
-function nonNegativeSafeInteger(value: unknown, name: string): number {
+function nonNegativeSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result < 0) throw new RangeError(`${name} must not be negative.`);
 	return result;
 }
 
-function positiveSafeInteger(value: unknown, name: string): number {
+function positiveSafeInteger(value: unknown, name: string) {
 	const result = safeInteger(value, name);
 	if (result <= 0) throw new RangeError(`${name} must be positive.`);
 	return result;
 }
 
-function safeAdd(left: number, right: number, name: string): number {
+function safeAdd(left: number, right: number, name: string) {
 	const result = left + right;
 	if (!Number.isSafeInteger(result)) throw new RangeError(`${name} exceeds the safe integer range.`);
 	return result;
 }
 
-function canonicalZero(value: number): number {
+function canonicalZero(value: number) {
 	return value === 0 ? 0 : value;
 }

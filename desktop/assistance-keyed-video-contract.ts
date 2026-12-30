@@ -122,7 +122,7 @@ function rational(value: unknown): readonly [number, number] {
 	if (parts.some((part) => !isSafeIntegerInRange(part, undefined, 0x7fff_ffff))) throw new TypeError('Unbounded keyed-video rational.');
 	return [parts[0]!, parts[1]!];
 }
-function unsignedInteger(value: unknown): string {
+function unsignedInteger(value: unknown) {
 	if (typeof value === 'number' && isSafeIntegerInRange(value, 0)) return String(value);
 	if (typeof value === 'string' && /^(?:0|[1-9]\d*)$/u.test(value) && BigInt(value) <= 0x7fff_ffff_ffff_ffffn) return value;
 	throw new TypeError('Invalid keyed-video packet timestamp.');
@@ -139,7 +139,7 @@ function containerDurationTick(value: unknown, timescale: number): bigint {
 	}
 	return numerator / denominator;
 }
-function optionalText(value: unknown): string | null { return typeof value === 'string' && value !== 'unknown' ? value : null; }
+function optionalText(value: unknown) { return typeof value === 'string' && value !== 'unknown' ? value : null; }
 function record(value: unknown): Readonly<Record<string, unknown>> {
 	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) throw new TypeError('Invalid keyed-video record.');
 	return value as Readonly<Record<string, unknown>>;

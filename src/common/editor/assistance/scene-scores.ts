@@ -55,13 +55,13 @@ export interface SceneScoreOptions {
 	readonly windowFrames?: number;
 }
 
-function assertUnitInterval(value: number, label: string): void {
+function assertUnitInterval(value: number, label: string) {
 	if (!Number.isFinite(value) || value < 0 || value > 1) {
 		throw new RangeError(`${label} must be in the unit interval`);
 	}
 }
 
-function median(values: number[]): number {
+function median(values: number[]) {
 	if (values.length === 0) return 0;
 	const sorted = values.sort(compareNumbersAscending);
 	const middle = sorted.length >> 1;

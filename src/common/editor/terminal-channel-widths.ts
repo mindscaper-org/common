@@ -144,16 +144,16 @@ function initializeBusWidths(buses: readonly TerminalWidthBus[] | undefined): Ma
 	return widths;
 }
 
-function applyUnfedBusFallback(widths: Map<string, number>, fallback: number): void {
+function applyUnfedBusFallback(widths: Map<string, number>, fallback: number) {
 	for (const [id, width] of widths) if (width === 0) widths.set(id, fallback);
 }
 
-function supportedChannelCount(value: unknown): number {
+function supportedChannelCount(value: unknown) {
 	const channelCount = Number(value);
 	if (!isSafeIntegerInRange(channelCount, 1)) return 0;
 	return Math.min(channelCount, MAX_WEB_AUDIO_CHANNELS);
 }
 
-function normalizedId(value: unknown): string | null {
+function normalizedId(value: unknown) {
 	return value === null || value === undefined ? null : String(value);
 }

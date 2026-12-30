@@ -46,10 +46,10 @@ export function createRealtimeExportPcmTransform(options: Readonly<{
 	if (!resampler || typeof resampler.push !== 'function' || typeof resampler.finish !== 'function') {
 		throw new TypeError('Direct WAV PCM transform requires a streaming resampler.');
 	}
-	const mapBefore = (channels: PlanarPcm): PlanarPcm => mapAfterResampling
+	const mapBefore = (channels: PlanarPcm) => mapAfterResampling
 		? channels
 		: options.applyChannelMapping(channels, options.channelMapping);
-	const mapAfter = (channels: PlanarPcm): PlanarPcm => mapAfterResampling
+	const mapAfter = (channels: PlanarPcm) => mapAfterResampling
 		? options.applyChannelMapping(channels, options.channelMapping)
 		: channels;
 	return Object.freeze({
@@ -66,7 +66,7 @@ export function createRealtimeExportPcmTransform(options: Readonly<{
 	});
 }
 
-function selectionOnlyUpmix(mapping: unknown, inputChannelCount: number, outputChannelCount: number): boolean {
+function selectionOnlyUpmix(mapping: unknown, inputChannelCount: number, outputChannelCount: number) {
 	if (outputChannelCount <= inputChannelCount || !mapping || typeof mapping !== 'object') return false;
 	const value = mapping as ChannelMapping;
 	if (value.inputChannelCount !== inputChannelCount || value.outputChannelCount !== outputChannelCount
@@ -84,7 +84,7 @@ function selectionOnlyUpmix(mapping: unknown, inputChannelCount: number, outputC
 	});
 }
 
-function assertPlanarPcm(channels: PlanarPcm, expectedChannels: number, label: string): void {
+function assertPlanarPcm(channels: PlanarPcm, expectedChannels: number, label: string) {
 	if (!Array.isArray(channels) || channels.length !== expectedChannels
 		|| channels.some((channel) => !(channel instanceof Float32Array))) {
 		throw new TypeError(`Direct WAV ${label} PCM channel geometry is invalid.`);
@@ -95,14 +95,14 @@ function assertPlanarPcm(channels: PlanarPcm, expectedChannels: number, label: s
 	}
 }
 
-function channelCount(value: number, label: string): number {
+function channelCount(value: number, label: string) {
 	if (!Number.isSafeInteger(value) || value < 1 || value > 32) {
 		throw new RangeError(`Direct WAV ${label} channel count must be an integer from 1 to 32.`);
 	}
 	return value;
 }
 
-function sampleRate(value: number, label: string): number {
+function sampleRate(value: number, label: string) {
 	if (!Number.isSafeInteger(value) || value < 8_000 || value > 384_000) {
 		throw new RangeError(`Direct WAV ${label} sample rate must be an integer from 8000 to 384000.`);
 	}

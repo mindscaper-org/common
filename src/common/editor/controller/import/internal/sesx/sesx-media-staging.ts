@@ -116,7 +116,7 @@ function requestedChannelMaps(document: SesxDocument): ReadonlyMap<string, reado
 function improvesCandidate(
 	maps: readonly SesxChannelMap[], resolved: readonly (SesxChannelSelection | null)[],
 	previous: SesxDecodedMediaInfo, frameCount: number, sourceEnd: number,
-): boolean {
+) {
 	if (Math.min(frameCount, sourceEnd) < Math.min(previous.frameCount, sourceEnd)) return false;
 	let gained = false;
 	for (const [index, map] of maps.entries()) {

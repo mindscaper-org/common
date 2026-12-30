@@ -146,7 +146,7 @@ export async function createDesktopAudiocomIntegration(options: IntegrationOptio
 	}) });
 }
 
-function externalUrl(value: unknown, validate: (value: unknown, configuration?: AudiocomExternalConfiguration) => string, configuration?: AudiocomExternalConfiguration): string {
+function externalUrl(value: unknown, validate: (value: unknown, configuration?: AudiocomExternalConfiguration) => string, configuration?: AudiocomExternalConfiguration) {
 	try { return validate(value); }
 	catch (error) {
 		if (typeof value !== 'string' || !configuration) throw error;
@@ -283,14 +283,14 @@ function responseHeaders(source: Headers): Headers {
 	}
 	return headers;
 }
-function validToken(value: unknown): string {
+function validToken(value: unknown) {
 	if (typeof value !== 'string' || !SESSION_TOKEN.test(value)) throw new TypeError('Invalid audio.com session');
 	return value;
 }
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return isNonArrayObject(value);
 }
-function failure(status: number, message: string): Response {
+function failure(status: number, message: string) {
 	return Response.json({ error: { code: `desktop_proxy_${status}`, message } }, { status,
 		headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
 	});

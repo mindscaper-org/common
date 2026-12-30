@@ -414,7 +414,7 @@ function selectedPair(model: Model, pairId: string) {
 	return model.transitionPairs.find(({ id }) => id === pairId) ?? null;
 }
 
-function numericDraft(value: string): number { return value.trim() ? Number(value) : NaN; }
+function numericDraft(value: string) { return value.trim() ? Number(value) : NaN; }
 
 function initialFocus(surface: FramescaperSelectedVisualAuthoringSurface): string {
 	if (surface === 'video-adjustment-layer') return '[data-framescaper-authoring-brightness]';
@@ -424,7 +424,7 @@ function initialFocus(surface: FramescaperSelectedVisualAuthoringSurface): strin
 	return '[data-framescaper-authoring-pair]';
 }
 
-function successText(operation: string, text: Parameters<typeof AuthoringFields>[0]['text']): string {
+function successText(operation: string, text: Parameters<typeof AuthoringFields>[0]['text']) {
 	if (operation.startsWith('remove')) return text.removed;
 	if (operation === 'save-visual') return text.presetSaved;
 	if (operation === 'create') return text.freezeCreated;

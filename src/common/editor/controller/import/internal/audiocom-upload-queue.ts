@@ -75,7 +75,7 @@ export function createAudiocomUploadQueue(
 		changed();
 		await pump();
 	};
-	const reset = (): void => {
+	const reset = () => {
 		for (const entry of entries.values()) entry.abort?.abort();
 		entries.clear(); changed();
 	};
@@ -122,9 +122,9 @@ function validateDraft(draft: AudiocomUploadDraft): AudiocomUploadDraft {
 	return Object.freeze({ ...draft, title: draft.title.trim() });
 }
 
-function message(error: unknown): string { return error instanceof Error ? error.message : 'The audio.com upload failed.'; }
+function message(error: unknown) { return error instanceof Error ? error.message : 'The audio.com upload failed.'; }
 
-function initialTitle(fileName: string): string {
+function initialTitle(fileName: string) {
 	let title = '';
 	for (const character of fileName.replace(/\.[^.]+$/u, '').trim()) {
 		if (title.length + character.length > 200) break;

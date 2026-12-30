@@ -45,13 +45,13 @@ export default function Id3MetadataFields({ metadata, copy, locale, disabled, on
 		(buttons?.[Math.min(request.index, artwork.length - 1)] ?? artworkControls.current?.querySelector<HTMLInputElement>('[data-id3-artwork-add]'))?.focus();
 	}, [artwork, artworkValue, busy, disabled]);
 	const artworkError = parsedArtwork.failed ? labels.artworkError : '';
-	const commitArtwork = (items: readonly Id3Artwork[]): void => {
+	const commitArtwork = (items: readonly Id3Artwork[]) => {
 		try {
 			onUpdate(updateId3ProjectField(metadata, 'id3Artwork', items.length ? JSON.stringify(parseId3Artwork(items)) : ''));
 			setError('');
 		} catch { artworkRemoval.current = null; setError(labels.artworkError); }
 	};
-	const addArtwork = async (file: File): Promise<void> => {
+	const addArtwork = async (file: File) => {
 		setBusy(true);
 		setError('');
 		try {
@@ -65,7 +65,7 @@ export default function Id3MetadataFields({ metadata, copy, locale, disabled, on
 		} catch { if (alive.current) setError(labels.artworkError); }
 		finally { if (alive.current) setBusy(false); }
 	};
-	const addCustom = (): void => {
+	const addCustom = () => {
 		const name = customName.trim();
 		if (!/^[A-Za-z0-9_.-]{1,64}$/u.test(name) || isId3ProjectTag(name) || Object.hasOwn(tags, name)) {
 			setError(labels.customName);

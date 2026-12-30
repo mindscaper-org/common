@@ -36,7 +36,7 @@ export function createAraEditSession(options: Readonly<{ bridge: AraBridge; clip
 		try { if (id !== null) await options.bridge.close({ sessionId: id }) }
 		finally { clip?.cancel() }
 	}
-	const current = (token: number): void => {
+	const current = (token: number) => {
 		if (disposed || token !== generation) throw new AraOperationError('cancelled', 'ARA clip editing was cancelled.')
 		try { prepared?.assertCurrent() } catch (error) { throw new AraOperationError('selection-changed', thrownValueMessage(error)) }
 	}

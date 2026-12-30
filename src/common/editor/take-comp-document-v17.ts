@@ -216,7 +216,7 @@ function documentContext(project: Readonly<Record<string, unknown>>, indexTrackR
 function validateGlobalGraph(groups: readonly TakeCompDocumentGroup[]): void {
 	const identities = new Set<string>();
 	const previousByTrack = new Map<string, TakeCompDocumentGroup>();
-	function admitIdentity(id: string): void {
+	function admitIdentity(id: string) {
 		if (identities.size === TAKE_COMP_MAXIMUM_ENTITIES) {
 			throw new RangeError(`Take comp document exceeds ${TAKE_COMP_MAXIMUM_ENTITIES} identities.`);
 		}
@@ -241,7 +241,7 @@ function compareGroups(
 	left: TakeCompDocumentGroup,
 	right: TakeCompDocumentGroup,
 	context: DocumentContext,
-): number {
+) {
 	const leftSequence = context.sequences.get(left.sequenceId)!;
 	const rightSequence = context.sequences.get(right.sequenceId)!;
 	return (leftSequence.index - rightSequence.index)
@@ -279,7 +279,7 @@ function dataValue(value: DataRecord, key: string, name: string): unknown {
 	return descriptor.value;
 }
 
-function safeInteger(value: unknown, minimum: number, name: string): number {
+function safeInteger(value: unknown, minimum: number, name: string) {
 	if (!Number.isSafeInteger(value) || Number(value) < minimum) {
 		throw new RangeError(`${name} must be a safe integer of at least ${minimum}.`);
 	}

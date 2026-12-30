@@ -72,7 +72,7 @@ export async function createSequentialSevenZipCopyArchive<Output>(
 	const terminated = deferred<never>();
 	observeRejection(terminated.promise);
 
-	function cancelActiveReader(reason: unknown): Promise<void> {
+	function cancelActiveReader(reason: unknown) {
 		if (!activeReader) return Promise.resolve();
 		if (!readerCancelPromise) {
 			readerCancelPromise = Promise.resolve().then(() => activeReader!.cancel(reason));
@@ -81,7 +81,7 @@ export async function createSequentialSevenZipCopyArchive<Output>(
 		return readerCancelPromise;
 	}
 
-	function abortSink(): Promise<void> {
+	function abortSink() {
 		if (sinkAbortPromise) return sinkAbortPromise;
 		sinkAbortPromise = Promise.resolve().then(() => sink.abort()).catch((error: unknown) => {
 			sinkAbortFailure = normalizeError(error);
@@ -120,7 +120,7 @@ export async function createSequentialSevenZipCopyArchive<Output>(
 		return failurePromise;
 	}
 
-	async function write(chunk: Uint8Array): Promise<void> {
+	async function write(chunk: Uint8Array) {
 		if (!chunk.byteLength) return;
 		emittedByteLength = addSafeIntegers(emittedByteLength, chunk.byteLength);
 		await sink.write(chunk);
@@ -140,7 +140,7 @@ export async function createSequentialSevenZipCopyArchive<Output>(
 		readerCancelPromise = null;
 		const aborted = deferred<never>();
 		observeRejection(aborted.promise);
-		const onAbort = (): void => { aborted.reject(abortError()); };
+		const onAbort = () => { aborted.reject(abortError()); };
 		if (signal) signal.addEventListener('abort', onAbort, { once: true });
 		let writtenByteLength = 0;
 		try {
@@ -241,7 +241,7 @@ export async function createSequentialSevenZipCopyArchive<Output>(
 		return finishPromise;
 	}
 
-	function abort(): Promise<void> {
+	function abort() {
 		if (state === 'finished') return Promise.resolve();
 		if (publicAbortPromise) return publicAbortPromise;
 		publicAbortPromise = (async () => {
@@ -260,7 +260,7 @@ export async function createSequentialSevenZipCopyArchive<Output>(
 	return Object.freeze({ add, finish, abort });
 }
 
-function measuredArchiveByteLength(entries: readonly SevenZipCopyEntry[]): number {
+function measuredArchiveByteLength(entries: readonly SevenZipCopyEntry[]) {
 	const dataByteLength = entries.reduce(
 		(sum, entry) => addSafeIntegers(sum, entry.expectedByteLength),
 		0,
@@ -441,7 +441,7 @@ function createCrc32Table(): Uint32Array {
 	return table;
 }
 
-function crc32(bytes: Uint8Array): number {
+function crc32(bytes: Uint8Array) {
 	const checksum = new Crc32();
 	checksum.update(bytes);
 	return checksum.digest();
@@ -470,7 +470,7 @@ function validateAddition(
 	expected: SevenZipCopyEntry | undefined,
 	fileName: string,
 	input: SevenZipCopyInput,
-): void {
+) {
 	if (!expected || fileName !== expected.fileName) {
 		throw new Error(`Unexpected stem archive entry: ${fileName}`);
 	}
@@ -479,7 +479,7 @@ function validateAddition(
 	}
 }
 
-function inputByteLength(input: SevenZipCopyInput): number {
+function inputByteLength(input: SevenZipCopyInput) {
 	const byteLength = input instanceof Blob ? input.size : toUint8Array(input).byteLength;
 	if (!Number.isSafeInteger(byteLength) || byteLength < 0) {
 		throw new RangeError('Archive input sizes must be nonnegative safe integers.');
@@ -493,7 +493,7 @@ function toUint8Array(input: Uint8Array | ArrayBuffer | ArrayBufferView): Uint8A
 	return new Uint8Array(input);
 }
 
-function addSafeIntegers(...values: readonly number[]): number {
+function addSafeIntegers(...values: readonly number[]) {
 	let sum = 0;
 	for (const value of values) {
 		if (!Number.isSafeInteger(value) || value < 0 || sum > Number.MAX_SAFE_INTEGER - value) {
@@ -510,11 +510,11 @@ function combinedCleanupError(errors: readonly Error[]): Error | null {
 	return new AggregateError(errors, 'Multiple 7z Copy cleanup operations failed.');
 }
 
-function normalizeError(error: unknown): Error {
+function normalizeError(error: unknown) {
 	return error instanceof Error ? error : new Error(String(error));
 }
 
-function observeRejection(promise: Promise<unknown>): void {
+function observeRejection(promise: Promise<unknown>) {
 	void promise.catch(() => undefined);
 }
 

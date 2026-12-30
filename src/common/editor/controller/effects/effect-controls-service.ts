@@ -218,7 +218,7 @@ export function createEffectControlsService(runtime: EffectControlsServiceRuntim
 		return resolved;
 	}
 
-	function assertEffectPresetsWritable(): void {
+	function assertEffectPresetsWritable() {
 		if (runtime.state.effectPresetsReadOnly === true) {
 			throw new RangeError('The effect preset library is read-only because its saved data could not be loaded.');
 		}
@@ -310,7 +310,7 @@ export function createEffectControlsService(runtime: EffectControlsServiceRuntim
 		});
 	}
 
-	function exportEffectPreset(presetId: string): string {
+	function exportEffectPreset(presetId: string) {
 		return exportAudioEditorEffectPreset(runtime.state.effectPresets, presetId);
 	}
 
@@ -392,6 +392,6 @@ export function createEffectControlsService(runtime: EffectControlsServiceRuntim
 	});
 }
 
-function findTrack(project: EffectControlProject, trackId: string | null): EffectControlTrack | null {
+function findTrack(project: EffectControlProject, trackId: string | null) {
 	return project.tracks.find((track) => track.id === trackId) ?? null;
 }
