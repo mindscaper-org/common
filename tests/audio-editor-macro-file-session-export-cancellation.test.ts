@@ -35,7 +35,7 @@ test('cancelling a macro batch while a save target is pending releases it withou
 		withReadDescriptors: (_descriptors: unknown, _options: unknown, consume: (files: readonly File[]) => Promise<void>) => consume([]),
 		prepareBatchSaveTarget: () => { started.resolve(); return target.promise; },
 		releaseSaveTarget: (released: unknown) => { assert.deepEqual(released, saveTarget); events.push('release'); },
-	} as unknown as SessionOptions['fileService'];
+	} as SessionOptions['fileService'];
 	const session = await createSoundscaperMacroFileSession({ id: 'input-id', name: 'Voice.wav' }, {
 		createController: () => controller, fileService, savedMacros: [], signal: cancellation.signal,
 	});
@@ -69,7 +69,7 @@ test('macro export reports its committed file when the user cancels while the de
 		withReadDescriptors: (_descriptors: unknown, _options: unknown, consume: (files: readonly File[]) => Promise<void>) => consume([]),
 		prepareBatchSaveTarget: () => saveTarget,
 		releaseSaveTarget: (target: unknown) => { released.push(target); },
-	} as unknown as SessionOptions['fileService'];
+	} as SessionOptions['fileService'];
 	const session = await createSoundscaperMacroFileSession({ id: 'input-id', name: 'Voice.wav' }, {
 		createController: () => controller, fileService, savedMacros: [], signal: cancellation.signal,
 	});

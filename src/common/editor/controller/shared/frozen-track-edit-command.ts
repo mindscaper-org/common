@@ -24,7 +24,7 @@ export function prepareFrozenTrackEditCommand(project: unknown, command: AudioEd
 		.filter(track => track.type === 'audio' && Object.hasOwn(track, 'audioFreeze') && !retired.has(String(track.id)));
 	if (!frozen.length) return command;
 	const projection = projectForCommandConsumers(canonical);
-	const draft = cloneProject(projection) as unknown as MembershipProject;
+	const draft = cloneProject(projection) as MembershipProject;
 	createEditorCommandMutationTransaction(canonical, projection).mutate(draft, membership);
 	const retained = new Map(draft.tracks.map(track => [track.id, track]));
 	const removals: AudioEditorCommand[] = frozen.flatMap(track => {

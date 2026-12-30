@@ -588,5 +588,5 @@ function trackingBlob(blob: Blob): Blob & { readonly reads: Array<{ start: numbe
 				},
 			};
 		},
-	} as unknown as Blob & { readonly reads: Array<{ start: number; byteLength: number }> };
+	} as Blob & { readonly reads: Array<{ start: number; byteLength: number }> };
 }

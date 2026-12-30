@@ -16,8 +16,8 @@ void test('hover indicators measure the latest pointer once per frame and skip r
 			getBoundingClientRect() { measurements++; return rectangle; } };
 	};
 	const time = element(); const vertical = element(); const panel = element(); const ruler = element(); const scroll = { ...element(), querySelector: () => ruler };
-	const runtime = createTimelinePointerIndicatorRuntime({ panelRef: { current: panel as unknown as HTMLElement }, scrollRef: { current: scroll as unknown as HTMLElement },
-		timeIndicatorRef: { current: time as unknown as HTMLElement }, verticalIndicatorRef: { current: vertical as unknown as HTMLElement },
+	const runtime = createTimelinePointerIndicatorRuntime({ panelRef: { current: panel as HTMLElement }, scrollRef: { current: scroll as unknown as HTMLElement },
+		timeIndicatorRef: { current: time as HTMLElement }, verticalIndicatorRef: { current: vertical as HTMLElement },
 		request: callback => { frames.set(++next, callback); return next; }, cancel: id => { frames.delete(id); } });
 	const flush = () => { const [id, callback] = [...frames][0]!; frames.delete(id); callback(0); };
 	for (let clientX = 11; clientX <= 20; clientX++) runtime.update({ pointerType: 'mouse', clientX, clientY: 390 });

@@ -34,7 +34,7 @@ for (const firstKind of ['group', 'send'] as const) for (const routed of [false,
 			mixer: mixer as unknown as Readonly<Record<string, unknown>> });
 	}
 	const original = structuredClone(project);
-	const delivered = projectForRuntimeConsumers(project as never) as unknown as Readonly<Record<string, unknown>>;
+	const delivered = projectForRuntimeConsumers(project as never) as Readonly<Record<string, unknown>>;
 	const exported = createDawprojectExport({ project: delivered });
 	const document = parseDawprojectDocument(exported.projectXml, exported.metadataXml);
 	let id = 0;

@@ -21,10 +21,10 @@ const denied = () => new DOMException('Storage permission was denied.', 'Securit
 function root(open: (create: boolean | undefined) => Promise<unknown>) {
 	return {
 		getDirectoryHandle: (_name: string, options?: FileSystemGetDirectoryOptions) => open(options?.create),
-	} as unknown as FileSystemDirectoryHandle;
+	} as FileSystemDirectoryHandle;
 }
 function manager(getDirectory: () => Promise<FileSystemDirectoryHandle>) {
-	return { getDirectory } as unknown as StorageManager;
+	return { getDirectory } as StorageManager;
 }
 function repository(options: Partial<ConstructorParameters<typeof OpfsRepository>[0]> = {}) {
 	return new OpfsRepository({ preferOpfs: true, syncWorkerClient: null, ...options });

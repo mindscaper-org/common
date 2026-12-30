@@ -17,7 +17,7 @@ for (const backend of ['memory', 'indexeddb'] as const) for (const mode of ['cha
 			return { blob: locatorId === 'original_locator_00001' ? original : replacement, locatorRevision: `${locatorId}_revision` };
 		}, release() { return true; } };
 		const indexedDB = backend === 'indexeddb' ? createInstrumentedIndexedDB() : null;
-		const store = createProjectStore({ indexedDB: indexedDB as unknown as IDBFactory | null,
+		const store = createProjectStore({ indexedDB: indexedDB as IDBFactory | null,
 			preferOpfs: false, databaseName: context.name, linkedOriginalPort: port });
 		context.after(async () => { await store.close(); }); await store.ready();
 		const source = createAudioSource({ id: 'linked', storageKey: 'linked', mimeType: 'audio/wav', sampleRate: 48_000,

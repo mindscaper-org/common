@@ -157,7 +157,7 @@ async function storeFixture(
 		release: async (reference) => { releases.push(reference); return true; },
 	};
 	const store = createProjectStore({
-		indexedDB: indexedDB as unknown as IDBFactory | null,
+		indexedDB: indexedDB as IDBFactory | null,
 		databaseName: `save-reachability-${backend}-${Date.now()}-${Math.random()}`,
 		preferOpfs: false,
 		revisionLimit: 2,

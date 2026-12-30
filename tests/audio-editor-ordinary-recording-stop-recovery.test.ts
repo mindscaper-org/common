@@ -282,7 +282,7 @@ async function createFixture(context: TestContext, { freshInputs = false, acknow
 		headless: true, productId: 'soundscaper', locale: 'en',
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store,
 		engine: engine as unknown as Options['engine'],
-		ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+		ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		recordingCapturePool: pool as unknown as Options['recordingCapturePool'],
 		recordingControllerFactory: recorderFactory,
 	});

@@ -37,7 +37,7 @@ function trimmedRecording() {
 		sequences: [{ id: 'main', name: 'Main', rate: { num: 30, den: 1 },
 			trackNodes: [{ kind: 'track', id: 'picture', parentFolderId: null }] }], primarySequenceId: 'main',
 	});
-	return { project: projectForRuntimeConsumers(project as never) as unknown as Readonly<Record<string, unknown>>,
+	return { project: projectForRuntimeConsumers(project as never) as Readonly<Record<string, unknown>>,
 		cleanup: () => { unregisterVideoTimingIndex(source); } };
 }
 

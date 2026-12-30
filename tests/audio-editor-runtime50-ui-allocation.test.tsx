@@ -58,7 +58,7 @@ void test('U12 spreadsheet rows share column descriptors by editability shape an
 	const prior = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	let labelReads = 0;
 	let labels = { selectRow: 'Row {row}', get pitch() { labelReads++; return 'Pitch'; }, readOnly: 'Read only', linkedPitchReadOnly: 'Linked' };
-	let rows = createFixtureArray(500, (index) => ({ id: String(index), editable: true, pitchLinked: false, warpMapped: false, cells: {} } as unknown as ClipSpreadsheetRow));
+	let rows = createFixtureArray(500, (index) => ({ id: String(index), editable: true, pitchLinked: false, warpMapped: false, cells: {} } as ClipSpreadsheetRow));
 	let presentation: readonly SpreadsheetRowPresentation[] = [];
 	function Harness() { presentation = useSpreadsheetRows(rows, labels); return null; }
 	const { createRoot } = await import('react-dom/client'); const root = createRoot(dom.container as unknown as Element);

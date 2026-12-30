@@ -32,7 +32,7 @@ for (const mode of ['ordinary', 'scheduled', 'read-only'] as const) test(`P3-014
 		projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		async acquireProjectLock(id) { return { projectId: id, readOnly: mode === 'read-only' && id === project.id, method: 'test-lock', release() {} }; },
 		engine: { ...createRecordingEngine(), getPlaybackGain: () => 1 } as unknown as Options['engine'], engineFactory: factory,
-		ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+		ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		recordingCapturePool: createCapturePool({ hardware: { default: createMockStream([createMockTrack('audio', { channelCount: 1 })]) } }) as unknown as Options['recordingCapturePool'],
 		recordingControllerFactory: createRecordingControllerFactory(created),
 	});

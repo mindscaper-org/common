@@ -18,14 +18,14 @@ for (const mixDown of [true, false]) for (const grouped of [true, false])
 		if (grouped) project = apply(project, { type: 'clip/group', clipIds: ['lead', 'peer'], groupId: 'authored-group' });
 		project = apply(project, { type: 'selection/set', startFrame: 0, endFrame: 4800, trackIds: ['track-1'], clipIds: [] });
 		const original = project;
-		const projection = project as unknown as ControllerProject;
+		const projection = project as ControllerProject;
 		const source = { ...projection.sources[0], id: 'print', storageKey: 'print' } as ControllerSource;
 		let sequence = 0;
 		const prepared = prepareMixRenderOperationCommit(projection, [{ targetTracks: [projection.tracks[0]!],
 			source, startFrame: 0, name: 'Printed' }], normalizeMixRenderOptions({ mixDown, renderEffects: true, replaceOriginals: true }),
 		{ createId: prefix => `${prefix}-${++sequence}` });
 		let history = executeEditorCommand(createEditorHistory(project), prepared.command);
-		const changed = history.present as unknown as ControllerProject;
+		const changed = history.present as ControllerProject;
 		assert.equal(changed.clips.length, 2, 'a track print must not remove recordings on unselected tracks');
 		assert.deepEqual(changed.clips.find(clip => clip.id === 'peer'), projection.clips.find(clip => clip.id === 'peer'));
 		assert.deepEqual(changed.tracks[1], projection.tracks[1]);

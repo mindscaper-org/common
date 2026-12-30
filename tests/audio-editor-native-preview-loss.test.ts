@@ -113,7 +113,7 @@ function createFixture(kind: 'source' | 'bin', reportLoss?: () => Promise<void>)
 		windowValue: { window: windowValue,
 			addEventListener: (_name: string, callback: EventListenerOrEventListenerObject) => { receive = callback as (event: Event) => void; },
 			removeEventListener() {},
-		} as unknown as Pick<Window, 'addEventListener' | 'removeEventListener'>,
+		} as Pick<Window, 'addEventListener' | 'removeEventListener'>,
 		createNode: async (_context, options) => {
 			assert.equal(options.queueCapacity, 8, 'native credit budget remains unchanged');
 			losses.push(options.onClose);

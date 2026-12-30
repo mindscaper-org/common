@@ -23,7 +23,7 @@ function fixture() {
 		return Object.assign(node(), { frequencyBinCount: 2048, getFloatFrequencyData(target: Float32Array) {
 			target.fill(-Infinity); target[channel < 2 ? 64 : 512] = levels[channel]!;
 		} });
-	} } as unknown as BaseAudioContext;
+	} } as BaseAudioContext;
 	const graph = () => ({ nodes: [], abortController: new AbortController(),
 		masterAnalyser: node(), trackAnalysers: new Map([['bass', node()], ['lead', node()]]),
 	} as unknown as ProjectGraph);

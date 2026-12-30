@@ -40,7 +40,7 @@ function registeredEffect(type: string, params: Readonly<Record<string, unknown>
 		abortController: new AbortController(),
 		effectNodes: new Map(),
 		effectMessageSequences: new Map<string, number>(),
-	} as unknown as ProjectGraph;
+	} as ProjectGraph;
 	registerParallelStackLiveControls(graph, memoryBytes === undefined ? plan : { ...plan, memoryBytes }, mailbox);
 	const owner = plan.tasks.findIndex((task) => task.key === 'track:track-1');
 	assert.ok(owner >= 0);

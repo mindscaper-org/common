@@ -186,7 +186,7 @@ function controlledProjectRead(): Readonly<{
 				get(key: IDBValidKey) {
 					assert.equal(key, 'indexeddb-project');
 					started.resolve();
-					return requestState as unknown as IDBRequest<unknown>;
+					return requestState as IDBRequest<unknown>;
 				},
 			} as IDBObjectStore;
 		},
@@ -196,9 +196,9 @@ function controlledProjectRead(): Readonly<{
 			assert.equal(storeName, 'projects');
 			assert.equal(mode, 'readonly');
 			activeTransactions += 1;
-			return transactionState as unknown as IDBTransaction;
+			return transactionState as IDBTransaction;
 		},
-	} as unknown as IDBDatabase;
+	} as IDBDatabase;
 	return Object.freeze({
 		database,
 		getStarted: started.promise,

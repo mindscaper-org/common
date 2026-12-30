@@ -38,7 +38,7 @@ const WASM_URL = new URL('../src/common/editor/wavpack/wavpack.wasm', import.met
 test('the reviewed artifact emits a public WavPack stream with parsed source geometry', async () => {
 	const bytes = await readFile(WASM_URL);
 	assert.equal(bytes.byteLength, BUNDLED_WAVPACK_WASM_BYTE_LENGTH);
-	const loadReviewedWasm = loadWavPackWasm as unknown as (
+	const loadReviewedWasm = loadWavPackWasm as (
 		value: Uint8Array,
 	) => Promise<Awaited<ReturnType<typeof loadWavPackWasm>>>;
 	const runtime = await loadReviewedWasm(bytes);
@@ -110,7 +110,7 @@ test('the bundled provider encodes and decodes multi-block interleaved float PCM
 });
 
 test('the stream authority rejects non-profile flags, correction data, extensions, and checksum faults', async () => {
-	const loaded = loadWavPackWasm as unknown as (
+	const loaded = loadWavPackWasm as (
 		value: Uint8Array,
 	) => Promise<Awaited<ReturnType<typeof loadWavPackWasm>>>;
 	const codec = await loaded(await readFile(WASM_URL));
@@ -163,7 +163,7 @@ test('the stream authority rejects non-profile flags, correction data, extension
 });
 
 test('stream preflight separates structurally valid unreviewed profiles from invalid input', async () => {
-	const loaded = loadWavPackWasm as unknown as (
+	const loaded = loadWavPackWasm as (
 		value: Uint8Array,
 	) => Promise<Awaited<ReturnType<typeof loadWavPackWasm>>>;
 	const codec = await loaded(await readFile(WASM_URL));
@@ -268,7 +268,7 @@ test('valid unreviewed WavPack requests fall through while malformed input remai
 });
 
 test('assembly strips chunk-scoped MD5 records and refuses ambiguous RIFF trailers', async () => {
-	const loaded = loadWavPackWasm as unknown as (
+	const loaded = loadWavPackWasm as (
 		value: Uint8Array,
 	) => Promise<Awaited<ReturnType<typeof loadWavPackWasm>>>;
 	const codec = await loaded(await readFile(WASM_URL));

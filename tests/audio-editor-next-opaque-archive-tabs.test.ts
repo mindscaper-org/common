@@ -21,7 +21,7 @@ async function setup(context: TestContext) {
 	const controller = createAudioEditorController(null, { headless: true, productId: 'soundscaper', locale: 'en', copy: COPY,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), store, scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
-		fileService: fileService as unknown as Options['fileService'] });
+		fileService: fileService as Options['fileService'] });
 	context.after(async () => { await controller.dispose(); }); await controller.ready;
 	const archive = async (id: string, future: boolean, title = id) => {
 		const result = await exportScapeProject(createSoundscaperProject({ id, title }), store); assert.ok(result.blob instanceof Blob);

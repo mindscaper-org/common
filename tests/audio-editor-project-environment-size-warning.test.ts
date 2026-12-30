@@ -17,7 +17,7 @@ for (const product of ['soundscaper', 'framescaper'] as const) {
 			storageManager: {
 				estimate: async () => ({ usage: 0, quota: 1024 ** 3 }),
 				persisted: async () => true, persist: async () => true,
-			} as unknown as StorageManager,
+			} as StorageManager,
 		} });
 		try {
 			const options = { id: `${product}-size-warning`, title: 'Large project' };

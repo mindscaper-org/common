@@ -126,7 +126,7 @@ function intervalHarness() {
 }
 
 function inertInterval(): ReturnType<typeof setInterval> {
-	return { unref() {} } as unknown as ReturnType<typeof setInterval>;
+	return { unref() {} } as ReturnType<typeof setInterval>;
 }
 
 async function tick(): Promise<void> {

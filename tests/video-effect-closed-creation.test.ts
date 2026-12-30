@@ -16,7 +16,7 @@ for (const [type,name,params,message] of [
 	assert.throws(()=>createVideoEffect(type,{type:'other'}),{name:'RangeError',message});
 	let reads=0; const getter=Object.defineProperty({},'params',{enumerable:true,get(){reads++;return {};}});
 	assert.throws(()=>createVideoEffect(type,getter),new RegExp(name));assert.equal(reads,0);
-	for(const options of [null,[],{extra:1},{id:'x'.repeat(129)}])assert.throws(()=>createVideoEffect(type,options as unknown as Record<string,unknown>));
+	for(const options of [null,[],{extra:1},{id:'x'.repeat(129)}])assert.throws(()=>createVideoEffect(type,options as Record<string,unknown>));
 });
 
 test('fixed creation profile captures both owning normalizers before caller admission or callback reentry', () => {

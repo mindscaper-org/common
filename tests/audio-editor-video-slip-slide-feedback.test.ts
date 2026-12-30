@@ -167,5 +167,5 @@ function plan(overrides: Readonly<Record<string, unknown>>): FrameCanonicalSlipS
 			trimStartFrames: 0, trimEndFrames: 0,
 			fadeInFrames: 0, fadeOutFrames: 0,
 		})]),
-	}) as unknown as FrameCanonicalSlipSlidePlan;
+	}) as FrameCanonicalSlipSlidePlan;
 }

@@ -431,7 +431,7 @@ function assertInitialCreationManifest(
 function creationManifestStream(
 	value: FramescaperCaptureCreationStreamV1 | Readonly<Record<string, unknown>>,
 ): unknown {
-	const stream = value as unknown as Readonly<Record<string, unknown>>;
+	const stream = value as Readonly<Record<string, unknown>>;
 	const base = {
 		streamId: stream.streamId, role: stream.role, required: stream.required, playability: 'unknown',
 		timing: { firstPresentationMicroseconds: null, lastPresentationEndMicroseconds: null },

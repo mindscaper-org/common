@@ -89,7 +89,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 	test(`committed replace-import does not rewind a project saved afterward in ${backend}`, async () => {
 		const indexedDB = backend === 'indexeddb' ? createInstrumentedIndexedDB() : null;
 		const options = {
-			indexedDB: indexedDB as unknown as IDBFactory | null,
+			indexedDB: indexedDB as IDBFactory | null,
 			preferOpfs: false,
 			databaseName: `scape-rollback-concurrent-project-${backend}`,
 		};
@@ -121,7 +121,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 	test(`replace-import publication refuses a project saved after capture in ${backend}`, async () => {
 		const indexedDB = backend === 'indexeddb' ? createInstrumentedIndexedDB() : null;
 		const options = {
-			indexedDB: indexedDB as unknown as IDBFactory | null,
+			indexedDB: indexedDB as IDBFactory | null,
 			preferOpfs: false,
 			databaseName: `scape-publication-concurrent-project-${backend}`,
 		};

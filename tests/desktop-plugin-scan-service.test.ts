@@ -55,7 +55,7 @@ test('a request shaped like a hosting request is refused, never reinterpreted', 
 		binarySha256: 'b'.repeat(64),
 	} as unknown as PluginScanRequest;
 	assert.equal(failed(await service.scanRoot(hostShaped)).code, 'unsupported-job');
-	const extraKey = { owner: {}, rootId: 'root-1', format: 'vst3', instantiate: true } as unknown as PluginScanRequest;
+	const extraKey = { owner: {}, rootId: 'root-1', format: 'vst3', instantiate: true } as PluginScanRequest;
 	assert.equal(failed(await service.scanRoot(extraKey)).code, 'unsupported-job');
 	assert.equal(failed(await service.scanRoot(null as unknown as PluginScanRequest)).code, 'unsupported-job');
 	assert.equal(failed(await scan(service, { owner: 'renderer-1' as unknown as object })).code, 'unsupported-job');

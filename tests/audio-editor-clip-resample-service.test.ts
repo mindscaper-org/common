@@ -237,7 +237,7 @@ test('resampling one grouped clip keeps its companion and the group in the commi
 	const companion = createAddClipCommand('track-2', clipFixture('companion', 'source-1', { groupId: 'group-1' }));
 	project = apply(project, first);
 	project = apply(project, companion);
-	const fixture = createResampleFixture(project as unknown as ControllerProject);
+	const fixture = createResampleFixture(project as ControllerProject);
 
 	assert.equal(await fixture.service.resampleClip('clip', { sampleRate: 96_000 }), 'clip');
 	const batch = fixture.calls.commits[0]?.command;
@@ -252,7 +252,7 @@ test('resampling one grouped clip keeps its companion and the group in the commi
 
 test('resampling the audio of a camera pair retains both clips and their original link', async () => {
 	const { project } = createPersistedVideoProject({ timeline: true });
-	const fixture = createResampleFixture(project as unknown as ControllerProject);
+	const fixture = createResampleFixture(project as ControllerProject);
 	assert.equal(await fixture.service.resampleClip('persisted-timeline-audio', { sampleRate: 24_000 }), 'persisted-timeline-audio');
 	const batch = fixture.calls.commits[0]?.command;
 	assert.ok(batch);

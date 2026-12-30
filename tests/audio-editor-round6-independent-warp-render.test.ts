@@ -46,7 +46,7 @@ for (const warped of [false, true]) for (const speed of [1, 2]) {
 				async commit() {}, async abort() {} }; }, async saveAnalysis() {},
 				async deleteSource(id) { discarded.push(id); } },
 			sourceBuffers: new Map<string, AudioBufferLike>(), sourcePeaks: new Map<string, unknown>(), sourceChunkFrames: 65_536,
-			getProject: () => history.present as unknown as ClipTransformProject, getSelectedClipId: () => clip.id,
+			getProject: () => history.present as ClipTransformProject, getSelectedClipId: () => clip.id,
 			editingBlocked: () => false, captureProject: () => generation.capture(original.id),
 			assertProject: token => generation.assertCurrent(token),
 			async renderLinkedOutput(project, target, media) {

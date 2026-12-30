@@ -7,7 +7,7 @@ import { openRexDecoder, type RexDecoder } from './rex-decoder.ts';
 
 export type RexImportRequest = { type: 'open'; input: Blob | ArrayBuffer } | { type: 'read' };
 
-const scope = globalThis as unknown as {
+const scope = globalThis as {
 	addEventListener(type: 'message', listener: (event: MessageEvent<RexImportRequest>) => void): void;
 	postMessage(message: PcmWorkerResponse, transfer: Transferable[]): void;
 };

@@ -313,7 +313,7 @@ function renderedFallbackProject(id: string, marker: string): TestProject {
 			}] },
 		}),
 		marker,
-	}) as unknown as TestProject;
+	}) as TestProject;
 }
 
 function admission(projectAtVerification: TestProject): FallbackIntegrityAdmission {

@@ -106,7 +106,7 @@ test('V22 freezes transition capabilities, protocol limits, allocation spelling,
 		'org.soundscaper.capability.video-transitions');
 	assert.equal(PROJECT_FEATURE_CAPABILITY_IDS.videoTransitionDissolve,
 		'org.soundscaper.capability.video-transition.dissolve');
-	const products = Object.values(PRODUCT_PROFILES as unknown as Readonly<Record<string, Readonly<{
+	const products = Object.values(PRODUCT_PROFILES as Readonly<Record<string, Readonly<{
 		id: string;
 		capabilities: Readonly<Record<string, unknown>>;
 	}>>>);

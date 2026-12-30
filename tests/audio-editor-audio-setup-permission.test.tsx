@@ -100,7 +100,7 @@ async function withAudioSetup(name: string, options: OptionsUnderTest, verify: (
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', projectRuntime: runtime,
 		sessionController: runtime.createSessionController(), store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: name }),
-		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		mediaDevices: mediaDevices as unknown as Options['mediaDevices'] });
 	const devices = () => controller.getSnapshot().audioDevices as ReturnType<typeof createAudioDeviceSnapshot>;
 	const { createRoot } = await import('react-dom/client');

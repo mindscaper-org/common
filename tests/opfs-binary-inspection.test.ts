@@ -45,10 +45,10 @@ function fixture(options: Readonly<{
 			calls.push(`directory-create:${requested?.create}`);
 			await enter('directory'); return directory;
 		},
-	} as unknown as FileSystemDirectoryHandle;
+	} as FileSystemDirectoryHandle;
 	const storageManager = {
 		async getDirectory() { await enter('root'); return root; },
-	} as unknown as StorageManager;
+	} as StorageManager;
 	const repository = new OpfsRepository({ preferOpfs: true, opfsDirectoryName: 'retained-originals',
 		opfsRoot: options.useStorageManager ? null : root, storageManager });
 	return { repository, body, calls, root, directory, handle, storageManager };

@@ -100,7 +100,7 @@ test('project retention preserves the source inventory of opaque future document
 });
 
 test('a document without a recognized schema preserves its source inventory', () => {
-	const project = fallbackProject('schemaless', 'fallback-render') as unknown as Record<string, unknown>;
+	const project = fallbackProject('schemaless', 'fallback-render') as Record<string, unknown>;
 
 	assert.deepEqual(
 		[...collectProjectSourceIds({ ...project, schemaVersion: undefined })],

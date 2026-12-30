@@ -276,7 +276,7 @@ test('a take comp is not pasted into a project at another sample rate', () => {
 	// fits the source, and as an internal "exceeds source bounds" failure of the
 	// whole paste when it does not. Conforming the take's media is a larger
 	// contract than a paste, so the paste refuses and says what to do instead.
-	const target = structuredClone(project()) as unknown as Record<string, unknown>;
+	const target = structuredClone(project()) as Record<string, unknown>;
 	const clipboard = {
 		schemaVersion: 4,
 		takeGroups: [{
@@ -336,14 +336,14 @@ test('V4 normalization is closed, bounded, and refuses incomplete identity autho
 	assert.throws(() => normalizeAudioEditorClipboardDescriptor(unknown), /unsupported field|exact fields/iu);
 
 	const dangling = structuredClone(clipboard);
-	(dangling.takeGroups?.[0] as unknown as { takes: Array<{ laneKey: string }> }).takes[0]!.laneKey = 'missing';
+	(dangling.takeGroups?.[0] as { takes: Array<{ laneKey: string }> }).takes[0]!.laneKey = 'missing';
 	assert.throws(
 		() => normalizeAudioEditorClipboardDescriptor(dangling),
 		/missing take lane|references missing lane/iu,
 	);
 
 	const command = preparePasteCommand(clipboard, { atFrame: 600, project: project() }, idFactory());
-	delete (command as unknown as { takeIds?: unknown }).takeIds;
+	delete (command as { takeIds?: unknown }).takeIds;
 	assert.throws(
 		() => applyEditorCommand(project(), command as AudioEditorCommand, { now: NOW }),
 		/paste\.takeIds/iu,

@@ -37,7 +37,7 @@ for (const failedStage of ['engine', 'store'] as const) {
 			},
 			fileService: { async withReadDescriptors(_reads: unknown, _options: unknown, consume: (files: readonly File[]) => unknown) {
 				return await consume([audio]);
-			} } as unknown as SessionOptions['fileService'],
+			} } as SessionOptions['fileService'],
 			copy: COPY, locale: 'en', savedMacros: [], signal: new AbortController().signal,
 		});
 		assert.ok(created.controller && created.store);

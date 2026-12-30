@@ -435,7 +435,7 @@ export function createTimelineClipViewModel({
 		const waveform = (usesPcm
 			? clip.warpMap != null
 				? prepareAudioWarpWaveformWindow(
-					project as unknown as Parameters<typeof prepareAudioWarpWaveformWindow>[0],
+					project as Parameters<typeof prepareAudioWarpWaveformWindow>[0],
 					clip as Parameters<typeof prepareAudioWarpWaveformWindow>[1],
 					Array.from(pcmChannels || []),
 					{
@@ -458,7 +458,7 @@ export function createTimelineClipViewModel({
 			})
 			: isWarped
 				? prepareAudioWarpPeakPyramidWaveformWindow(
-					project as unknown as Parameters<typeof prepareAudioWarpPeakPyramidWaveformWindow>[0],
+					project as Parameters<typeof prepareAudioWarpPeakPyramidWaveformWindow>[0],
 					clip as Parameters<typeof prepareAudioWarpPeakPyramidWaveformWindow>[1],
 					waveformPeakSource,
 					{

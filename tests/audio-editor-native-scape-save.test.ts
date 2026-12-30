@@ -34,7 +34,7 @@ test('Scape target preparation forwards one early capability-aware request', asy
 			captured = request;
 			return { mode: 'cancelled', cancelled: true, fileName: 'project.sscape' } as const;
 		},
-	} as unknown as NativeProjectFileService;
+	} as NativeProjectFileService;
 	const { fileName, prepared } = await beginNativeScapeSave({
 		ensureProjectFileName: withProjectFileExtension,
 		fileService,
@@ -61,7 +61,7 @@ test('a save picker advertises only the suffix the saving product writes', async
 			captured.push(request);
 			return { mode: 'cancelled', cancelled: true, fileName: 'project' } as const;
 		},
-	} as unknown as NativeProjectFileService;
+	} as NativeProjectFileService;
 	for (const projectFileExtension of ['.sscape', '.fscape'] as const) {
 		await beginNativeScapeSave({
 			ensureProjectFileName: withProjectFileExtension,

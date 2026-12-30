@@ -89,7 +89,7 @@ test('a portable Scape roundtrip returns the clip-render fallback to a natively 
 	assert.deepEqual(delivered.project.featureRequirements, project.featureRequirements);
 	assert.deepEqual(delivered.project.clips[0]?.videoEffects, [...CLIP_VIDEO_EFFECTS]);
 
-	const recipientDerivatives = recipient as unknown as VideoDerivativeStore;
+	const recipientDerivatives = recipient as VideoDerivativeStore;
 	assert.deepEqual(await recipientDerivatives.listVideoDerivatives(CANONICAL_SOURCE_ID), [],
 		'no disposable preview may arrive with the transfer');
 	const regenerated = await recipientDerivatives.saveVideoDerivative(CANONICAL_SOURCE_ID, {
@@ -130,7 +130,7 @@ test('a portable Scape roundtrip returns the clip-render fallback to a natively 
 	assert.deepEqual(await storedMediaBytes(home, FALLBACK_SOURCE_ID), FALLBACK_BODY);
 
 	assert.deepEqual(
-		await (home as unknown as VideoDerivativeStore).listVideoDerivatives(CANONICAL_SOURCE_ID),
+		await (home as VideoDerivativeStore).listVideoDerivatives(CANONICAL_SOURCE_ID),
 		[],
 		'the regenerated recipient preview must stay out of the returning transfer',
 	);

@@ -76,7 +76,7 @@ export interface CustomToolbarContextInput {
 export function createCustomToolbarContextMenus(input: CustomToolbarContextInput): readonly CustomToolbarButtonMenuItem[] {
 	const { snapshot, copy, productId, capabilities } = input;
 	const project = snapshot.project ?? null;
-	const facts = resolveAudacityActionSelectionFacts(snapshot as unknown as Parameters<typeof resolveAudacityActionSelectionFacts>[0]);
+	const facts = resolveAudacityActionSelectionFacts(snapshot as Parameters<typeof resolveAudacityActionSelectionFacts>[0]);
 	const track = project?.tracks.find((candidate) => candidate.id === facts.selectedTrack?.id) ?? null;
 	// A time range is the editing authority; retained clip focus must not turn
 	// a range on another track into a whole-clip command on the old focus.

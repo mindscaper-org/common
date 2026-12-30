@@ -361,7 +361,7 @@ test('the theme toggle paints the document root and stores the choice', async ()
 		assert.equal(toggle.getAttribute('aria-pressed'), 'true');
 		await act(async () => { press(toggle); });
 		assert.equal(context.dom.one('[data-theme-toggle]').getAttribute('aria-pressed'), 'false');
-		assert.equal((context.root as unknown as { dataset: Record<string, string> }).dataset.theme, 'light');
+		assert.equal((context.root as { dataset: Record<string, string> }).dataset.theme, 'light');
 		assert.equal(context.stored.get('soundscaper_theme'), 'light');
 	} finally {
 		await context.close();

@@ -12,7 +12,7 @@ test('loaded preferences, live edits, failed persistence and factory reset reach
 	const context = {} as BaseAudioContext;
 	const engine = { context: null as BaseAudioContext | null };
 	const messages: { enabled: boolean }[] = [];
-	const node = { port: { postMessage(message: { enabled: boolean }) { messages.push(message); } } } as unknown as AudioWorkletNode;
+	const node = { port: { postMessage(message: { enabled: boolean }) { messages.push(message); } } } as AudioWorkletNode;
 	let fail = false;
 	const preferences = createPreferencesComposition({
 		productId: 'soundscaper', defaultWorkspace: 'modern', engine, state, lifetime: new EditorControllerLifetime(),
@@ -57,7 +57,7 @@ test('loaded preferences, live edits, failed persistence and factory reset reach
 test('unbound render contexts keep continuous DSP', () => {
 	const context = {} as BaseAudioContext;
 	const messages: { enabled: boolean }[] = [];
-	const node = { port: { postMessage(message: { enabled: boolean }) { messages.push(message); } } } as unknown as AudioWorkletNode;
+	const node = { port: { postMessage(message: { enabled: boolean }) { messages.push(message); } } } as AudioWorkletNode;
 	registerIdleEffectNode(context, node);
 	assert.equal(messages.at(-1)?.enabled, false);
 	releaseIdleEffectNode(node);

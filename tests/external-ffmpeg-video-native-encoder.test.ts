@@ -38,7 +38,7 @@ test('main sessions bind the cached verified H264 encoder without exposing encod
 			const video = new Writable({ write(_chunk, _encoding, callback) { callback(); } });
 			const child = Object.assign(new EventEmitter(), {
 				pid: 12345, stdout, stderr, stdio: [null, stdout, stderr, video], kill: () => true,
-			}) as unknown as ExternalFfmpegVideoChildProcess & EventEmitter;
+			}) as ExternalFfmpegVideoChildProcess & EventEmitter;
 			video.once('finish', () => {
 				void writeFile(String(arguments_.at(-1)), Uint8Array.of(1, 2, 3))
 					.then(() => child.emit('close', 0, null));

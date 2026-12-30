@@ -408,7 +408,7 @@ function audioBufferFixture(
 		numberOfChannels: channels.length,
 		sampleRate,
 		getChannelData: (channel: number) => channels[channel]!,
-	} as unknown as AudioBuffer;
+	} as AudioBuffer;
 }
 
 function deferred<Value>() {

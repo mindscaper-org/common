@@ -224,7 +224,7 @@ function createFixture(options: Readonly<{
 	productCapabilities?: Readonly<Record<string, unknown>>;
 }> = {}) {
 	const incoming = options.incoming ?? renderedFallbackProject('incoming-project');
-	const active = createCurrentAudioEditorProject({ id: 'active-project' }) as unknown as TestProject;
+	const active = createCurrentAudioEditorProject({ id: 'active-project' }) as TestProject;
 	const lifetime = new EditorControllerLifetime();
 	const events: string[] = [];
 	const reservationFailure = new DOMException('The project history changed before activation.', 'AbortError');
@@ -495,7 +495,7 @@ function renderedFallbackProject(id: string): TestProject {
 			displayName: 'Publisher render', disposition: 'rendered-fallback',
 			fallback: { kind: 'audio', sourceId: fallback.id, sha256: 'ef'.repeat(32) },
 		}] },
-	}) as unknown as TestProject;
+	}) as TestProject;
 }
 
 function videoRenderedFallbackProject(id: string): TestProject {
@@ -516,7 +516,7 @@ function videoRenderedFallbackProject(id: string): TestProject {
 			displayName: 'Publisher video render', disposition: 'rendered-fallback',
 			fallback: { kind: 'video', sourceId: fallback.id, sha256: 'ab'.repeat(32) },
 		}] },
-	}) as unknown as TestProject;
+	}) as TestProject;
 }
 
 function lock(projectId: string): ProjectLifecycleLock {

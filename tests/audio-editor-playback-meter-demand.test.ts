@@ -142,7 +142,7 @@ function countedAnalyser(peak: number) {
 	return { reads: () => reads, sizeReads: () => sizeReads, value: {
 		get fftSize() { sizeReads++; return 256; },
 		getFloatTimeDomainData(output: Float32Array): void { reads++; output.fill(peak); },
-	} as unknown as AnalyserNode };
+	} as AnalyserNode };
 }
 
 class MeterWorker implements ProductionStripMeterWorkerPort {

@@ -62,7 +62,7 @@ test('desktop archive streams embedded media to a temporary disk-backed File and
 			if (removals++ === 0) throw new DOMException('Temporary file busy', 'InvalidStateError');
 			files.delete(name);
 		},
-	} as unknown as FileSystemDirectoryHandle;
+	} as FileSystemDirectoryHandle;
 	const read = await readDawprojectArchive(archive, { temporaryDirectory: directory });
 	const entry = await read.readEntry('audio/take.wav');
 	assert.ok(entry instanceof File);
@@ -104,7 +104,7 @@ for (const stage of ['file', 'unsupported', 'writer', 'write', 'close', 'readbac
 		async removeEntry(name: string) {
 			if (!present.delete(name)) throw new DOMException('Already gone', 'NotFoundError');
 		},
-	} as unknown as FileSystemDirectoryHandle;
+	} as FileSystemDirectoryHandle;
 	const archive = await readDawprojectArchive(input, { temporaryDirectory: directory });
 	try {
 		const entry = await archive.readEntry(path, {
@@ -222,7 +222,7 @@ test('a damaged stored member is discarded only on request and the healthy sibli
 				async getFile() { return new File(chunks, name); } };
 		},
 		async removeEntry(name: string) { assert.ok(files.delete(name)); },
-	} as unknown as FileSystemDirectoryHandle;
+	} as FileSystemDirectoryHandle;
 	const archive = await readDawprojectArchive(new Blob([zip]), { temporaryDirectory: directory });
 	try {
 		await assert.rejects(archive.readEntry(path), /CRC32/u);

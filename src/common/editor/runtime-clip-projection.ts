@@ -210,7 +210,7 @@ export function resolveRuntimeProjectProjection<Project extends RuntimeClipProje
 		}),
 		...(!!hasTimelineAnnotationCapability(project) && {
 			timelineAnnotations: resolveRuntimeTimelineAnnotationsInDocumentOrder(
-				project as unknown as RuntimeTimelineAnnotationProject, context.preparedBeatFrame,
+				project as RuntimeTimelineAnnotationProject, context.preparedBeatFrame,
 			),
 		}),
 		runtimeProjectionVersion: RUNTIME_CLIP_PROJECTION_VERSION,

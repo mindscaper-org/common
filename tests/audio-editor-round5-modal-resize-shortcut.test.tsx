@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import AudioEditorResizableSurface from '../src/common/editor/ui/AudioEditorResizableSurface.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-const ResizableSurface = AudioEditorResizableSurface as unknown as React.ComponentType<{
+const ResizableSurface = AudioEditorResizableSurface as React.ComponentType<{
 	readonly style: React.CSSProperties;
 	readonly children: React.ReactNode;
 }>;

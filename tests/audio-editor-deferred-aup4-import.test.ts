@@ -18,7 +18,7 @@ test('the lazy Audacity facade forwards planning and streams with consumer backp
 	};
 	const facade = createDeferredArchiveRuntime({ aup4: async () => {
 		events.push('load');
-		return { createAup4Client: () => implementation } as unknown as typeof import('../src/common/editor/aup4-client.js');
+		return { createAup4Client: () => implementation } as typeof import('../src/common/editor/aup4-client.js');
 	} }).createAup4Client();
 	assert.deepEqual(events, []);
 	const signal = new AbortController().signal;

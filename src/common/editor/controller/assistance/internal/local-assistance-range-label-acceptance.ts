@@ -200,7 +200,7 @@ function rangeTrackCommand(
 		opaqueExtensions: {
 			[TRACK_EXTENSION_KEY]: trackExtension(request.operation, request.fence),
 		},
-	}) as unknown as DataRecord;
+	}) as DataRecord;
 	if (!existing) return Object.freeze(add);
 	return Object.freeze({
 		type: 'batch',

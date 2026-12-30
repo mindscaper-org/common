@@ -474,13 +474,13 @@ test('closes factories and requests, authenticates tokens before getter reads, a
 	assert.throws(
 		() => createVideoProxyCandidateObserver({
 			...fixture.candidateDependencies, extra: true,
-		} as unknown as VideoProxyCandidateObserverDependencies),
+		} as VideoProxyCandidateObserverDependencies),
 		/closed|extra|unsupported|factory|dependencies/iu,
 	);
 	assert.throws(
 		() => createVideoProxyRelationshipAuthority({
 			...fixture.relationshipDependencies, extra: true,
-		} as unknown as VideoProxyRelationshipAuthorityDependencies),
+		} as VideoProxyRelationshipAuthorityDependencies),
 		/closed|extra|unsupported|factory|dependencies/iu,
 	);
 	assert.throws(

@@ -32,7 +32,7 @@ async function fixture(context: TestContext, samples: Float32Array, unrelatedRac
 		renderSnapshot: (_project: unknown, range: { startFrame: number; endFrame: number }) => {
 			ranges.push(range); return Promise.resolve(audioBuffer([samples.slice(range.startFrame, range.endFrame)], 48_000));
 		},
-	} as unknown as Options);
+	} as Options);
 	context.after(async () => { await controller.dispose(); });
 	await controller.ready; await store.saveProject(project); await controller.actions.project.open(project);
 	return { controller, ranges };

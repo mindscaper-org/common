@@ -49,7 +49,7 @@ export type ExternalFfmpegShotSpawn = (
 ) => ExternalFfmpegShotChildProcess;
 
 const DEFAULT_EXTERNAL_FFMPEG_SHOT_SPAWN =
-	spawnExternalFfmpegProcess as unknown as ExternalFfmpegShotSpawn;
+	spawnExternalFfmpegProcess as ExternalFfmpegShotSpawn;
 
 export interface ExternalFfmpegShotDetectorLimits {
 	readonly durationMs: number;

@@ -89,7 +89,7 @@ test('a structurally malformed source is still rejected outright', async () => {
 		fixture.aliases.copyReachableAliases(
 			SOURCE_PROJECT_ID,
 			DESTINATION_PROJECT_ID,
-			[{ kind: 'audio' } as unknown as LinkedOriginalSource],
+			[{ kind: 'audio' } as LinkedOriginalSource],
 		),
 		/enumerable data field/iu,
 	);
@@ -168,7 +168,7 @@ function audioSource(id: string): LinkedOriginalSource {
 
 /** Project sources keep the imported container's declared format; duplication must tolerate it. */
 function declaredSampleFormat(source: LinkedOriginalSource, sampleFormat: string): LinkedOriginalSource {
-	return { ...source, sampleFormat } as unknown as LinkedOriginalSource;
+	return { ...source, sampleFormat } as LinkedOriginalSource;
 }
 
 function containerMimeType(source: LinkedOriginalSource, mimeType: string): LinkedOriginalSource {

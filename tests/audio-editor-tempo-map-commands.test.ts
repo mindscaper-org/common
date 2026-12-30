@@ -105,7 +105,7 @@ test('musical tempo CRUD is stable-ID based, ordered, hold-only, and exact-ratio
 		event: {
 			id: 'tempo-ramp', beat: { num: 10, den: 1 }, bpm: { num: 90, den: 1 }, curve: 'linear',
 		},
-	} as unknown as AudioEditorCommand), /unsupported field.*curve/u);
+	} as AudioEditorCommand), /unsupported field.*curve/u);
 	assert.throws(() => apply(project, createUpdateTempoEventCommand('tempo-outro', {
 		beat: { num: 4, den: 1 },
 	})), /tempo event beat.*already exists/u);

@@ -69,7 +69,7 @@ test('caption cues resolve musical labels from the canonical export project', ()
 			events: [{ id: 'tempo-root', beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }],
 		},
 	});
-	(value.tracks[1] as unknown as { labels: unknown[] }).labels = [{
+	(value.tracks[1] as { labels: unknown[] }).labels = [{
 		id: 'musical',
 		anchor: 'musical',
 		startBeat: { num: 0, den: 1 },
@@ -88,7 +88,7 @@ test('caption cues resolve musical labels from the canonical export project', ()
 
 test('caption range boundaries exclude touching intervals but retain interior points', () => {
 	const value = project();
-	(value.tracks[1] as unknown as { labels: unknown[] }).labels = [
+	(value.tracks[1] as { labels: unknown[] }).labels = [
 		{ id: 'before', startFrame: 0, endFrame: 200, title: 'before' },
 		{ id: 'point', startFrame: 200, endFrame: 200, title: 'point' },
 		{ id: 'middle', startFrame: 300, endFrame: 500, title: 'middle' },

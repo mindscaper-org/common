@@ -336,7 +336,7 @@ function createFixture(backend: 'memory' | 'indexeddb', suffix: string) {
 		memoryFallback: backend === 'memory',
 		preferOpfs: false,
 		databaseName,
-	}) as unknown as BoundDerivativeStore;
+	}) as BoundDerivativeStore;
 	return {
 		store,
 		records(storeName: string): Record<string, unknown>[] {

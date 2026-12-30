@@ -81,7 +81,7 @@ async function appFixture() {
 		recordingRouting: Object.freeze({
 			routes: Object.freeze({ 'track-a': { kind: 'device', deviceId: 'mic', channelStart: 0, channelCount: 1 } }),
 		}),
-	} as unknown as TakeCycleAppCompositionDependencies['state'] & { monitoring: boolean; recordingInputGain: number };
+	} as TakeCycleAppCompositionDependencies['state'] & { monitoring: boolean; recordingInputGain: number };
 	const recorder: { current?: RecordingControllerFactoryOptions; gains: number[]; monitoring: boolean[] } = {
 		gains: [], monitoring: [],
 	};

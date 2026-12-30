@@ -10,7 +10,7 @@ interface ReviewedEffectWorkerScope {
 	postMessage(message: unknown, transfer?: readonly Transferable[]): void;
 }
 
-const scope = globalThis as unknown as ReviewedEffectWorkerScope;
+const scope = globalThis as ReviewedEffectWorkerScope;
 const runtime = createReviewedEffectWorkerRuntime();
 scope.onmessage = (event): void => {
 	void handleMessage(event.data);

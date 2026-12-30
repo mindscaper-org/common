@@ -31,7 +31,7 @@ test('requesting a recording rate creates and replaces idle contexts at that exa
 test('recording rate requests reject invalid or unsupported rates explicitly', async () => {
 	const engine = createAudioEditorEngine({ audioContextFactory: () => ({
 		sampleRate: 48_000, state: 'suspended', async close() {},
-	}) as unknown as EngineAudioContext });
+	}) as EngineAudioContext });
 	await assert.rejects(() => engine.getAudioContext({ sampleRate: 123 }), RangeError);
 	await assert.rejects(() => engine.getAudioContext({ sampleRate: 96_000 }), /96000/u);
 	await engine.dispose();
@@ -46,7 +46,7 @@ test('concurrent context consumers see the new rate while the previous context c
 		return {
 			sampleRate: options?.sampleRate ?? 48_000, state: 'suspended',
 			close: () => first ? closing : Promise.resolve(),
-		} as unknown as EngineAudioContext;
+		} as EngineAudioContext;
 	} });
 	await engine.getAudioContext({ resume: false });
 	const replacement = engine.getAudioContext({ resume: false, sampleRate: 96_000 });
@@ -71,7 +71,7 @@ test('changing sample rate cannot orphan an active native plug-in instance', asy
 	let closeCalls = 0;
 	const engine = createAudioEditorEngine({ audioContextFactory: () => ({
 		sampleRate: 48_000, state: 'suspended', async close() { closeCalls += 1; },
-	}) as unknown as EngineAudioContext });
+	}) as EngineAudioContext });
 	const initial = await engine.getAudioContext({ resume: false });
 	createNativePluginEffectNode(initial, { params: { instanceId: 'rate-change-test' } });
 	await assert.rejects(() => engine.getAudioContext({ sampleRate: 96_000 }), /Remove native plug-in effects/u);

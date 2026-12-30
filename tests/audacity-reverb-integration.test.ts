@@ -52,7 +52,7 @@ test('Reverb worklet retains wet audio across render quanta and accepts reset an
 	assert.ok(wetSamples > 0, 'the pre-delay and reverberator must survive 128-frame quanta');
 
 	// The browser supplies MessagePort; the Node worklet fallback has the same callback contract.
-	const port = worklet.port as unknown as { onmessage: (event: { data: unknown }) => void };
+	const port = worklet.port as { onmessage: (event: { data: unknown }) => void };
 	port.onmessage({ data: { type: 'reset' } });
 	const silence = new Float32Array(128);
 	const resetOutput = new Float32Array(128);

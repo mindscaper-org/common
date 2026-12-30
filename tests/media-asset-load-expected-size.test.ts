@@ -60,7 +60,7 @@ test('expected size is captured before the asynchronous storage read and checked
 test('invalid requested sizes refuse before lifecycle admission or database access', context => {
 	const f = fixture(context);
 	for (const expectedSize of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1, null, '3', true]) {
-		assert.throws(() => f.repository.load('original', { expectedSize } as unknown as MediaAssetLoadOptions), /nonnegative safe integer/iu);
+		assert.throws(() => f.repository.load('original', { expectedSize } as MediaAssetLoadOptions), /nonnegative safe integer/iu);
 	}
 	assert.equal(f.lifecycle.registrations, 0); assert.equal(f.databaseReads(), 0); assert.equal(f.loaded.length, 0);
 });

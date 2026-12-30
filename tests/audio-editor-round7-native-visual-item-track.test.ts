@@ -35,7 +35,7 @@ test('contextual image movement reaches adjacent picture tracks and preserves it
 		activeSelection: () => null, commit: command => { history = runtime.executeCommand(history, command); },
 	});
 	const controller = {
-		getSnapshot: () => ({ project: history.present as unknown as ControllerProject,
+		getSnapshot: () => ({ project: history.present as ControllerProject,
 			selectedClipId: clip.id, timeline: { pixelsPerSecond: 100 } }),
 		actions: {
 			clip: { move: (id: string, trackId: string, frame: number, options?: Readonly<{ preserveTime: true }>) =>
@@ -61,7 +61,7 @@ test('published contextual Title movement uses the existing picture track destin
 	const environment = await createFramescaperEditorProjectEnvironment({ storeOptions: {
 		indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false,
 		storageManager: { estimate: async () => ({ usage: 0, quota: 1024 ** 3 }),
-			persisted: async () => true, persist: async () => true } as unknown as StorageManager,
+			persisted: async () => true, persist: async () => true } as StorageManager,
 	} });
 	const controller = createFramescaperAudioEditorController(environment);
 	context.after(async () => { await controller.dispose(); await environment.close(); });

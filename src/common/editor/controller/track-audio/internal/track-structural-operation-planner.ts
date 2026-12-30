@@ -137,7 +137,7 @@ export function planTrackAlignment(
 				compRegions: group.compRegions.map(region => ({ ...region,
 					startSample: safeFrame(region.startSample + delta, 'Aligned comp start'),
 					endSample: safeFrame(region.endSample + delta, 'Aligned comp end') })),
-			} as unknown as CommandObject,
+			} as CommandObject,
 		})));
 	}
 	return Object.freeze({

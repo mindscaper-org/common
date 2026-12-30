@@ -89,7 +89,7 @@ test('missing realtime acceleration plays bounded exact PCM matching the shared 
 			const exactProject = project as ReturnType<typeof warpProject>;
 			return { channels: renderExactAudioWarpPcm(
 				exactProject,
-				exactProject.clips[0]! as unknown as Parameters<typeof renderExactAudioWarpPcm>[1],
+				exactProject.clips[0]! as Parameters<typeof renderExactAudioWarpPcm>[1],
 				{ startFrame: Number(startFrame), endFrame: Number(endFrame), sourceSampleRate: 48_000 },
 				[sourcePcm],
 			), sampleRate: 48_000 };
@@ -102,7 +102,7 @@ test('missing realtime acceleration plays bounded exact PCM matching the shared 
 	assert.ok(initialRenders > 0);
 	assert.deepEqual(events, ['resume', 'start:0:0']);
 	const expectedLive = renderRealtimeAudioWarpPcmProjection(
-		warpProject(), warpProject().clips[0]! as unknown as Parameters<typeof renderRealtimeAudioWarpPcmProjection>[1],
+		warpProject(), warpProject().clips[0]! as Parameters<typeof renderRealtimeAudioWarpPcmProjection>[1],
 		{ startFrame: 0, endFrame: 4, sourceSampleRate: 48_000 }, [sourcePcm],
 	)[0]!;
 	assertSignalWithinBudget(played[0]!, expectedLive);

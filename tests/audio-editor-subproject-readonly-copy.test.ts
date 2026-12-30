@@ -35,7 +35,7 @@ for (const followLatest of [false, true]) test(`a read-only subproject parent ca
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, projectRuntime,
 		sessionController: projectRuntime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
-		fileService: fileService as unknown as Options['fileService'], scapeProjectRuntime: archiveRuntime,
+		fileService: fileService as Options['fileService'], scapeProjectRuntime: archiveRuntime,
 		acquireProjectLock: async (projectId: string) => ({ projectId, readOnly: projectId === parent.id,
 			method: 'test', retryAt: Date.now() + 60000, release() {} }),
 	});

@@ -31,7 +31,7 @@ const PUBLISHER_REQUIREMENT_BYTES = JSON.stringify([PUBLISHER_REQUIREMENT]);
 
 test('a V21 mix snapshot removes retained and dropped freeze authority without losing publisher requirements', () => {
 	const project = frozenProject();
-	const voice = project.tracks.find(({ id }) => id === 'voice') as unknown as ControllerTrack;
+	const voice = project.tracks.find(({ id }) => id === 'voice') as ControllerTrack;
 	const snapshot = createMixRenderSnapshot(
 		project as unknown as ControllerProject,
 		[voice],

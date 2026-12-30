@@ -273,7 +273,7 @@ function assertTrackWritable(project: AudioWarpAuthoringProject, trackId: string
 }
 
 function authorityProject(project: AudioWarpAuthoringProject): AudioWarpAuthorityProject {
-	return project as unknown as AudioWarpAuthorityProject;
+	return project as AudioWarpAuthorityProject;
 }
 
 function commandObject(value: object): CommandObject {

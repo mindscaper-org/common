@@ -82,7 +82,7 @@ for (const scenario of ['another-sequence', 'locked', 'explicit-label', 'fallbac
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const options = { headless: true, productId: 'soundscaper', copy: ENGLISH_COPY, locale: 'en',
 		store, projectRuntime, sessionController: projectRuntime.createSessionController(),
-		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: { dispose() {} } as unknown as Options['ffmpeg'],
+		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: { dispose() {} } as Options['ffmpeg'],
 		nyquistEvaluator: (request: Parameters<typeof runtime.evaluate>[0]) => Promise.resolve(runtime.evaluate(request)),
 		renderSnapshot: async () => ({ length: input.length, sampleRate: 8_000, numberOfChannels: 1, getChannelData: () => input }),
 	};

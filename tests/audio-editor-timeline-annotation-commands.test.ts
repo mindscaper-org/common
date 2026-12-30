@@ -65,7 +65,7 @@ test('add and update-many preserve document order and update only names and colo
 		type: 'timeline-annotation/update-many',
 		annotationIds: ['sample-marker'],
 		changes: { name: 'No', batchId: 'smuggled' },
-	} as unknown as TimelineAnnotationCommand), /unsupported.*batchId/iu);
+	} as TimelineAnnotationCommand), /unsupported.*batchId/iu);
 });
 
 test('move-many applies one domain-specific sample and beat delta atomically', () => {

@@ -81,7 +81,7 @@ export function normalizeAudioWarpMapForClip(
 	return normalizeAudioWarpRuntimeInputs(project, {
 		...runtime,
 		warpMap: map,
-	} as unknown as Parameters<typeof normalizeAudioWarpRuntimeInputs>[1]).map;
+	} as Parameters<typeof normalizeAudioWarpRuntimeInputs>[1]).map;
 }
 
 export function normalizeAudioWarpClipAuthority(value: unknown): Readonly<AudioWarpClipAuthority> {

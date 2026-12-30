@@ -41,7 +41,7 @@ test('rendered-fallback selectors refuse wrong relationship roles before media r
 	for (const selector of wrongVideoSelectors) {
 		await assert.rejects(
 			() => verifyProjectFallbackIntegrity(fullVideoProject(), videoStore, {
-				videoFallback: selector as unknown as ProjectVideoFallbackIntegritySelector,
+				videoFallback: selector as ProjectVideoFallbackIntegritySelector,
 			}),
 			/selected video rendered fallback/iu,
 		);
@@ -67,7 +67,7 @@ test('rendered-fallback selectors refuse wrong relationship roles before media r
 		() => verifyProjectFallbackIntegrity(audioProject(), {
 			readSourceChunks() { reads += 1; throw new Error('unexpected audio read'); },
 			readSourceChunk() { reads += 1; throw new Error('unexpected audio chunk read'); },
-		}, { audioFallback: audioSelector as unknown as ProjectAudioFallbackIntegritySelector }),
+		}, { audioFallback: audioSelector as ProjectAudioFallbackIntegritySelector }),
 		/selected audio rendered fallback/iu,
 	);
 	assert.equal(reads, 0);

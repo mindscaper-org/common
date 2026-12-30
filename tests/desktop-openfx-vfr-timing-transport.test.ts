@@ -303,7 +303,7 @@ test('the OpenFX helper receives SCTI ports and emits only staged native timing 
 		scratch: { rootPath: scratchPath, rootIdentity: { dev: scratch.dev, ino: scratch.ino },
 			reservationId: '50'.repeat(20), maximumBytes: 1024 * 1024 },
 	};
-	const job = runner.run({ kind: 'ofx-host', grant: grant as unknown as HelperOfxHostJobGrant,
+	const job = runner.run({ kind: 'ofx-host', grant: grant as HelperOfxHostJobGrant,
 		ports: channels.map(({ port1 }) => port1 as HelperDataPlaneIoPort) });
 	const planPath = join(root, 'plan.json');
 	const timingPath = join(root, 'timing.scti');

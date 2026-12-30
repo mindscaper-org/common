@@ -32,7 +32,7 @@ test('rendered direct compressed output resamples then stages unmapped mono and 
 		const output = await encodeRenderedAudio(evidence.runtime, {
 			assertCurrent: () => { evidence.events.push('current'); },
 			directCompressedDestination: evidence.destination,
-			plan: plan as unknown as RenderedAudioEncodingPlan,
+			plan: plan as RenderedAudioEncodingPlan,
 			rendered,
 			settings: {},
 			signal: new AbortController().signal,

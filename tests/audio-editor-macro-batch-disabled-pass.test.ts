@@ -41,7 +41,7 @@ test('a deliberately disabled batch pass exports through the ordinary planned de
 			saved.push(request.blob);
 			return { method: 'download', fileName: 'Voice-processed.wav', size: request.blob.size };
 		},
-	} as unknown as Parameters<typeof createSoundscaperMacroFileSession>[1]['fileService'];
+	} as Parameters<typeof createSoundscaperMacroFileSession>[1]['fileService'];
 
 	const disabled = { id: 'bypass', name: 'Bypass', effects: [{ type: 'audacity-invert', enabled: false }] };
 	const run = (macro: Readonly<{ name: string; effects: readonly Readonly<Record<string, unknown>>[] }>) => runMacroFileBatch({

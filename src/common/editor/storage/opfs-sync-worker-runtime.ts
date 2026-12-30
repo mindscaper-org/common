@@ -455,7 +455,7 @@ function readMutationScope(value: unknown): readonly string[] | null {
 }
 
 function defaultSupportsSyncAccessHandles(): boolean {
-	const scope = globalThis as unknown as {
+	const scope = globalThis as {
 		readonly FileSystemFileHandle?: { readonly prototype?: { readonly createSyncAccessHandle?: unknown } };
 	};
 	return typeof scope.FileSystemFileHandle?.prototype?.createSyncAccessHandle === 'function';

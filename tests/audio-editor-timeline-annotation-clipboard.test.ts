@@ -551,7 +551,7 @@ function rational(num: number, den = 1) {
 }
 
 function commandProject(project: AnnotationProject) {
-	return projectForCommand(project as unknown as Record<string, unknown>);
+	return projectForCommand(project as Record<string, unknown>);
 }
 
 function sequentialIds() {

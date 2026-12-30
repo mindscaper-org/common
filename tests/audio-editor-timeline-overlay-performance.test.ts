@@ -28,7 +28,7 @@ void test('loop trim placement only writes changed inline geometry and resets fo
 	let writes = 0; let right = ''; let visibility = '';
 	const style = { get right() { return right; }, set right(value: string) { writes++; right = value; },
 		get visibility() { return visibility; }, set visibility(value: string) { writes++; visibility = value; } };
-	const trim = { style } as unknown as HTMLElement;
+	const trim = { style } as HTMLElement;
 	applyLoopTrimStyle(trim, true, 200, 0, 400, 100, 100); assert.equal(right, '200px');
 	writes = 0; applyLoopTrimStyle(trim, true, 200, 0, 400, 100, 100); assert.equal(writes, 0);
 	applyLoopTrimStyle(trim, false, 200, 0, 400, 100, 100); assert.equal(right, '');

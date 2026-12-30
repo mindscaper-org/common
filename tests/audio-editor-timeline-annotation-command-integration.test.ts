@@ -125,7 +125,7 @@ test('annotation commands are exact-current, atomic, and reconcile the reserved 
 	assert.throws(() => applyEditorCommand(original, createAddTimelineAnnotationCommand({
 		...sampleMarker('smuggled-transient', 5),
 		timelineStartFrame: 5,
-	} as unknown as TimelineAnnotationV11), { now: NOW }), /unsupported.*timelineStartFrame/iu);
+	} as TimelineAnnotationV11), { now: NOW }), /unsupported.*timelineStartFrame/iu);
 	assert.deepEqual(original, snapshot);
 
 });
@@ -302,7 +302,7 @@ test('annotation factories validate IDs and defensively clone every nested paylo
 		{ ...source, opaqueExtensions: { map: new Map([['value', 1]]) } },
 	]) {
 		assert.throws(
-			() => createAddTimelineAnnotationCommand(unsafe as unknown as TimelineAnnotationV11),
+			() => createAddTimelineAnnotationCommand(unsafe as TimelineAnnotationV11),
 			/JSON-safe|plain JSON objects/iu,
 		);
 	}

@@ -22,7 +22,7 @@ for (const [defaultWidth, nativeWidth, programmeWidth] of [[6, 2, 6], [2, 6, 6],
 				addEventListener: (_type: string, receive: EventListenerOrEventListenerObject) => {
 					listener.receive = receive as (event: Event) => void;
 				}, removeEventListener() {},
-			} as unknown as Pick<Window, 'addEventListener' | 'removeEventListener'>,
+			} as Pick<Window, 'addEventListener' | 'removeEventListener'>,
 			createNode: async () => ({ node: device as unknown as AudioNode,
 				attach: (_port, value) => value.generation, revoke: () => 1,
 				notifyPeerLoss: () => 1, calibrate: async () => 0, dispose() {},

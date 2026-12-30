@@ -514,11 +514,11 @@ function workerIsAvailable(runtime: SelectionEffectWorkerServiceRuntime): boolea
 }
 
 function createDefaultSelectionWorker(): EffectWorkerLike {
-	return new Worker(new URL('../../../selection-effects-worker.js', import.meta.url), { type: 'module' }) as unknown as EffectWorkerLike;
+	return new Worker(new URL('../../../selection-effects-worker.js', import.meta.url), { type: 'module' }) as EffectWorkerLike;
 }
 
 function createDefaultSpectralWorker(): EffectWorkerLike {
-	return new Worker(new URL('../../../spectral-edit-worker.js', import.meta.url), { type: 'module' }) as unknown as EffectWorkerLike;
+	return new Worker(new URL('../../../spectral-edit-worker.js', import.meta.url), { type: 'module' }) as EffectWorkerLike;
 }
 
 function normalizeTimeout(value: number | undefined): number {

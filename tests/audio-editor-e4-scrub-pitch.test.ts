@@ -21,7 +21,7 @@ test('the public scrub action acquires independent pitch before scheduling its f
 	const engine = createAudioEditorEngine({ audioContextFactory: () => device as unknown as AudioContext, offlineAudioContextFactory: null });
 	const renders: string[] = [];
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: ENGLISH_COPY, store, engine,
-		ffmpeg: { dispose() {} } as unknown as NonNullable<Parameters<typeof createAudioEditorController>[1]>['ffmpeg'],
+		ffmpeg: { dispose() {} } as NonNullable<Parameters<typeof createAudioEditorController>[1]>['ffmpeg'],
 		staffPadRenderClient: { async render(request: unknown, options: Readonly<{ signal?: AbortSignal; cacheKey?: string }> = {}) {
 			const normalized = normalizeStaffPadRenderRequest(request);
 			renders.push(options.cacheKey ?? '');

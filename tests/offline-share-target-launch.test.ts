@@ -102,7 +102,7 @@ async function stashShare(
 		// standing up a whole Crypto.
 		cryptoImpl: {
 			getRandomValues: (array: Uint8Array): Uint8Array => array.fill(fill),
-		} as unknown as Crypto,
+		} as Crypto,
 		now: () => 1_000,
 	});
 	const token = new URL(String(response.headers.get('location'))).searchParams.get('share');
@@ -344,7 +344,7 @@ test('a body read failure still consumes and deletes the one-time stash', async 
 		match: async (url: string): Promise<Response | undefined> => (
 			url === sharedFilesManifestUrl(token)
 				? manifest.clone()
-				: { body: new ReadableStream({ pull: () => { throw failure; } }) } as unknown as Response
+				: { body: new ReadableStream({ pull: () => { throw failure; } }) } as Response
 		),
 		delete: async (url: string): Promise<boolean> => { deleted.push(url); return true; },
 	};

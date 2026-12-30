@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { createMidiRenderWorker, type MidiRenderWorkerRequest } from './midi-render-worker.ts';
 const render = createMidiRenderWorker();
-const scope = globalThis as unknown as {
+const scope = globalThis as {
 	onmessage: (event: MessageEvent<MidiRenderWorkerRequest>) => void;
 	postMessage(value: unknown, transfer?: Transferable[]): void;
 };

@@ -107,7 +107,7 @@ export function createRiffAnnotationExport(
 	}
 	const clock = createRiffCueDeliveryClock(range, inputSampleRate, outputSampleRate);
 	if (source !== 'timeline-annotations') return frozenExport(labelTrackMarkers(project, range, clock, options, report), report);
-	const annotationProject = project as unknown as Parameters<typeof resolveRuntimeTimelineAnnotationsProjection>[0];
+	const annotationProject = project as Parameters<typeof resolveRuntimeTimelineAnnotationsProjection>[0];
 	const annotations = resolveRuntimeTimelineAnnotationsProjection(annotationProject);
 	const primarySequenceId = canonicalId(project.primarySequenceId, 'project.primarySequenceId');
 	const usedCueIds = new Set<number>();

@@ -64,7 +64,7 @@ for (const mode of ['constant', 'musical', 'sampleLocked'] as const) for (const 
 				copy={{}} blocked={false} run={operation => operation()} />));
 			await act(async () => {
 				for (const listener of listeners.get('wheel') ?? []) listener({ deltaX: 0, deltaY: 400, deltaMode: 0, shiftKey: true,
-					preventDefault() {}, clientX: 0 } as unknown as WheelEvent);
+					preventDefault() {}, clientX: 0 } as WheelEvent);
 			});
 			await clickMidiGrid(dom.one('.kw-audio-editor__piano-roll-notes').querySelector('[tabindex="0"]')!, async () => {
 				await act(async () => { for (const listener of listeners.get('mouseup') ?? []) listener({ button: 0 } as MouseEvent); });

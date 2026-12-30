@@ -37,7 +37,7 @@ function nativeGraph(width: number) {
 				getFloatFrequencyData(values: Float32Array): void { values.fill(-120); values[35] = -6; },
 			}) as AnalyserNode;
 		},
-	} as unknown as BaseAudioContext;
+	} as BaseAudioContext;
 	const graph = { nodes: [], masterAnalyser: source,
 		productionStripAnalysersV21: new Map([['master', { analysers: createFixtureArray(width, () => source) }]]) } as unknown as ProjectGraph;
 	return { context, graph, nodes, invalidOutputs, connections, disconnects };

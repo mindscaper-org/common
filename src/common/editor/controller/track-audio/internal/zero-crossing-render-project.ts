@@ -8,7 +8,7 @@ import type { SelectionViewProject } from './selection-view-service-types.d.ts';
 /** A crossing belongs to the recording's linked channels, before programme downmix. */
 export function zeroCrossingRenderProject<Project extends SelectionViewProject>(project: Project, trackId: string) {
 	const masterChannels = typeof project.masterChannels === 'number' ? project.masterChannels : 2;
-	const width = resolveTerminalChannelWidths(project as unknown as TerminalWidthProject, masterChannels).tracks.get(trackId) ?? masterChannels;
+	const width = resolveTerminalChannelWidths(project as TerminalWidthProject, masterChannels).tracks.get(trackId) ?? masterChannels;
 	const outputChannels = Math.max(width, masterChannels);
 	const wide = width > masterChannels ? { ...project, masterChannels: outputChannels } : project;
 	if (!hasProductionMixerProjectAuthority(wide)) return { project: wide, trackId, respectMuteSolo: false };

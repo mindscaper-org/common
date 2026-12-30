@@ -67,7 +67,7 @@ function readTrackItems(text: string): { schema: string; start: number; duration
 	const [track] = document.tracks.children;
 	assert.equal(track.OTIO_SCHEMA, 'Track.1');
 	return track.children.map((child: Record<string, never>) => {
-		const range = child.source_range as unknown as {
+		const range = child.source_range as {
 			start_time: { value: number; rate: number }; duration: { value: number; rate: number };
 		};
 		assert.equal(range.start_time.rate, range.duration.rate, 'one timebase per item');

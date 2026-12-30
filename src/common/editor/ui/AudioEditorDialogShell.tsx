@@ -25,7 +25,7 @@ interface ResizableSurfaceProps extends React.HTMLAttributes<HTMLElement> {
 	readonly resizeLabel?: string;
 }
 
-const ResizableSurface = AudioEditorResizableSurface as unknown as React.ForwardRefExoticComponent<
+const ResizableSurface = AudioEditorResizableSurface as React.ForwardRefExoticComponent<
 	ResizableSurfaceProps & React.RefAttributes<HTMLElement>
 >;
 

@@ -156,5 +156,5 @@ function defaultWorkerFactory(): TransientAnalysisWorkerPort {
 	return new Worker(new URL('./transient-analysis-worker-entry.ts', import.meta.url), {
 		type: 'module',
 		name: 'soundscaper-transient-analysis',
-	}) as unknown as TransientAnalysisWorkerPort;
+	}) as TransientAnalysisWorkerPort;
 }

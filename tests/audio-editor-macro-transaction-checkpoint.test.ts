@@ -48,14 +48,14 @@ test('a macro transaction keeps its opening checkpoint after every opening entry
 		getHistory: () => history,
 		setHistory: (value) => { history = value; state.history = value; },
 		executeEditorCommand: (value, command, options) => (
-			executeEditorCommand(value, command, options) as unknown as History
+			executeEditorCommand(value, command, options) as History
 		),
 		applyEditorCommand: (value) => value,
 		collapseEditorHistory: (value, depth, command, checkpoint) => (
-			collapseEditorHistory(value, depth, command, checkpoint) as unknown as History
+			collapseEditorHistory(value, depth, command, checkpoint) as History
 		),
 		rollbackEditorHistory: (value, depth, options, checkpoint) => (
-			rollbackEditorHistory(value, depth, options, checkpoint) as unknown as History
+			rollbackEditorHistory(value, depth, options, checkpoint) as History
 		),
 		retention: {
 			compactLiveSourceState: () => undefined,
@@ -101,7 +101,7 @@ test('a macro transaction keeps its opening checkpoint after every opening entry
 	completed.commit({ type: 'macro/run', name: 'Long macro', stepCount: editCount });
 	assert.equal(history.undoStack.length, 1);
 	assert.deepEqual(
-		(undoEditorCommand(history) as unknown as History).present.tracks,
+		(undoEditorCommand(history) as History).present.tracks,
 		opening.tracks,
 		'one Undo removes every edit',
 	);

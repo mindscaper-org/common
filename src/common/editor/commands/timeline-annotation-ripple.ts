@@ -101,7 +101,7 @@ export function stageTimelineAnnotationRippleMutation(
 	assertOperationsMatch(operations, expectedOperations);
 	const operationBySequence = new Map(operations.map((operation) => [operation.sequenceId, operation]));
 	const authoritative = restoreTimelineAnnotationsFromRuntimeProjection(
-		project as unknown as RuntimeTimelineAnnotationProject,
+		project as RuntimeTimelineAnnotationProject,
 	);
 	const candidate = authoritative.flatMap((annotation) => {
 		const operation = operationBySequence.get(annotation.sequenceId);

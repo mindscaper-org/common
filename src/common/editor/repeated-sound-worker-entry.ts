@@ -2,7 +2,7 @@
 
 import { findRepeatedSoundMatches } from './repeated-sound-correlation.ts';
 
-const scope = globalThis as unknown as {
+const scope = globalThis as {
 	onmessage: ((event: Readonly<{ data: Readonly<{
 		requestId: string; example: Float32Array[]; channels: Float32Array[]; threshold: number;
 	}> }>) => void) | null;

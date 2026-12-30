@@ -40,7 +40,7 @@ test('per-plug-in choices update running nodes and worker controls and leave off
 	const context = {} as BaseAudioContext;
 	const engine = { context };
 	const messages: boolean[] = [];
-	const node = { port: { postMessage(message: { enabled: boolean }) { messages.push(message.enabled); } } } as unknown as AudioWorkletNode;
+	const node = { port: { postMessage(message: { enabled: boolean }) { messages.push(message.enabled); } } } as AudioWorkletNode;
 	setEngineIdleEffectProcessing(engine, false, [{ key: 'delay', name: 'Delay', enabled: true }]);
 	registerIdleEffectNode(context, node, 'delay');
 	const delay = new Int32Array(sharedIdleEffectControl(context, 'delay'));

@@ -434,7 +434,7 @@ function changedLastByte(value: Uint8Array): Uint8Array {
 }
 
 function recomputeBytes(candidate: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
-	const plan = candidate as unknown as PassthroughPlan;
+	const plan = candidate as PassthroughPlan;
 	return { ...candidate, outputFileBytesPerRender: wavLayout(plan).byteLength };
 }
 

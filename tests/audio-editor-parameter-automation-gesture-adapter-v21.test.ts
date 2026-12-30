@@ -22,7 +22,7 @@ const target = {
 	key: JSON.stringify(['effect', ['track', 'voice'], 'compressor', null, 'threshold']),
 	address,
 	lane: { id: 'threshold-lane' },
-} as unknown as TrackAutomationTargetV21;
+} as TrackAutomationTargetV21;
 
 test('the parameter adapter captures only the selected canonical address in a write mode', () => {
 	const calls: unknown[][] = [];

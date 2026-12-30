@@ -153,7 +153,7 @@ export function createLocalAssistanceAudioPublicationAcceptance(
 			dependencies.assertProject(token);
 			assertAuthorityCurrent(dependencies, result, initial);
 			assertLocalAssistanceAudioResultCurrent(value, result);
-			dependencies.commit(command as unknown as DataRecord, choice === 'replace-selection'
+			dependencies.commit(command as DataRecord, choice === 'replace-selection'
 				? { selectClipId: plans[0]!.timelineClipId, selectTrackId: String(initial.track.id) }
 				: undefined);
 		} catch (error) {
@@ -200,7 +200,7 @@ function createPublicationPlans(
 					model: result.models[0], outputClaim: output.claim,
 				},
 			},
-		}) as unknown as DataRecord;
+		}) as DataRecord;
 		return Object.freeze({ output, source, binClipId, timelineClipId, trackId });
 	}));
 }
@@ -304,7 +304,7 @@ function createTimelineClip(
 		sourceDurationFrames: Number(plan.source.frameCount),
 		durationFrames: authority.timelineEndFrame - authority.timelineStartFrame,
 		avLinkId: null,
-	}) as unknown as DataRecord;
+	}) as DataRecord;
 }
 
 function replacementDeleteCommand(

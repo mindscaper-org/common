@@ -198,7 +198,7 @@ test('the command refuses to change anything a re-read cannot conclude', () => {
 
 test('a range the command is handed that the new media cannot hold is rejected', () => {
 	const project = unprobedProject();
-	const command = reprobeCommand(project, 240) as unknown as Record<string, unknown>;
+	const command = reprobeCommand(project, 240) as Record<string, unknown>;
 	assert.throws(() => applyEditorCommand(project, {
 		...command,
 		clips: [{ clipId: 'timeline-clip', sourceInFrame: 0, sourceFrameCount: 300 }],

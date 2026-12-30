@@ -91,7 +91,7 @@ test('all warped segments share one envelope preparation without changing gain a
 	function schedule(options: object, plan: typeof plans[number]): unknown[] {
 		const events: unknown[] = [];
 		const param = (name: string) => ({ setValueAtTime(value: number, time: number) { events.push([name, 'set', value, time]); },
-			linearRampToValueAtTime(value: number, time: number) { events.push([name, 'linear', value, time]); } }) as unknown as AudioParam;
+			linearRampToValueAtTime(value: number, time: number) { events.push([name, 'linear', value, time]); } }) as AudioParam;
 		scheduleClipGain(param('in'), param('out'), param('clip'), plan.clip, plan.relativeStart, plan.segmentEnd,
 			plan.duration, plan.segmentStart / 48_000, 48_000, options);
 		return events;

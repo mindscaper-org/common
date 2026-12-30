@@ -47,7 +47,7 @@ for (const [bitDepth, externalAdmitted] of [[16, false], [24, false], [16, true]
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const controller = createAudioEditorController(null, { headless: true, copy: ENGLISH_COPY, locale: 'en', store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: codec as unknown as Options['ffmpeg'],
-		fileService: { originalOverwriteAvailable: true, releaseOriginalFile() {} } as unknown as Options['fileService'] });
+		fileService: { originalOverwriteAvailable: true, releaseOriginalFile() {} } as Options['fileService'] });
 	const file = new File([bytes], 'Original.flac', { type: 'audio/flac' });
 	let releases = 0;
 	registerDesktopOriginalFile(file, { id: 'e'.repeat(48), name: file.name }, () => { releases += 1; });

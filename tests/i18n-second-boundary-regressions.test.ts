@@ -38,7 +38,7 @@ test('presentation messages reject a cycle through a nested parameter with a nam
 	};
 	message.parameters.inner = message;
 	assert.throws(
-		() => freezePresentationMessage(message as unknown as LocalizedPresentationMessage),
+		() => freezePresentationMessage(message as LocalizedPresentationMessage),
 		/must not contain a cycle/u,
 	);
 });
@@ -47,7 +47,7 @@ test('presentation messages reject a cycle through appended messages with a name
 	const message: { key: string; append: unknown[] } = { key: 'outer', append: [] };
 	message.append.push(message);
 	assert.throws(
-		() => freezePresentationMessage(message as unknown as LocalizedPresentationMessage),
+		() => freezePresentationMessage(message as LocalizedPresentationMessage),
 		/must not contain a cycle/u,
 	);
 });

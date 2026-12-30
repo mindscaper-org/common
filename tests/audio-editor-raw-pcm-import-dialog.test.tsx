@@ -76,7 +76,7 @@ test('raw PCM import admits only one rapid submit while conversion and import re
 				return readPending.promise;
 			},
 		}),
-	} as unknown as File;
+	} as File;
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -176,7 +176,7 @@ test('raw PCM import cannot cross a project switch while conversion is pending',
 				return readPending.promise;
 			},
 		}),
-	} as unknown as File;
+	} as File;
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const renderDialog = () => <RawPcmImportDialog

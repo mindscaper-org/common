@@ -327,7 +327,7 @@ async function lifecycleFixture(
 		reconcile: async () => 0,
 	};
 	const store = createProjectStore({
-		indexedDB: indexedDB as unknown as IDBFactory | null,
+		indexedDB: indexedDB as IDBFactory | null,
 		databaseName: `locator-lifecycle-${backend}-${Date.now()}-${Math.random()}`,
 		preferOpfs: false,
 		linkedVideoOriginalPort: port,

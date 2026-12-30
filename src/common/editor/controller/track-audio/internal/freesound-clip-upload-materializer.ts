@@ -319,7 +319,7 @@ function materializerProject(value: object): FreesoundClipMaterializerProject {
 	if (!Array.isArray(value.clips) || !Array.isArray(value.tracks) || !Array.isArray(value.sources)) {
 		throw new TypeError('The upload project media collections are invalid.');
 	}
-	return value as unknown as FreesoundClipMaterializerProject;
+	return value as FreesoundClipMaterializerProject;
 }
 
 function renderedChannels(rendered: FreesoundRenderedClipAudio, expectedFrames: number): readonly Float32Array[] {

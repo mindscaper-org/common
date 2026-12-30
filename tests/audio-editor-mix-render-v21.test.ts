@@ -48,7 +48,7 @@ test('V21 mix snapshots retain exact graph authority and never create legacy rou
 
 test('single-track V21 mix uses a closed direct graph and removes baked strip automation on commit', () => {
 	const project = fixture();
-	const voice = project.tracks.find(({ id }) => id === 'voice') as unknown as ControllerTrack;
+	const voice = project.tracks.find(({ id }) => id === 'voice') as ControllerTrack;
 	const snapshot = createMixRenderSnapshot(
 		project as unknown as ControllerProject,
 		[voice],
@@ -73,7 +73,7 @@ test('single-track V21 mix uses a closed direct graph and removes baked strip au
 
 test('V21 mix retains an unselected Auto Duck control track and sidechain', async () => {
 	const project = autoDuckFixture();
-	const voice = project.tracks.find(({ id }) => id === 'voice') as unknown as ControllerTrack;
+	const voice = project.tracks.find(({ id }) => id === 'voice') as ControllerTrack;
 	const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject, [voice]);
 	assert.deepEqual(snapshot.tracks.map(({ id }) => id), ['voice', 'music']);
 	assert.equal((snapshot.mixer as unknown as typeof project.mixer).edges
@@ -118,7 +118,7 @@ test('a V21 mix snapshot of a foldered project is one the engine will load', asy
 	// pre-production sibling has always done this, and without it the engine
 	// rejects a hierarchy that names tracks the snapshot dropped.
 	const project = folderedFixture();
-	const voice = project.tracks.find(({ id }) => id === 'voice') as unknown as ControllerTrack;
+	const voice = project.tracks.find(({ id }) => id === 'voice') as ControllerTrack;
 	const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject, [voice]);
 	assert.deepEqual(snapshot.tracks.map(({ id }) => id), ['voice']);
 	// The folder muted its children; the mix of that track is still rendered,

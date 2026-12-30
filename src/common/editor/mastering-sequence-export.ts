@@ -100,7 +100,7 @@ export function resolveMasteringSequenceExport(
 }
 
 function readSequences(project: RuntimeTimelineAnnotationProject): readonly MasteringSequenceV23[] {
-	const sequences = (project as unknown as { masteringSequences?: unknown }).masteringSequences;
+	const sequences = (project as { masteringSequences?: unknown }).masteringSequences;
 	if (!Array.isArray(sequences)) {
 		throw new TypeError('This project revision does not carry mastering sequences.');
 	}

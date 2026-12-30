@@ -8,7 +8,7 @@ import { discoverPasteCommandTree } from '../src/common/editor/controller/edit/i
 
 test('paste command discovery walks nested batches in stable depth-first order', () => {
 	const firstSource = { type: 'source/add', source: { id: 'first' } } as const;
-	const paste = { type: 'clipboard/paste', clipboard: {}, atFrame: 0 } as unknown as Extract<
+	const paste = { type: 'clipboard/paste', clipboard: {}, atFrame: 0 } as Extract<
 		AudioEditorCommand,
 		{ readonly type: 'clipboard/paste' }
 	>;
@@ -32,7 +32,7 @@ test('paste command discovery walks nested batches in stable depth-first order',
 });
 
 test('paste command discovery retains every nested paste for caller-specific cardinality errors', () => {
-	const first = { type: 'clipboard/paste', clipboard: {}, atFrame: 0 } as unknown as Extract<
+	const first = { type: 'clipboard/paste', clipboard: {}, atFrame: 0 } as Extract<
 		AudioEditorCommand,
 		{ readonly type: 'clipboard/paste' }
 	>;

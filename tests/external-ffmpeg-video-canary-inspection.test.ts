@@ -222,5 +222,5 @@ function probeChild(kills: NodeJS.Signals[] = []): ProbeChild {
 	return Object.assign(new EventEmitter(), {
 		stdout, stderr, stdio: [null, stdout, stderr],
 		kill: (signal: NodeJS.Signals) => { kills.push(signal); return true; },
-	}) as unknown as ProbeChild;
+	}) as ProbeChild;
 }

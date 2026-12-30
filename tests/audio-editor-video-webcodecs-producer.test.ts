@@ -339,7 +339,7 @@ function createHarness(options: {
 		encoderClass: FakeEncoder,
 		videoFrameClass: FakeVideoFrame,
 		write: (bytes: Uint8Array) => { written.push(bytes); },
-	} as unknown as VideoWebCodecsProduceRequest;
+	} as VideoWebCodecsProduceRequest;
 	return harness;
 }
 

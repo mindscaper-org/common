@@ -6,7 +6,7 @@ import React from 'react';
 
 // The overflow model reaches a JSX helper compiled against the classic runtime, which
 // expects React as a global. Publish it before the module graph loads.
-(globalThis as unknown as { React: unknown }).React = React;
+(globalThis as { React: unknown }).React = React;
 
 type TimelineMenuModelFactory = (input: unknown) => { trackMenuItems: readonly MenuItem[] };
 

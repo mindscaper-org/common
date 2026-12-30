@@ -36,7 +36,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		getProject: () => null,
 		peakCacheKey: (id) => id,
 		preflightStorage: async () => undefined,
-		store: store as unknown as PersistDecodedLegacyAupProjectOptions['store'],
+		store: store as PersistDecodedLegacyAupProjectOptions['store'],
 		switchProject: async () => { switched = true; },
 	}), /already exists/iu);
 	assert.deepEqual(await store.loadProject(existing.id), existing);

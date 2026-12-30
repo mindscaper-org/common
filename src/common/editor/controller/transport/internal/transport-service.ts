@@ -389,7 +389,7 @@ export function createEditorTransportService<Project extends TransportProject = 
 			void runMetronomeScheduler(generation);
 		}, METRONOME_TICK_MS);
 		state.metronomeTimer = timer;
-		(timer as unknown as { unref?: () => void }).unref?.();
+		(timer as { unref?: () => void }).unref?.();
 	}
 
 	function metronomeSchedulerIsCurrent(generation: number) {

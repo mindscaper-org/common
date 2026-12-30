@@ -295,7 +295,7 @@ async function inventoryFixture(
 		: null;
 	const databaseName = `linked-original-provisional-root-${label}-${Date.now()}-${Math.random()}`;
 	const database = indexedDB
-		? await openDatabase(indexedDB as unknown as IDBFactory, databaseName)
+		? await openDatabase(indexedDB as IDBFactory, databaseName)
 		: null;
 	context?.after(() => { database?.close(); });
 	const memory: EditorMemoryDatabase = getMemoryDatabase(databaseName);

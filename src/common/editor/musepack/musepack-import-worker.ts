@@ -5,7 +5,7 @@ import type { PcmWorkerResponse } from '../audio-import/pcm-worker-session.ts';
 import type { MusepackImportRequest } from './musepack-import.ts';
 import { createMusepackDecoder } from './musepack-runtime.ts';
 
-const scope = globalThis as unknown as {
+const scope = globalThis as {
 	addEventListener(type: 'message', listener: (event: MessageEvent<MusepackImportRequest>) => void): void;
 	postMessage(message: PcmWorkerResponse, transfer: Transferable[]): void;
 };

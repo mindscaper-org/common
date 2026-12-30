@@ -34,7 +34,7 @@ test('Project Bin Play preserves a moved clip external detector without mixing i
 	const music = new Float32Array(48000).fill(.25), guide = new Float32Array(48000); guide.fill(.5, 12000, 24000);
 	const { store } = await createTwoTrackFixture('bin-duck-preview', new Map([['main', music], ['guide', guide]]), 48000);
 	const controller = createAudioEditorController(null, { headless: true, copy: ENGLISH_COPY, locale: 'en', store,
-		engine: factory(), engineFactory: factory, ffmpeg: { dispose() {} } as unknown as NonNullable<Parameters<typeof createAudioEditorController>[1]>['ffmpeg'] });
+		engine: factory(), engineFactory: factory, ffmpeg: { dispose() {} } as NonNullable<Parameters<typeof createAudioEditorController>[1]>['ffmpeg'] });
 	try {
 		await controller.ready;
 		await controller.actions.track.update('guide', { gain: 0 });

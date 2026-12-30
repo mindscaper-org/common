@@ -8,7 +8,7 @@ interface WorkerScope {
 	postMessage(message: unknown, transfer?: Transferable[]): void;
 }
 
-const scope = globalThis as unknown as WorkerScope;
+const scope = globalThis as WorkerScope;
 const runtime = new OpfsSyncWorkerRuntime({
 	mutationLocks: globalThis.navigator?.locks,
 });

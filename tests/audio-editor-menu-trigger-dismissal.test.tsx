@@ -29,7 +29,7 @@ function fakeOwnerDocument() {
 			if (index >= 0) group?.splice(index, 1);
 		},
 		dispatch(target: unknown, type = 'pointerdown') {
-			for (const listener of [...byType.get(type) ?? []]) listener({ target } as unknown as Event);
+			for (const listener of [...byType.get(type) ?? []]) listener({ target } as Event);
 		},
 	};
 }

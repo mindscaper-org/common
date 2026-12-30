@@ -41,7 +41,7 @@ function fixture(sampleRate = 48_000) {
 
 function listeningPath(host: EngineRuntimeHost): ListeningNode[] {
 	const path: ListeningNode[] = [];
-	let node = host.playbackOutputNode as unknown as ListeningNode | null;
+	let node = host.playbackOutputNode as ListeningNode | null;
 	while (node) {
 		assert.ok(!path.includes(node), 'the listening graph must be acyclic');
 		path.push(node);

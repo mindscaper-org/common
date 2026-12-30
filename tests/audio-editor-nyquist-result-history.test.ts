@@ -29,7 +29,7 @@ function fixture(cancelLabels = false) {
 	let history = createEditorHistory(opening) as History;
 	let evaluation = 0;
 	const commit = (command: Readonly<Record<string, unknown>>) => {
-		history = executeEditorCommand(history, command) as unknown as History;
+		history = executeEditorCommand(history, command) as History;
 	};
 	const lifetime = new EditorControllerLifetime();
 	const execution = createSelectionEffectExecutionService({
@@ -66,10 +66,10 @@ function fixture(cancelLabels = false) {
 			const depth = history.undoStack.length;
 			return {
 				commit(command: Readonly<Record<string, unknown>>) {
-					history = collapseEditorHistory(history, depth, command, checkpoint) as unknown as History;
+					history = collapseEditorHistory(history, depth, command, checkpoint) as History;
 				},
 				rollback() {
-					history = rollbackEditorHistory(history, depth, {}, checkpoint) as unknown as History;
+					history = rollbackEditorHistory(history, depth, {}, checkpoint) as History;
 				},
 			};
 		},
@@ -92,7 +92,7 @@ test('one Nyquist run publishes its audio and labels as one reversible history o
 	await run.execution.runNyquistEvaluation({ source: '*track*' });
 	assert.equal(run.history.present.tracks.length, 2);
 	assert.equal(run.history.undoStack.length, 1);
-	const undone = undoEditorCommand(run.history) as unknown as History;
+	const undone = undoEditorCommand(run.history) as History;
 	assert.deepEqual(undone.present.tracks, run.opening.tracks);
 });
 

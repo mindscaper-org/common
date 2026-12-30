@@ -67,7 +67,7 @@ export function createBrowserFfmpegRuntimeStore(
 	options: BrowserFfmpegRuntimeStoreOptions = {},
 ): VerifiedRuntimeStore {
 	const candidateCacheStorage = options.cacheStorage
-		?? (globalThis.caches as unknown as RuntimeCacheStorage | undefined);
+		?? (globalThis.caches as RuntimeCacheStorage | undefined);
 	if (!candidateCacheStorage || typeof candidateCacheStorage.open !== 'function'
 		|| typeof candidateCacheStorage.delete !== 'function' || typeof candidateCacheStorage.keys !== 'function') {
 		throw new Error('Browser CacheStorage is unavailable.');
@@ -77,7 +77,7 @@ export function createBrowserFfmpegRuntimeStore(
 	if (!candidateLockManager || typeof candidateLockManager.request !== 'function') {
 		throw new Error('Browser Web Locks are unavailable.');
 	}
-	const lockManager = candidateLockManager as unknown as BrowserRuntimeLockManager;
+	const lockManager = candidateLockManager as BrowserRuntimeLockManager;
 	const origin = normalizeOrigin(options.origin ?? globalThis.location?.origin);
 	const stateKey = new URL(STATE_PATH, origin).href;
 	const randomUUID = options.randomUUID ?? globalThis.crypto?.randomUUID?.bind(globalThis.crypto);

@@ -170,7 +170,7 @@ test('OPFS worker read failure falls back to the durable async file', async () =
 		async getFileHandle(path: string) {
 			return { async getFile() { return new Blob([exactBuffer(worker.files.get(path)!)]); } };
 		},
-	} as unknown as FileSystemDirectoryHandle;
+	} as FileSystemDirectoryHandle;
 	const bridge = new OpfsSyncRepositoryBridge({ client: worker });
 	const readable = await bridge.readable(directory, 'canonical-pcm-chunk-read', 'source');
 	assert.ok(readable);
@@ -257,7 +257,7 @@ test('OPFS orphan cleanup sends an age cutoff with the removal and retains curre
 		async *entries() {
 			for (const path of worker.files.keys()) yield [path, { kind: 'file' }];
 		},
-	} as unknown as FileSystemDirectoryHandle;
+	} as FileSystemDirectoryHandle;
 	const repository = new OpfsRepository({
 		preferOpfs: true,
 		opfsRoot: { async getDirectoryHandle() { return directory; } } as unknown as FileSystemDirectoryHandle,
@@ -289,7 +289,7 @@ test('OPFS orphan cleanup preserves the async timestamp fallback without worker 
 			return fileHandle(name);
 		},
 		async removeEntry(name: string) { files.delete(name); removed.push(name); },
-	} as unknown as FileSystemDirectoryHandle;
+	} as FileSystemDirectoryHandle;
 	const repository = new OpfsRepository({
 		preferOpfs: true,
 		opfsRoot: { async getDirectoryHandle() { return directory; } } as unknown as FileSystemDirectoryHandle,

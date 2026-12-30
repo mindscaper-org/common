@@ -38,7 +38,7 @@ for (const [source, microphone] of [['display', 'missing'], ['display', 'denied'
 		const controller = createAudioEditorController(null, { headless: true, locale: 'en', projectRuntime: runtime,
 			sessionController: runtime.createSessionController(), store,
 			fileService: { ...createAudioEditorFileService({ bridge: null }), isDesktop: true },
-			engine: engine as unknown as Options['engine'], ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+			engine: engine as unknown as Options['engine'], ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 			mediaDevices: mediaDevices as unknown as Options['mediaDevices'] });
 		try {
 			await controller.ready;

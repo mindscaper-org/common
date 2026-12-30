@@ -73,7 +73,7 @@ test('track viewport navigation reveals a culled row synchronously and unregiste
 	const selectors: string[] = [];
 	const root = {
 		querySelector: (selector: string) => { selectors.push(selector); return row; },
-	} as unknown as Element;
+	} as Element;
 	let mounted = false;
 	const dispose = registerTrackViewportReveal(row, () => { mounted = true; });
 	revealTrackViewportRow(root, 49);

@@ -46,7 +46,7 @@ export async function renderZeroCrossingEdges<Project extends SelectionViewProje
 }
 
 function dryCapture(value: SelectionViewProject, trackId?: string): boolean {
-	const project = value as unknown as EngineProject;
+	const project = value as EngineProject;
 	if (project.mixer?.groups?.length || project.mixer?.sends?.length || project.mixer?.cues?.length) return false;
 	const tracks = (project.tracks ?? []).filter(track => trackId == null || track.id === trackId);
 	if (tracks.some(track => 'audioFreeze' in track && track.audioFreeze != null)) return false;

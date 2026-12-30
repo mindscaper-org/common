@@ -3,4 +3,4 @@
 import { createMotionPreviewWorkerRuntime } from './motion-preview-worker-runtime.ts';
 import type { MotionPreviewWorkerScope } from './motion-preview-worker-protocol.ts';
 
-createMotionPreviewWorkerRuntime(globalThis as unknown as MotionPreviewWorkerScope);
+createMotionPreviewWorkerRuntime(globalThis as MotionPreviewWorkerScope);

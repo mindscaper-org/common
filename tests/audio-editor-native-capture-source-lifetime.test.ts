@@ -46,10 +46,10 @@ test('ordinary browser streams retain the MediaStream capture path', () => {
 function captureFixture() {
 	const stream = (): MediaStream => {
 		const track = { readyState: 'live', stop() { this.readyState = 'ended'; } };
-		return { clone: stream, getAudioTracks: () => [track], getTracks: () => [track] } as unknown as MediaStream;
+		return { clone: stream, getAudioTracks: () => [track], getTracks: () => [track] } as MediaStream;
 	};
 	const context = { state: 'running', createMediaStreamDestination: () => ({ stream: stream() }) };
-	const node = { channelCount: 1, channelCountMode: 'max', channelInterpretation: 'speakers' } as unknown as AudioNode;
+	const node = { channelCount: 1, channelCountMode: 'max', channelInterpretation: 'speakers' } as AudioNode;
 	const claim = claimSoundscaperNativeAudioCapture({ sessionId: 'capture-lifetime',
 		context: context as AudioContext, node, channelCount: 1, sampleRate: 48_000 });
 	claim.activate();

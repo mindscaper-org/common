@@ -309,7 +309,7 @@ test('a reviewed held tempo change applies when its derived beat fits after redu
 		{ startSample: 1_328_042_417_702_868, bpm: 640 },
 	] }, { sampleRate: project.sampleRate, tempoMap: project.tempoMap, sequenceStartFrame: 0 });
 	assert.equal(plan.enabled, true);
-	const edited = applyEditorCommand(project, { type: 'batch', commands: plan.commands as unknown as readonly AudioEditorCommand[] });
+	const edited = applyEditorCommand(project, { type: 'batch', commands: plan.commands as readonly AudioEditorCommand[] });
 	assert.deepEqual(edited.tempoMap.events.map(({ beat }) => beat), [
 		{ num: 0, den: 1 }, { num: 41, den: 3_000 }, { num: 4_503_599_627_379_697, den: 4_500 },
 	]);

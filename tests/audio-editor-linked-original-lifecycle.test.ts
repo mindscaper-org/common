@@ -287,7 +287,7 @@ test('an invalid post-commit cleanup reference is reported without undoing publi
 		kind: 'audio',
 		locatorId: 'not-valid',
 		locatorRevision: AUDIO_REVISION,
-	}) as unknown as LinkedOriginalLocatorReference;
+	}) as LinkedOriginalLocatorReference;
 
 	assert.equal(await fixture.lifecycle.saveProject('project-a', async (maintain) => {
 		await maintain();

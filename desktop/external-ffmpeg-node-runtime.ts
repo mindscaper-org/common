@@ -164,7 +164,7 @@ export function createExternalFfmpegNodeRunner(options: NodeRunnerOptions): Exte
 	}
 	const launch = options.launch ?? ((executablePath, arguments_, launchOptions) => (
 		// Node adds inherited coverage variables to an explicit environment during spawn.
-		spawn(executablePath, [...arguments_], { ...launchOptions, env: { ...launchOptions.env } }) as unknown as ExternalFfmpegChildProcess
+		spawn(executablePath, [...arguments_], { ...launchOptions, env: { ...launchOptions.env } }) as ExternalFfmpegChildProcess
 	));
 	const setTimer = options.setTimer ?? setTimeout;
 	const clearTimer = options.clearTimer ?? clearTimeout;

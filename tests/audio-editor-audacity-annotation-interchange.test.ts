@@ -219,8 +219,8 @@ test('AUP4 export adds a distinct projected annotation label track and reports s
 		'TIMELINE_ANNOTATION_STABLE_IDS_OMITTED',
 	]) assert.ok(codes.has(code), `Missing ${code}`);
 	const tree = createAup4ProjectTree(plan.project);
-	const xmlChildren = audacityXmlChildren as unknown as (node: unknown, name: string) => unknown[];
-	const xmlAttribute = audacityXmlAttribute as unknown as (node: unknown, name: string, fallback: unknown) => unknown;
+	const xmlChildren = audacityXmlChildren as (node: unknown, name: string) => unknown[];
+	const xmlAttribute = audacityXmlAttribute as (node: unknown, name: string, fallback: unknown) => unknown;
 	assert.deepEqual(xmlChildren(tree, 'labeltrack').map((node) => (
 		String(xmlAttribute(node, 'name', ''))
 	)), ['Internal labels', 'Timeline annotations']);
@@ -244,8 +244,8 @@ test('AUP3 and AUP4 export preserve original text for unchanged Audacity labels 
 			annotation({ id: 'new-label', name: 'Authored here', kind: 'marker', anchor: 'sample', positionFrame: 72_000 })],
 	});
 	const plan = createAup4ExportPlan(sourceProject);
-	const xmlChildren = audacityXmlChildren as unknown as (node: unknown, name: string) => unknown[];
-	const xmlAttribute = audacityXmlAttribute as unknown as (node: unknown, name: string) => unknown;
+	const xmlChildren = audacityXmlChildren as (node: unknown, name: string) => unknown[];
+	const xmlAttribute = audacityXmlAttribute as (node: unknown, name: string) => unknown;
 	for (const document of [createAup3ProjectDocument(plan.project, new Map()).document, createAup4ProjectTree(plan.project)]) {
 		const { dictionary, document: bytes } = encodeAudacityBinaryXml(document);
 		const { root } = decodeAudacityBinaryXml(dictionary, bytes);

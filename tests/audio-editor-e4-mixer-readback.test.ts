@@ -63,7 +63,7 @@ function fixture(options: Readonly<{ withoutLane?: boolean }> = {}) {
 		cancelScheduledValues(time: number) {
 			for (let index = events.length - 1; index >= 0; index--) if (events[index]!.time >= time) events.splice(index, 1);
 		},
-	} as unknown as AudioParam);
+	} as AudioParam);
 	scheduleAutomationLaneV21(lane, registry, { fromFrame: 0, toFrame: 480_000, contextStartTime: 0,
 		sampleRate: 48_000, contextSampleRate: 48_000, transportRate: 1 });
 	const host = { context, project, graph: { parameterRegistry: registry, latencyFrames: 0 },

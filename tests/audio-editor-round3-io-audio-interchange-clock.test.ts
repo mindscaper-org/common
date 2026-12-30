@@ -15,7 +15,7 @@ function trimmedRecording() {
 	return projectForRuntimeConsumers(createSoundscaperProject({ id: 'native-audio-clock', sampleRate: 48_000,
 		sources: [source], clips: [clip], tracks: [createAudioTrack({ id: 'audio', clipIds: [clip.id] })],
 		sequences: [{ id: 'main', rate: { num: 30, den: 1 }, trackIds: ['audio'] }], primarySequenceId: 'main',
-	}) as never) as unknown as Readonly<Record<string, unknown>>;
+	}) as never) as Readonly<Record<string, unknown>>;
 }
 
 test('FCPXML keeps a native-rate audio trim on the sequence grid', () => {

@@ -271,7 +271,7 @@ test('external execution uses one immutable admission snapshot and the fixed pat
 	assert.equal(admissionReads, 1);
 	assert.deepEqual(executablePaths, [first.executablePath]);
 	assert.ok(capturedRunnerOptions);
-	const runnerOptions = capturedRunnerOptions as unknown as ExternalFfmpegAudioOperationRunnerOptions<DesktopAudioCodecRequest>;
+	const runnerOptions = capturedRunnerOptions as ExternalFfmpegAudioOperationRunnerOptions<DesktopAudioCodecRequest>;
 	assert.equal(runnerOptions.maximumInputBytes, Number.MAX_SAFE_INTEGER);
 	assert.equal(runnerOptions.maximumOutputBytes, Number.MAX_SAFE_INTEGER);
 	assert.equal(observations[0]?.receipt.provider.version, '9.0.1');

@@ -3,7 +3,7 @@
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { decodeLibRawRecoveryWasmV2 } from './libraw-wasm-instance-v2.ts';
 
-const scope = globalThis as unknown as {
+const scope = globalThis as {
 	onmessage: ((event: Readonly<{ data: unknown }>) => void) | null;
 	postMessage(message: unknown, transfer: Transferable[]): void;
 };

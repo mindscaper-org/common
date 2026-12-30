@@ -211,7 +211,7 @@ test('schema V2 binds helper metrics to the observed host without a configured h
 		...expectation,
 		budgetSha256: qualityBudgetSha256(config),
 		diagnosticEnvironment,
-	} as Parameters<typeof computeM5NativeHelperMetrics>[1]) as unknown as {
+	} as Parameters<typeof computeM5NativeHelperMetrics>[1]) as {
 		schemaVersion: number;
 		diagnosticBinding: { platformId: string; artifacts: { helperBinarySha256: string } };
 		observedRuntimeProfile: { audioBackend: string };
@@ -318,7 +318,7 @@ test('a device diagnostic reports thresholds without making a release decision',
 	// The observed fingerprint stays beside the result and no fixed hardware
 	// matrix is created from it.
 	assert.deepEqual(
-		(result as unknown as { observedFingerprint: Record<string, unknown> }).observedFingerprint,
+		(result as { observedFingerprint: Record<string, unknown> }).observedFingerprint,
 		makeFingerprint(),
 	);
 

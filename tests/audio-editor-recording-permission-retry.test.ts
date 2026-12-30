@@ -24,11 +24,11 @@ for (const [source, retain] of [['default', false], ['usb', false], ['display', 
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', projectRuntime: runtime,
 		sessionController: runtime.createSessionController(), store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
-		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		recordingCapturePool: pool as Options['recordingCapturePool'], recordingControllerFactory: createRecordingControllerFactory(created),
 		mediaDevices: { async getUserMedia() { return newStream; }, async getDisplayMedia() { return newStream; }, async enumerateDevices() {
 			return [{ kind: 'audioinput', deviceId: 'default', label: 'Default microphone' }, { kind: 'audioinput', deviceId: 'usb', label: 'USB microphone' }];
-		} } as unknown as Options['mediaDevices'],
+		} } as Options['mediaDevices'],
 	});
 	context.after(async () => { oldPermission.resolve(oldStream); newPermission.resolve(newStream); await controller.actions.recording.stop(); await controller.dispose(); });
 	await controller.ready;
@@ -70,7 +70,7 @@ test('Audio Setup switches to a retained stereo input when a parallel width prob
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', projectRuntime: runtime,
 		sessionController: runtime.createSessionController(), store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
-		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		mediaDevices: {
 			async getUserMedia(constraints: Readonly<{ audio: { deviceId?: { exact: string }; channelCount: { max: number } } }>) {
 				if (!constraints.audio.deviceId) return createMockStream([createMockTrack('audio', { channelCount: 2 })]);
@@ -82,7 +82,7 @@ test('Audio Setup switches to a retained stereo input when a parallel width prob
 				return probe.promise;
 			},
 			async enumerateDevices() { return [{ kind: 'audioinput', deviceId: 'usb', label: 'Stereo microphone' }]; },
-		} as unknown as Options['mediaDevices'],
+		} as Options['mediaDevices'],
 	});
 	context.after(async () => { probe.resolve(stream); await controller.dispose(); });
 	await controller.ready;

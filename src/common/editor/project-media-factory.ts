@@ -144,7 +144,7 @@ export function createMediaSource<const Options extends MediaFactoryInput = Medi
 	projectSampleRate = AUDIO_EDITOR_PROJECT_DEFAULT_SAMPLE_RATE,
 ): MediaSourceLeafFor<Options> {
 	return options.kind === 'video'
-		? createVideoSource(options, projectSampleRate) as unknown as MediaSourceLeafFor<Options>
+		? createVideoSource(options, projectSampleRate) as MediaSourceLeafFor<Options>
 		: createAudioSource(options) as MediaSourceLeafFor<Options>;
 }
 
@@ -292,7 +292,7 @@ export function createMediaClip<const Options extends MediaFactoryInput>(
 	context: Readonly<MediaClipContext>,
 ): MediaClipLeafFor<Options> {
 	return options.kind === 'video'
-		? createVideoClip(options, context) as unknown as MediaClipLeafFor<Options>
+		? createVideoClip(options, context) as MediaClipLeafFor<Options>
 		: createAudioClip(options, context) as MediaClipLeafFor<Options>;
 }
 
@@ -322,7 +322,7 @@ export function createVideoTrack<const Options extends MediaFactoryInput = Media
 		...clone(options),
 		...createFoundationVideoTrack(options),
 		type: 'video',
-	} as unknown as MediaFactoryResult<Options, VideoTrackLeaf>;
+	} as MediaFactoryResult<Options, VideoTrackLeaf>;
 }
 
 export function createLabelTrack<const Options extends MediaFactoryInput = MediaFactoryInput>(
@@ -338,7 +338,7 @@ export function createLabelTrack<const Options extends MediaFactoryInput = Media
 	const labels = (Array.isArray(options.labels) ? options.labels : []).map((value) => (
 		createLabel(object(value, 'label'))
 	));
-	return { ...clone(options), ...legacy, type: 'label', labels } as unknown as MediaFactoryResult<Options, LabelTrackLeaf>;
+	return { ...clone(options), ...legacy, type: 'label', labels } as MediaFactoryResult<Options, LabelTrackLeaf>;
 }
 
 export function createLabel<const Options extends MediaFactoryInput = MediaFactoryInput>(
@@ -353,8 +353,8 @@ export function createMediaTrack<const Options extends MediaFactoryInput = Media
 	options: Options = {} as Options,
 	projectSampleRate = AUDIO_EDITOR_PROJECT_DEFAULT_SAMPLE_RATE,
 ): MediaTrackLeafFor<Options> {
-	if (options.type === 'video') return createVideoTrack(options) as unknown as MediaTrackLeafFor<Options>;
-	if (options.type === 'label') return createLabelTrack(options) as unknown as MediaTrackLeafFor<Options>;
+	if (options.type === 'video') return createVideoTrack(options) as MediaTrackLeafFor<Options>;
+	if (options.type === 'label') return createLabelTrack(options) as MediaTrackLeafFor<Options>;
 	return createAudioTrack(options, projectSampleRate) as MediaTrackLeafFor<Options>;
 }
 

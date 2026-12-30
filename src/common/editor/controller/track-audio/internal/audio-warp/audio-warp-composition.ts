@@ -160,7 +160,7 @@ export function createAudioWarpControllerComposition(
 		const project = dependencies.getProject();
 		const persistedClip = project.clips.find((candidate) => candidate.id === clipId);
 		if (!persistedClip) throw new RangeError('The source editor clip is unavailable.');
-		const clip = resolveRuntimeClipProjection(project, persistedClip) as unknown as AudioWarpAuthorityRuntimeClip;
+		const clip = resolveRuntimeClipProjection(project, persistedClip) as AudioWarpAuthorityRuntimeClip;
 		if (!Number.isSafeInteger(clipRelativeFrame) || clipRelativeFrame <= 0 || clipRelativeFrame >= clip.durationFrames) {
 			throw new RangeError('Stretch marker positions must remain in the clip interior.');
 		}

@@ -47,7 +47,7 @@ for (const suffix of [false, true]) test(`Master Get Noise Profile ignores liste
 	controller.actions.edit.commit({ type: 'automation-lane/set', laneId: lane.id, expected: null, lane: { ...lane } });
 	controller.actions.timeline.setSelection(0, 4096);
 	await controller.actions.effects.captureRackNoiseProfile('master', null, reduction);
-	const updated = controller.project as unknown as EffectAudioProject;
+	const updated = controller.project as EffectAudioProject;
 	const effect = updated.master.effects.find(candidate => candidate.id === reduction);
 	const profile = effect?.context?.noiseProfile as { meanPowers?: readonly number[] } | undefined;
 	assert.ok(profile?.meanPowers?.some(value => value > 0), 'the master listening automation must not turn the learned profile into silence');

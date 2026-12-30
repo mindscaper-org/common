@@ -58,7 +58,7 @@ test('canceled and revoked save-size decisions create no staged file and cannot 
 				return mode !== 'cancel';
 			},
 			openImpl: async () => { opened = true; throw new Error('must not open'); },
-		} as unknown as ManagerOptions);
+		} as ManagerOptions);
 		try {
 			const target = targets.registerPath('/tmp/canceled.wav', { owner, purpose: 'audio-pcm-mix' });
 			await assert.rejects(manager.begin({ targetId: target.id, owner, size: 12 }), mode === 'cancel' ? { name: 'AbortError' } : /revoked/u);

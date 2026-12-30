@@ -13,7 +13,7 @@ export function clipNormalizationControlProject(project: ClipTransformProject, c
 	const owner = project.tracks.find(track => track.clipIds?.includes(clip.id));
 	if (!owner) return null;
 	const seed = { ...project, tracks: project.tracks.map(track => track.id === owner.id ? { ...track, clipIds: [clip.id] } : track) };
-	const controls = clipEffectControlTrackIds(seed as unknown as EngineProject, new Set([owner.id]));
+	const controls = clipEffectControlTrackIds(seed as EngineProject, new Set([owner.id]));
 	if (!controls.length) return null;
 	const controlIds = new Set(controls), clipIds = new Set([clip.id]);
 	const tracks = project.tracks.filter(track => controlIds.has(track.id) || track.id === owner.id).map(track => {

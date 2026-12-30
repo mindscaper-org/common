@@ -73,7 +73,7 @@ test('a dense legal lane schedules every authored interval from one clock at a n
 		cancelScheduledValues(time: number) { cancellations.push(time); },
 		setValueAtTime(value: number, time: number) { points.push({ kind: 'set', value, time }); },
 		linearRampToValueAtTime(value: number, time: number) { points.push({ kind: 'linear', value, time }); },
-	} as unknown as AudioParam, { transformLinearRamp(_start, end, _tolerance, append) {
+	} as AudioParam, { transformLinearRamp(_start, end, _tolerance, append) {
 		transformedRamps++;
 		append(end, 1);
 	} });
@@ -121,7 +121,7 @@ test('cancelling an override restores dense automation across the queued loop bo
 		cancelScheduledValues(time: number) { cancellations.push(time); },
 		setValueAtTime(value: number, time: number) { writes.push([value, time]); },
 		linearRampToValueAtTime(value: number, time: number) { writes.push([value, time]); },
-	} as unknown as AudioParam);
+	} as AudioParam);
 	const endFrame = 491_520;
 	const cycle = endFrame / 48_000;
 	assert.equal(restoreAutomationReadbackV21({

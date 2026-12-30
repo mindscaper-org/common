@@ -24,14 +24,14 @@ function requestHarness<Result>(result: Result, error: Error | null = null): Req
 
 test('IndexedDB request errors reject while transaction ownership joins only terminal events', { timeout: 15_000 }, async () => {
 	const failedRequest = requestHarness('', null);
-	const requestPromise = request(failedRequest as unknown as IDBRequest<string>);
+	const requestPromise = request(failedRequest as IDBRequest<string>);
 	failedRequest.onerror?.();
 	await assert.rejects(requestPromise, /IndexedDB request failed/u);
 
 	const failedCursor = requestHarness<IDBCursorWithValue | null>(null, null);
 	const pagePromise = readCursorPage({
 		openCursor: () => failedCursor,
-	} as unknown as IDBObjectStore);
+	} as IDBObjectStore);
 	failedCursor.onerror?.();
 	await assert.rejects(pagePromise, /enumerate IndexedDB records/u);
 	await assert.rejects(readCursorPage({
@@ -44,7 +44,7 @@ test('IndexedDB request errors reject while transaction ownership joins only ter
 		onabort: null as (() => void) | null,
 		onerror: null as (() => void) | null,
 	};
-	const abortPromise = transactionCompletion(aborted as unknown as IDBTransaction);
+	const abortPromise = transactionCompletion(aborted as IDBTransaction);
 	aborted.onabort?.();
 	await assert.rejects(abortPromise, /transaction was aborted/u);
 	const errored = {
@@ -53,7 +53,7 @@ test('IndexedDB request errors reject while transaction ownership joins only ter
 		onabort: null as (() => void) | null,
 		onerror: null as (() => void) | null,
 	};
-	const transactionPromise = transactionCompletion(errored as unknown as IDBTransaction);
+	const transactionPromise = transactionCompletion(errored as IDBTransaction);
 	let transactionSettled = false;
 	const observed = transactionPromise.then(
 		() => { transactionSettled = true; },
@@ -70,7 +70,7 @@ test('IndexedDB request errors reject while transaction ownership joins only ter
 	const deleteCursor = requestHarness<IDBCursor | null>(null, null);
 	const deletePromise = deleteByIndex({
 		openKeyCursor: () => deleteCursor,
-	} as unknown as IDBIndex, 'source');
+	} as IDBIndex, 'source');
 	deleteCursor.onerror?.();
 	await assert.rejects(deletePromise, /enumerate IndexedDB records/u);
 });
@@ -82,7 +82,7 @@ test('deleteByIndex deletes primary keys without materializing matching values',
 	const cursors = ['first', 'second'].map((primaryKey) => ({
 		primaryKey,
 		continue() { advanced.push(primaryKey); },
-	})) as unknown as IDBCursor[];
+	})) as IDBCursor[];
 	const deletion = deleteByIndex({
 		objectStore: {
 			delete(primaryKey: IDBValidKey) {
@@ -94,7 +94,7 @@ test('deleteByIndex deletes primary keys without materializing matching values',
 			assert.equal(key, 'source');
 			return cursorRequest;
 		},
-	} as unknown as IDBIndex, 'source');
+	} as IDBIndex, 'source');
 
 	for (const cursor of cursors) {
 		cursorRequest.result = cursor;
@@ -124,7 +124,7 @@ test('database opening reports request failures and invokes its default version-
 		close() { closed += 1; },
 	};
 	const succeeded = {
-		...requestHarness(database as unknown as IDBDatabase),
+		...requestHarness(database as IDBDatabase),
 		onupgradeneeded: null as (() => void) | null,
 		onblocked: null as (() => void) | null,
 	};

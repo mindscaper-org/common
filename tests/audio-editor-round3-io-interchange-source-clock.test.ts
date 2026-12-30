@@ -26,7 +26,7 @@ function trimmedProject(sourceRate = { num: 25, den: 1 }, sourceInFrame = 250) {
 			id: 'main', name: 'Main', rate: { num: 25, den: 1 },
 			trackNodes: [{ kind: 'track', id: 'picture', parentFolderId: null }],
 		}], primarySequenceId: 'main',
-	}) as never) as unknown as Readonly<Record<string, unknown>>;
+	}) as never) as Readonly<Record<string, unknown>>;
 }
 
 for (const [sourceRate, sourceInFrame] of [[{ num: 25, den: 1 }, 250], [{ num: 50, den: 1 }, 500]] as const) {

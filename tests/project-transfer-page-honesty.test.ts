@@ -457,7 +457,7 @@ function refusingRuntime(
 				completed: false,
 				stopped: Object.freeze({ code: refusal.code, index: 0, reason: refusal.reason }),
 			}));
-		}) as unknown as TransferRuntime['importBundle'],
+		}) as TransferRuntime['importBundle'],
 	};
 }
 
@@ -481,7 +481,7 @@ function rejectingRuntime(
 				return (base.importBundle as (value: unknown) => unknown)(options);
 			}
 			return Promise.reject(refusal.error);
-		}) as unknown as TransferRuntime['importBundle'],
+		}) as TransferRuntime['importBundle'],
 	};
 }
 

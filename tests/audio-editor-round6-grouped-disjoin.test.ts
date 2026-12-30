@@ -29,7 +29,7 @@ for (const labeled of [false, true]) test(`detaching ${labeled ? 'labeled' : 'se
 		copy: { noSilencesFound: 'No silences', track: 'Track' },
 		session: { setClipboard: descriptor => ({ clipboard: { descriptor, sources: [] } }), clipboardForProject: () => null },
 		sourceBuffers: new Map([['paused', buffer(paused)], ['companion', buffer(new Float32Array(48_000).fill(0.4))]]),
-		getProject: () => project as unknown as ClipboardEditProject, editingBlocked: () => false,
+		getProject: () => project as ClipboardEditProject, editingBlocked: () => false,
 		getPositionFrames: () => 0, normalizeFrame: value => Number(value), snapFrame: value => Number(value),
 		createId: prefix => `${prefix}-${++nextId}`, setStatus: () => undefined,
 		commit: command => { project = applySoundscaperProjectCommand(project, command); commits += 1; },

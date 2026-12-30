@@ -44,7 +44,7 @@ test('dry rendering isolates the selected track, rack, mixer state, and clips', 
 
 test('authored track rendering preserves strip processing and only its V21 automation', async () => {
 	const project = v21RenderProject();
-	const harness = createHarness({ project: project as unknown as EffectAudioProject });
+	const harness = createHarness({ project: project as EffectAudioProject });
 	await harness.service.renderDryTrackRange('track-a', 0, 8, 1, null, null, 'authored');
 	const snapshot = harness.snapshots[0]! as EffectAudioProject & { automationLanes: unknown[] };
 	assert.deepEqual(snapshot.tracks.map((track) => track.id), ['track-a']);
@@ -58,7 +58,7 @@ test('V21 dry rendering reaches the exact graph compiler without fabricating leg
 	const persisted: unknown[] = [];
 	const workerRequests: unknown[] = [];
 	const harness = createHarness({
-		project: project as unknown as EffectAudioProject,
+		project: project as EffectAudioProject,
 		validateRenderSnapshot: (snapshot) => {
 			assert.doesNotThrow(() => projectGraphLatencyFramesV21(snapshot, { includeMaster: false }));
 		},
@@ -267,7 +267,7 @@ test('Framescaper baseline linked-audio dry rendering preserves shared productio
 	const project = { ...v21RenderProject(), schemaFamily: 'framescaper' as const, schemaVersion: 1 as const };
 	const canonical = structuredClone(project);
 	const harness = createHarness({
-		project: project as unknown as EffectAudioProject,
+		project: project as EffectAudioProject,
 		validateRenderSnapshot: (snapshot) => {
 			assert.doesNotThrow(() => projectGraphLatencyFramesV21(snapshot, {
 				includeMaster: false,
@@ -306,7 +306,7 @@ test('V21 rack-prefix rendering reaches the exact graph compiler without legacy 
 	const project = v21RenderProject();
 	const canonical = structuredClone(project);
 	const effect = createEffect('audacity-noise-reduction', { id: 'noise', enabled: false });
-	const harness = createHarness({ project: project as unknown as EffectAudioProject });
+	const harness = createHarness({ project: project as EffectAudioProject });
 	await harness.service.renderRackPrefixRange(effect, 'track', 100, 4_100, 1, 'track-a');
 	const snapshot = harness.snapshots[0]!;
 	assert.doesNotThrow(() => projectGraphLatencyFramesV21(snapshot, { includeMaster: false }));
@@ -505,7 +505,7 @@ test('dry rendering a foldered legacy project keeps a hierarchy the engine will 
 	// engine rejects a hierarchy that names tracks the snapshot no longer has.
 	const validated: unknown[] = [];
 	const harness = createHarness({
-		project: folderedLegacyProject() as unknown as EffectAudioProject,
+		project: folderedLegacyProject() as EffectAudioProject,
 		validateRenderSnapshot: (snapshot) => {
 			assert.doesNotThrow(() => projectTrackFolderMediaStateV12(snapshot));
 			validated.push(snapshot);

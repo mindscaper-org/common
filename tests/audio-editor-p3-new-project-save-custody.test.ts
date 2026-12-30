@@ -51,7 +51,7 @@ for (const scenario of ['quota', 'healthy', 'collision'] as const) test(`File Ne
 	assert.deepEqual([current.sources.length, current.clips.length, current.tracks.length], [0, 0, 1]);
 	if (!fails) assert.deepEqual(await store.loadProject(current.id), current, 'initial healthy publication persists the complete product document');
 	let prevented = false;
-	const event = { returnValue: undefined, preventDefault() { prevented = true; } } as unknown as BeforeUnloadEvent;
+	const event = { returnValue: undefined, preventDefault() { prevented = true; } } as BeforeUnloadEvent;
 	for (const listener of listeners) listener(event);
 	assert.equal(prevented, fails, 'unpublished project custody remains protected');
 	full = false;

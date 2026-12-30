@@ -260,7 +260,7 @@ function defaultWorker(): WorkerPort {
 	return new Worker(new URL('./browser-dedicated-audio-worker.ts', import.meta.url), {
 		type: 'module',
 		name: 'soundscaper-dedicated-audio-codecs',
-	}) as unknown as WorkerPort;
+	}) as WorkerPort;
 }
 
 function workerError(response: Extract<WorkerResponse, { readonly status: 'error' }>): Error {

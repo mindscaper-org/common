@@ -33,7 +33,7 @@ test('a deferred Nyquist evaluation forwards its request, signal and deadline un
 				dispose() { /* the fixture holds no worker */ }
 			},
 		}),
-	} as unknown as Partial<DeferredEffectModuleLoaders>);
+	} as Partial<DeferredEffectModuleLoaders>);
 	const client = runtime.createNyquistClient();
 	const request = { source: '(print 1)' };
 	const options = { signal: controller.signal, timeoutMs: 250 };

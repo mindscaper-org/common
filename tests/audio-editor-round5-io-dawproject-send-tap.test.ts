@@ -34,7 +34,7 @@ function fixture(position: 'pre-fader' | 'post-fader') {
 
 test('opening the actual archive forwards parsed send taps through the native project adapter', async () => {
 	const project = fixture('pre-fader');
-	const delivered = createDawprojectExport({ project: projectForRuntimeConsumers(project as never) as unknown as Readonly<Record<string, unknown>> });
+	const delivered = createDawprojectExport({ project: projectForRuntimeConsumers(project as never) as Readonly<Record<string, unknown>> });
 	const samples = new Float32Array(48_000).fill(0.25);
 	const file = await writeDawprojectArchive({ projectXml: delivered.projectXml, metadataXml: delivered.metadataXml,
 		files: delivered.media.map(entry => ({ path: entry.path,
@@ -52,7 +52,7 @@ for (const position of ['pre-fader', 'post-fader'] as const) {
 	test(`DAWproject delivers the authored ${position} tap without changing its level`, () => {
 		const project = fixture(position);
 		const original = structuredClone(project);
-		const delivered = createDawprojectExport({ project: projectForRuntimeConsumers(project as never) as unknown as Readonly<Record<string, unknown>> });
+		const delivered = createDawprojectExport({ project: projectForRuntimeConsumers(project as never) as Readonly<Record<string, unknown>> });
 		const sends = [...walkXml(delivered.document)].filter(element => element.name === 'Send');
 		assert.equal(sends.length, 1);
 		assert.equal(sends[0]!.attributes.type, position === 'pre-fader' ? 'pre' : 'post');
@@ -62,7 +62,7 @@ for (const position of ['pre-fader', 'post-fader'] as const) {
 
 	test(`DAWproject restores the delivered ${position} tap in the owning graph`, () => {
 		const project = fixture(position);
-		const delivered = createDawprojectExport({ project: projectForRuntimeConsumers(project as never) as unknown as Readonly<Record<string, unknown>> });
+		const delivered = createDawprojectExport({ project: projectForRuntimeConsumers(project as never) as Readonly<Record<string, unknown>> });
 		// Use the normative serialized tap here so the importer is tested independently of the writer.
 		const xml = delivered.projectXml.replace(/type="post"/gu, `type="${position === 'pre-fader' ? 'pre' : 'post'}"`);
 		let nextId = 0;

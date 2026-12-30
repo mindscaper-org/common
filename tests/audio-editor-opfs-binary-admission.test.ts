@@ -22,10 +22,10 @@ const read = () => ({ getFile: async () => body });
 const directory = { getFileHandle: async () => read() };
 
 function root(getDirectoryHandle: (name: string, options?: FileSystemGetDirectoryOptions) => Promise<unknown>) {
-	return { getDirectoryHandle } as unknown as FileSystemDirectoryHandle;
+	return { getDirectoryHandle } as FileSystemDirectoryHandle;
 }
 function manager(getDirectory: () => Promise<FileSystemDirectoryHandle>) {
-	return { getDirectory } as unknown as StorageManager;
+	return { getDirectory } as StorageManager;
 }
 function repository(options: Partial<ConstructorParameters<typeof OpfsRepository>[0]> = {}) {
 	return new OpfsRepository({ preferOpfs: true, syncWorkerClient: null, ...options });

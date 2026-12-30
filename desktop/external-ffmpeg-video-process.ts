@@ -50,7 +50,7 @@ export type ExternalFfmpegVideoSpawn = (
 ) => ExternalFfmpegVideoChildProcess;
 
 export const spawnExternalFfmpegVideoProcess =
-	spawnExternalFfmpegProcess as unknown as ExternalFfmpegVideoSpawn;
+	spawnExternalFfmpegProcess as ExternalFfmpegVideoSpawn;
 
 export interface ExternalFfmpegVideoProcessLimits {
 	readonly duration: number;

@@ -44,7 +44,7 @@ test('DAWproject retains an explicit negative-infinity dB silence without nonfin
 test('DAWproject imports generic realtime EQ/dynamics and resolves their parameter automation', () => {
 	const { project, plan } = imported('<Points unit="decibel"><Target parameter="threshold"/><RealPoint time="0" value="-40" interpolation="linear"/><RealPoint time="1" value="-10"/></Points>',
 		'<Devices><Equalizer id="eq" deviceName="EQ" deviceRole="audioFX"><Band type="bell"><Freq id="freq" unit="hertz" value="200"/><Gain unit="decibel" value="3"/><Q value="1"/></Band></Equalizer><Compressor deviceName="Comp" deviceRole="audioFX"><Threshold id="threshold" value="-18" unit="decibel"/><Ratio value="4" unit="linear"/><Attack value=".01" unit="seconds"/><Release value=".2" unit="seconds"/></Compressor><NoiseGate deviceName="Gate" deviceRole="audioFX"><Threshold value="-40" unit="decibel"/></NoiseGate><Limiter deviceName="Limit" deviceRole="audioFX"><Threshold value="-1" unit="decibel"/></Limiter></Devices>');
-	assert.deepEqual((project.tracks[0] as unknown as AudioTrackLeaf).effects.map(effect => effect.type), ['eq', 'compressor', 'gate', 'limiter']);
+	assert.deepEqual((project.tracks[0] as AudioTrackLeaf).effects.map(effect => effect.type), ['eq', 'compressor', 'gate', 'limiter']);
 	assert.equal(project.automationLanes.length, 1);
 	assert.equal(project.automationLanes[0]?.address.kind, 'effect');
 	assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0], 4000, { sampleRate: 8000 }), -25);
@@ -54,7 +54,7 @@ test('DAWproject imports generic realtime EQ/dynamics and resolves their paramet
 test('DAWproject retains unknown plugin identities, bypass, original parameters and automation', () => {
 	const { project } = imported('<Points><Target parameter="mix"/><RealPoint time="0" value=".3"/></Points>',
 		'<Devices><ClapPlugin id="fx" deviceID="org.example.echo" deviceName="Echo" deviceRole="audioFX"><Parameters><RealParameter id="mix" parameterID="23" value=".5"/></Parameters><Enabled value="false"/><State path="plugins/echo.clap-preset"/></ClapPlugin></Devices>');
-	const effect = (project.tracks[0] as unknown as AudioTrackLeaf).effects[0];
+	const effect = (project.tracks[0] as AudioTrackLeaf).effects[0];
 	assert.equal(effect?.type, 'missing'); assert.equal(effect?.enabled, false); assert.equal(effect?.bypassed, true);
 	assert.match(JSON.stringify(effect), /org.example.echo/u);
 	assert.match(JSON.stringify(effect), /RealPoint/u);

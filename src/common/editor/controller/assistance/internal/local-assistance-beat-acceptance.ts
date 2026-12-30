@@ -335,7 +335,7 @@ function beatTrackCommands(
 	const add = Object.freeze(createAddLabelTrackCommand({
 		id: trackId, name: 'Beats', labels,
 		opaqueExtensions: { [TRACK_EXTENSION_KEY]: trackExtension(fence) },
-	})) as unknown as DataRecord;
+	})) as DataRecord;
 	return existing
 		? Object.freeze([Object.freeze({ type: 'track/remove', trackId }), add])
 		: Object.freeze([add]);

@@ -47,7 +47,7 @@ function project(): EngineProject {
 			outputs: [{ id: 'main', name: 'Main', role: 'main', channelCount: 2 }],
 			edges: [edge('a-master', { kind: 'track', id: 'a' }, { kind: 'master' }),
 				edge('master-main', { kind: 'master' }, { kind: 'output', id: 'main' })] },
-	} as unknown as EngineProject;
+	} as EngineProject;
 }
 
 function fixture() {

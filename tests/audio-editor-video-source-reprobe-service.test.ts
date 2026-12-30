@@ -156,7 +156,7 @@ test('a re-probe reads the source\'s own bytes and commits one command', async (
 	assert.equal(result.upgraded, true);
 	assert.deepEqual(result.clampedClipIds, []);
 	assert.deepEqual(commands.length, 1);
-	const command = commands[0] as unknown as Record<string, unknown>;
+	const command = commands[0] as Record<string, unknown>;
 	assert.equal(command.type, 'source/reprobe');
 	assert.equal(command.sourceId, 'video-source');
 	const changes = command.changes as Record<string, unknown>;
@@ -225,7 +225,7 @@ test('media the store cannot return is refused rather than guessed at', async ()
 test('a re-read that agrees with the document commits nothing', async () => {
 	const first = await harness();
 	await first.service.reprobe('video-source');
-	const changes = (first.commands[0] as unknown as Record<string, unknown>).changes as Record<string, unknown>;
+	const changes = (first.commands[0] as Record<string, unknown>).changes as Record<string, unknown>;
 
 	const second = await harness({
 		source: { ...changes },

@@ -112,7 +112,7 @@ export function createTakeCompFlattenService(dependencies: TakeCompFlattenServic
 
 function publicationRecord(publication: TakeCompFlattenPublication): DerivedSourceRecord {
 	return {
-		source: publication.source as unknown as DerivedSourceRecord['source'],
+		source: publication.source as DerivedSourceRecord['source'],
 		buffer: null,
 		channels: null,
 	};

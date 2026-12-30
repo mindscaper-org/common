@@ -17,7 +17,7 @@ for (const multitrack of [false, true]) test(`${multitrack ? 'multi-track' : 'fo
 	const controller = createAudioEditorController(null, {
 		store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
 		engine: createRecordingEngine() as unknown as Options['engine'],
-		ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+		ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		recordingCapturePool: createCapturePool({ hardware: {
 			default: createMockStream([createMockTrack('audio', { channelCount: 2 })]),
 		} }) as unknown as Options['recordingCapturePool'],

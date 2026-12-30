@@ -13,7 +13,7 @@ function analyser(db: number, sign = 1): AnalyserNode {
 		getFloatFrequencyData(output: Float32Array): void { output.set(bins); },
 		getFloatTimeDomainData(output: Float32Array): void {
 			for (let frame = 0; frame < output.length; frame++) output[frame] = (frame % 2 ? -1 : 1) * sign;
-		} } as unknown as AnalyserNode;
+		} } as AnalyserNode;
 }
 
 test('live spectrum pools channel power before opposite polarity can cancel', () => {

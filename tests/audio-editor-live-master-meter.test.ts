@@ -83,5 +83,5 @@ function fakeAnalyser(waveform: Float32Array, spectrum?: Float32Array): Analyser
 		...(!!spectrum && {
 			getFloatFrequencyData(target: Float32Array): void { target.set(spectrum); },
 		}),
-	} as unknown as AnalyserNode;
+	} as AnalyserNode;
 }

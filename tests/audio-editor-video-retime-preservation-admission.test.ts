@@ -354,7 +354,7 @@ test('current preservation preflights protected clip and source drivers but allo
 		{ type: 'clip/overwrite', clipId: 'retimed', timelineStartFrame: 0 },
 		{ type: 'project-bin/place', binClipId: 'bin-retimed', timelineStartFrame: 0 },
 		{ type: 'source/reprobe', sourceId: 'video-source', changes: {} },
-	] as unknown as AudioEditorCommand[];
+	] as AudioEditorCommand[];
 	for (const command of commands) {
 		assert.throws(() => admission.beforeCommand(raw, command), /retime.*protected/iu);
 	}

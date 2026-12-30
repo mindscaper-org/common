@@ -29,7 +29,7 @@ export function createIdleEffectWorkerSlot(enabled: boolean) {
 			worker.onerror = clear;
 			worker.onmessageerror = clear;
 			timer = setTimeout(clear, 30_000);
-			if (typeof timer === 'object' && 'unref' in timer) (timer as unknown as { unref(): void }).unref();
+			if (typeof timer === 'object' && 'unref' in timer) (timer as { unref(): void }).unref();
 		},
 	});
 }

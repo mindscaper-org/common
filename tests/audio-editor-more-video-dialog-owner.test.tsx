@@ -23,7 +23,7 @@ for (const surface of ['composition', 'keyframes'] as const) test(`${surface} dr
 	const environment = await createFramescaperEditorProjectEnvironment({ storeOptions: {
 		indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false,
 		storageManager: { estimate: async () => ({ usage: 0, quota: 1024 ** 3 }),
-			persisted: async () => true, persist: async () => true } as unknown as StorageManager,
+			persisted: async () => true, persist: async () => true } as StorageManager,
 	} });
 	const controller = createFramescaperAudioEditorController(environment);
 	const root = createRoot(dom.container as unknown as Element);

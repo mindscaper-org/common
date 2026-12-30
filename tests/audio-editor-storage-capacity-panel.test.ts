@@ -19,7 +19,7 @@ test('storage capacity panel renders the maintained signals and four isolated sa
 			lastPreflight: { operation: 'export', requiredBytes: 256, requiredFreeBytes: 282, status: 'ready' },
 			state: 'indexeddb', backend: 'indexeddb', persistent: true, ephemeral: false, degradedReason: null,
 		},
-	} as unknown as EditorSnapshot;
+	} as EditorSnapshot;
 	const action = () => undefined;
 	const controller = {
 		actions: { storage: {

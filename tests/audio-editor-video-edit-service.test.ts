@@ -97,7 +97,7 @@ function harness(overrides: Record<string, unknown> = {}) {
 					sequencePointCount,
 				);
 			},
-		} as unknown as VideoEditServiceDependencies['sourceMonitor'],
+		} as VideoEditServiceDependencies['sourceMonitor'],
 		// The real preparer is exercised by the command tests; here the service's
 		// own arithmetic and refusals are what is under test.
 		prepareThreePointEditCommand: (_project, options) => ({
@@ -127,7 +127,7 @@ test('with no selection width the whole source decides the sequence extent', () 
 	// 250 source frames at 25 fps is ten seconds of a 25 fps sequence.
 	assert.equal(result.edit.sequenceFrameCount, 250);
 	assert.equal(commands.length, 1);
-	const command = commands[0] as unknown as Record<string, unknown>;
+	const command = commands[0] as Record<string, unknown>;
 	assert.equal(command.type, 'edit/overwrite');
 	assert.equal(command.startFrame, 0);
 	assert.equal(command.endFrame, SECOND * 10);
@@ -151,7 +151,7 @@ test('a selection with width fills exactly that programme from the source', () =
 	assert.equal(result.edit.resolved, 'sourceOut');
 	assert.equal(result.edit.sequenceFrameCount, 50);
 	assert.equal(result.edit.sourceFrameCount, 50);
-	assert.equal((commands[0] as unknown as Record<string, unknown>).type, 'edit/insert');
+	assert.equal((commands[0] as Record<string, unknown>).type, 'edit/insert');
 	assert.equal(placements(commands[0])[0].sourceCount, 50);
 });
 
@@ -341,7 +341,7 @@ test('replace keeps the placement and extent and changes only the media', () => 
 	assert.equal(result.mode, 'overwrite');
 	// The clip's own range became the edit's range, so nothing moved and nothing
 	// changed length; the selection was never consulted.
-	const command = commands[0] as unknown as Record<string, unknown>;
+	const command = commands[0] as Record<string, unknown>;
 	assert.equal(command.startFrame, SECOND * 25 / 25);
 	assert.equal(command.endFrame, SECOND * 75 / 25);
 	assert.equal(result.edit.sequenceFrameCount, 50);

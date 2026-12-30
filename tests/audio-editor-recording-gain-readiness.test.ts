@@ -69,7 +69,7 @@ async function gainFixture(context: TestContext, routed: boolean) {
 	const controller = createAudioEditorController(null, {
 		headless: true, store,
 		engine: createRecordingEngine() as unknown as Options['engine'],
-		ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+		ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		recordingCapturePool: createCapturePool({ hardware: {
 			default: createMockStream([createMockTrack('audio', { channelCount: 1 })]),
 		} }) as unknown as Options['recordingCapturePool'],

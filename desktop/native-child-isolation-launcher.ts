@@ -358,7 +358,7 @@ function launchRequest(value: NativeChildIsolationLaunchRequest) {
 		resourcePolicy, runtimeClosure,
 		workloadPayload: record.workloadPayload === undefined ? executable : artifactDescriptor(record.workloadPayload),
 		framedControl: record.framedControl === null ? null
-			: record.framedControl as unknown as NativeChildFramedControlBinding,
+			: record.framedControl as NativeChildFramedControlBinding,
 		stdin: record.stdin === 'pipe' ? 'pipe' as const : 'ignore' as const,
 		extraInput,
 	});

@@ -67,7 +67,7 @@ test('the public Selection WAV export completes for a nonresident speed-changed 
 	const offline: MockOfflineAudioContext[] = [];
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const controller = createAudioEditorController(null, { headless: true, copy: ENGLISH_COPY, locale: 'en', store,
-		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: { dispose() {} } as unknown as Options['ffmpeg'],
+		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: { dispose() {} } as Options['ffmpeg'],
 		engineFactory: options => createAudioEditorEngine({ ...options,
 			audioContextFactory: () => new MockAudioContext() as unknown as EngineAudioContext,
 			offlineAudioContextFactory: geometry => {

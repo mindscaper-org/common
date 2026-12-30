@@ -195,7 +195,7 @@ function trimRequest(runtime: ProjectMediaActionRuntime, signal?: AbortSignal) {
 	const project = runtime.getProject?.();
 	const ffmpeg = runtime.ffmpeg;
 	if (!project || !runtime.store) return null;
-	const store = runtime.store as unknown as TrimMediaStore;
+	const store = runtime.store as TrimMediaStore;
 	const host = typeof ffmpeg?.runTrimMediaOperation === 'function' ? ffmpeg as TrimMediaFfmpegHost : undefined;
 	if (!host && !canTrimManagedAudio(project, store)) return null;
 	const assertCurrent = projectFence(runtime, project);

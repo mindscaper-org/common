@@ -267,7 +267,7 @@ test('session release waits for marker registration before removing its marker',
 				};
 			});
 		},
-	} as unknown as LockManager;
+	} as LockManager;
 	const guard = new RetentionSessionGuard({
 		memory: {} as StorageRepositoryPort['memory'],
 		database: async () => database,

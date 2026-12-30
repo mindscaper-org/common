@@ -22,7 +22,7 @@ for (const [offset, short] of [[-10, false], [-5, false], [0, false], [5, false]
 		const environment = await createFramescaperEditorProjectEnvironment({ storeOptions: {
 			indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false,
 			storageManager: { estimate: async () => ({ usage: 0, quota: 1024 ** 3 }),
-				persisted: async () => true, persist: async () => true } as unknown as StorageManager,
+				persisted: async () => true, persist: async () => true } as StorageManager,
 		} });
 		const project = createFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, framescaperBaselineOptions());
 		assert.ok(await environment.createProjectIfAbsent(project));
@@ -98,7 +98,7 @@ for (const start of [0, 5]) test(`public Bin Overwrite at ${start} retains anima
 	const environment = await createFramescaperEditorProjectEnvironment({ storeOptions: {
 		indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false,
 		storageManager: { estimate: async () => ({ usage: 0, quota: 1024 ** 3 }),
-			persisted: async () => true, persist: async () => true } as unknown as StorageManager,
+			persisted: async () => true, persist: async () => true } as StorageManager,
 	} });
 	const fixture = createFramescaperBaselineImageFixture();
 	const owner = fixture.project.tracks.find(track => Array.isArray(track.clipIds) && track.clipIds.includes(fixture.clip.id));

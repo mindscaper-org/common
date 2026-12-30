@@ -37,7 +37,7 @@ test('A02 impulse generation shares the decay envelope between stereo channels',
 	const buffer = { numberOfChannels: 2, getChannelData(channel: number) { channelReads++; return output[channel]!; } };
 	const context = { sampleRate: 48000, createBuffer() { return buffer; } } as unknown as BaseAudioContext;
 	let decayCalculations = 0;
-	const decay = { valueOf() { decayCalculations++; return 2.7; } } as unknown as number;
+	const decay = { valueOf() { decayCalculations++; return 2.7; } } as number;
 	createImpulseResponse(context, frames / 48000, decay);
 	assert.equal(decayCalculations, frames);
 	for (let channel = 0; channel < 2; channel++) {

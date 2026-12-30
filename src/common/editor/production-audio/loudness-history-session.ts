@@ -59,7 +59,7 @@ interface EbuMeter {
 	snapshot(): EbuMeterSnapshot;
 }
 
-const EBU_FACTORY = createEbuR128Meter as unknown as (options: Readonly<{
+const EBU_FACTORY = createEbuR128Meter as (options: Readonly<{
 	readonly sampleRate: number;
 	readonly channelCount: number;
 	readonly running: boolean;

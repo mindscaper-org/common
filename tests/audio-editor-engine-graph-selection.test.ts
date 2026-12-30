@@ -136,14 +136,14 @@ test('a panned mono strip renders the same frames through either builder', async
 	production.loadProject(project, sourceBuffers());
 	const productionFrames = renderedChannels(await production.renderMix({
 		startFrame: 0, endFrame: FRAME_COUNT,
-	}) as unknown as RenderedBuffer);
+	}) as RenderedBuffer);
 	await production.dispose();
 
 	const legacy = renderEngine(contexts);
 	legacy.loadProject(project, sourceBuffers(), { graph: 'legacy' });
 	const legacyFrames = renderedChannels(await legacy.renderMix({
 		startFrame: 0, endFrame: FRAME_COUNT,
-	}) as unknown as RenderedBuffer);
+	}) as RenderedBuffer);
 	await legacy.dispose();
 
 	assert.deepEqual(productionFrames, legacyFrames);

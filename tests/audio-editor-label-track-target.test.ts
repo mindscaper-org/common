@@ -144,7 +144,7 @@ function labelServiceFixture(
 		lastLabelRange: () => {
 			const added = commits.flatMap(command => command.type === 'batch' ? command.commands : [command])
 				.filter((command) => command.type === 'label/add').at(-1);
-			const label = (added as unknown as { label: { startFrame: number; endFrame: number } } | undefined)?.label;
+			const label = (added as { label: { startFrame: number; endFrame: number } } | undefined)?.label;
 			return label ? [label.startFrame, label.endFrame] : null;
 		},
 	};

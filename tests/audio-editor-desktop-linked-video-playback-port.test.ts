@@ -149,7 +149,7 @@ test('desktop playback range readers preserve cancellation after the final body 
 					},
 					cancel: async () => undefined,
 				}),
-			} as unknown as ReadableStream<Uint8Array>,
+			} as ReadableStream<Uint8Array>,
 		}),
 	});
 	const lease = await service.linkedVideoOriginalPort?.leasePlayback?.(LOCATOR_ID, {

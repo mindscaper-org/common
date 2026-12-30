@@ -213,7 +213,7 @@ test('published documents and preferences cannot mutate history or controller st
 		recentProjectIds: [history.present.id],
 	});
 	const runtime = {
-		...documentRuntimeFixture(history.present as unknown as SnapshotProject),
+		...documentRuntimeFixture(history.present as SnapshotProject),
 		state,
 	};
 	const first = createEditorDocumentSnapshot(runtime);
@@ -326,7 +326,7 @@ test('document snapshots expose one sorted immutable runtime annotation view', (
 			},
 		],
 	});
-	const snapshot = createEditorDocumentSnapshot(documentRuntimeFixture(project as unknown as SnapshotProject));
+	const snapshot = createEditorDocumentSnapshot(documentRuntimeFixture(project as SnapshotProject));
 
 	assert.deepEqual(snapshot.timelineAnnotations.map(({ id }) => id), ['first', 'later']);
 	assert.equal(snapshot.timelineAnnotations[0]?.coordinateDomain, 'resolved-samples');

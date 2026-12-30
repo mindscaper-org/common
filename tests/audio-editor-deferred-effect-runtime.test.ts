@@ -157,7 +157,7 @@ test('export implementations load only when an export action is invoked', async 
 					renderSnapshot: async () => { throw new Error('the deferred service renderer must not be used'); },
 				};
 			},
-		} as unknown as DeferredEditorExportModule;
+		} as DeferredEditorExportModule;
 	});
 
 	assert.equal(loads, 0);

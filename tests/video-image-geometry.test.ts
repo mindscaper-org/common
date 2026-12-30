@@ -51,7 +51,7 @@ test('preview carries the exact contained crop inverse matrix and physical sampl
 	const pass = videoEffectPasses(effect)[0]; assert.equal(pass?.code, 20); assert.ok(pass && 'geometry' in pass); assert.equal(Object.isFrozen(pass.geometry), true);
 	const matrices: number[][] = [], bounds: number[][] = [];
 	const gl = { uniformMatrix3fv(_location: unknown, _transpose: boolean, matrix: number[]) { matrices.push(matrix); },
-		uniform4f(_location: unknown, ...values: number[]) { bounds.push(values); } } as unknown as WebGL2RenderingContext;
+		uniform4f(_location: unknown, ...values: number[]) { bounds.push(values); } } as WebGL2RenderingContext;
 	bindImageGeometryVideoUniformsV1(gl, { geometryOutput: null, geometrySource: null, geometryBounds: null }, pass.geometry, 4, 2);
 	assert.deepEqual(matrices[0], [0.5, 0, 0, 0, 0.5, 0, -0.5, 0, 1]);
 	assert.deepEqual(matrices[1], [2, 0, 0, 0, 2, 0, 1, 0, 1]); assert.deepEqual(bounds, [[1, 0, 2, 1]]);

@@ -89,7 +89,7 @@ test('a failed timer registration leaves no pending autosave and the next edit r
 	let prevented = false;
 
 	assert.throws(() => runtime.service.scheduleAutosave(), error);
-	warn?.({ preventDefault: () => { prevented = true; }, returnValue: '' } as unknown as BeforeUnloadEvent);
+	warn?.({ preventDefault: () => { prevented = true; }, returnValue: '' } as BeforeUnloadEvent);
 	assert.equal(prevented, false);
 	assert.deepEqual(runtime.publications, []);
 
@@ -175,7 +175,7 @@ test('beforeunload warns while the current document is waiting for or performing
 		const event = {
 			returnValue: undefined as string | undefined,
 			preventDefault: () => { prevented = true; },
-		} as unknown as BeforeUnloadEvent;
+		} as BeforeUnloadEvent;
 		beforeUnload?.(event);
 		return { prevented, returnValue: event.returnValue as string | undefined };
 	};

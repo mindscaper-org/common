@@ -404,9 +404,9 @@ test('command capability admission preserves supported detached binary payloads'
 		bytes,
 		alias: bytes,
 		buffer: Uint8Array.of(4, 5).buffer,
-	} as unknown as AudioEditorCommand;
+	} as AudioEditorCommand;
 	assert.doesNotThrow(() => assertEditorCommandCapabilities(command, enabled, 'Soundscaper'));
-	const snapshot = snapshotInertEditorCommand(command) as unknown as Record<string, unknown>;
+	const snapshot = snapshotInertEditorCommand(command) as Record<string, unknown>;
 	assert.notStrictEqual(snapshot.bytes, bytes);
 	assert.strictEqual(snapshot.bytes, snapshot.alias);
 	assert.deepEqual(snapshot.bytes, bytes);

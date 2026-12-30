@@ -9,7 +9,7 @@ interface WorkerScope {
 	}>) => void): void;
 	postMessage(message: unknown, transfer?: Transferable[]): void;
 }
-const scope = globalThis as unknown as WorkerScope;
+const scope = globalThis as WorkerScope;
 scope.addEventListener('message', ({ data }) => { void execute(data).catch((error: unknown) => {
 	scope.postMessage({ error: error instanceof Error ? error.message : String(error) });
 }); });

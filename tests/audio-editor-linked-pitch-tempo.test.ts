@@ -55,7 +55,7 @@ test('buffered, streamed, and source preview plans bypass cached pitch renders f
 	const harness = createHarness();
 	harness.service.setClipTimePitch('clip', { linkPitchAndTempo: true, speedRatio: 2 });
 	const runtime = projectForRuntimeConsumers(harness.project());
-	const preview = createClipSourcePreviewProject(runtime as unknown as ClipSourcePreviewProject, 'clip');
+	const preview = createClipSourcePreviewProject(runtime as ClipSourcePreviewProject, 'clip');
 	const buffer = { length: 48_000, numberOfChannels: 1, sampleRate: 24_000, getChannelData: () => new Float32Array(48_000) } as unknown as AudioBuffer;
 	const provider: EngineChunkSource = { frameCount: 48_000, channelCount: 1, sampleRate: 24_000, chunkFrames: 1_024, readStorageChunk: () => { throw new Error('Planning must not read PCM.'); } };
 	for (const project of [runtime, preview] as EngineProject[]) {
@@ -101,7 +101,7 @@ test('the live scheduler sets linked buffer source playbackRate without changing
 		contextStartTime: 1, sampleRate: 48_000, transportRate: 1, reversedBuffers: new WeakMap(),
 		sourceResolver: () => { throw new Error('Naive playback must bypass cached pitch.'); }, activeSources: new Set(), allNodes: [],
 	});
-	const started = context.bufferSources[0] as unknown as { playbackRate: { value: number }; started: number[] };
+	const started = context.bufferSources[0] as { playbackRate: { value: number }; started: number[] };
 	assert.equal(started.playbackRate.value, 2);
 	assert.deepEqual(started.started, [1, 0, 2]);
 });

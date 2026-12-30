@@ -320,7 +320,7 @@ test('shot acceptance refuses source mismatch, model authority, stale selection,
 	}), /source-frame count/iu);
 	current = Object.freeze({
 		...current, fence: Object.freeze({ ...FENCE, revision: 8 }),
-	}) as unknown as typeof current;
+	}) as typeof current;
 	await assert.rejects(acceptance.acceptValidatedResult(reviewed()), /stale|selection/iu);
 
 	const full = createFixtureArray(4_096, (index) => Object.freeze({

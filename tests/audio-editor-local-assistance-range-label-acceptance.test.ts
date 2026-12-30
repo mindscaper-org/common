@@ -126,7 +126,7 @@ test('accepted diarization preserves overlapping anonymous speaker regions', asy
 	await acceptance.acceptValidatedResult(diarizationRequest());
 
 	assert.ok(command);
-	const add = command as unknown as Readonly<{
+	const add = command as Readonly<{
 		type: string; track: Readonly<{ labels: readonly Readonly<Record<string, unknown>>[] }>;
 	}>;
 	assert.equal(add.type, 'track/add');

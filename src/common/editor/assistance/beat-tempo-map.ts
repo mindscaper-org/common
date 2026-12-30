@@ -70,16 +70,16 @@ export function planAssistanceBeatTempoMap(
 		if (sameTempoValues(current, desired)) return enabled([]);
 		const commands: DataRecord[] = current.events.slice(1).reverse().map(({ id }) => Object.freeze(
 			createRemoveTempoEventCommand(id),
-		) as unknown as DataRecord);
+		) as DataRecord);
 		const root = current.events[0]!;
 		if (compareRationals(root.bpm, desired.events[0]!.bpm) !== 0) {
 			commands.push(Object.freeze(createUpdateTempoEventCommand(root.id, {
 				bpm: desired.events[0]!.bpm,
-			})) as unknown as DataRecord);
+			})) as DataRecord);
 		}
 		for (const event of desired.events.slice(1)) {
 			const add = Object.freeze(createAddTempoEventCommand(commandEvent(event, desired.mode)));
-			commands.push(add as unknown as DataRecord);
+			commands.push(add as DataRecord);
 		}
 		return enabled(commands);
 	} catch (error) {

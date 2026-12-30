@@ -255,7 +255,7 @@ test('spectral channel inspection requires exact tight planar Float32 geometry',
 			/tight ArrayBuffer/iu,
 		);
 	}
-	const ResizableArrayBuffer = ArrayBuffer as unknown as new(
+	const ResizableArrayBuffer = ArrayBuffer as new(
 		byteLength: number,
 		options: Readonly<{ maxByteLength: number }>,
 	) => ArrayBuffer;

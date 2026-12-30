@@ -13,8 +13,8 @@ import { createLabelTrack } from './project-media-factory.ts';
 import { withTimelineMarkerGroup } from './timeline-marker-groups.ts';
 
 const INVALID_ANNOTATION_NAME_TEXT = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
-const xmlChildren = audacityXmlChildren as unknown as (node: unknown, name?: string | null) => unknown[];
-const xmlAttribute = audacityXmlAttribute as unknown as (node: unknown, name: string, fallback?: unknown) => unknown;
+const xmlChildren = audacityXmlChildren as (node: unknown, name?: string | null) => unknown[];
+const xmlAttribute = audacityXmlAttribute as (node: unknown, name: string, fallback?: unknown) => unknown;
 
 export interface AudacityAnnotationLabelInput {
 	readonly title?: unknown;

@@ -311,6 +311,6 @@ function readerResponse(
 		headers: new Headers({ 'Content-Length': String(contentLength) }),
 		body: {
 			getReader: () => reader,
-		} as unknown as ReadableStream<Uint8Array>,
+		} as ReadableStream<Uint8Array>,
 	};
 }

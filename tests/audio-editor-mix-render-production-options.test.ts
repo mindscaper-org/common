@@ -113,7 +113,7 @@ test('two individual siblings execute immediately after their originals in one f
 	const targets = project.tracks.filter(({ id }) => id === 'first' || id === 'second') as ControllerTrack[];
 	let sequence = 0;
 	const prepared = prepareMixRenderOperationCommit(
-		project as unknown as ControllerProject,
+		project as ControllerProject,
 		targets.map((target) => ({
 			targetTracks: [target], source: renderedSource(`${target.id}-print`, 1),
 			startFrame: 0, name: `${target.name} — Rendered`,

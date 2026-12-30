@@ -151,7 +151,7 @@ function fixture(options: Readonly<{ loop?: boolean; startFrame?: number; sample
 			// Native AudioParam cancellation removes events at/after the given time.
 			for (let index = events.length - 1; index >= 0; index--) if (events[index]!.time >= time) events.splice(index, 1);
 		},
-	} as unknown as AudioParam;
+	} as AudioParam;
 	if (options.message) registry.registerMessageTarget(stripParameterDescriptor(lane.address), packet => { packets.push(packet); }, { latencyFrames: targetLatency });
 	else registry.registerAudioParam(stripParameterDescriptor(lane.address), param, { latencyFrames: targetLatency });
 	const schedule = (fromFrame: number, time: number) => scheduleAutomationLaneV21(lane, registry, {

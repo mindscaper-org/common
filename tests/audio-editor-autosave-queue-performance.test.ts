@@ -51,7 +51,7 @@ function fixture({ failOnceAtRevision }: { readonly failOnceAtRevision?: number 
 		autosave(value: Project) { project = value; service.scheduleAutosave(); const pending = callback; callback = null; pending?.(); },
 		hasQueuedSaveWarning() {
 			let prevented = false;
-			beforeUnload?.({ preventDefault: () => { prevented = true; }, returnValue: '' } as unknown as BeforeUnloadEvent);
+			beforeUnload?.({ preventDefault: () => { prevented = true; }, returnValue: '' } as BeforeUnloadEvent);
 			return prevented;
 		},
 	};

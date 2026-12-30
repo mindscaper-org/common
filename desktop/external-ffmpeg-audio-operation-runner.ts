@@ -122,7 +122,7 @@ export type ExternalFfmpegAudioSpawn = (
 ) => ExternalFfmpegAudioChildProcess;
 
 const DEFAULT_EXTERNAL_FFMPEG_AUDIO_SPAWN =
-	spawnExternalFfmpegProcess as unknown as ExternalFfmpegAudioSpawn;
+	spawnExternalFfmpegProcess as ExternalFfmpegAudioSpawn;
 
 export interface ExternalFfmpegAudioOperationRunnerOptions<Operation> {
 	/** Fixed main-owned parent; callers of execute cannot select a filesystem path. */

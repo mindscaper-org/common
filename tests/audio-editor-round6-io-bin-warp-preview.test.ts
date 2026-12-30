@@ -40,10 +40,10 @@ for (const musical of [false, true]) {
 			loadProject: (value) => { loaded = value; },
 			play: async () => {
 				assert.ok(loaded);
-				const previewClip = loaded.clips![0] as unknown as AudioWarpRuntimeClip;
+				const previewClip = loaded.clips![0] as AudioWarpRuntimeClip;
 				const originalClip = { ...project.projectBin.clips[0], timelineStartFrame: 24_000, durationFrames: 72_000 } as AudioWarpRuntimeClip;
 				for (const frame of [0, 6_000, 18_000, 24_000, 48_000, 71_999, 72_000]) {
-					assert.deepEqual(evaluateAudioWarpSourceFrame(loaded as unknown as AudioWarpRuntimeProject, previewClip, frame),
+					assert.deepEqual(evaluateAudioWarpSourceFrame(loaded as AudioWarpRuntimeProject, previewClip, frame),
 						evaluateAudioWarpSourceFrame(project, originalClip, frame + 24_000));
 				}
 			}, pause: () => undefined,

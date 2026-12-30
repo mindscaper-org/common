@@ -46,7 +46,7 @@ for (const footer of [true, false]) test(`File Import retains Original WavPack p
 		type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 		const controller = createAudioEditorController(null, { headless: true, copy: ENGLISH_COPY, locale: 'en', store,
 			engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: codec as unknown as Options['ffmpeg'],
-			fileService: { originalOverwriteAvailable: true, releaseOriginalFile() {} } as unknown as Options['fileService'] });
+			fileService: { originalOverwriteAvailable: true, releaseOriginalFile() {} } as Options['fileService'] });
 		try {
 			await controller.ready;
 			await controller.actions.project.importFiles([file], { destination: 'timeline' });

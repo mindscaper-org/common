@@ -83,7 +83,7 @@ async function withCrossContextLock<Result>(
 }
 
 function isNodeTestRuntime(): boolean {
-	const processValue = (globalThis as unknown as {
+	const processValue = (globalThis as {
 		readonly process?: { readonly release?: { readonly name?: unknown } };
 	}).process;
 	return processValue?.release?.name === 'node';

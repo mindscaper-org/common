@@ -9,7 +9,7 @@ import type { OpfsRepository } from '../src/common/editor/storage/opfs-repositor
 
 function repositories() {
 	const memory = getMemoryDatabase(`runtime100-selection-${crypto.randomUUID()}`); const removed: unknown[] = [];
-	const opfs = { async deleteBinaryRecords(records: readonly unknown[]) { removed.push(...records); } } as unknown as OpfsRepository;
+	const opfs = { async deleteBinaryRecords(records: readonly unknown[]) { removed.push(...records); } } as OpfsRepository;
 	const port = { memory, async database() { return null; } };
 	return { memory, removed, media: new MediaRepository(port, opfs), deletion: new SourceDeletionRepository(port), records: new SourceRecordRepository(port) };
 }

@@ -108,7 +108,7 @@ function spectralTransportItem(menu: ReactElement): ReactElement<{ disabled: boo
 }
 
 function spectralSelectItem(state: Snapshot, blocked = false, calls: string[] = []): MenuItem | undefined {
-	const createMenu = createApplicationSelectMenu as unknown as (context: unknown, selectionMenu: unknown, actions: unknown) => MenuItem;
+	const createMenu = createApplicationSelectMenu as (context: unknown, selectionMenu: unknown, actions: unknown) => MenuItem;
 	const menu = createMenu({
 		copy: ENGLISH_COPY, productId: 'soundscaper', snapshot: state, blocked,
 		capabilities: state.capabilities, divider: () => ({ divider: true }), editBlocked: false,

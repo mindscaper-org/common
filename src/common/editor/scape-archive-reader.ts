@@ -115,7 +115,7 @@ async function createZipArchiveByteSourceReader(
 		useWebWorkers: false,
 		strictness: 'strict',
 		signal,
-	}) as unknown as ScapeArchiveReader;
+	}) as ScapeArchiveReader;
 }
 
 class ScapeZipByteSourceReader extends Reader<ScapeArchiveByteSource> {

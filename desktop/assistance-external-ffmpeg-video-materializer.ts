@@ -244,7 +244,7 @@ async function runDecode(request: AssistanceExternalFfmpegFrameDecodeRequestV1):
 			cwd: dirname(request.sourcePath), detached: shouldDetachProcessTree(),
 			stdio: ['ignore', 'pipe', 'pipe'],
 			env: environment,
-		}) as unknown as DecodeChild;
+		}) as DecodeChild;
 	} catch { throw new DecodeError('spawn', 'External FFmpeg frame sampling could not start.'); }
 	return await collectDecode(child, request, environment);
 }

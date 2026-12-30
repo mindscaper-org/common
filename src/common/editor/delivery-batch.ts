@@ -227,7 +227,7 @@ function requiredId(target: DeliveryBatchTarget, noun: string): string {
 function sequences(
 	project: RuntimeTimelineAnnotationProject,
 ): readonly Readonly<{ id?: unknown; name?: unknown }>[] {
-	const value = (project as unknown as { masteringSequences?: unknown }).masteringSequences;
+	const value = (project as { masteringSequences?: unknown }).masteringSequences;
 	if (!Array.isArray(value)) {
 		throw new DeliveryBatchError('This project revision does not carry mastering sequences.');
 	}

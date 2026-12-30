@@ -64,7 +64,7 @@ for (const [reference, location] of [
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	const controller = createAudioEditorController(null, { headless: true, productId: 'soundscaper', locale: 'en', copy: COPY, store,
-		fileService: fileService as unknown as Options['fileService'], projectRuntime: runtime, sessionController: runtime.createSessionController(),
+		fileService: fileService as Options['fileService'], projectRuntime: runtime, sessionController: runtime.createSessionController(),
 		adaptAudacityProject: importSoundscaperAudacityProject,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
 	context.after(async () => { await controller.dispose(); }); await controller.ready;

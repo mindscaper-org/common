@@ -83,7 +83,7 @@ export function attachEffectProcessorErrorPort(
 	}));
 	port.onmessage = handler;
 	port.start?.();
-	const hooks = processor as unknown as ProcessorEventHooks;
+	const hooks = processor as ProcessorEventHooks;
 	if (typeof hooks.addEventListener === 'function') {
 		hooks.addEventListener('processorerror', processorErrorHandler);
 	} else hooks.onprocessorerror = processorErrorHandler;
@@ -95,7 +95,7 @@ export function releaseEffectProcessorErrorPort(node: AudioNode): void {
 	const registration = registrations.get(processor);
 	if (!registration) return;
 	if (processor.port?.onmessage === registration.handler) processor.port.onmessage = null;
-	const hooks = processor as unknown as ProcessorEventHooks;
+	const hooks = processor as ProcessorEventHooks;
 	if (typeof hooks.removeEventListener === 'function') {
 		hooks.removeEventListener('processorerror', registration.processorErrorHandler);
 	} else if (hooks.onprocessorerror === registration.processorErrorHandler) hooks.onprocessorerror = null;

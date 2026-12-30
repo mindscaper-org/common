@@ -57,7 +57,7 @@ for (const retire of ['cancel', 'file', 'project', 'unmount'] as const) {
 			const body = await source.slice(4).arrayBuffer();
 			const { promise: read, resolve: release } = createTestDeferred<ArrayBuffer>();
 			let reads = 0;
-			const delayed = { size: body.byteLength, slice() { reads += 1; return { arrayBuffer: () => read }; } } as unknown as File;
+			const delayed = { size: body.byteLength, slice() { reads += 1; return { arrayBuffer: () => read }; } } as File;
 			await h.choose(delayed);
 			try {
 				await act(async () => {

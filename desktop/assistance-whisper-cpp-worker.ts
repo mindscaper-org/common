@@ -85,7 +85,7 @@ export function createAssistanceWhisperCppWorkerSpawnerV1(
 	if (options.spawn !== undefined && typeof options.spawn !== 'function') {
 		throw new TypeError('The whisper.cpp process factory is invalid.');
 	}
-	const spawn = options.spawn ?? (nodeSpawn as unknown as AssistanceWhisperCppSpawn);
+	const spawn = options.spawn ?? (nodeSpawn as AssistanceWhisperCppSpawn);
 	const terminationGraceMs = boundedTerminationGrace(options.terminationGraceMs);
 	return (job, runOptions) => {
 		if (job?.familyId !== 'whisper-cpp' || job?.task !== 'speech-recognition'

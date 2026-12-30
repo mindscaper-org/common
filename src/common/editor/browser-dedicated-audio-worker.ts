@@ -18,7 +18,7 @@ interface WorkerScope {
 	postMessage(message: unknown, transfer: Transferable[]): void;
 }
 
-const scope = globalThis as unknown as WorkerScope;
+const scope = globalThis as WorkerScope;
 
 scope.addEventListener('message', ({ data }) => {
 	void execute(data);

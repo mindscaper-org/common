@@ -33,7 +33,7 @@ test('video trim facade exposes exact step, slip/slide, and rate-stretch paths',
 				commit: callable('rate-stretch-commit'),
 				commitStep: callable('rate-stretch-step'),
 			},
-		} as unknown as VideoTrimServices,
+		} as VideoTrimServices,
 	});
 	const step = Object.freeze({
 		mode: 'slip' as const,

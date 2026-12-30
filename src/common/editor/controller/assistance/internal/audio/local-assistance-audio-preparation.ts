@@ -82,7 +82,7 @@ export async function createLocalAssistanceAudioWaveFromChunks(
 	const resampler = inputSampleRate === geometry.sampleRate ? null
 		: createStreamingWindowedSincResampler(
 			inputSampleRate, geometry.sampleRate, geometry.channelCount,
-		) as unknown as Readonly<{
+		) as Readonly<{
 			push(channels: Float32Array[]): Float32Array[];
 			finish(outputFrames: number): Float32Array[];
 		}>;

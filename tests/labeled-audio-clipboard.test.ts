@@ -66,7 +66,7 @@ test('several regions keep the silence that separated them, as upstream does', (
 });
 
 test('the labelled clipboard carries no timeline annotations of its own', () => {
-	const descriptor = describe([{ startFrame: 0, endFrame: 1_000 }]) as unknown as Record<string, unknown>;
+	const descriptor = describe([{ startFrame: 0, endFrame: 1_000 }]) as Record<string, unknown>;
 	if (Object.hasOwn(descriptor, 'annotations')) assert.deepEqual(descriptor.annotations, []);
 });
 

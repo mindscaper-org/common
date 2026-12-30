@@ -46,7 +46,7 @@ for (const format of ['aup3', 'aup4'] as const) test(`NP057: File Export ${forma
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 		fileService: { isDesktop: false, saveFile: async (request: { suggestedName: string; blob: Blob }) => {
 			savedFiles.push(request.suggestedName); return { fileName: request.suggestedName, size: request.blob.size };
-		} } as unknown as Options['fileService'] });
+		} } as Options['fileService'] });
 	context.after(async () => { await controller.dispose(); }); await controller.ready;
 	await controller.actions.project.openScapeFile(new File([archive.blob], 'Surround.sscape'), () => 'copy');
 	assert.equal(controller.getSnapshot().readOnly, false);

@@ -134,7 +134,7 @@ function handle(completion: Promise<unknown>) {
 }
 
 function inertInterval(): ReturnType<typeof setInterval> {
-	return { unref() {} } as unknown as ReturnType<typeof setInterval>;
+	return { unref() {} } as ReturnType<typeof setInterval>;
 }
 
 function resourcePolicy() {

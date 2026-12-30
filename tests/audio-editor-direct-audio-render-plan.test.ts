@@ -35,7 +35,7 @@ test('route-neutral offline admission accepts planner-owned stems without broade
 	assert.equal(isDirectOfflineAudioMixPlan(plan), false);
 	assert.equal(directAudioRenderStrategy(plan), null);
 
-	const drifted = structuredClone(plan) as unknown as Record<string, unknown>;
+	const drifted = structuredClone(plan) as Record<string, unknown>;
 	const render = drifted.render as Record<string, unknown>;
 	const admission = render.offlineRenderAdmission as Record<string, unknown>;
 	admission.peakUsefulBinaryBytes = Number(admission.peakUsefulBinaryBytes) + 1;
@@ -46,7 +46,7 @@ test('route-neutral offline admission accepts planner-owned stems without broade
 
 test('direct audio render admission rejects bare and non-single-mix offline plans', () => {
 	const valid = offlinePlan('wav');
-	const range = (valid as unknown as Readonly<{
+	const range = (valid as Readonly<{
 		readonly range: Readonly<{ readonly durationFrames: number }>;
 	}>).range;
 	const candidates: readonly [string, unknown][] = [

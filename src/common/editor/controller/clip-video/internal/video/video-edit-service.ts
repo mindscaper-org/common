@@ -227,7 +227,7 @@ export function createVideoEditService(
 		});
 		dependencies.commit(command);
 		dependencies.publishProjectState();
-		const placed = (command as unknown as { placements: readonly { clipId: string }[] }).placements;
+		const placed = (command as { placements: readonly { clipId: string }[] }).placements;
 		return Object.freeze({
 			mode,
 			edit: resolved,

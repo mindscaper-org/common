@@ -28,7 +28,7 @@ test('an owned stereo export uses its admitted width and checks immutable identi
 			return { length, sampleRate: 48_000, numberOfChannels: 2,
 				getChannelData: (channel: number) => createFixtureSamples(length, (index) => (channel ? -1 : 1) * ((range.startFrame + index) % 17) / 16) };
 		},
-	} as unknown as EngineRuntimeHost;
+	} as EngineRuntimeHost;
 	const result = await renderStatelessOfflineToSink(engine, { chunkFrames: 4_096, onChunk(channels, { frameOffset }) {
 		channels.forEach((channel, index) => output[index]!.set(channel, frameOffset));
 	} });

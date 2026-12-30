@@ -272,7 +272,7 @@ export function createVideoKeyframeOfflineHtmlVideoSourceResolver(
 		return Object.freeze({
 			sourceId: asset.sourceId,
 			identity: asset.identity,
-			drawable: lifecycle.video as unknown as TexImageSource,
+			drawable: lifecycle.video as TexImageSource,
 			// HTMLVideoElement intrinsic geometry is engine-dependent: some
 			// browsers expose the decoder-rotated pixels while others also apply
 			// the admitted pixel aspect ratio. The texture must describe the

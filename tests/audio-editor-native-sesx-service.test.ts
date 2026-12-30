@@ -94,7 +94,7 @@ function desktopFiles(options: Readonly<{
 			return true;
 		},
 	};
-	return { fileService: files as unknown as NativeProjectFileService, calls, released, folderCount: () => folders };
+	return { fileService: files as NativeProjectFileService, calls, released, folderCount: () => folders };
 }
 
 test('desktop SESX import finds media beside the session, retries a chosen folder, and activates editable audio', async () => {

@@ -14,7 +14,7 @@ function createState(): RecordingSessionMutableState {
 		recordingStartGeneration: 0, recordingStartPromise: null,
 		timedRecordingPreparing: false, timedRecording: null,
 		recordingEntries: null, recordingPaused: false,
-	} as unknown as RecordingSessionMutableState;
+	} as RecordingSessionMutableState;
 }
 
 test('sound activation is selected per recording session and cleared after stop', async () => {

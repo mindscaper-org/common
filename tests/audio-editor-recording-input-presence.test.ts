@@ -18,7 +18,7 @@ function processorFixture(startFrame = 0, stopFrame?: number, chunkFrames = 128)
 	if (previousRate === undefined) Reflect.deleteProperty(globalThis, 'sampleRate');
 	else Reflect.set(globalThis, 'sampleRate', previousRate);
 	const messages: Record<string, unknown>[] = [];
-	const port = processor.port as unknown as Port;
+	const port = processor.port as Port;
 	port.postMessage = message => {
 		messages.push(message);
 		if (message.type === 'audio-chunk') port.onmessage({ data: { type: 'chunk-ack', chunkId: message.chunkId } });

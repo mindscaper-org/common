@@ -55,7 +55,7 @@ function deliveredProject(
 		}],
 		primarySequenceId: 'seq',
 	});
-	return projectForRuntimeConsumers(project as never) as unknown as Readonly<Record<string, unknown>>;
+	return projectForRuntimeConsumers(project as never) as Readonly<Record<string, unknown>>;
 }
 
 function exportedVideoClip(

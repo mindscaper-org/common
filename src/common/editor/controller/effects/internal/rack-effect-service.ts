@@ -491,7 +491,7 @@ function rackCommand(
 		trackId: targetId,
 		busId: targetId,
 		...payload,
-	} as unknown as AudioEditorCommand;
+	} as AudioEditorCommand;
 }
 
 function parseEffectGestureKey(value: string): Readonly<{

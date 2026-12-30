@@ -106,7 +106,7 @@ test('a stalled model body resumes without waiting for an uncooperative iterator
 						: new Promise<IteratorResult<Uint8Array>>( (_resolve, reject) => { rejectLate = reject; }),
 					return: () => new Promise<IteratorResult<Uint8Array>>(() => undefined),
 				}; },
-			} } as unknown as Response;
+			} } as Response;
 		},
 	});
 	assert.deepEqual(ranges, [null, 'bytes=10-']);

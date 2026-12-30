@@ -310,7 +310,7 @@ async function relinkFixture(
 		release(reference) { releases.push(reference); return true; },
 	};
 	const store = createProjectStore({
-		indexedDB: indexedDB as unknown as IDBFactory | null,
+		indexedDB: indexedDB as IDBFactory | null,
 		preferOpfs: false,
 		databaseName,
 		linkedOriginalPort: port,

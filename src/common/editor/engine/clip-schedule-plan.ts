@@ -337,5 +337,5 @@ function isAudioBuffer(value: unknown): value is AudioBuffer {
 
 function asRecord(value: unknown, message: string): UnknownRecord {
 	if (!value || typeof value !== 'object') throw new TypeError(message);
-	return value as unknown as UnknownRecord;
+	return value as UnknownRecord;
 }

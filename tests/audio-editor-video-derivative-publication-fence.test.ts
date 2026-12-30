@@ -53,7 +53,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			preferOpfs: true,
 			opfsRoot: opfs.directory,
 			databaseName,
-		}) as unknown as DerivativeStore;
+		}) as DerivativeStore;
 		try {
 			await store.ready();
 			// This Node filesystem port models streaming, never native whole-Blob path authority.
@@ -115,7 +115,7 @@ void test('equal-size OPFS derivative corruption fails the output digest check',
 		preferOpfs: true,
 		opfsRoot: opfs.directory,
 		databaseName,
-	}) as unknown as DerivativeStore;
+	}) as DerivativeStore;
 	context.after(async () => { await store.close(); });
 	await store.ready();
 	await store.writeMediaAsset('video-source', new Blob(['original-video']));

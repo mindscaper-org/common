@@ -16,7 +16,7 @@ const { createSoundscaperEditorProjectEnvironment } = await import('../src/sound
 for (const changed of [false, true]) test(`MP60: File Duplicate completes after ${changed ? 'changed' : 'unchanged'} live native state capture`, async () => {
 	const environment = await createSoundscaperEditorProjectEnvironment({ storeOptions: {
 		indexedDB: createInstrumentedIndexedDB(), preferOpfs: false,
-		storageManager: { estimate: async () => ({ usage: 0, quota: 1024 ** 3 }), persisted: async () => true, persist: async () => true } as unknown as StorageManager,
+		storageManager: { estimate: async () => ({ usage: 0, quota: 1024 ** 3 }), persisted: async () => true, persist: async () => true } as StorageManager,
 	} });
 	const controller = createSoundscaperAudioEditorController(environment);
 	await controller.ready;

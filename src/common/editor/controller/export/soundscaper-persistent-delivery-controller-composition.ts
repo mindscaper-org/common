@@ -56,7 +56,7 @@ export function createSoundscaperPersistentDeliveryControllerComposition(
 		|| typeof runtime.assertProjectGeneration !== 'function') {
 		throw new TypeError('Persistent delivery controller composition requires exact project and export seams.');
 	}
-	const bridge = runtime.bridge as unknown as SoundscaperPersistentDeliveryRendererBridge
+	const bridge = runtime.bridge as SoundscaperPersistentDeliveryRendererBridge
 		& Parameters<typeof createSoundscaperPersistentDeliveryWorker>[0]['bridge'];
 	const managedBridge = Object.freeze({
 		...bridge,

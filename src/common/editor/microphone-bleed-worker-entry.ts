@@ -2,7 +2,7 @@
 
 import { analyzeMicrophoneBleedBlock, type MicrophoneBleedBlock } from './microphone-bleed.ts';
 
-const scope = globalThis as unknown as {
+const scope = globalThis as {
 	onmessage: ((event: { readonly data: MicrophoneBleedBlock & { readonly requestId: string } }) => void) | null;
 	postMessage(value: unknown): void;
 };

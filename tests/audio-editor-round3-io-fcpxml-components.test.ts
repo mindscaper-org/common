@@ -26,7 +26,7 @@ function cameraProject(keepAudio: boolean) {
 		sequences: [{ id: 'main', name: 'Main', rate: { num: 25, den: 1 },
 			trackNodes: [{ kind: 'track', id: 'picture-track', parentFolderId: null },
 				...(keepAudio ? [{ kind: 'track', id: 'audio-track', parentFolderId: null }] : [])] }], primarySequenceId: 'main',
-	}) as never) as unknown as Readonly<Record<string, unknown>>;
+	}) as never) as Readonly<Record<string, unknown>>;
 }
 
 for (const keepAudio of [true, false]) {

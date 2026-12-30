@@ -61,5 +61,5 @@ function finishingFoundation(
 		nodes: Object.freeze(
 			plan.nodes.filter(({ kind }) => kind !== 'professional-media' && kind !== 'openfx'),
 		),
-	}) as unknown as UnifiedExactRenderPlanV13;
+	}) as UnifiedExactRenderPlanV13;
 }

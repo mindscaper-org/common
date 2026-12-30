@@ -54,7 +54,7 @@ for (const operation of ['new', 'close-active', 'close-inactive'] as const) for 
 	assert.equal(session.getSnapshot().tabs.find((tab: Tab) => tab.projectId === controller.project?.id)?.dirty, false);
 	if (operation === 'close-inactive') { await closeRetainedProject(); return; }
 	let prevented = false;
-	const event = { returnValue: undefined, preventDefault() { prevented = true; } } as unknown as BeforeUnloadEvent;
+	const event = { returnValue: undefined, preventDefault() { prevented = true; } } as BeforeUnloadEvent;
 	for (const listener of listeners) listener(event);
 	assert.equal(prevented, changed, 'retained unsaved history must remain protected when a different clean project is active');
 	async function closeRetainedProject(): Promise<void> {

@@ -337,7 +337,7 @@ test('runtime output admits exact CPU reporting and rejects hidden GPU degradati
 			frame: { streamId: '90'.repeat(20), exactByteLength: bytes.byteLength },
 			width: 1, height: 1, rowBytes: 4,
 		},
-	} as unknown as HelperOfxHostJobGrant;
+	} as HelperOfxHostJobGrant;
 	const exact = {
 		accepted: true, requestedBackend: 'cpu', backend: 'cpu',
 		retriedOnCpu: false, reportsDegradation: false,

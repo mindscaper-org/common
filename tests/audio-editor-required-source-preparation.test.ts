@@ -141,7 +141,7 @@ function createFixture(options: Readonly<{ long?: boolean; cacheFits?: boolean; 
 		waveformPeaksHaveRms: () => true,
 	} satisfies SourceLifecycleServiceRuntime;
 	return Object.freeze({
-		service: createSourceLifecycleService(runtime) as unknown as TransactionalSourceLifecycleService,
+		service: createSourceLifecycleService(runtime) as TransactionalSourceLifecycleService,
 		project,
 		source,
 		oldBuffer,

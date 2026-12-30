@@ -64,7 +64,7 @@ export function takeCycleRoutedStaleProjectError(): Error {
 export function normalizeTakeCycleRoutedProject(
 	value: TakeCycleRoutedCaptureProject,
 ): NormalizedTakeCycleRoutedProject {
-	const project = dataRecord(value, 'take cycle routed project') as unknown as TakeCycleRoutedCaptureProject;
+	const project = dataRecord(value, 'take cycle routed project') as TakeCycleRoutedCaptureProject;
 	const id = stableTakeCycleRoutedId(project.id, 'take cycle routed project ID');
 	const sampleRate = positiveTakeCycleRoutedInteger(project.sampleRate, 768_000, 'project sample rate');
 	if (!Array.isArray(project.tracks) || !Array.isArray(project.sequences)) {

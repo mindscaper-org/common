@@ -104,7 +104,7 @@ test('track display commands persist special modes without changing the global t
 		id: 'frequency-waveform-display-project',
 		now: '2026-09-22T00:00:00.000Z',
 		tracks: [createAudioTrack({ id: 'audio-track', halfWave: false })],
-	}) as unknown as ControllerProject;
+	}) as ControllerProject;
 	const commands: AudioEditorCommand[] = [];
 	const timelineViews: string[] = [];
 	const dependencies: EditorTrackServiceDependencies = {

@@ -301,7 +301,7 @@ async [ENGINE_ENSURE_MASTER_LOUDNESS_METER](context) {
 			this[ENGINE_SET_STATE]('stopped');
 			this[ENGINE_EMIT_POSITION]();
 		}, this.meterInterval);
-		(this.ticker as unknown as { unref?(): void })?.unref?.();
+		(this.ticker as { unref?(): void })?.unref?.();
 	},
 
 [ENGINE_SCHEDULE_LOOP_AHEAD]() {

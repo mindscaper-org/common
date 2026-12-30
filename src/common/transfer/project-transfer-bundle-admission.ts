@@ -420,7 +420,7 @@ export function selectProjectTransferProjects(
 			throw new ProjectTransferRefusalError('store-contract',
 				'A listed project must be a record identified by a non-empty string id.');
 		}
-		const project = candidate as unknown as ProjectTransferProject;
+		const project = candidate as ProjectTransferProject;
 		if (select && !select(project)) continue;
 		if (selected.length >= maximumEntries) {
 			throw new ProjectTransferRefusalError('entry-limit',
@@ -508,7 +508,7 @@ export function describeProjectTransferError(error: unknown): string {
 
 function asRequestRecord(value: unknown, label: string): Record<string, unknown> {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${label} must be a record.`);
-	return value as unknown as Record<string, unknown>;
+	return value as Record<string, unknown>;
 }
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {

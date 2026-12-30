@@ -357,7 +357,7 @@ test('a scanner answer outside its bounds is rejected rather than recorded', () 
 		{ name: 'x'.repeat(257) },
 		{ binaryBytes: 0 },
 		{ identity: { dev: 1 } },
-	] as unknown as Partial<PluginScanObservation>[]) {
+	] as Partial<PluginScanObservation>[]) {
 		assert.equal(rejection(registry.record(observation(overrides))), 'malformed', JSON.stringify(overrides));
 	}
 	assert.deepEqual(registry.describe().entries, []);

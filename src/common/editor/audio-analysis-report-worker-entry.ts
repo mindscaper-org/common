@@ -2,7 +2,7 @@
 
 import { executeAudioAnalysisReportRequest } from './audio-analysis-report-worker-runtime.ts';
 
-const scope = globalThis as unknown as {
+const scope = globalThis as {
 	onmessage: ((event: Readonly<{ data: unknown }>) => void) | null;
 	postMessage(message: unknown): void;
 };

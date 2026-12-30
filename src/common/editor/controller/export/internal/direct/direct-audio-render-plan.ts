@@ -106,7 +106,7 @@ function isDirectOfflineAudioRenderPlanInternal(plan: RecordValue | null): boole
 			? mode
 			: mode === 'custom' ? mapping : null;
 		if (requestedMapping === null) return false;
-		const normalizedMapping = (normalizeMediaChannelMapping as unknown as (
+		const normalizedMapping = (normalizeMediaChannelMapping as (
 			inputChannelCount: number,
 			value: unknown,
 		) => unknown)(

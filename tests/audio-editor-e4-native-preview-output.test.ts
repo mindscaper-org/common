@@ -25,7 +25,7 @@ for (const native of [false, true]) for (const audition of [false, true]) {
 					listener.receive = receive as (event: Event) => void;
 				},
 				removeEventListener() {},
-			} as unknown as Pick<Window, 'addEventListener' | 'removeEventListener'>,
+			} as Pick<Window, 'addEventListener' | 'removeEventListener'>,
 			createNode: async () => ({
 				node: device as unknown as AudioNode,
 				attach: (_port, value) => value.generation,

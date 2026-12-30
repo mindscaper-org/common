@@ -103,7 +103,7 @@ export function stemProject<Project extends object>(
 		mediaProject,
 		cloneProject(mediaProject),
 	);
-	const mutable = snapshot as unknown as MutableStemProject;
+	const mutable = snapshot as MutableStemProject;
 	const production = isSoundscaperProductionProject(mutable);
 	if (production) projectProductionStemSnapshot(mutable, trackId);
 	else {

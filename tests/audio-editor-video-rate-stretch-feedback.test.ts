@@ -118,5 +118,5 @@ function plan(overrides: Readonly<{
 			durationFrames: 30_000, sourceStartFrame: 100, sourceDurationFrames: 10,
 			trimStartFrames: 0, trimEndFrames: 0, fadeInFrames: 0, fadeOutFrames: 0,
 		})]),
-	}) as unknown as RateStretchPlan;
+	}) as RateStretchPlan;
 }

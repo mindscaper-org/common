@@ -97,7 +97,7 @@ function workspaceHelpMenu(options: Readonly<{
 			? Reflect.get(target, property, receiver)
 			: () => undefined),
 	}) as unknown as Parameters<typeof createWorkspaceApplicationMenus>[0]);
-	const menu = (built as unknown as MenuItem[]).find((candidate) => candidate.id === 'help');
+	const menu = (built as MenuItem[]).find((candidate) => candidate.id === 'help');
 	assert.ok(menu, 'the workspace builds a Help menu');
 	return menu;
 }

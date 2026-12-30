@@ -199,7 +199,7 @@ function fixture(productId: 'soundscaper' | 'framescaper', configuration: Readon
 			maximumPcmBytes: configuration.maximumPcmBytes,
 			lifetime, projectGeneration: generation,
 			getProject: () => project,
-			getCommandProject: () => projectForCommandConsumers(project) as unknown as EffectSelectionProject,
+			getCommandProject: () => projectForCommandConsumers(project) as EffectSelectionProject,
 			getSelectedClipId: () => selection.clipId,
 			editingBlocked: () => selection.blocked,
 			renderClip: (trackId, startFrame, endFrame, channelCount, clipIds) => {

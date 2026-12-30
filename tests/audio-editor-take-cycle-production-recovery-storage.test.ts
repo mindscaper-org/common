@@ -245,7 +245,7 @@ function productionComposition(
 				setLoop() {}, seek() {}, playAt: async () => {}, pause() {},
 			},
 			sourceChunkFrames: 4,
-			getProject: () => fixture.base as unknown as TakeCycleRoutedCaptureProject,
+			getProject: () => fixture.base as TakeCycleRoutedCaptureProject,
 			getRoutes: () => ({
 				'track-a': { kind: 'device', deviceId: 'mic', channelStart: 0, channelCount: 1 },
 			}),

@@ -19,7 +19,7 @@ interface Parent {
 	on(event: 'message', callback: (event: { data: { type: string; request: unknown; grant: Grant; provider: SherpaExecutionProvider }; ports: Port[] }) => void): unknown;
 	postMessage(value: unknown): void;
 }
-const parent = (process as unknown as { parentPort?: Parent }).parentPort;
+const parent = (process as { parentPort?: Parent }).parentPort;
 let preparing = false, closed = false, peer: Port | undefined;
 let kernel: ReturnType<typeof createAiDenoiseKernelForProvider> | undefined;
 let lastInput = Date.now();

@@ -205,7 +205,7 @@ for (const container of LINKED_PCM_CONTAINERS) test(
 	await reopened.ready();
 	const reopenedValue = await reopened.loadProject(imported.project.id);
 	assert.ok(reopenedValue);
-	const reopenedProject = reopenedValue as unknown as AudioEditorProjectCurrent;
+	const reopenedProject = reopenedValue as AudioEditorProjectCurrent;
 	const reopenedSource = reopenedProject.sources.find(({ kind }) => kind === 'audio');
 	assert.ok(reopenedSource);
 	assert.equal(reopenedSource.storageKey, SOURCE_ID);

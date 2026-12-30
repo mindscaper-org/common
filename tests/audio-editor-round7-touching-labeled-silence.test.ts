@@ -27,7 +27,7 @@ for (const touching of [false, true]) test(`detach silence under ${touching ? 't
 		copy: { noSilencesFound: 'No silences', track: 'Track' },
 		session: { setClipboard: descriptor => ({ clipboard: { descriptor, sources: [] } }), clipboardForProject: () => null },
 		sourceBuffers: new Map([[source.id, { sampleRate: 48_000, numberOfChannels: 1, getChannelData: () => pcm }]]),
-		getProject: () => history.present as unknown as ClipboardEditProject, editingBlocked: () => false,
+		getProject: () => history.present as ClipboardEditProject, editingBlocked: () => false,
 		getPositionFrames: () => 0, normalizeFrame: value => Number(value), snapFrame: value => Number(value),
 		createId: prefix => `${prefix}-${++nextId}`, setStatus: () => undefined,
 		commit(command) { history = executeSoundscaperProjectCommand(history, command); },

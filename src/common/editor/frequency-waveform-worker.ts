@@ -11,7 +11,7 @@ interface WorkerScope {
 	postMessage(message: FrequencyWaveformWorkerResponse, transfer: Transferable[]): void;
 }
 
-const scope = globalThis as unknown as WorkerScope;
+const scope = globalThis as WorkerScope;
 const execute = createFrequencyWaveformWorkerProtocol({
 	postMessage(message, transfer = []) { scope.postMessage(message, transfer); },
 });

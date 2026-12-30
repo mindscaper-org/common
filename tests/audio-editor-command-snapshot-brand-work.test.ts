@@ -35,7 +35,7 @@ test('snapshot classification retains binary isolation, aliases, and caller-code
 	const buffer = Uint8Array.of(4, 5).buffer;
 	const shared = { value: ['retained'] };
 	const command = { type: 'custom', bytes, buffer, left: shared, right: shared };
-	const result = snapshotInertEditorCommand(command) as unknown as typeof command;
+	const result = snapshotInertEditorCommand(command) as typeof command;
 	assert.deepEqual(result, command);
 	assert.equal(result.left, result.right);
 	assert.notEqual(result.left, shared);

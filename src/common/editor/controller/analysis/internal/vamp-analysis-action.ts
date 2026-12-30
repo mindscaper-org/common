@@ -363,7 +363,7 @@ function admitInput(value: unknown): Readonly<DesktopVampAnalysisInput> {
 		|| (input.selectedTrackId !== null && typeof input.selectedTrackId !== 'string')) {
 		throw new TypeError('Invalid Vamp project fence.');
 	}
-	return input as unknown as Readonly<DesktopVampAnalysisInput>;
+	return input as Readonly<DesktopVampAnalysisInput>;
 }
 
 function assertProject(value: unknown, projectId: string, revision: number): void {

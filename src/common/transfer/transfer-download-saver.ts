@@ -41,7 +41,7 @@ export function createTransferArchiveSaver(
 		for (const url of urls) scope.URL.revokeObjectURL(url);
 	};
 	const save = (bytes: Uint8Array, fileName: string, mimeType: string): void => {
-		const url = scope.URL.createObjectURL(new Blob([bytes as unknown as BlobPart], { type: mimeType }));
+		const url = scope.URL.createObjectURL(new Blob([bytes as BlobPart], { type: mimeType }));
 		try {
 			const anchor = scope.document.createElement('a');
 			anchor.href = url;

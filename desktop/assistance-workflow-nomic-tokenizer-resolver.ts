@@ -144,7 +144,7 @@ function exactInstallation(
 	const matches = installedValue.filter((candidate) => isRecord(candidate)
 		&& candidate.modelId === MODEL_ID && candidate.version === MODEL_VERSION);
 	if (matches.length !== 1) return null;
-	const installed = matches[0]! as unknown as InstalledLocalModel;
+	const installed = matches[0]! as InstalledLocalModel;
 	if (!Array.isArray(installed.artifacts) || installed.artifacts.length !== ARTIFACT_SPECS.length) {
 		return null;
 	}

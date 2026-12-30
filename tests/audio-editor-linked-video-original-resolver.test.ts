@@ -242,7 +242,7 @@ test('linked video resolver reconciles only a complete durable binding inventory
 			calls.push({ projectIds: value });
 			return references;
 		},
-	} as unknown as LinkedVideoOriginalRepository;
+	} as LinkedVideoOriginalRepository;
 	const resolver = new LinkedVideoOriginalResolver(repository, {
 		load: () => null,
 		reconcile(value) { calls.push({ references: value }); return 3; },

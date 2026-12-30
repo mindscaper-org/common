@@ -199,10 +199,10 @@ function replacementCommand(
 	const commands: DataRecord[] = [];
 	if (existing.length) commands.push(Object.freeze(createRemoveTimelineAnnotationsCommand(
 		existing.map(({ id }) => id),
-	)) as unknown as DataRecord);
+	)) as DataRecord);
 	commands.push(...desired.map((annotation) => Object.freeze(
 		createAddTimelineAnnotationCommand(annotation),
-	) as unknown as DataRecord));
+	) as DataRecord));
 	return commands.length ? Object.freeze({ type: 'batch', commands: Object.freeze(commands) }) : null;
 }
 

@@ -126,7 +126,7 @@ export function createLocalAssistanceTranscriptAcceptance(
 			fence: request.fence,
 			proposals: commands.map((command, index) => Object.freeze({
 				id: proposalIds[index]!, kind: 'transcript-label-command',
-				command: command as unknown as Readonly<Record<string, unknown>>,
+				command: command as Readonly<Record<string, unknown>>,
 			})),
 			assistanceAssets: Object.freeze([publication.reference]),
 			currentFence: () => normalizeAuthority(dependencies.currentAuthority()).fence,
@@ -155,7 +155,7 @@ export function createLocalAssistanceTranscriptAcceptance(
 					reference: publication.reference,
 					commands,
 				});
-				dependencies.commit(command as unknown as Readonly<Record<string, unknown>>);
+				dependencies.commit(command as Readonly<Record<string, unknown>>);
 			},
 			discardStaged: async () => {
 				if (ownedPublication) await ownedPublication.discardIfCurrent();
@@ -344,7 +344,7 @@ function transcriptIdentityDigest(fence: AssistanceSelectionFence): string {
 
 function compoundOrdinaryCommand(commands: readonly AudioEditorCommand[]): Readonly<Record<string, unknown>> {
 	return commands.length === 1
-		? commands[0]! as unknown as Readonly<Record<string, unknown>>
+		? commands[0]! as Readonly<Record<string, unknown>>
 		: Object.freeze({ type: 'batch', commands });
 }
 

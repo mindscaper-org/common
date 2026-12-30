@@ -203,7 +203,7 @@ function reactionTrackCommand(
 		name: 'Reactions',
 		labels,
 		opaqueExtensions: { [TRACK_EXTENSION_KEY]: trackExtension(fence) },
-	}) as unknown as DataRecord;
+	}) as DataRecord;
 	if (!existing) return Object.freeze(add);
 	return Object.freeze({
 		type: 'batch',

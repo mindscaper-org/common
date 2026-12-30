@@ -35,13 +35,13 @@ import { SQL } from './helpers/aup4-database-harness.js';
 type XmlNode = ReturnType<typeof createAudacityXmlNode>;
 
 // Admit the legacy JavaScript XML helpers at this strict TypeScript boundary.
-const audacityXmlAttribute = readXmlAttribute as unknown as (
+const audacityXmlAttribute = readXmlAttribute as (
 	node: unknown, name: string, fallback?: unknown,
 ) => unknown;
-const audacityXmlAttributes = readXmlAttributes as unknown as (
+const audacityXmlAttributes = readXmlAttributes as (
 	node: unknown, name?: string,
 ) => Array<{ name: string; type: string; value: unknown }>;
-const audacityXmlChildren = readXmlChildren as unknown as (
+const audacityXmlChildren = readXmlChildren as (
 	node: unknown, name: string,
 ) => XmlNode[];
 
@@ -266,7 +266,7 @@ test('portable AUP3 validation includes nested cut-line sequences and their audi
 		const waveTrack = root && audacityXmlChildren(root, 'wavetrack')[0];
 		const waveClip = waveTrack && audacityXmlChildren(waveTrack, 'waveclip')[0];
 		assert.ok(waveClip);
-		(waveClip.content as unknown as Array<unknown>).push({
+		(waveClip.content as Array<unknown>).push({
 			kind: 'node',
 			node: createAudacityXmlNode('waveclip', [], [{
 				kind: 'node',

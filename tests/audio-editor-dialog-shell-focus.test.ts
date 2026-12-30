@@ -34,5 +34,5 @@ function focusCandidate(options: Readonly<{
 		closest: (selector: string) => selector.includes('fieldset[disabled]') && options.disabledFieldset === true
 			? ({} as Element)
 			: null,
-	} as unknown as HTMLElement;
+	} as HTMLElement;
 }

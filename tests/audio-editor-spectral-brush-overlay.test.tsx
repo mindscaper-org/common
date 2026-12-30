@@ -44,7 +44,7 @@ test('spectral brush normalizes the persisted log scale before mapping frequency
 		}));
 
 		const brush = dom.one('[data-spectral-brush]');
-		const brushStyle = brush.style as unknown as { top?: string; height?: string };
+		const brushStyle = brush.style as { top?: string; height?: string };
 		assert.equal(brushStyle.top, '20px');
 		assert.equal(brushStyle.height, '80px');
 		assert.equal(commits.length, 1);

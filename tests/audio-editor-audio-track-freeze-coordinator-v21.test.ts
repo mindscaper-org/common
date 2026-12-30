@@ -421,7 +421,7 @@ function committedClip(sourceId: string): Readonly<Record<string, unknown>> {
 }
 
 function track(project: SoundscaperProject): Readonly<Record<string, unknown>> {
-	return project.tracks.find(({ id }) => id === 'voice') as unknown as Readonly<Record<string, unknown>>;
+	return project.tracks.find(({ id }) => id === 'voice') as Readonly<Record<string, unknown>>;
 }
 
 function digest(value: Uint8Array): string {

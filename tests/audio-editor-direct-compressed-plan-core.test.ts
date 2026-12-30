@@ -117,7 +117,7 @@ function actualStemPlan(
 	return createExportPlan(projectFixture(), {
 		mode: 'stems', format, includeTail: false, livePcmBytes: 2 * 1024 ** 3,
 		metadata: { artist: 'Codex', title: format }, date: '2026-08-02', ...options,
-	}) as unknown as StemPlan;
+	}) as StemPlan;
 }
 
 function changedPlan(

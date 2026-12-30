@@ -16,7 +16,7 @@ for (const routed of [false, true]) for (const timed of [false, true]) for (cons
 	const created: RecordingControllerFactoryOptions[] = [];
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const controller = createAudioEditorController(null, { store,
-		engine: engine as unknown as Options['engine'], ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+		engine: engine as unknown as Options['engine'], ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		recordingCapturePool: createCapturePool({ hardware: { default: stream } }) as unknown as Options['recordingCapturePool'],
 		recordingControllerFactory: createRecordingControllerFactory(created),
 	});

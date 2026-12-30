@@ -42,7 +42,7 @@ test('a rate reinterpretation changes one clip duration and keeps its source win
 		fadeInFrames: 10, envelope: [{ frame: 0, value: 1 }, { frame: 100, value: 0.5 }] }));
 	project = apply(project, createAddClipCommand('track-2', { id: 'sibling', sourceId: 'source-1', durationFrames: 40 }));
 	const source = project.sources[0] as ControllerSource;
-	const clip = project.clips[0] as unknown as ControllerClip;
+	const clip = project.clips[0] as ControllerClip;
 	const replacement = { ...source, id: 'reinterpret', storageKey: 'reinterpret', sampleRate: source.sampleRate / 2 };
 	project = apply(project, createAddSourceCommand(replacement));
 	for (const command of reinterpretedClipCommands('track-1', clip, source, replacement)) project = apply(project, command);
@@ -119,7 +119,7 @@ test('PCM width and rate reinterpretation rounds a half-sample duration exactly 
 		tracks: [createAudioTrack({ id: 'track', clipIds: [clip.id] }, 8000)] });
 	const replacement = { ...original, id: 'replacement', frameCount: 400, sampleRate: 8000, sampleFormat: 'int24' as const };
 	project = apply(project, createAddSourceCommand(replacement));
-	for (const command of reinterpretedClipCommands('track', clip as unknown as ControllerClip, original, replacement)) project = apply(project, command);
+	for (const command of reinterpretedClipCommands('track', clip as ControllerClip, original, replacement)) project = apply(project, command);
 	const result = project.clips.find(value => value.id === clip.id)!;
 	assert.equal(result.durationFrames, 368, '367.5 must not drift below the point-rounding boundary through floating multiplication');
 	assert.equal(result.sourceDurationFrames, 368, 'the PCM byte window remains complete');

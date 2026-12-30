@@ -220,7 +220,7 @@ test('desktop metering computes on a worker without blocking the renderer tick o
 			reads += 1;
 			target.set([1, 0, -1, 0]);
 		},
-	} as unknown as AnalyserNode;
+	} as AnalyserNode;
 	const bank: StripMeterAnalyserBankV21 = {
 		strip: track('desktop'), output: {} as AudioNode,
 		channelLabels: ['M'], analysers: [analyser],
@@ -287,7 +287,7 @@ function fakeAnalyser(samples: Float32Array): AnalyserNode {
 	return {
 		fftSize: samples.length,
 		getFloatTimeDomainData(target: Float32Array): void { target.set(samples); },
-	} as unknown as AnalyserNode;
+	} as AnalyserNode;
 }
 
 function ebuReading(peak: number, integratedLufs: number) {

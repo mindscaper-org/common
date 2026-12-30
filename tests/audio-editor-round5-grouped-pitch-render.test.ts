@@ -39,7 +39,7 @@ for (const members of [1, 2, 3]) test(`pitch render retains all ${members} origi
 			async commit() {}, async abort() {} }; }, async saveAnalysis() {},
 			async deleteSource(id) { discarded.push(id); } },
 		sourceBuffers: new Map<string, AudioBufferLike>(), sourcePeaks: new Map<string, unknown>(), sourceChunkFrames: 65536,
-		getProject: () => history.present as unknown as ClipTransformProject, getSelectedClipId: () => 'lead',
+		getProject: () => history.present as ClipTransformProject, getSelectedClipId: () => 'lead',
 		editingBlocked: () => false, captureProject: () => generation.capture(original.id),
 		assertProject: token => generation.assertCurrent(token),
 		prepareCommittedOutput: async () => ({ cacheKey: 'rendered', sampleRate: 48000, audioBuffer: rendered }),
@@ -50,7 +50,7 @@ for (const members of [1, 2, 3]) test(`pitch render retains all ${members} origi
 		setProcessing() {}, setStatus() {}, publish() {},
 	});
 	assert.equal(await service.renderClipPitchSpeed('lead'), 'lead');
-	const changed = history.present as unknown as ClipTransformProject;
+	const changed = history.present as ClipTransformProject;
 	assert.equal(changed.clips.length, members, 'rendering one member must not remove its grouped companions');
 	assert.deepEqual(changed.clips.map(clip => clip.id).sort(), [...ids].sort());
 	for (const id of ids.slice(1)) assert.deepEqual(changed.clips.find(clip => clip.id === id),
@@ -84,7 +84,7 @@ for (const grouped of [false, true]) test(`camera audio replacement preserves it
 		project = apply(project, { type: 'clip/group', clipIds: [audioId, 'third'], groupId: 'camera-group' });
 	}
 	const original = project;
-	const projection = project as unknown as ClipTransformProject;
+	const projection = project as ClipTransformProject;
 	const audio = projection.clips.find(clip => clip.id === audioId);
 	const source = project.sources.find(source => source.id === audio?.sourceId);
 	assert.ok(audio); assert.ok(source);
@@ -94,7 +94,7 @@ for (const grouped of [false, true]) test(`camera audio replacement preserves it
 		createAddSourceCommand({ ...source, id: replacement.sourceId, storageKey: replacement.sourceId }),
 		...timePitchClipReplacementCommands(projection, 'persisted-audio-track', audio, replacement),
 	] });
-	const after = history.present as unknown as ClipTransformProject;
+	const after = history.present as ClipTransformProject;
 	assert.equal(after.clips.length, grouped ? 3 : 2);
 	for (const clip of projection.clips.filter(clip => clip.id !== audio.id))
 		assert.deepEqual(after.clips.find(candidate => candidate.id === clip.id), clip);

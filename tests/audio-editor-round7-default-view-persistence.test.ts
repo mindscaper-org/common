@@ -21,7 +21,7 @@ test('a refused default-view save restores the last live track view and permits 
 	const controller = createAudioEditorController(null, {
 		headless: true, copy: COPY, locale: 'en', store: store as unknown as Options['store'],
 		engine: createMemoryEngine() as unknown as Options['engine'],
-		ffmpeg: { dispose() {} } as unknown as Options['ffmpeg'],
+		ffmpeg: { dispose() {} } as Options['ffmpeg'],
 	});
 	try {
 		await controller.ready;
@@ -82,7 +82,7 @@ async function defaultViewFixture(refused: readonly number[]) {
 	const controller = createAudioEditorController(null, {
 		headless: true, copy: COPY, locale: 'en', store: store as unknown as Options['store'],
 		engine: createMemoryEngine() as unknown as Options['engine'],
-		ffmpeg: { dispose() {} } as unknown as Options['ffmpeg'],
+		ffmpeg: { dispose() {} } as Options['ffmpeg'],
 	});
 	await controller.ready;
 	await Promise.resolve(controller.actions.preferences.setDefaultView('waveform-rainbow'));

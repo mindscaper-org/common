@@ -71,7 +71,7 @@ test('selected video verification skips a missing unrelated body and retains one
 });
 
 test('selected fallback verification admits the internal foundation project shape', async () => {
-	const candidate = fallbackProject() as unknown as Record<string, unknown>;
+	const candidate = fallbackProject() as Record<string, unknown>;
 	delete candidate.schemaFamily;
 	candidate.schemaVersion = AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION;
 

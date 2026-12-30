@@ -90,7 +90,7 @@ export function createLocalAssistanceResultAcceptance(
 		captureProject: dependencies.captureProject,
 		assertProject: dependencies.assertProject,
 		commit: (command) => dependencies.commit(
-			command as unknown as Readonly<Record<string, unknown>>,
+			command as Readonly<Record<string, unknown>>,
 		),
 	});
 	const guidedCleanup = createLocalAssistanceGuidedCleanupAcceptance({
@@ -99,7 +99,7 @@ export function createLocalAssistanceResultAcceptance(
 		captureProject: dependencies.captureProject,
 		assertProject: dependencies.assertProject,
 		commit: (command) => dependencies.commit(
-			command as unknown as Readonly<Record<string, unknown>>,
+			command as Readonly<Record<string, unknown>>,
 		),
 	});
 	const transcript = dependencies.store

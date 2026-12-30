@@ -19,9 +19,9 @@ test('DAWproject File Open preserves embedded effect bytes, held automation and 
 	await runtime.controller.actions.project.openDawproject(new File([archive], 'Foreign.dawproject'));
 	const initial = runtime.controller.project;
 	assert.ok(validateSoundscaperProject(initial));
-	assert.equal((initial.tracks[0] as unknown as AudioTrackLeaf).effects[0]?.type, 'missing');
-	assert.equal((initial.tracks[0] as unknown as AudioTrackLeaf).effects[0]?.enabled, false);
-	const text = JSON.stringify((initial.tracks[0] as unknown as AudioTrackLeaf).effects[0]);
+	assert.equal((initial.tracks[0] as AudioTrackLeaf).effects[0]?.type, 'missing');
+	assert.equal((initial.tracks[0] as AudioTrackLeaf).effects[0]?.enabled, false);
+	const text = JSON.stringify((initial.tracks[0] as AudioTrackLeaf).effects[0]);
 	assert.ok(text.includes(Buffer.from(bytes).toString('base64')));
 	assert.equal(evaluateAutomationLaneAtFrameV21(initial.automationLanes[0]!, 24000, { sampleRate: 48000 }), .2);
 	const recipient = await runtime.reopen();

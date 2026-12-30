@@ -81,7 +81,7 @@ export function applyProjectedTimelineAnnotationCommand(
 	}
 	if (applyPreparedTimelineAnnotationAppend(project, command)) return;
 	const authoritative = restoreTimelineAnnotationsFromRuntimeProjection(
-		candidate as unknown as RuntimeTimelineAnnotationProject,
+		candidate as RuntimeTimelineAnnotationProject,
 	);
 	const staged: MutableTimelineAnnotationProject = {
 		...candidate,

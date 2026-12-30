@@ -180,7 +180,7 @@ test('desktop mixed video export composes admitted audio and clip-local video fa
 		},
 		createVideoExportPlan(project: AudioEditorProjectCurrent, options: Readonly<Record<string, unknown>>) {
 			plannedProject = project;
-			return createVideoExportPlan(project, options) as unknown as VideoPlan;
+			return createVideoExportPlan(project, options) as VideoPlan;
 		},
 		encodeWav: () => stagedWavBytes,
 		ffmpeg: {

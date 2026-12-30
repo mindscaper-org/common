@@ -57,7 +57,7 @@ test('live CAS publication counts history entries trimmed from a full undo stack
 			{ project: fixture.base, command: { type: 'project/rename', title: 'Earlier 1' } },
 			{ project: fixture.base, command: { type: 'project/rename', title: 'Earlier 2' } },
 		],
-	} as unknown as TakeCyclePublicationHistory;
+	} as TakeCyclePublicationHistory;
 	fixture.session.updateProjectHistory(fixture.base.id, fullHistory, { dirty: true });
 	fixture.history = fullHistory;
 
@@ -83,7 +83,7 @@ test('restart recovery replaces an exact base without inventing undo history', a
 test('restart recovery accepts an already exact target but refuses stale base authority', async () => {
 	const exact = publicationFixture();
 	const publication = livePublication(exact.base);
-	const targetHistory = createEditorHistory(publication.target) as unknown as TakeCyclePublicationHistory;
+	const targetHistory = createEditorHistory(publication.target) as TakeCyclePublicationHistory;
 	exact.session.updateProjectHistory(exact.base.id, targetHistory, { dirty: true });
 	exact.project = publication.target;
 	exact.history = targetHistory;

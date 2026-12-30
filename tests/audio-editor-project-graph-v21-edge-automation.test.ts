@@ -87,7 +87,7 @@ test('the edge level node sits after the edge compensation delay', () => {
 		project as never,
 		{ metering: false, includeTrackPan: false, monitoring: false },
 	);
-	const plan = (graph as unknown as { pathPdcPlanV21: {
+	const plan = (graph as { pathPdcPlanV21: {
 		edgeCompensationFrames: ReadonlyMap<string, number>;
 		automationLatencyFrames(target: unknown): number;
 	}; }).pathPdcPlanV21;

@@ -131,7 +131,7 @@ test('linked-video playback cleans malformed and post-admission cancelled port l
 		leasePlayback: () => ({
 			...playbackLease(bytes, { onRelease: () => { malformedReleases += 1; } }),
 			unsupported: true,
-		}) as unknown as LinkedVideoOriginalPlaybackLease,
+		}) as LinkedVideoOriginalPlaybackLease,
 	});
 	const source = videoSource();
 	await malformed.resolver.bind(PROJECT_ID, source, LOCATOR_ID);

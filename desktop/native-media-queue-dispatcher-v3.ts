@@ -353,7 +353,7 @@ function assertPreparedJob(record: NativeQueueRecordV3, prepared: PreparedNative
 		throw new Error('A queued native media task was not prepared as its exact helper operation.');
 	}
 	if (prepared.execute !== undefined) return;
-	const grant = prepared.request!.grant as unknown as Readonly<{
+	const grant = prepared.request!.grant as Readonly<{
 		plan?: Readonly<{ sha256?: unknown }>;
 	}>;
 	if (grant.plan?.sha256 !== record.planFingerprint) {

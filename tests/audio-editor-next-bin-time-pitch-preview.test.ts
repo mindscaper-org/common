@@ -37,7 +37,7 @@ for (const mode of ['pitch', 'tempo'] as const) test(`Project Bin ${mode} auditi
 			offlineAudioContextFactory: null });
 	};
 	const controller = createAudioEditorController(null, { headless: true, copy: ENGLISH_COPY, locale: 'en', store,
-		engine: factory(), engineFactory: factory, ffmpeg: { dispose() {} } as unknown as NonNullable<Parameters<typeof createAudioEditorController>[1]>['ffmpeg'],
+		engine: factory(), engineFactory: factory, ffmpeg: { dispose() {} } as NonNullable<Parameters<typeof createAudioEditorController>[1]>['ffmpeg'],
 		staffPadRenderClient: { async render(request: unknown, options: Readonly<{ signal?: AbortSignal; cacheKey?: string }> = {}) {
 			const normalized = normalizeStaffPadRenderRequest(request);
 			renderedIds.push(options.cacheKey ?? '');

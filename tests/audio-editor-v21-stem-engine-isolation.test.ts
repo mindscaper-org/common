@@ -26,7 +26,7 @@ test('V21 stem rendering excludes a non-target pre-fader route without rewriting
 	assert.ok(authoredLane);
 	const authoredProject = structuredClone(project);
 
-	const snapshot = stemProject(project as never, 'voice') as unknown as typeof project;
+	const snapshot = stemProject(project as never, 'voice') as typeof project;
 	assert.deepEqual(project, authoredProject);
 	assert.deepEqual(snapshot.mixer.edges.find(({ id }) => id === authoredEdge.id), { ...authoredEdge, level: 0 });
 	assert.equal(snapshot.automationLanes.some(({ id }) => id === authoredLane.id), false);

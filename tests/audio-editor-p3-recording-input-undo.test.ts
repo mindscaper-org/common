@@ -21,7 +21,7 @@ async function fixture(context: TestContext) {
 		createMockStream([createMockTrack('audio', { channelCount: 2 })]) });
 	const controller = createAudioEditorController(null, { headless: true, copy: COPY, locale: 'en', store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), scapeProjectRuntime: createSoundscaperScapeNativeRuntime(),
-		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		recordingCapturePool: capturePool,
 		recordingControllerFactory: createRecordingControllerFactory(created) });
 	context.after(async () => { await controller.dispose(); }); await controller.ready;

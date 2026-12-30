@@ -63,7 +63,7 @@ for (const kind of ['length', 'shape'] as const) {
 			for (const preview of draft.previews) {
 				const clip = clips.find(clip => clip.id === preview.clipId);
 				for (const [field, value] of Object.entries(preview)) if (field !== 'clipId' && field !== 'trackId') {
-					assert.equal((clip as unknown as Record<string, unknown>)[field], value, `native commit matches ${preview.clipId} ${field} draft`);
+					assert.equal((clip as Record<string, unknown>)[field], value, `native commit matches ${preview.clipId} ${field} draft`);
 				}
 			}
 			const undone = undoSoundscaperProjectCommand(fixture.history());

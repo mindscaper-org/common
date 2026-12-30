@@ -45,7 +45,7 @@ test('owned direct fingerprints change for canonical execution-field mutations',
 	const base = mutablePlan(actualPlan('mp3', { bitRate: 192 }));
 	const initial = captureDirectCompressedContract(base);
 	assert.ok(initial);
-	const normalizeMapping = normalizeMediaChannelMapping as unknown as (
+	const normalizeMapping = normalizeMediaChannelMapping as (
 		inputChannelCount: number,
 		value: unknown,
 	) => Record<string, unknown>;

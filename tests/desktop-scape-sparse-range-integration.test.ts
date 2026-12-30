@@ -85,7 +85,7 @@ test('an historical 8 GiB sparse desktop Scape is range-inspected and rejected b
 					await handle.close();
 				},
 			};
-		}) as unknown as typeof open,
+		}) as typeof open,
 	});
 	const descriptor = await readStore.registerScapeRangePath(fixture.path, { owner });
 	assert.equal(descriptor.size, fixture.logicalSize);
@@ -137,7 +137,7 @@ test('an historical 8 GiB sparse desktop Scape is range-inspected and rejected b
 			},
 		},
 		productCapabilities: {},
-		inspectScapeProject: inspectScapeProject as unknown as ScapeProjectInspector<SparseScapeInspection>,
+		inspectScapeProject: inspectScapeProject as ScapeProjectInspector<SparseScapeInspection>,
 		openScape: async () => {
 			importCalls += 1;
 			throw new Error('collision cancellation must precede import');

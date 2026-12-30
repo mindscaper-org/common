@@ -16,7 +16,7 @@ void test('U13 removed track neighbour lookup is linear and respects transferred
 	let survivors = rows;
 	const focused = { isConnected: true, closest: () => rows[0] };
 	document.activeElement = focused;
-	const restore = prepareTimelineTrackRemovalFocus(document as unknown as Document, id => { selected = id; });
+	const restore = prepareTimelineTrackRemovalFocus(document as Document, id => { selected = id; });
 	survivors = rows.slice(200); rows[0]!.isConnected = false; focused.isConnected = false; document.activeElement = body;
 	const previous = globalThis.requestAnimationFrame;
 	globalThis.requestAnimationFrame = callback => { callback(0); return 1; };

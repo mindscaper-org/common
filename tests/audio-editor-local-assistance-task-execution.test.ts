@@ -24,7 +24,7 @@ function fixture(options: { cancelled?: boolean; invalid?: boolean; acceptanceEr
 		accept: async () => {
 			calls.push('accept'); phase = options.acceptanceError ? 'review-ready' : 'accepted';
 		},
-	} as unknown as LocalAssistanceGuidedSessionStore;
+	} as LocalAssistanceGuidedSessionStore;
 	return { store, calls };
 }
 

@@ -14,7 +14,7 @@ function ltcFixture() {
 	};
 	const stream = { getTracks: () => [track], getAudioTracks: () => [track] } as unknown as MediaStream;
 	const resources: TimecodeBrowserResources = {
-		navigator: { mediaDevices: { getUserMedia: async () => { openedInputs++; return stream; } } as unknown as MediaDevices,
+		navigator: { mediaDevices: { getUserMedia: async () => { openedInputs++; return stream; } } as MediaDevices,
 			requestMIDIAccess: async () => { throw new Error('LTC uses audio devices'); } },
 		createContext: () => ({ state: 'running', resume: async () => {}, close: async () => { closed++; },
 			destination: {}, createMediaStreamSource: () => ({ connect() {}, disconnect() {} }),

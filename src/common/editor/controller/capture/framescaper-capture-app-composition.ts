@@ -507,7 +507,7 @@ function resolveMediaRecorder(
 ): FramescaperBrowserRecorderFactoryOptions['MediaRecorder'] {
 	return value === undefined
 		? (typeof globalThis.MediaRecorder === 'function'
-			? globalThis.MediaRecorder as unknown as FramescaperBrowserRecorderFactoryOptions['MediaRecorder']
+			? globalThis.MediaRecorder as FramescaperBrowserRecorderFactoryOptions['MediaRecorder']
 			: null)
 		: value;
 }
@@ -515,7 +515,7 @@ function resolveTrackProcessor(
 	value: FramescaperCaptureAppCompositionOptions['MediaStreamTrackProcessor'],
 ): FramescaperBrowserRecorderFactoryOptions['MediaStreamTrackProcessor'] {
 	if (value !== undefined) return value;
-	const runtime = globalThis as unknown as Readonly<{ MediaStreamTrackProcessor?: unknown }>;
+	const runtime = globalThis as Readonly<{ MediaStreamTrackProcessor?: unknown }>;
 	return typeof runtime.MediaStreamTrackProcessor === 'function'
 		? runtime.MediaStreamTrackProcessor as NonNullable<typeof value>
 		: null;
@@ -528,14 +528,14 @@ function resolveCaptureStream(
 		if (typeof globalThis.MediaStream !== 'function') {
 			throw new Error('MediaStream construction is unavailable in this runtime.');
 		}
-		return new globalThis.MediaStream([...tracks] as unknown as MediaStreamTrack[]) as unknown as BrowserCaptureStream;
+		return new globalThis.MediaStream([...tracks] as MediaStreamTrack[]) as BrowserCaptureStream;
 	};
 }
 function resolveWebVcrCropRuntime(
 	options: FramescaperCaptureAppCompositionOptions,
 	processor: FramescaperBrowserRecorderFactoryOptions['MediaStreamTrackProcessor'],
 ): WebVcrVideoFrameCropRuntime | null {
-	const runtime = globalThis as unknown as Readonly<{
+	const runtime = globalThis as Readonly<{
 		MediaStreamTrackGenerator?: unknown;
 		VideoFrame?: unknown;
 	}>;

@@ -143,7 +143,7 @@ test('concurrent job creation cannot overrun the active-job admission bound', as
 			await createGate;
 			return jobId;
 		},
-	} as unknown as AssistanceStagingRegistry;
+	} as AssistanceStagingRegistry;
 	const service = createAssistanceOperationService({
 		registry,
 		models: {

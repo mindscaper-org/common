@@ -24,7 +24,7 @@ for (const respect of [true, false]) test(`NP041: production graph honors VCA mu
 	const { project } = vcaPrintProject(); const audio = graphContext();
 	const graph = buildProjectGraphV21(audio as unknown as BaseAudioContext, audio.destination as unknown as AudioNode,
 		project, { includeTrackPan: false, includeMaster: false, metering: false, monitoring: false, respectMuteSolo: respect });
-	let node = graph.trackInputs.get('one') as unknown as TestNode | undefined; assert.ok(node);
+	let node = graph.trackInputs.get('one') as TestNode | undefined; assert.ok(node);
 	const gains: number[] = []; const visited = new Set<TestNode>();
 	while (node && !visited.has(node)) {
 		visited.add(node); if (node.gain) gains.push(node.gain.value); node = node.connections[0];

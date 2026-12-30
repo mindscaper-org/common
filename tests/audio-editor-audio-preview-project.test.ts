@@ -34,7 +34,7 @@ test('audio preview projects are schema-less engine models, not persisted projec
 	assert.deepEqual(project.mixer?.groups, []);
 	assert.deepEqual(project.mixer?.sends, []);
 	assert.deepEqual(
-		(project.mixer as unknown as Readonly<{ edges: readonly { id: string }[] }>)
+		(project.mixer as Readonly<{ edges: readonly { id: string }[] }>)
 			.edges.map(({ id }) => id),
 		['assignment:track:track:master', 'assignment:master:output:main'],
 	);

@@ -25,7 +25,7 @@ test('global item keyboard movement reaches the existing canonical image move se
 		activeSelection: () => null, commit: command => { history = runtime.executeCommand(history, command); },
 	});
 	const controller = {
-		getSnapshot: () => ({ project: history.present as unknown as ControllerProject,
+		getSnapshot: () => ({ project: history.present as ControllerProject,
 			selectedClipId: clip.id, timeline: { pixelsPerSecond: 100 } }),
 		actions: {
 			clip: { move: (id: string, trackId: string, frame: number) => service.moveClips(id, trackId, frame), trim: () => null },

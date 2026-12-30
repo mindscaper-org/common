@@ -199,7 +199,7 @@ test('disjoint preparation reuses one isolated project for right-to-left annotat
 		annotations: [sampleMarker('after', 50), sampleMarker('removed', 35)],
 		selectedAnnotationIds: ['removed'],
 	});
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	const signature = JSON.stringify(runtime);
 	const clone = globalThis.structuredClone;
 	const cloning = context.mock.method(globalThis, 'structuredClone', clone);
@@ -285,10 +285,10 @@ function preparedRipple(
 	endFrame: number,
 	trackIds: readonly string[],
 ): Extract<AudioEditorCommand, { readonly type: 'range/ripple-delete' }> {
-	const runtime = projectForCommand(project as unknown as Record<string, unknown>);
+	const runtime = projectForCommand(project as Record<string, unknown>);
 	const command = prepareRangeDeleteCommand(runtime, { startFrame, endFrame, trackIds, rippleMode: 'track' });
 	if (command.type !== 'range/ripple-delete') throw new TypeError('Expected a ripple-delete command.');
-	return command as unknown as Extract<AudioEditorCommand, { readonly type: 'range/ripple-delete' }>;
+	return command;
 }
 
 function projectWithTracks(options: Readonly<{

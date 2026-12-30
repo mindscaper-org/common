@@ -458,7 +458,7 @@ function rgbaTuple(value: unknown): LinearRgbaV1 {
 	const array = readClosedDomainArray(value, 'managed SDR RGBA pixel', 4, 4);
 	return Object.freeze(array.map((channel, index) => bounded(
 		channel, 0, 1, `managed SDR RGBA channel ${index}`,
-	)) as unknown as [number, number, number, number]);
+	)) as [number, number, number, number]);
 }
 
 function decodeTransfer(value: number, transfer: 'srgb' | 'bt709'): number {
@@ -485,7 +485,7 @@ function triplet(value: unknown, minimum: number, maximum: number, name: string)
 	const array = readClosedDomainArray(value, name, 3, 3);
 	return Object.freeze(array.map((item, index) => bounded(
 		item, minimum, maximum, `${name}[${index}]`,
-	)) as unknown as [number, number, number]);
+	)) as [number, number, number]);
 }
 
 function field(record: ClosedDomainRecord, key: string, name: string): unknown {

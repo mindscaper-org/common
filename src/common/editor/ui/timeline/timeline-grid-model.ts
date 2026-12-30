@@ -87,7 +87,7 @@ export function resolveTimelineRulerScale(project: TimelineRulerProject): Timeli
 		return Object.freeze({
 			kind: 'musical-map' as const,
 			tempoMap: project.tempoMap as unknown as HoldTempoMap,
-			signatureMap: project.signatureMap as unknown as SignatureMap,
+			signatureMap: project.signatureMap as SignatureMap,
 		});
 	}
 	if (project.timeDisplay?.format === 'beats+measures') {

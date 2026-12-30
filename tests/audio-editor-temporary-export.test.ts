@@ -388,7 +388,7 @@ test('stem snapshots isolate one track and reset master processing', () => {
 
 test('V21 stem snapshots retain active control racks without retaining inactive master automation', () => {
 	const project = productionStemProject();
-	const snapshot = stemProject(project as never, 'voice') as unknown as typeof project;
+	const snapshot = stemProject(project as never, 'voice') as typeof project;
 	assert.deepEqual(snapshot.automationLanes.map(({ id }) => id), [
 		'voice-gain', 'control-frequency', 'voice-sidechain-level',
 	]);
@@ -433,7 +433,7 @@ test('a master-only V21 stem projection reconciles the features it removes', () 
 			effectId: 'master-filter', parameterId: 'frequency',
 		}, 200)],
 	});
-	const snapshot = stemProject(project as never, 'voice') as unknown as typeof project;
+	const snapshot = stemProject(project as never, 'voice') as typeof project;
 	assert.deepEqual(snapshot.automationLanes, []);
 	assert.doesNotThrow(() => validateSoundscaperProject(snapshot));
 });

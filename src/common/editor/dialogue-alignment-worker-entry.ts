@@ -4,7 +4,7 @@ import { analyzeDialogueAlignment, type DialogueAlignmentRequest } from './dialo
 import { renderAlignedDialogue } from './dialogue-alignment-render.ts';
 import { loadStaffPadWasm } from './staffpad/runtime.js';
 
-const scope = globalThis as unknown as {
+const scope = globalThis as {
 	onmessage: ((event: { readonly data: DialogueAlignmentRequest & { readonly requestId: string } }) => void) | null;
 	postMessage(message: unknown, transfer?: Transferable[]): void;
 };

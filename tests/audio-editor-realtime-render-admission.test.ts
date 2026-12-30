@@ -208,7 +208,7 @@ test('realtime engine rejects raiseable queue geometry before creating an AudioC
 	let contextConstructions = 0;
 	class UnexpectedContext { constructor() { contextConstructions += 1; } }
 	class AvailableWorkletNode {}
-	scope.AudioContext = UnexpectedContext as unknown as typeof AudioContext;
+	scope.AudioContext = UnexpectedContext as typeof AudioContext;
 	scope.AudioWorkletNode = AvailableWorkletNode as unknown as typeof AudioWorkletNode;
 	try {
 		const engine = createAudioEditorEngine();

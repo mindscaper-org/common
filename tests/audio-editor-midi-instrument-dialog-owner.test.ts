@@ -18,7 +18,7 @@ for (const change of ['track', 'activation', 'instrument'] as const) test(`Instr
 		closeNativePluginInstance: async ({ instanceId }: { instanceId: string }) => { closed.push(instanceId); return true; },
 	} as unknown as SoundscaperNativeServicesBridge;
 	const host = createSoundscaperNativeServicesSurfaceHost({ bridge,
-		controller: controller as unknown as Parameters<typeof createSoundscaperNativeServicesSurfaceHost>[0]['controller'],
+		controller: controller as Parameters<typeof createSoundscaperNativeServicesSurfaceHost>[0]['controller'],
 		documentValue: { createElement: () => ({ dataset: {}, remove() {} }), querySelector: () => null, body: { append() {} } } as unknown as Document,
 		createHostRoot: () => ({ render() {}, unmount() {} }),
 	});

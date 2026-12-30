@@ -138,7 +138,7 @@ async function openImageDecoder(
 					cancelled(frameSignal ?? signal);
 					assertFrameDimensions(image, width, height);
 					return Object.freeze({
-						rgba: drawRgba(image as unknown as CanvasImageSource, width, height),
+						rgba: drawRgba(image as CanvasImageSource, width, height),
 						durationMicroseconds: normalizedDuration(image.duration) ?? (frameCount === 1 ? animation?.firstFrameDurationMicroseconds ?? null : null),
 					});
 				} finally { image.close(); }

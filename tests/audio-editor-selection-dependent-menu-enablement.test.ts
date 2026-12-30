@@ -151,7 +151,7 @@ test('a selected track alone still reaches the commands that only need one', () 
 
 test('Analysis is a checked panel toggle even when the project has no clips', () => {
 	const toggled: string[] = [];
-	const input = menuInput('none') as unknown as Record<string, unknown>;
+	const input = menuInput('none') as Record<string, unknown>;
 	const project = { ...(input.project as { clips: unknown[] }), clips: [] };
 	const original = input.snapshot as {
 		preferences: { workspace: { panels: Record<string, unknown> } };
@@ -180,7 +180,7 @@ test('Analysis is a checked panel toggle even when the project has no clips', ()
 });
 
 test('selection analyzer dialogs cannot open into a permanently empty processing state', () => {
-	const input = menuInput('time') as unknown as Record<string, unknown>;
+	const input = menuInput('time') as Record<string, unknown>;
 	const menus = createWorkspaceApplicationMenus({
 		...input,
 		snapshot: { ...(input.snapshot as object), analysisProcessing: true },

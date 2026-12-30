@@ -101,7 +101,7 @@ async function takeFixture(context: TestContext, window: Window, kind: 'device' 
 	};
 	const controller = createAudioEditorController(null, {
 		headless: true, store: createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }),
-		engine: engine as unknown as Options['engine'], ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+		engine: engine as unknown as Options['engine'], ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		recordingCapturePool: createCapturePool({ hardware: { default: stream }, display: stream }) as unknown as Options['recordingCapturePool'],
 		async recordingControllerFactory(configuration) {
 			gain = configuration.inputGain ?? 1;

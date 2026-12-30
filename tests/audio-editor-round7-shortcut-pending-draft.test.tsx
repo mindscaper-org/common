@@ -25,7 +25,7 @@ test('a refused shortcut assignment retains a newer editable binding draft', asy
 	const controller = createAudioEditorController(null, {
 		headless: true, copy: COPY, locale: 'en', store: store as unknown as Options['store'],
 		engine: createMemoryEngine() as unknown as Options['engine'],
-		ffmpeg: { dispose() {} } as unknown as Options['ffmpeg'],
+		ffmpeg: { dispose() {} } as Options['ffmpeg'],
 	});
 	let release = (): void => undefined;
 	let unsubscribe = (): void => undefined;

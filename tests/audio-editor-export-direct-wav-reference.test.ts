@@ -274,7 +274,7 @@ function createReferenceFixture(): ReferenceFixture {
 		createAiffStreamEncoder: () => { throw new Error('AIFF is outside the direct WAV witness.'); },
 		createCacheAwareRenderEngine: () => createReferenceRenderEngine(renderRuns),
 		createExportPlan: (value: Record<string, unknown>, options: Record<string, unknown>) => {
-			latestPlan = createAudioExportPlan(value, options) as unknown as ReferencePlan;
+			latestPlan = createAudioExportPlan(value, options) as ReferencePlan;
 			return latestPlan;
 		},
 		createStableId: () => 'reference',

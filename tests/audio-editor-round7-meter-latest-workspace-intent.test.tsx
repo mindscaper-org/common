@@ -19,7 +19,7 @@ test('a successful pending meter save reconciles the newer Audacity workspace in
 	const controller = createAudioEditorController(null, {
 		headless: true, copy: COPY, locale: 'en', store: store as unknown as Options['store'],
 		engine: createMemoryEngine() as unknown as Options['engine'],
-		ffmpeg: { dispose() {} } as unknown as Options['ffmpeg'],
+		ffmpeg: { dispose() {} } as Options['ffmpeg'],
 	});
 	let release: () => void = () => { throw new Error('The storage gate is not initialized'); };
 	const gate = new Promise<void>(resolve => { release = resolve; });

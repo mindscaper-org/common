@@ -40,7 +40,7 @@ void test('the production envelope editor copies frozen display points during dr
 		assert.equal(updates.length, 1); assert.notEqual(updates[0], original);
 		assert.notEqual(updates[0]?.[0], original[0], 'point dragging replaces the edited point');
 		assert.deepEqual(original, [{ time: 0.5, db: 0 }]);
-		await act(async () => dispatch('keydown', { key: 'Escape', preventDefault() {}, stopPropagation() {} } as unknown as KeyboardEvent));
+		await act(async () => dispatch('keydown', { key: 'Escape', preventDefault() {}, stopPropagation() {} } as KeyboardEvent));
 		assert.equal(updates.length, 2); assert.notEqual(updates[1], original);
 		assert.deepEqual(updates[1], original, 'Escape publishes its own snapshot without mutating retained display points');
 	} finally {

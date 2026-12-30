@@ -75,7 +75,7 @@ for (const detector of ['track', 'bus'] as const) test(`Get Noise Profile retain
 		assert.ok(normalizeMixerGraphV21(capture.mixer).edges.some(edge => edge.id === 'detector-input'));
 	}
 	assert.deepEqual(renderModes, ['mix'], 'detector inputs need the closed graph render, including transitive bus inputs');
-	const updated = controller.project as unknown as EffectAudioProject;
+	const updated = controller.project as EffectAudioProject;
 	const effect = updated.tracks[0]!.effects!.find(candidate => candidate.id === reduction);
 	assert.equal(effect?.enabled, true);
 	assert.ok(effect?.context?.noiseProfile);

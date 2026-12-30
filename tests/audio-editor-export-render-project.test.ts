@@ -93,7 +93,7 @@ test('a frozen native delivery stem consumes its already-realized freeze require
 		featureId === PROJECT_FEATURE_CAPABILITY_IDS.audioTrackFreeze
 	)), true, 'the delivery projection still carries the declaration whose fallback it realized');
 
-	const stem = stemProject(exportProject as never, 'voice') as unknown as typeof project;
+	const stem = stemProject(exportProject as never, 'voice') as typeof project;
 	const track = stem.tracks.find(({ id }) => id === 'voice');
 	assert.ok(track);
 	assert.equal(Object.hasOwn(track, 'audioFreeze'), false);

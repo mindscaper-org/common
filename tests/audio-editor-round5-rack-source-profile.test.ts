@@ -20,7 +20,7 @@ for (const nativeRate of [24_000, 48_000]) {
 			tracks: [createAudioTrack({ id: 'track-a', clipIds: ['clip'], effects: [effect] })],
 			selection: { startFrame: 240_000, endFrame: 288_000, trackIds: ['track-a'], clipIds: ['clip'] },
 		});
-		const source = createSourceEditorEffects({ getProject: () => project as unknown as EffectSelectionProject,
+		const source = createSourceEditorEffects({ getProject: () => project as EffectSelectionProject,
 			loadSourceBuffer: () => { throw new Error('Rack profiling renders its timeline snapshot.'); }, publishDocumentSnapshot() {} });
 		source.setSourceSelection({ clipId: 'clip', startFrame: 0, endFrame: nativeRate });
 		const target = source.target(); assert.ok(target);

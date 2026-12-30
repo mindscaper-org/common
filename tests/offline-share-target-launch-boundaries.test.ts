@@ -203,7 +203,7 @@ test('an invalid streamed chunk cancels the claimed body before collection fails
 			start(controller) { controller.enqueue(new Uint8Array()); },
 			cancel() { cancelled = true; },
 		}),
-	} as unknown as Response;
+	} as Response;
 	const cache = {
 		match: async (url: string): Promise<Response | undefined> => url === manifestUrl
 			? new Response(JSON.stringify({

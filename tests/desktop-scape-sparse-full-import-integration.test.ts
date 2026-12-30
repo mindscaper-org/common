@@ -329,7 +329,7 @@ test('portable reference-scale gate: an exact 8 GiB sparse desktop Scape fully i
 					await handle.close();
 				},
 			};
-		}) as unknown as typeof open,
+		}) as typeof open,
 	});
 	const descriptor = await readCapabilities.registerScapeRangePath(fixture.path, { owner });
 	assert.equal(descriptor.size, fixture.logicalSize);
@@ -381,7 +381,7 @@ test('portable reference-scale gate: an exact 8 GiB sparse desktop Scape fully i
 		lifetime: new EditorControllerLifetime(),
 		store: importStore,
 		productCapabilities: {},
-		inspectScapeProject: inspectScapeProject as unknown as ScapeProjectInspector<SparseScapeInspection>,
+		inspectScapeProject: inspectScapeProject as ScapeProjectInspector<SparseScapeInspection>,
 		openScape: async (source, { collision }) => {
 			importCalls += 1;
 			rangeSourceWasBlob = source instanceof Blob;

@@ -65,7 +65,7 @@ test('oversized compressed input is rejected before buffering or decoder creatio
 		name: 'unbounded.webm',
 		size: 100_000_001,
 		arrayBuffer: async () => { buffered = true; return new ArrayBuffer(0); },
-	} as unknown as File;
+	} as File;
 	await assert.rejects(prepareFreesoundUploadFile(file, undefined, {
 		createDecodeContext: () => {
 			decoderCreated = true;

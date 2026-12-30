@@ -22,7 +22,7 @@ test('an old Nyquist audio read cannot keep a new project busy or unlock its new
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const options = { headless: true, copy: ENGLISH_COPY, locale: 'en',
 		store: fixture.store, engine: createMemoryEngine() as unknown as Options['engine'],
-		ffmpeg: { dispose() {} } as unknown as Options['ffmpeg'],
+		ffmpeg: { dispose() {} } as Options['ffmpeg'],
 		nyquistEvaluator: async (request: Parameters<typeof runtime.evaluate>[0]) => { evaluations++; return runtime.evaluate(request); },
 		renderSnapshot: async () => {
 			renders++;

@@ -24,7 +24,7 @@ test('ordinary File Open restores the exact WAV and authored cut from a numbered
 				saved.push(new File([request.blob], request.suggestedName ?? 'Programme.adl.zip', { type: 'application/zip' }));
 				return { method: 'download', fileName: saved.at(-1)!.name, size: request.blob.size };
 			},
-		} as unknown as Options['fileService'],
+		} as Options['fileService'],
 	});
 	const pcm = createFixtureSamples(4800, (index) => index % 4 < 2 ? .25 : -.125);
 	const file = new File([Uint8Array.from(encodeWav([pcm], { sampleRate: 48_000, float: true }))], 'Voice.wav', { type: 'audio/wav' });

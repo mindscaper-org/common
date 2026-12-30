@@ -43,7 +43,7 @@ test('a durable save clears the close warning while its last-project preference 
 	try {
 		await preferenceStarted.promise;
 		let prevented = false;
-		warn?.({ preventDefault: () => { prevented = true; }, returnValue: '' } as unknown as BeforeUnloadEvent);
+		warn?.({ preventDefault: () => { prevented = true; }, returnValue: '' } as BeforeUnloadEvent);
 		assert.deepEqual(runtime.writes, [PROJECT]);
 		assert.deepEqual(runtime.publications, ['saved']);
 		assert.equal(prevented, false);

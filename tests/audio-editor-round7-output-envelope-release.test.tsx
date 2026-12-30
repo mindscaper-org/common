@@ -40,7 +40,7 @@ for (const scope of ['master', 'group', 'send'] as const) for (const button of [
 		const root = createRoot(dom.container as unknown as Element);
 		const dispatch = async (type: string, properties: Readonly<Record<string, number>>) => {
 			await act(async () => {
-				const event = { type, ...properties } as unknown as MouseEvent;
+				const event = { type, ...properties } as MouseEvent;
 				for (const listener of [...listeners.get(type) ?? []]) {
 					if (typeof listener === 'function') listener(event); else listener.handleEvent(event);
 				}

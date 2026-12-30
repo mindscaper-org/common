@@ -248,7 +248,7 @@ async function duplicationFixture(
 		},
 	};
 	const store = createProjectStore({
-		indexedDB: indexedDB as unknown as IDBFactory | null,
+		indexedDB: indexedDB as IDBFactory | null,
 		databaseName: `linked-video-duplicate-${backend}-${Date.now()}-${Math.random()}`,
 		preferOpfs: false,
 		linkedVideoOriginalPort: port,

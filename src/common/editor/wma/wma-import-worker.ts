@@ -9,7 +9,7 @@ import type { PcmWorkerResponse } from '../audio-import/pcm-worker-session.ts';
 
 export type WmaImportRequest = { type: 'open'; input: Blob | ArrayBuffer } | { type: 'read' };
 
-const scope = globalThis as unknown as {
+const scope = globalThis as {
 	addEventListener(type: 'message', listener: (event: MessageEvent<WmaImportRequest>) => void): void;
 	postMessage(message: PcmWorkerResponse, transfer: Transferable[]): void;
 };

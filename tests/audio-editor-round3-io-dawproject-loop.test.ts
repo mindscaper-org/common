@@ -24,7 +24,7 @@ function deliver(options: Readonly<{ sourceStart?: number; period?: number; offs
 	}) };
 	const project = createSoundscaperProject({ id: 'looped-recording', sampleRate, sources: [source], clips: [clip],
 		tracks: [createAudioTrack({ id: 'audio', name: 'Audio', clipIds: [clip.id] })] });
-	const deliveredProject = projectForRuntimeConsumers(project as never) as unknown as Readonly<Record<string, unknown>>;
+	const deliveredProject = projectForRuntimeConsumers(project as never) as Readonly<Record<string, unknown>>;
 	const result = createDawprojectExport({ project: deliveredProject });
 	const elements = [...walkXml(result.document)];
 	const delivered = elements.find(({ name }) => name === 'Clip');

@@ -7,7 +7,7 @@ interface WorkerScope {
 	addEventListener(type: 'message', listener: (event: MessageEvent<AudioEncodeStreamRequest>) => void): void;
 	postMessage(message: unknown, transfer: Transferable[]): void;
 }
-const scope = globalThis as unknown as WorkerScope;
+const scope = globalThis as WorkerScope;
 let session: DedicatedAudioEncodeSession | null = null;
 let active = false;
 let terminal = false;

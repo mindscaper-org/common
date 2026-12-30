@@ -14,7 +14,7 @@ test('Punch Again waits for the missing assignment and retries on both remembere
 	const created: RecordingControllerFactoryOptions[] = [];
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const controller = createAudioEditorController(null, { store,
-		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		recordingCapturePool: createCapturePool({ hardware: { default: () => createMockStream([createMockTrack('audio', { channelCount: 2 })]) } }) as unknown as Options['recordingCapturePool'],
 		recordingControllerFactory: createRecordingControllerFactory(created) });
 	try {
@@ -86,7 +86,7 @@ for (const stage of ['acquire', 'capture'] as const) test(`Punch Again waits for
 	const createRecorder = createRecordingControllerFactory(created);
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const controller = createAudioEditorController(null, { store,
-		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		recordingCapturePool: hardware as unknown as Options['recordingCapturePool'],
 		recordingControllerFactory: async options => {
 			if (captureFails && options.channelCount === 1) throw new Error('The room input closed while preparing capture.');
@@ -142,7 +142,7 @@ test('Punch Again does not substitute the default input after removing the singl
 	} });
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const controller = createAudioEditorController(null, { store,
-		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+		engine: createRecordingEngine() as unknown as Options['engine'], ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		recordingCapturePool: hardware as unknown as Options['recordingCapturePool'],
 		recordingControllerFactory: createRecordingControllerFactory(created) });
 	try {

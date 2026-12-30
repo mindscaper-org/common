@@ -248,7 +248,7 @@ test('the menu lists every dock with the current one checked and disabled, then 
 		assert.equal(menuButton.getAttribute('aria-expanded'), 'true');
 		assert.equal(menu.parentNode, dom.container, 'the menu escapes the dock stacking context without leaving the styled editor root');
 		assert.ok(!dom.one('.kw-audio-editor__workspace-panel-header').contains(menu), 'the menu is not rendered inside the panel header');
-		assert.equal(String((menu.style as unknown as { zIndex?: unknown }).zIndex), '10031', 'the menu stays above effect windows and dialogs');
+		assert.equal(String((menu.style as { zIndex?: unknown }).zIndex), '10031', 'the menu stays above effect windows and dialogs');
 		assert.deepEqual(mounted.menuItemLabels(), ['Left', 'Right', 'Top', 'Bottom', 'Floating', 'Close']);
 		const items = mounted.menuItems();
 		assert.equal(items[1]?.getAttribute('aria-disabled'), 'true', 'the current dock cannot be re-chosen');

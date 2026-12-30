@@ -65,7 +65,7 @@ test('Scape inspection promptly aborts a signal-ignoring collision lookup', asyn
 			});
 			return {
 				getEntriesGenerator(options) {
-					return reader.getEntriesGenerator(options) as unknown as AsyncGenerator<
+					return reader.getEntriesGenerator(options) as AsyncGenerator<
 						ScapeArchiveEntry,
 						boolean
 					>;
@@ -154,7 +154,7 @@ test('inspection quiescence retains a signal-ignoring collision lookup after pro
 			});
 			return {
 				getEntriesGenerator(options) {
-					return reader.getEntriesGenerator(options) as unknown as AsyncGenerator<
+					return reader.getEntriesGenerator(options) as AsyncGenerator<
 						ScapeArchiveEntry,
 						boolean
 					>;

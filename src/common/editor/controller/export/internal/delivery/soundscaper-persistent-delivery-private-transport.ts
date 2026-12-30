@@ -367,11 +367,11 @@ function safeFailureCode(value: unknown): string {
 }
 
 function defaultScope(): RendererScope {
-	const scope = globalThis.window as unknown as RendererScope | undefined;
+	const scope = globalThis.window as RendererScope | undefined;
 	if (!scope) throw new Error('Persistent delivery private transport requires a renderer window.');
 	return scope;
 }
 
 function defaultMessageChannel(): RendererMessageChannel {
-	return new MessageChannel() as unknown as RendererMessageChannel;
+	return new MessageChannel() as RendererMessageChannel;
 }

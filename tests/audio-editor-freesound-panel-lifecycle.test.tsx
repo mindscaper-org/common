@@ -192,7 +192,7 @@ test('Freesound waveform seeks, starts or resumes preview, and reuses the active
 		dom.restore();
 	}
 	function previewLineLeft(): string | undefined {
-		return (dom.one('.kw-audio-editor__freesound-preview-playhead').style as unknown as { left?: string }).left;
+		return (dom.one('.kw-audio-editor__freesound-preview-playhead').style as { left?: string }).left;
 	}
 });
 

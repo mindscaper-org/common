@@ -77,7 +77,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		const databaseName = uniqueDatabaseName(`linked-video-clear-${backend}`);
 		const indexedDB = backend === 'indexeddb' ? createInstrumentedIndexedDB() : null;
 		const store = new AudioEditorProjectStore({
-			indexedDB: indexedDB as unknown as IDBFactory | null,
+			indexedDB: indexedDB as IDBFactory | null,
 			databaseName,
 			preferOpfs: false,
 		});

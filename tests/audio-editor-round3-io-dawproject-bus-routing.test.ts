@@ -28,7 +28,7 @@ function fixture(firstType: 'group' | 'send') {
 for (const kind of ['group', 'send'] as const) test(`DAWproject retains the ${kind} bus's authored downstream group`, () => {
 	const project = fixture(kind);
 	const original = structuredClone(project);
-	const result = createDawprojectExport({ project: projectForRuntimeConsumers(project as never) as unknown as Readonly<Record<string, unknown>> });
+	const result = createDawprojectExport({ project: projectForRuntimeConsumers(project as never) as Readonly<Record<string, unknown>> });
 	const tracks = [...walkXml(result.document)].filter(element => element.name === 'Track');
 	const first = tracks.find(element => element.attributes.name === 'First')?.children.find(element => element.name === 'Channel');
 	const second = tracks.find(element => element.attributes.name === 'Second')?.children.find(element => element.name === 'Channel');

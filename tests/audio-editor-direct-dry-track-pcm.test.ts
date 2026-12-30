@@ -13,7 +13,7 @@ function fixture() {
 	const channels = [Float32Array.from({ length: 2_003 }, (_, frame) => Math.sin(frame * 0.017) * 0.5),
 		Float32Array.from({ length: 2_003 }, (_, frame) => Math.cos(frame * 0.023) * 0.3)];
 	const buffer = { sampleRate: 44_100, numberOfChannels: 2, length: 2_003,
-		getChannelData: (channel: number) => channels[channel] } as unknown as AudioBuffer;
+		getChannelData: (channel: number) => channels[channel] } as AudioBuffer;
 	const clip = createAudioClip({ id: 'clip', sourceId: 'source', timelineStartFrame: 101,
 		sourceStartFrame: 17, durationFrames: 1_501 });
 	const project = createAudioEditorProjectV17({ sampleRate: 44_100, masterChannels: 2,

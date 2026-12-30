@@ -173,9 +173,9 @@ test('timeline audio clip menu handles export a drop payload without changing vi
 		const videoHandle = videoClip.querySelector('.clip-header__menu-button');
 		assert.ok(audioHandle);
 		assert.ok(videoHandle);
-		assert.equal((audioHandle as unknown as { draggable?: boolean }).draggable, true);
+		assert.equal((audioHandle as { draggable?: boolean }).draggable, true);
 		assert.equal(audioHandle.getAttribute('data-timeline-clip-upload-drag'), 'true');
-		assert.notEqual((videoHandle as unknown as { draggable?: boolean }).draggable, true);
+		assert.notEqual((videoHandle as { draggable?: boolean }).draggable, true);
 		assert.equal(videoHandle.getAttribute('data-timeline-clip-upload-drag'), null);
 
 		const values = new Map<string, string>();

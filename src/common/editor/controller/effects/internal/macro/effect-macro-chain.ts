@@ -23,7 +23,7 @@ import { composeMacroSpectralResult, macroStepUsesSpectralSelection, type MacroS
 import { macroRackHistoryFrames, prependMacroRackHistory } from './macro-rack-history.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
-const selectionEffectDefinitions = AUDIO_SELECTION_EFFECT_DEFINITIONS as unknown as
+const selectionEffectDefinitions = AUDIO_SELECTION_EFFECT_DEFINITIONS as
 	Readonly<Record<string, SelectionEffectDefinition | undefined>>;
 
 const REPAIR_CONTEXT_FRAMES = 128;

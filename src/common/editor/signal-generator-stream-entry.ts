@@ -3,7 +3,7 @@
 import { createSignalGeneratorStreamRuntime } from './signal-generator-stream-runtime.ts';
 
 const handle = createSignalGeneratorStreamRuntime();
-const scope = globalThis as unknown as {
+const scope = globalThis as {
 	onmessage: ((event: Readonly<{ data: unknown }>) => void) | null;
 	postMessage(message: unknown, transfer: readonly Transferable[]): void;
 };

@@ -195,5 +195,5 @@ function captureMethod(value: unknown, name: string): (...args: unknown[]) => un
 	throw new TypeError(`RAW recovery worker requires ${name}.`);
 }
 function defaultWorker(): LibRawWorkerPortV2 {
-	return new Worker(new URL('./libraw-worker-v2.ts', import.meta.url), { type: 'module', name: 'lightscaper-libraw-recovery' }) as unknown as LibRawWorkerPortV2;
+	return new Worker(new URL('./libraw-worker-v2.ts', import.meta.url), { type: 'module', name: 'lightscaper-libraw-recovery' }) as LibRawWorkerPortV2;
 }

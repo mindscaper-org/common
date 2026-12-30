@@ -57,7 +57,7 @@ function stubFetch(options: {
 			},
 			body: iterate(),
 		};
-	}) as unknown as typeof fetch;
+	}) as typeof fetch;
 }
 
 test('a verified artifact is published once downloaded', { timeout: 20_000 }, async (t) => {

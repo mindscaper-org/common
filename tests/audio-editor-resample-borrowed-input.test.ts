@@ -66,7 +66,7 @@ test('live resampling borrows storage PCM and gives playback packets their own b
 			dispatch = (data) => listener({ data });
 		},
 		postMessage: (message: StreamMessage) => { sent.push(message); },
-	} as unknown as typeof globalThis);
+	} as typeof globalThis);
 	try {
 		dispatch({
 			type: 'open-stream', streamId: 'borrowed', highWaterMark: 8, resample: true,

@@ -169,7 +169,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 			registerNativePluginRuntimeIdentity(runtimeInstanceId, instance.format, instance);
 			const restored = await (options.bridge.restoreNativePluginState({
 				instanceId: runtimeInstanceId, generation: 1, stateBody: request.state.stateBody,
-			}) as unknown as Promise<{ projectState: NativePluginProjectStateV1; bytes: Uint8Array }>);
+			}) as Promise<{ projectState: NativePluginProjectStateV1; bytes: Uint8Array }>);
 			return Object.freeze({
 				runtimeInstanceId,
 				stateBytes: restored.bytes,
@@ -309,7 +309,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 			const generation = nextNativePluginGeneration(generations, request.instanceId, request.generation);
 			const restored = await (options.bridge.restoreNativePluginState({
 				...request, generation,
-			}) as unknown as Promise<{
+			}) as Promise<{
 				projectState: NativePluginProjectStateV1; bytes: Uint8Array;
 			}>);
 			projectOperation.assertCurrent();
@@ -511,7 +511,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 				const projected = withTransportLatency(instance);
 				const restored = await (options.bridge.restoreNativePluginState({
 					instanceId: instance.instanceId, generation: 1, stateBody: state.stateBody,
-				}) as unknown as Promise<{ projectState: NativePluginProjectStateV1; bytes: Uint8Array }>);
+				}) as Promise<{ projectState: NativePluginProjectStateV1; bytes: Uint8Array }>);
 				projectOperation.assertCurrent();
 				await loadNativePluginRuntimeState(instance.instanceId, restored.bytes);
 				projectOperation.assertCurrent();

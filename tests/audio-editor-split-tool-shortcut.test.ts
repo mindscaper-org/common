@@ -112,7 +112,7 @@ test('split-tool shortcut stays scoped to the owning editor root', () => {
 	const outsideTarget = {} as EventTarget;
 	const root = {
 		contains: (candidate: unknown) => candidate === ownedTarget,
-	} as unknown as Element;
+	} as Element;
 
 	assert.equal(isSplitToolShortcutTargetWithinRoot(ownedTarget, root), true);
 	assert.equal(isSplitToolShortcutTargetWithinRoot(outsideTarget, root), false);

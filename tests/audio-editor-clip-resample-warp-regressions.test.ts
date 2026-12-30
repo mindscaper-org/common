@@ -23,7 +23,7 @@ test('resampling a warped source retains its timeline map and exact fractional m
 		] },
 	}));
 	const original = project.sources[0] as ControllerSource;
-	const clip = project.clips[0] as unknown as ControllerClip;
+	const clip = project.clips[0] as ControllerClip;
 	const replacement = { ...original, id: 'replacement', frameCount: 50, sampleRate: 24_000 };
 	project = apply(project, createAddSourceCommand(replacement));
 	for (const command of resampledClipCommands('track-1', clip, original, replacement, 24_000)) {

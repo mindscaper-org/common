@@ -18,10 +18,10 @@ import {
 } from '../src/common/editor/aup4-effects.js';
 import { createEffect, createMissingEffect } from '../src/common/editor/effects.js';
 
-const audacityXmlAttribute = readXmlAttribute as unknown as (
+const audacityXmlAttribute = readXmlAttribute as (
 	node: unknown, name: string, fallback?: unknown,
 ) => unknown;
-const audacityXmlChildren = readXmlChildren as unknown as (
+const audacityXmlChildren = readXmlChildren as (
 	node: unknown, name: string,
 ) => Aup3XmlNode[];
 

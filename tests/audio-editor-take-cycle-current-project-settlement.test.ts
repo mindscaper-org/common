@@ -74,7 +74,7 @@ test('selection clear settles through the production current-project cycle path 
 		const session = createAudioEditorSessionController();
 		session.openProject(base, { history: createEditorHistory(base), dirty: false });
 		let project = base;
-		let history = session.getProjectHistory(PROJECT_ID) as unknown as SettlementHistory;
+		let history = session.getProjectHistory(PROJECT_ID) as SettlementHistory;
 		const state = {
 			readOnly: false, projectActivationPending: false,
 			history,
@@ -96,18 +96,18 @@ test('selection clear settles through the production current-project cycle path 
 			recordingInputGain: 1,
 		};
 		const retention = createProjectRetentionService<RetentionProject, RetentionHistory<RetentionProject>>({
-			state: state as unknown as {
+			state: state as {
 				history: RetentionHistory<RetentionProject> | null;
 				readonly clipboard: null;
 				readonly readOnly: boolean;
 				readonly recordingSourceId: null;
 			},
-			getProject: () => project as unknown as RetentionProject,
-			setProject: (value) => { project = value as unknown as SettlementProject; },
+			getProject: () => project as RetentionProject,
+			setProject: (value) => { project = value as SettlementProject; },
 			compactHistory: (value) => value,
 			sessionTab: (projectId) => session.getSnapshot().tabs.find(
 				(tab: { projectId: string }) => tab.projectId === projectId,
-			) as unknown as {
+			) as {
 				readonly dirty: boolean;
 				readonly history: RetentionHistory<RetentionProject>;
 			} | null,
@@ -163,14 +163,14 @@ test('selection clear settles through the production current-project cycle path 
 			setProject: (value) => { if (value) project = value; },
 			getHistory: () => history,
 			setHistory: (value) => { history = value; state.history = value; },
-			executeEditorCommand: (value, command) => executeEditorCommand(value, command) as unknown as SettlementHistory,
+			executeEditorCommand: (value, command) => executeEditorCommand(value, command) as SettlementHistory,
 			applyEditorCommand: (value, command) => applyEditorCommand(value, command) as SettlementProject,
 			retention: {
 				compactLiveSourceState: (dirty) => retention.compactLiveSourceState(dirty),
 				retainLiveClipIds: () => retention.retainLiveClipIds(),
 				synchronizeLiveHistory: (value) => retention.synchronizeLiveHistory(
-					value as unknown as RetentionHistory<RetentionProject>,
-				) as unknown as SettlementHistory,
+					value as RetentionHistory<RetentionProject>,
+				) as SettlementHistory,
 			},
 			publisher: { publishProjectState: () => undefined },
 			saves,
@@ -197,7 +197,7 @@ test('selection clear settles through the production current-project cycle path 
 		assert.equal(session.getSnapshot().tabs[0]!.dirty, false);
 		assert.equal(session.getProjectHistory(PROJECT_ID).present.selection.endFrame, 0);
 		const durableBeforeCycle = await store.projectRepository.load(PROJECT_ID) as SettlementProject;
-		assert.equal((durableBeforeCycle.selection as unknown as RecordingSelection).endFrame, 108,
+		assert.equal((durableBeforeCycle.selection as RecordingSelection).endFrame, 108,
 			'the selection-only edit is not durable until cycle preflight');
 
 		const lifetime = new EditorControllerLifetime();
@@ -228,7 +228,7 @@ test('selection clear settles through the production current-project cycle path 
 			},
 			getProject: () => project, setProject: (value) => { project = value as SettlementProject; },
 			activeSelection: (value) => {
-				const selection = value.selection as unknown as RecordingSelection;
+				const selection = value.selection as RecordingSelection;
 				return selection.endFrame > selection.startFrame ? selection : null;
 			},
 			findAudioSource: (value, mediaId) => value.sources.find(({ id }) => id === mediaId) as {

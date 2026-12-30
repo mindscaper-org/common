@@ -73,7 +73,7 @@ test('body refuses closed-record getters, future profiles, bad sizes and incompl
 		await assert.rejects(withPixelFrameBodyV1(candidate, () => { throw new Error('consumer must not run'); }, { limits: LIMITS }));
 	}
 	await assert.rejects(withPixelFrameBodyV1(input, () => undefined,
-		{ limits: { maximumBytes: 24 } as unknown as PixelFrameLimitsV1 }), /required/u);
+		{ limits: { maximumBytes: 24 } as PixelFrameLimitsV1 }), /required/u);
 	assert.equal(readCalls, before); assert.equal(getterCalls, 0);
 });
 

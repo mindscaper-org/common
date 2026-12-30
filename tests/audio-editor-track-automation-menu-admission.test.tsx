@@ -59,7 +59,7 @@ function trackMenu(factory: MenuFactory, mounted: Awaited<ReturnType<typeof moun
 }
 
 async function menuFactory(): Promise<MenuFactory> {
-	const module = await import('../src/common/editor/ui/timeline/timeline-menu-model.js') as unknown as {
+	const module = await import('../src/common/editor/ui/timeline/timeline-menu-model.js') as {
 		createTimelineMenuModel: MenuFactory;
 	};
 	return module.createTimelineMenuModel;

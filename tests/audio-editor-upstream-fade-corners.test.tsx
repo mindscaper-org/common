@@ -25,7 +25,7 @@ test('unselected audio clips expose corner zones without preview fades or select
 		remove(name, listener, capture);
 	}) as Document['removeEventListener'];
 	const capture = async (name: string, event: Readonly<Record<string, unknown>>) => act(async () => {
-		for (const listener of [...listeners.get(name) ?? []]) listener({ type: name, ...event } as unknown as Event);
+		for (const listener of [...listeners.get(name) ?? []]) listener({ type: name, ...event } as Event);
 	});
 	context.after(async () => { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); });
 	const clip = { id: 'one', kind: 'audio', timelineStartFrame: 0, durationFrames: 48_000, fadeOutFrames: 12_000 };

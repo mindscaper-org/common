@@ -31,7 +31,7 @@ for (const channelCount of [2, 6]) test(`ordinary ${channelCount}-channel Bin au
 	assert.equal(harness.preview?.state, 'playing');
 	const preview = loaded[0]!;
 	assert.equal(preview.masterChannels, channelCount);
-	const routing = preview.mixer as unknown as Readonly<{ edges: readonly { source: { kind: string }; channelMap: readonly number[] }[] }>;
+	const routing = preview.mixer as Readonly<{ edges: readonly { source: { kind: string }; channelMap: readonly number[] }[] }>;
 	assert.deepEqual(routing.edges.find(edge => edge.source.kind === 'track')?.channelMap,
 		createFixtureArray(channelCount, (channel) => channel));
 	assert.deepEqual(project, original);

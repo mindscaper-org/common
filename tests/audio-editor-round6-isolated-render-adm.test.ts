@@ -16,7 +16,7 @@ for (const processing of ['dry', 'authored', 'sidechain'] as const) {
 		const authored = fixture(processing === 'sidechain');
 		const before = structuredClone(authored);
 		assert.deepEqual(validateAdmAuthoredRouting(authored.metadata.adm, authored as unknown as RoutingProject), []);
-		const capture = createIsolatedTrackRenderProjectV21(authored as unknown as IsolatedTrackRenderProjectV21, {
+		const capture = createIsolatedTrackRenderProjectV21(authored as IsolatedTrackRenderProjectV21, {
 			trackId: 'right', effects: [], preserveTrackProcessing: processing !== 'dry',
 		});
 		const metadata = capture.metadata as typeof authored.metadata;

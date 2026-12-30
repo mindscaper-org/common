@@ -26,7 +26,7 @@ test('MP59: dismissed pending File Recovery cannot replace a newer workspace', a
 	const environment = await createSoundscaperEditorProjectEnvironment({ storeOptions: {
 		indexedDB: createInstrumentedIndexedDB(), preferOpfs: false,
 		storageManager: { estimate: async () => ({ usage: 0, quota: 1024 ** 3 }), persisted: async () => true,
-			persist: async () => true } as unknown as StorageManager,
+			persist: async () => true } as StorageManager,
 	} });
 	const controller = createSoundscaperAudioEditorController(environment);
 	await controller.ready;

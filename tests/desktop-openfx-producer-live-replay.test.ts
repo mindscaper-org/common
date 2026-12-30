@@ -184,7 +184,7 @@ async function setup(context: TestContext, current = true) {
 		},
 		openFxExecute: (request) => client.execute(request),
 	};
-	const operation = { project: fixture.project as unknown as Readonly<Record<string, unknown>>,
+	const operation = { project: fixture.project as Readonly<Record<string, unknown>>,
 		signal: abort.signal, assertCurrent() {}, renderAudio: async () => null, finish() {} };
 	let sequence = 0; let offset = 0;
 	return Object.assign(state, { root, fixture, staging, chunks, executions: () => executed,

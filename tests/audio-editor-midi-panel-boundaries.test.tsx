@@ -52,7 +52,7 @@ async function resizeSourceEdge(overrides: Partial<EditorAudioClip>, edge: 'left
 	try {
 		await act(async () => root.render(<PianoRollWorkspacePanel controller={controller} snapshot={{ project, selectedTrackId: 'track', selectedClipId: 'clip' }} copy={{}} blocked={false} run={operation => operation()} />));
 		const handle = dom.container.querySelectorAll('div').find(node => {
-			const style = reactProps(node).style as unknown as { cursor?: string; left?: number; right?: number; width?: number };
+			const style = reactProps(node).style as { cursor?: string; left?: number; right?: number; width?: number };
 			return style?.cursor === 'ew-resize' && style.width === 6 && style[edge] === 0;
 		});
 		assert.ok(handle, `${edge} source trim handle`);

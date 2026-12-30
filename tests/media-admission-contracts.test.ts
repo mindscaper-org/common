@@ -14,13 +14,13 @@ test('content hashing refuses incomplete blob providers and preserves read failu
 		[{ size: 1, slice: () => ({ arrayBuffer: () => Promise.reject(failure) }) }, failure],
 		[{ size: 1, slice: () => ({ arrayBuffer: () => Promise.resolve(new Uint8Array(1)) }) }, /return an ArrayBuffer/u],
 	] as const) {
-		await assert.rejects(digestMediaContent(blob as unknown as MediaContentDigestBlob), error);
+		await assert.rejects(digestMediaContent(blob as MediaContentDigestBlob), error);
 	}
 });
 
 test('cursor pages reject a failed request instead of returning a partial page', async () => {
 	const pending = {} as IDBRequest<IDBCursorWithValue | null>;
-	const source = { openCursor: () => pending } as unknown as IDBObjectStore;
+	const source = { openCursor: () => pending } as IDBObjectStore;
 	const reading = readCursorPage(source);
 	pending.onerror?.call(pending, new Event('error'));
 	await assert.rejects(reading, /Could not enumerate IndexedDB/u);
@@ -29,7 +29,7 @@ test('cursor pages reject a failed request instead of returning a partial page',
 test('a cursor continuation failure retains its cause and does not publish the page', async () => {
 	const failure = new Error('The cursor transaction became inactive');
 	const pending = { result: { primaryKey: 'a', key: 'index', continuePrimaryKey() { throw failure; } } } as unknown as IDBRequest<IDBCursorWithValue | null>;
-	const source = { objectStore: {}, openCursor: () => pending } as unknown as IDBIndex;
+	const source = { objectStore: {}, openCursor: () => pending } as IDBIndex;
 	const reading = readCursorPage(source, { query: 'index', afterPrimaryKey: 'z' });
 	pending.onsuccess?.call(pending, new Event('success'));
 	await assert.rejects(reading, error => error === failure);
@@ -43,7 +43,7 @@ test('a range on a primary store seeks by its key without calling the index-only
 			continuePrimaryKey() { throw new DOMException('The cursor is not from an index.', 'InvalidAccessError'); },
 		},
 	} as unknown as IDBRequest<IDBCursorWithValue | null>;
-	const store = { openCursor: () => pending } as unknown as IDBObjectStore;
+	const store = { openCursor: () => pending } as IDBObjectStore;
 	const reading = readCursorPage(store, {
 		query: {} as IDBKeyRange,
 		afterPrimaryKey: 'session:064',
@@ -63,7 +63,7 @@ for (const after of ['row', undefined]) {
 		const pending = {
 			result: { primaryKey: 'row', value: 'record', continue() { throw failure; } },
 		} as unknown as IDBRequest<IDBCursorWithValue | null>;
-		const source = { openCursor: () => pending } as unknown as IDBObjectStore;
+		const source = { openCursor: () => pending } as IDBObjectStore;
 		const reading = readCursorPage(source, { afterPrimaryKey: after });
 		assert.doesNotThrow(() => pending.onsuccess?.call(pending, new Event('success')));
 		await assert.rejects(reading, (error: unknown) => error === failure);
@@ -132,7 +132,7 @@ function indexedDeletion(remove: () => Pick<IDBRequest<undefined>, 'onerror' | '
 				return remove();
 			},
 		},
-	} as unknown as IDBIndex;
+	} as IDBIndex;
 	const deliver = () => request.onsuccess?.call(request as IDBRequest<IDBCursor | null>, new Event('success'));
 	return {
 		index,

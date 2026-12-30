@@ -2,7 +2,7 @@
 import { runStreamedSelectionProcessing, type StreamedProcessingRequest } from './processing.ts';
 import { initializePffft } from '../pffft.js';
 
-const scope = self as unknown as {
+const scope = self as {
 	postMessage(data: unknown, transfer?: ArrayBuffer[]): void;
 	addEventListener(type: 'message', handler: (event: { data: { type: string; id: number; channels: Float32Array[]; request: StreamedProcessingRequest } }) => void): void;
 };

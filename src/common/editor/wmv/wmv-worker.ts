@@ -19,7 +19,7 @@ export type BundledVideoWorkerResponse =
 	| { type: 'finished'; bytes: Uint8Array<ArrayBuffer>; prefix: Uint8Array<ArrayBuffer> }
 	| { type: 'error'; message: string };
 
-const scope = globalThis as unknown as {
+const scope = globalThis as {
 	addEventListener(type: 'message', listener: (event: MessageEvent<{ id: number; request: BundledVideoWorkerRequest }>) => void): void;
 	postMessage(message: { id: number; result: BundledVideoWorkerResponse }, transfer: Transferable[]): void;
 };

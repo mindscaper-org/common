@@ -90,7 +90,7 @@ test('a previously enabled immediate effect rechecks live admission without chan
 
 test('selection effect inventory marks only definitions with editable settings or inputs', () => {
 	type Definition = Parameters<typeof createSelectionEffectTypeSnapshot>[2];
-	const definitions = AUDIO_SELECTION_EFFECT_DEFINITIONS as unknown as Readonly<Record<string, Definition>>;
+	const definitions = AUDIO_SELECTION_EFFECT_DEFINITIONS as Readonly<Record<string, Definition>>;
 	const inventory = Object.entries(definitions).map(([type, definition]) => (
 		createSelectionEffectTypeSnapshot(type, type, definition)
 	));

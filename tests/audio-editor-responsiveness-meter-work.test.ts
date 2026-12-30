@@ -14,7 +14,7 @@ test('spectrum bucket geometry is reused until the analyser geometry changes', (
 	const analyser = {
 		frequencyBinCount: values.length,
 		getFloatFrequencyData(output: Float32Array): void { output.set(values.subarray(0, output.length)); },
-	} as unknown as AnalyserNode;
+	} as AnalyserNode;
 	const tap = { spectrum: analyser, splitter: null, stereo: [] };
 	const initial = readMasterMeter(null, tap).spectrumDb;
 	const original = Math.floor;
@@ -96,7 +96,7 @@ test('unchanged loudness readings retain the published history instead of copyin
 });
 
 function analyser(samples: Float32Array): AnalyserNode {
-	return { fftSize: samples.length, getFloatTimeDomainData(output: Float32Array): void { output.set(samples); } } as unknown as AnalyserNode;
+	return { fftSize: samples.length, getFloatTimeDomainData(output: Float32Array): void { output.set(samples); } } as AnalyserNode;
 }
 
 function referenceScope(left: Float32Array, right: Float32Array) {

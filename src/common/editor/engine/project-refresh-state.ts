@@ -42,7 +42,7 @@ export function retireProjectGraph(engine: EngineRuntimeHost, graph: ProjectGrap
 			if ((engine.context?.currentTime ?? atTime) < atTime) { entry.timer = schedule(); return; }
 			graphs.delete(graph); dispose();
 		}, Math.max(10, remaining * 1000 + 10));
-		(timer as unknown as { unref?(): void }).unref?.();
+		(timer as { unref?(): void }).unref?.();
 		return timer;
 	};
 	graphs.set(graph, { timer: schedule(), dispose });

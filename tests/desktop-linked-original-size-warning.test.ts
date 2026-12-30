@@ -81,7 +81,7 @@ test('native materialization approval admits one resident-file budget and checks
 		confirmFileSizeWarning: async (warning: DesktopSaveSizeWarning) => {
 			assert.equal(warning.byteLength, bytes); confirmed += 1; return true;
 		},
-		openImpl: async () => ({ stat: async () => metadata, close: async () => { closed += 1; } } as unknown as FileHandle),
+		openImpl: async () => ({ stat: async () => metadata, close: async () => { closed += 1; } } as FileHandle),
 	});
 	try {
 		const descriptor = await store.registerMaterializedPath('/tmp/large.mov', { owner });
@@ -107,7 +107,7 @@ test('materialization cancellation, owner revocation and changed identities clos
 			openImpl: async () => ({
 				stat: async () => ({ ...metadata, ino: changed ? 9 : 2 }),
 				close: async () => { closed += 1; },
-			} as unknown as FileHandle),
+			} as FileHandle),
 		});
 		try {
 			await assert.rejects(store.registerMaterializedPath('/tmp/large.mov', { owner }), /cancel|revoked|changed/iu);

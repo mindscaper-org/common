@@ -94,7 +94,7 @@ async function createFixture(context: TestContext, id: string, emptyOverlay = fa
 		projectRuntime, sessionController: projectRuntime.createSessionController(), store,
 		engine: createMemoryEngine() as unknown as Options['engine'],
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
-		fileService: { async saveFile(request: { blob: Blob }) { saved.push(request.blob); return { fileName: 'Saved' }; } } as unknown as Options['fileService'],
+		fileService: { async saveFile(request: { blob: Blob }) { saved.push(request.blob); return { fileName: 'Saved' }; } } as Options['fileService'],
 	});
 	context.after(async () => { await controller.dispose(); });
 	await controller.ready;

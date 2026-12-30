@@ -35,9 +35,9 @@ test('SoundCraft imports gain/pan/mute/send curves, clip envelopes, buses and op
 	assert.equal(project.mixer.edges.filter(edge => edge.kind === 'send').length, 1);
 	assert.equal((project.automationLanes as readonly AutomationLaneV21[]).length, 4);
 	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(project.automationLanes[0]!, 24000, { sampleRate: 48000 })! - 10 ** (-10 / 20)) < 2e-5);
-	assert.equal((project.tracks[0] as unknown as AudioTrackLeaf).effects[0]?.type, 'missing');
-	assert.match(JSON.stringify((project.tracks[0] as unknown as AudioTrackLeaf).effects[0]), /AQID/u);
-	const envelope = (project.clips[0] as unknown as AudioClipLeaf).envelope;
+	assert.equal((project.tracks[0] as AudioTrackLeaf).effects[0]?.type, 'missing');
+	assert.match(JSON.stringify((project.tracks[0] as AudioTrackLeaf).effects[0]), /AQID/u);
+	const envelope = (project.clips[0] as AudioClipLeaf).envelope;
 	assert.ok(envelope && envelope.length > 2);
 	assert.equal(envelope[0]?.value, .1);
 });
@@ -51,8 +51,8 @@ test('Ardour imports track gain/pan/mute automation, region envelopes, bus routi
 	assert.equal(project.mixer.groups[0]?.name, 'Bus');
 	assert.equal((project.automationLanes as readonly AutomationLaneV21[]).length, 1);
 	assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0]!, 24000, { sampleRate: 48000 }), .5);
-	assert.equal((project.tracks[0] as unknown as AudioTrackLeaf).effects[0]?.type, 'missing');
-	assert.equal((project.clips[0] as unknown as AudioClipLeaf).envelope[0]?.value, .1);
+	assert.equal((project.tracks[0] as AudioTrackLeaf).effects[0]?.type, 'missing');
+	assert.equal((project.clips[0] as AudioClipLeaf).envelope[0]?.value, .1);
 	assert.ok(project.mixer.edges.some(edge => edge.source.kind === 'track' && edge.destination.kind === 'mixer-node'));
 });
 
@@ -143,7 +143,7 @@ test('Ardour imports the remaining mix and preserves an irreducible bus curve in
 test('a dense Ardour clip envelope uses the existing clip envelope representation', () => {
 	const envelope = `<Envelope><AutomationList interpolation-style="Discrete"><events>${denseArdourEvents(1)}</events></AutomationList></Envelope>`;
 	const { project } = read('Mix.ardour', ardourSession().replace('muted="0"/>', `muted="0">${envelope}</Region>`));
-	const points = (project.clips[0] as unknown as AudioClipLeaf).envelope;
+	const points = (project.clips[0] as AudioClipLeaf).envelope;
 	assert.equal(points.length, 8400);
 	assert.deepEqual(points.slice(0, 4), [{ frame: 0, value: .75 }, { frame: 3, value: .75 }, { frame: 4, value: .25 }, { frame: 7, value: .25 }]);
 	assert.deepEqual(points.at(-1), { frame: 24000, value: .25 });
@@ -155,7 +155,7 @@ test('Ardour preserves a cut when its envelope alone exceeds the project travers
 	const envelope = `<Envelope><AutomationList interpolation-style="Discrete"><events>${denseArdourEvents(1, 17000)}</events></AutomationList></Envelope>`;
 	const xml = ardourSession().replace('length="24000"', 'length="80000"').replace('muted="0"/>', `muted="0">${envelope}</Region>`);
 	const { project, plan } = read('Mix.ardour', xml);
-	const clip = project.clips[0] as unknown as AudioClipLeaf;
+	const clip = project.clips[0] as AudioClipLeaf;
 	assert.equal(clip.durationFrames, 80000);
 	assert.equal(clip.gain, .75);
 	assert.deepEqual(clip.envelope, []);

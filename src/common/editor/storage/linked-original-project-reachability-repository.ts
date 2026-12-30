@@ -347,7 +347,7 @@ function storedProjectRevision(
 	if (validatedProject.id !== projectId || validatedProject.revision !== record.revision) {
 		throw new Error('Stored project revision document does not match its authoritative identity.');
 	}
-	return { ...record, project: validatedProject } as unknown as StoredProjectRevision;
+	return { ...record, project: validatedProject } as StoredProjectRevision;
 }
 
 function closedRevisionRecord(value: unknown): Record<string, unknown> {

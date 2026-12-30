@@ -23,7 +23,7 @@ export function flattenAup4TimelineAnnotations(
 	const project = projectForRuntimeConsumers(projectValue) as RuntimeClipProject & DataRecord;
 	if (!isTimelineAnnotationProjectSchema(project)) return;
 	const projected = resolveRuntimeTimelineAnnotationsProjection(
-		project as unknown as Parameters<typeof resolveRuntimeTimelineAnnotationsProjection>[0],
+		project as Parameters<typeof resolveRuntimeTimelineAnnotationsProjection>[0],
 	);
 	if (!projected.length) return;
 	const primarySequenceId = canonicalId(project.primarySequenceId, 'project.primarySequenceId');

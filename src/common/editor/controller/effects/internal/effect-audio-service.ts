@@ -84,7 +84,7 @@ export function createEffectAudioService<Buffer = EffectAudioBuffer>(runtime: Ef
 		let snapshot = inheritTrackFolderMediaStateProjectionV12(
 			mediaProject,
 			{ ...mediaProject },
-		) as unknown as MutableEffectAudioProject;
+		) as MutableEffectAudioProject;
 		// A destructive capture belongs to the source layout, before the authored
 		// programme downmix. Widen only this detached render, retaining its routing.
 		if (channelCount > snapshot.masterChannels) snapshot.masterChannels = channelCount;
@@ -138,7 +138,7 @@ export function createEffectAudioService<Buffer = EffectAudioBuffer>(runtime: Ef
 	): Promise<Float32Array[]> {
 		const project = runtime.getProject();
 		const token = runtime.captureProject();
-		let snapshot = runtime.cloneProject(project) as unknown as MutableEffectAudioProject;
+		let snapshot = runtime.cloneProject(project) as MutableEffectAudioProject;
 		const trackId = requestedTrackId;
 		if (scope === 'track') {
 			const track = findMutableTrack(snapshot, trackId);
@@ -149,7 +149,7 @@ export function createEffectAudioService<Buffer = EffectAudioBuffer>(runtime: Ef
 			if (hasProductionMixerProjectAuthority(snapshot)) {
 				snapshot = createTrackNoiseProfileRenderProject(
 					{ ...project, masterChannels: Math.max(project.masterChannels, channelCount) }, requireTrackId(trackId), prefix,
-				) as unknown as MutableEffectAudioProject;
+				) as MutableEffectAudioProject;
 			} else {
 				track.effects = prefix;
 				track.gain = 1;
@@ -160,15 +160,15 @@ export function createEffectAudioService<Buffer = EffectAudioBuffer>(runtime: Ef
 				snapshot.mixer = { ...snapshot.mixer, groups: [], sends: [], routes: {} };
 			}
 		} else if (scope === 'group' || scope === 'send') {
-			snapshot = createBusNoiseProfileRenderProject(project, effect, scope, requireTrackId(trackId)) as unknown as MutableEffectAudioProject;
+			snapshot = createBusNoiseProfileRenderProject(project, effect, scope, requireTrackId(trackId)) as MutableEffectAudioProject;
 		} else {
 			const effectIndex = snapshot.master.effects.findIndex((candidate) => candidate.id === effect.id);
 			if (effectIndex < 0) throw createLocalizedError(Error, runtime.copy, 'rackEffectNotFound');
 			snapshot.master.effects = snapshot.master.effects.slice(0, effectIndex);
 			Object.assign(snapshot.master, { gain: 1, pan: 0, mute: false });
 			if (hasProductionMixerProjectAuthority(snapshot)) snapshot = createMasterNoiseProfileRenderProject(
-				snapshot as unknown as EffectAudioProject,
-			) as unknown as MutableEffectAudioProject;
+				snapshot as EffectAudioProject,
+			) as MutableEffectAudioProject;
 		}
 		await runtime.prepareCommittedTimePitchCaches(snapshot);
 		runtime.assertProject(token);
@@ -205,7 +205,7 @@ export function createEffectAudioService<Buffer = EffectAudioBuffer>(runtime: Ef
 			: {};
 		const params = paramsValue === undefined
 			? runtime.currentAudacityEffectParams('audacity-noise-reduction')
-			: normalizeAudacityEffectParams('audacity-noise-reduction', suppliedParams) as unknown as Readonly<Record<string, unknown>>;
+			: normalizeAudacityEffectParams('audacity-noise-reduction', suppliedParams) as Readonly<Record<string, unknown>>;
 		const estimatedPeakBytes = runtime.estimateAudacityEffectPeakBytes(
 			'audacity-noise-reduction', target.durationFrames, params,
 			{ channelCount: target.channelCount, sampleRate },
@@ -259,7 +259,7 @@ export function createEffectAudioService<Buffer = EffectAudioBuffer>(runtime: Ef
 			? runtime.audacitySelectionChannelCount(persistedProject, requireTrackId(requestedTrackId), startFrame, endFrame) : null;
 		if (scope === 'track' && !trackChannelCount) throw createLocalizedError(Error, runtime.copy, 'audacitySelectionHint');
 		const bus = scope === 'group' || scope === 'send'
-			? (project.mixer as unknown as MixerGraphV21)[scope === 'group' ? 'groups' : 'sends']?.find(candidate => candidate.id === requestedTrackId) : null;
+			? (project.mixer as MixerGraphV21)[scope === 'group' ? 'groups' : 'sends']?.find(candidate => candidate.id === requestedTrackId) : null;
 		const channelCount = bus ? masterNoiseProfileChannelCount(bus.channelCount) : scope === 'track'
 			? trackChannelCount!
 			: masterNoiseProfileChannelCount(project.masterChannels);

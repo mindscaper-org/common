@@ -27,7 +27,7 @@ test('A05 repeated normalized audition ranges reuse the active listening graph',
 		filters++;
 		const node = new ListeningNode(); nodes.push(node); return node;
 	} } as unknown as BaseAudioContext;
-	const owner = { sampleRate: 48000, [ENGINE_ASSERT_ACTIVE](): void {} } as unknown as EngineRuntimeHost;
+	const owner = { sampleRate: 48000, [ENGINE_ASSERT_ACTIVE](): void {} } as EngineRuntimeHost;
 	const input = new ListeningNode();
 	connectPlaybackFrequencyOutput(owner, context, input as unknown as GainNode, new ListeningNode() as unknown as AudioNode);
 	const set = enginePlaybackFrequencyMethods.setPlaybackFrequencyRange.bind(owner);

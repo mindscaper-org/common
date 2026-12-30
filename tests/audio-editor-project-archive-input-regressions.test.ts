@@ -66,7 +66,7 @@ test('releasing temporary media preserves a different entry that differs only by
 			}), getFile: async () => new File(files.get(name)!, name) };
 		},
 		async removeEntry(name: string) { files.delete(name); },
-	} as unknown as FileSystemDirectoryHandle;
+	} as FileSystemDirectoryHandle;
 	const blob = await zip([
 		['project.xml', new Blob(['<Project/>'])],
 		['audio/Take.wav', new Blob(['first'])],

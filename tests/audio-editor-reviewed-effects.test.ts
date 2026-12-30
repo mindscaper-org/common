@@ -373,7 +373,7 @@ test('realtime host uses its static source and prevalidated catalog module', asy
 		audioWorklet: {
 			addModule: async (url: string) => { addedModule = url; },
 		},
-	} as unknown as BaseAudioContext;
+	} as BaseAudioContext;
 	try {
 		await createReviewedEffectRealtimeNode(context, utilityGainReference, {
 			channelCount: 2,

@@ -15,7 +15,7 @@ function exportPolarity(inverted: boolean) {
 	const project = createSoundscaperProject({ id: 'polarity-project', sources: [source], clips: [clip],
 		tracks: [createAudioTrack({ id: 'voice', name: 'Voice', clipIds: [clip.id] })] });
 	const original = structuredClone(project);
-	const result = createDawprojectExport({ project: projectForRuntimeConsumers(project as never) as unknown as Readonly<Record<string, unknown>> });
+	const result = createDawprojectExport({ project: projectForRuntimeConsumers(project as never) as Readonly<Record<string, unknown>> });
 	assert.deepEqual(project, original);
 	return result;
 }

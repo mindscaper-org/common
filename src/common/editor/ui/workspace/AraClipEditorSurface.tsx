@@ -44,7 +44,7 @@ export function openAraClipEditorSurface(options: Readonly<{
 	locale?: string
 }>): void {
 	const runtime = resolveAraClipEditingRuntime(options.controller)
-	const raw = resolveAudioEditorDesktopBridge() as unknown as Partial<AraDesktopBridge> | null
+	const raw = resolveAudioEditorDesktopBridge() as Partial<AraDesktopBridge> | null
 	if (!runtime || !raw?.ara || !['start', 'write', 'bind', 'openEditor', 'render', 'close']
 		.every((key) => typeof (raw.ara as unknown as Record<string, unknown>)[key] === 'function')
 		|| typeof raw.listNativePlugins !== 'function' || typeof raw.nativePluginAvailability !== 'function') {

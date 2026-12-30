@@ -29,7 +29,7 @@ test('source audition retains a moved clip detector input without leaking its pr
 	const engine = native.createEngine(); engine.loadProject(runtime, buffers);
 	const options = { startFrame: 12000, endFrame: 36000, includeTail: false, includeMaster: false, includeTrackPan: false, preRollFrames: 0 } as const;
 	const expected = audioBufferChannels(await engine.renderMix(options))[0]!; await engine.dispose();
-	const preview = createClipSourcePreviewProject(runtime as unknown as ClipSourcePreviewProject, 'music');
+	const preview = createClipSourcePreviewProject(runtime as ClipSourcePreviewProject, 'music');
 	const audition = native.createEngine();
 	try {
 		audition.loadProject(preview, buffers);
@@ -49,7 +49,7 @@ test('source audition retains the external MIDI guide metadata and authored note
 			effects: [createEffect('auto-tune', { params: { controlTrackId: 'guide' } })] }, guide],
 		tracks: [{ id: 'music', type: 'audio', clipIds: ['music'] }, createMidiTrack({ id: 'guide', clipIds: ['guide'] })],
 	});
-	const preview = createClipSourcePreviewProject(projectForRuntimeConsumers(project) as unknown as ClipSourcePreviewProject, 'music');
+	const preview = createClipSourcePreviewProject(projectForRuntimeConsumers(project) as ClipSourcePreviewProject, 'music');
 	assert.equal(preview.clipSourcePreviewOriginFrame, 8000);
 	assert.deepEqual(autoTuneControlNotes(preview, 'guide', 12000, 24000, 48000), [{ startFrame: 1000, endFrame: 8000, pitch: 69 }]);
 });

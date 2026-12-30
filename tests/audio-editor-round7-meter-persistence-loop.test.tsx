@@ -22,7 +22,7 @@ test('a meter Position choice does not continually retry a refused workspace sav
 	const controller = createAudioEditorController(null, {
 		headless: true, copy: COPY, locale: 'en', store: store as unknown as Options['store'],
 		engine: createMemoryEngine() as unknown as Options['engine'],
-		ffmpeg: { dispose() {} } as unknown as Options['ffmpeg'],
+		ffmpeg: { dispose() {} } as Options['ffmpeg'],
 	});
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };

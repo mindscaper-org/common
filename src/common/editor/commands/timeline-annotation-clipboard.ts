@@ -116,7 +116,7 @@ export function stageTimelineAnnotationInsertMutation(
 		throw new TypeError('Timeline annotation insertion requires a trusted runtime projection.');
 	}
 	const authoritative = restoreTimelineAnnotationsFromRuntimeProjection(
-		project as unknown as RuntimeTimelineAnnotationProject,
+		project as RuntimeTimelineAnnotationProject,
 	);
 	const canonical = createTimelineAnnotationsV11(
 		expandAnnotations(project, authoritative, spanBySequenceId),
@@ -161,7 +161,7 @@ export function stageTimelineAnnotationClipboardPaste(
 		throw new TypeError('Timeline annotation paste requires a trusted runtime projection.');
 	}
 	const authoritative = restoreTimelineAnnotationsFromRuntimeProjection(
-		project as unknown as RuntimeTimelineAnnotationProject,
+		project as RuntimeTimelineAnnotationProject,
 	);
 	const expanded = expands ? expandAnnotations(project, authoritative, geometry.insertionSpanBySequenceId) : authoritative;
 	const markerGroupIds = new Map<string, string>();

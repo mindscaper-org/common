@@ -35,7 +35,7 @@ void test('R12 temporary asset cleanup inventories paths/tokens without cloning 
 
 function repositories() {
 	const memory = getMemoryDatabase(`runtime100-inventory-${crypto.randomUUID()}`); const removed: unknown[] = [];
-	const opfs = { async deleteBinaryRecords(records: readonly unknown[]) { removed.push(...records); } } as unknown as OpfsRepository;
+	const opfs = { async deleteBinaryRecords(records: readonly unknown[]) { removed.push(...records); } } as OpfsRepository;
 	const port = { memory, async database() { return null; } };
 	return { memory, removed, media: new MediaRepository(port, opfs), sources: new SourceRecordRepository(port), derivatives: new VideoDerivativeRepository(port, opfs) };
 }

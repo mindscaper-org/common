@@ -236,9 +236,9 @@ function keyEvent(
 		get defaultPrevented() { return prevented; },
 		preventDefault: () => { prevented = true; },
 		stopPropagation: () => undefined,
-	} as unknown as ShortcutEvent;
+	} as ShortcutEvent;
 }
 
 function focusEvent(target: unknown, relatedTarget: unknown): ShortcutEvent {
-	return { target, relatedTarget } as unknown as ShortcutEvent;
+	return { target, relatedTarget } as ShortcutEvent;
 }

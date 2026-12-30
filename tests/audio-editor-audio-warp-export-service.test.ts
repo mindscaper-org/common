@@ -65,7 +65,7 @@ test('direct WAV export emits nonidentity exact-offline warp PCM at breakpoints 
 				return {
 					channels: renderExactAudioWarpPcm(
 						exactProject,
-						exactProject.clips[0]! as unknown as Parameters<typeof renderExactAudioWarpPcm>[1],
+						exactProject.clips[0]! as Parameters<typeof renderExactAudioWarpPcm>[1],
 						{
 							startFrame: Number(captureStartFrame), endFrame: Number(endFrame),
 							sourceSampleRate: exactProject.sampleRate,

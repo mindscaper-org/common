@@ -14,7 +14,7 @@ test('the public generated Title track range ends at its real content and leaves
 	const environment = await createFramescaperEditorProjectEnvironment({ storeOptions: {
 		indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false,
 		storageManager: { estimate: async () => ({ usage: 0, quota: 1024 ** 3 }),
-			persisted: async () => true, persist: async () => true } as unknown as StorageManager,
+			persisted: async () => true, persist: async () => true } as StorageManager,
 	} });
 	const controller = createFramescaperAudioEditorController(environment);
 	context.after(async () => { await controller.dispose(); await environment.close(); });

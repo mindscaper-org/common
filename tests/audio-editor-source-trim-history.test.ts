@@ -47,7 +47,7 @@ function fixture(sourceRate: number, reversed: boolean, repeated = false, warped
 		snapTimelineFrame: frame => Number(frame), activeSelection: () => null, commit,
 	});
 	const preview = createClipSourcePreviewService({ lifetime,
-		getProject: () => resolveRuntimeProjectProjection(history.present) as unknown as ClipSourcePreviewProject,
+		getProject: () => resolveRuntimeProjectProjection(history.present) as ClipSourcePreviewProject,
 		captureProject: () => generation.capture(), assertProject: token => generation.assertCurrent(token),
 		handleError: error => { throw error; }, commit,
 	});

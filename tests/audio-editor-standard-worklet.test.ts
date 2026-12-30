@@ -268,7 +268,7 @@ test('standard worklet loading shares concurrent work, caches success per contex
 		assert.match(url, /first-party-effects\/standard\/worklet\.js$/);
 		loads += 1;
 		await loading;
-	} } } as unknown as BaseAudioContext;
+	} } } as BaseAudioContext;
 	assert.throws(() => createStandardEffectNode(context, null, 'tremolo', {}, 2), /not loaded/);
 	const operations = [ensureStandardEffectWorklet(context), ensureStandardEffectWorklet(context), ensureStandardEffectWorklet(context)];
 	assert.equal(loads, 1);

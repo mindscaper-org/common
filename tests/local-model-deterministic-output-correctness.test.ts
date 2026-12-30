@@ -24,7 +24,7 @@ test('known speech rejects random readable words and reports the observed word e
 	assert.throws(() => validateModelOutput('transcript', transcript(text.replace('fellow Americans', 'random strangers')), speech),
 		(error: unknown) => {
 			assert.ok(error instanceof ModelFixtureMismatchError);
-			const summary = error.summary as unknown as TranscriptCheck;
+			const summary = error.summary as TranscriptCheck;
 			assert.equal(summary.transcript.substitutions, 2);
 			assert.equal(summary.transcript.wordEdits, 2);
 			assert.equal(summary.transcript.wordErrorRate, 2 / 22);
@@ -78,7 +78,7 @@ test('known beats reject shifted, incomplete, extra, and incorrectly paced outpu
 	}
 	assert.throws(() => validateModelOutput('beat-grid', beats(grid.map(time => time + 0.1)), rhythmic), (error: unknown) => {
 		assert.ok(error instanceof ModelFixtureMismatchError);
-		const summary = error.summary as unknown as BeatCheck;
+		const summary = error.summary as BeatCheck;
 		assert.equal(summary.beatGrid.observedPointCount, 32);
 		assert.ok(summary.beatGrid.maximumObservedTimingErrorSeconds >= 0.099);
 		return true;

@@ -16,7 +16,7 @@ for (const mode of ['default', 'routed', 'multitrack']) test(`${mode} Punch Agai
 	const created: RecordingControllerFactoryOptions[] = [];
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 	const controller = createAudioEditorController(null, { store,
-		engine: engine as unknown as Options['engine'], ffmpeg: createFfmpegStub() as unknown as Options['ffmpeg'],
+		engine: engine as unknown as Options['engine'], ffmpeg: createFfmpegStub() as Options['ffmpeg'],
 		recordingCapturePool: createCapturePool({ hardware: { default: () => createMockStream([createMockTrack('audio', { channelCount: mode === 'multitrack' ? 2 : 1 })]) } }) as unknown as Options['recordingCapturePool'],
 		recordingControllerFactory: createRecordingControllerFactory(created) });
 	try {

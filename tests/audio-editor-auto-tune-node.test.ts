@@ -77,7 +77,7 @@ test('Auto-Tune uses discrete channels, live revisions and idempotent cleanup th
 		assert.throws(() => engine.configureRackEffect('track', 'track-1', 'tune', { mix: -1 }), RangeError);
 		assert.equal(node.messages.length, 2);
 		engine.stop();
-		disposeAutoTuneNode(node as unknown as AudioNode);
+		disposeAutoTuneNode(node as AudioNode);
 		assert.deepEqual(node.messages.at(-1), { type: 'dispose' });
 		assert.equal(node.messages.length, 3);
 		assert.equal(node.disconnected, true);
