@@ -6,6 +6,7 @@ import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/edi
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import type { LabelTrackLeaf } from '../src/common/editor/project-media-types.ts';
+import { selectTrackFromHeader } from '../src/common/editor/ui/timeline/track-header-selection.ts';
 
 async function fixture(context: TestContext) {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -57,6 +58,36 @@ test('selected labels precede a lingering media range and paste as one native ed
 	assert.deepEqual(controller.getSnapshot().project!.tracks, beforePaste.project!.tracks);
 	controller.actions.edit.redo();
 	assert.deepEqual(controller.getSnapshot().project!.tracks, pasted.project!.tracks);
+});
+
+test('a range on a label track leaves other tracks and the selected-label clipboard alone', async context => {
+	const controller = await fixture(context);
+	const cue = controller.actions.labels.add(null, { title: 'Editorial cue', startFrame: 1200, endFrame: 1200 });
+	const track = labelTrack(controller);
+	assert.ok(cue);
+	controller.actions.labels.select(track.id, cue);
+	await controller.actions.edit.copy();
+
+	selectTrackFromHeader(controller, track.id, 'replace');
+	controller.actions.transport.seek(2400);
+	controller.actions.timeline.extendSelectionToProjectEnd();
+	const before = controller.getSnapshot();
+	assert.deepEqual(before.selectedLabels, []);
+	assert.deepEqual(before.project?.selection?.trackIds, [track.id]);
+	assert.deepEqual([before.project?.selection?.startFrame, before.project?.selection?.endFrame], [2400, 9600]);
+
+	for (const action of ['cutLeaveGap', 'cutPerClipRipple', 'cutPerTrackRipple', 'deleteLeaveGap', 'deletePerClipRipple',
+		'deletePerTrackRipple', 'split', 'splitIntoNewTrack', 'trimOutsideSelection', 'copy'] as const) {
+		await controller.actions.edit[action]();
+		const after = controller.getSnapshot();
+		assert.deepEqual(after.project?.clips, before.project?.clips, action);
+		assert.equal(after.history.undoEntries.length, before.history.undoEntries.length, action);
+	}
+	controller.actions.transport.seek(12_000);
+	await controller.actions.edit.paste();
+	assert.deepEqual(labelTrack(controller, track.id).labels.map(label => [label.title, label.startFrame]),
+		[['Editorial cue', 1200], ['Editorial cue', 12_000]]);
+	assert.deepEqual(controller.getSnapshot().project?.clips, before.project?.clips);
 });
 
 test('media, range and track selections take clipboard ownership back from labels, and project changes clear them', async context => {

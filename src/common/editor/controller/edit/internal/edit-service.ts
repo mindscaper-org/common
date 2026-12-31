@@ -118,7 +118,8 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 			const preferredDelete = editingPreferences.deleteBehavior === 'not-set'
 				? { rippleMode: 'none', allTracks: false }
 				: resolveAudioEditorDefaultDelete(editingPreferences);
-			const allTracksRipple = action === 'cut-all-tracks-ripple' || action === 'delete-all-tracks-ripple'
+			const explicitAllTracksRipple = action === 'cut-all-tracks-ripple' || action === 'delete-all-tracks-ripple';
+			const allTracksRipple = explicitAllTracksRipple
 				|| ((action === 'cut' || action === 'delete') && preferredDelete.allTracks);
 			if (allTracksRipple && rippleSelectedItems(project, action.startsWith('cut')) || runtime.handleSelectedLabelClipboard?.(action)) return;
 			if (action === 'split' && options.clipId !== undefined) {
@@ -168,7 +169,6 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 				&& selectedClipIds.length === 0
 				&& selectedRangeTrackIds.length > 0
 				&& selectedRangeTrackIds.every((trackId: RuntimeValue) => tracks.get(trackId)?.type === 'label'));
-			if ((action === 'cut' || action === 'delete') && hasOnlyLabelRange) return;
 			const cutModes: Readonly<Record<string, string>> = {
 				cut: preferredDelete.rippleMode,
 				'cut-leave-gap': 'none',
@@ -176,6 +176,17 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 				'cut-per-track-ripple': 'track',
 				'cut-all-tracks-ripple': 'track',
 			};
+			const deleteModes: Readonly<Record<string, string>> = {
+				delete: preferredDelete.rippleMode,
+				'delete-leave-gap': 'none',
+				'ripple-delete': 'track',
+				'delete-per-clip-ripple': 'clip',
+				'delete-per-track-ripple': 'track',
+				'delete-all-tracks-ripple': 'track',
+			};
+			if (hasOnlyLabelRange && !explicitAllTracksRipple
+				&& (Object.hasOwn(cutModes, action) || Object.hasOwn(deleteModes, action)
+					|| ['copy', 'split', 'split-new-track', 'trim-outside-selection'].includes(action))) return;
 			if (action === 'copy' || Object.hasOwn(cutModes, action)) {
 				if (!selection) throw createLocalizedError(Error, copy, 'timeSelectionRequired');
 				const exactClipSelection = !baseSelection && selectedClipIds.length > 0;
@@ -364,14 +375,6 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 				state.selectedClipId = null;
 				return;
 			}
-			const deleteModes: Readonly<Record<string, string>> = {
-				delete: preferredDelete.rippleMode,
-				'delete-leave-gap': 'none',
-				'ripple-delete': 'track',
-				'delete-per-clip-ripple': 'clip',
-				'delete-per-track-ripple': 'track',
-				'delete-all-tracks-ripple': 'track',
-			};
 			if (
 				!baseSelection
 				&& selectedClipIds.length
