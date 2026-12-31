@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { expect, monoTone, test } from './audio-editor-test-fixtures.js';
-import { bootEditor, chooseCommandAction, importFiles } from './audio-editor-test-helpers.js';
+import { bootEditor, chooseCommandAction, clipByName, importFiles } from './audio-editor-test-helpers.js';
 
-test('the open application menu releases configured modified navigation', async ({ page }) => {
+test('application and track menus each release configured modified navigation', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/');
 	await chooseCommandAction(page, editor, 'Edit', 'Preferences');
 	const preferences = page.getByRole('dialog', { name: 'Editor preferences', exact: true });
@@ -33,6 +33,25 @@ test('the open application menu releases configured modified navigation', async 
 	await page.keyboard.press('Control+Alt+End');
 	await expect(editor.locator('[data-label-track]')).toHaveCount(1);
 	await page.keyboard.press('Escape');
+	await chooseCommandAction(page, editor, 'Edit', 'Undo');
+	await expect(editor.locator('[data-label-track]')).toHaveCount(0);
+	await chooseCommandAction(page, editor, 'Edit', 'Redo');
+	await expect(editor.locator('[data-label-track]')).toHaveCount(1);
+
+	await chooseCommandAction(page, editor, 'Edit', 'Undo');
+	await expect(editor.locator('[data-label-track]')).toHaveCount(0);
+
+	const row = clipByName(editor, monoTone.name).locator('xpath=ancestor::div[@data-track-row][1]');
+	await row.getByRole('button', { name: 'Track menu', exact: true }).press('Enter');
+	const trackMenu = page.locator('.audio-editor-track-menu');
+	const firstTrackItem = trackMenu.getByRole('menuitem').first();
+	await expect(firstTrackItem).toBeFocused();
+	await firstTrackItem.press('End');
+	await expect(trackMenu.locator(':scope > [role="menuitem"]:not([aria-disabled="true"])').last()).toBeFocused();
+	await page.keyboard.press('Home');
+	await expect(firstTrackItem).toBeFocused();
+	await page.keyboard.press('Control+Alt+End');
+	await expect(editor.locator('[data-label-track]')).toHaveCount(1);
 	await chooseCommandAction(page, editor, 'Edit', 'Undo');
 	await expect(editor.locator('[data-label-track]')).toHaveCount(0);
 	await chooseCommandAction(page, editor, 'Edit', 'Redo');
