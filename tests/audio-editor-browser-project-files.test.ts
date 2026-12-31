@@ -1,8 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chooseBrowserProjectFiles } from '../src/common/editor/browser-project-files.ts';
+import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
 import { browserProjectHandle } from '../src/common/editor/file-save-stream.ts';
+
+function chooseBrowserProjectFiles(scope: Readonly<{
+	showOpenFilePicker(): Promise<readonly { getFile(): Promise<File> }[]>;
+}>) {
+	return createAudioEditorFileService({ scope }).chooseBrowserProjectFiles();
+}
 
 test('browser project opens retain only granted write permission and cancellation preserves the workspace', async () => {
 	const file = new File(['data'], 'project.sscape');

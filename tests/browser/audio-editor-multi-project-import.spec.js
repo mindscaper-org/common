@@ -126,6 +126,36 @@ test('File Open places a recording in a new project without asking to overwrite 
 	expect(await page.evaluate(() => globalThis.browserFileWriteRequests)).toBe(0);
 });
 
+test('File Open starts the picker before a slow first module load can expire the gesture', async ({ page, browserName }) => {
+	test.skip(browserName !== 'chromium', 'Chromium provides the native open picker.');
+	const cdp = await page.context().newCDPSession(page);
+	const pickerAttempt = Promise.withResolvers();
+	const fileReaderLoad = Promise.withResolvers();
+	await page.exposeFunction('reportFileOpenGesture', pickerAttempt.resolve);
+	await page.route(/\/assets\/browser-project-files-[^/]+\.js$/u, async route => {
+		// Model a cold network request that outlives the trusted menu click.
+		await expect.poll(async () => (await cdp.send('Runtime.evaluate', {
+			expression: 'navigator.userActivation.isActive', userGesture: false,
+		})).result.value, { timeout: 10_000 }).toBe(false);
+		await route.continue();
+		fileReaderLoad.resolve();
+	});
+	await page.addInitScript(({ base64, name, mimeType }) => {
+		Object.defineProperty(globalThis, 'showOpenFilePicker', { configurable: true, value: async () => {
+			const activated = navigator.userActivation.isActive;
+			await globalThis.reportFileOpenGesture(activated);
+			if (!activated) throw new DOMException('File Open requires a live gesture.', 'SecurityError');
+			const bytes = Uint8Array.from(atob(base64), character => character.charCodeAt(0));
+			return [{ getFile: async () => new File([bytes], name, { type: mimeType }) }];
+		} });
+	}, { base64: toneA.buffer.toString('base64'), name: toneA.name, mimeType: toneA.mimeType });
+	const editor = await bootEditor(page, '/embed/en/');
+	await chooseFileAction(page, editor, 'Open');
+	expect(await pickerAttempt.promise).toBe(true);
+	await fileReaderLoad.promise;
+	await expect(clipByName(editor, toneA.name)).toBeVisible({ timeout: 15_000 });
+});
+
 test('a browser File Open choice waits for work that began while the picker was open', async ({ page }) => {
 	const archive = await archiveFile('browser-choice-during-import', 'Waiting browser choice');
 	await installBrowserFilePicker(page, archive, false, true);

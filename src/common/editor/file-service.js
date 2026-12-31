@@ -69,7 +69,7 @@ export function createAudioEditorFileService(options = {}) {
 		kind: isDesktop ? 'desktop' : 'browser',
 		isDesktop,
 		browserProjectPickerAvailable: !isDesktop && typeof scope.showOpenFilePicker === 'function',
-		chooseBrowserProjectFiles: async () => (await import('./browser-project-files.ts')).chooseBrowserProjectFiles(scope),
+		chooseBrowserProjectFiles,
 		originalOverwriteAvailable: typeof bridge?.prepareOriginalOverwrite === 'function',
 		prepareOriginalOverwrite: async (id, allowProjectSavePicker = false) => { const target = await bridge?.prepareOriginalOverwrite?.(id, allowProjectSavePicker); return target ? Object.freeze({ ...target, originalOverwrite: true, originalFile: { id, name: target.name } }) : null; },
 		releaseSaveTarget: (target) => bridge?.releaseSaveTarget?.(target?.id),
@@ -152,6 +152,19 @@ export function createAudioEditorFileService(options = {}) {
 		onCloseRequested: (listener) => subscribeBridgeEvent(bridge, 'onCloseRequested', listener),
 		onWindowStateChanged: (listener) => subscribeBridgeEvent(bridge, 'onWindowStateChanged', listener),
 	});
+	async function chooseBrowserProjectFiles() {
+		try {
+			// Use the click's transient activation before loading the file readers.
+			const [handles, { readBrowserProjectFiles }] = await Promise.all([
+				scope.showOpenFilePicker({ multiple: false }),
+				import('./browser-project-files.ts'),
+			]);
+			return await readBrowserProjectFiles(handles);
+		} catch (error) {
+			if (error?.name === 'AbortError') return [];
+			throw error;
+		}
+	}
 	async function chooseFiles(request = {}) {
 		if (!bridge?.chooseFiles) return [];
 		const descriptors = await bridge.chooseFiles({

@@ -7,24 +7,16 @@ interface BrowserProjectHandle {
 	createWritable?: unknown;
 	requestPermission?(options: { mode: 'readwrite' }): Promise<string>;
 }
-export async function chooseBrowserProjectFiles(scope: Readonly<{
-	showOpenFilePicker(options: { multiple: boolean }): Promise<readonly BrowserProjectHandle[]>;
-}>): Promise<File[]> {
-	try {
-		const handles = await scope.showOpenFilePicker({ multiple: false });
-		const files: File[] = [];
-		for (const handle of handles) {
-			const file = await handle.getFile();
-			if (isScapeProjectFile(file) && await canSaveBrowserProject(handle)) {
-				rememberBrowserProjectHandle(file, handle);
-			}
-			files.push(file);
+export async function readBrowserProjectFiles(handles: readonly BrowserProjectHandle[]): Promise<File[]> {
+	const files: File[] = [];
+	for (const handle of handles) {
+		const file = await handle.getFile();
+		if (isScapeProjectFile(file) && await canSaveBrowserProject(handle)) {
+			rememberBrowserProjectHandle(file, handle);
 		}
-		return files;
-	} catch (error) {
-		if ((error as { name?: unknown })?.name === 'AbortError') return [];
-		throw error;
+		files.push(file);
 	}
+	return files;
 }
 
 async function canSaveBrowserProject(handle: BrowserProjectHandle) {
