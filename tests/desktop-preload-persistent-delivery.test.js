@@ -20,6 +20,7 @@ test('preload exposes only the closed pathless persistent-delivery UI bridge', a
 	const delivery = bridge.v1.persistentDelivery;
 	assert.deepEqual(Object.keys(delivery).sort(), [...METHODS].sort());
 	assert.deepEqual(await delivery.selectDestination(), { grantId: '1'.repeat(48) });
+	assert.deepEqual(calls[0], { channel: 'soundscaper:v1:delivery:root:select', value: undefined });
 	await delivery.currentProjectIdentity({ projectId: 'album-project' });
 	await delivery.currentProjectIdentity({ projectId: null });
 	await delivery.list({ limit: 100, cursor: '0', currentProjectIdentity: null });
@@ -40,13 +41,13 @@ test('preload exposes only the closed pathless persistent-delivery UI bridge', a
 	]) assert.throws(() => delivery.enqueueBatch({
 		items: [{ description: { planPayload: JSON.stringify(hiddenPath) } }], admission: {},
 	}), /path/iu, `${Object.keys(hiddenPath)[0]} must be refused even when it is relative`);
-	assert.doesNotThrow(() => delivery.enqueueBatch({
+	assert.equal(await delivery.enqueueBatch({
 		items: [{ description: {
 			planPayload: JSON.stringify({ mediaType: 'audio/wav', displayRatio: '1/2' }),
 		} }],
 		admission: {},
-	}), 'non-path slash-delimited values remain valid');
-	assert.equal(calls.some(({ value }) => JSON.stringify(value).includes('/private/output')), false);
+	}), true, 'non-path slash-delimited values remain valid');
+	assert.equal(calls.some(({ value }) => JSON.stringify(value)?.includes('/private/output')), false);
 	for (const method of ['claimNext', 'progress', 'beginWrite', 'writeChunk', 'complete', 'fail', 'releaseClaim']) {
 		assert.ok(!Object.hasOwn(delivery, method), `${method} must not cross the ordinary public bridge`);
 	}
