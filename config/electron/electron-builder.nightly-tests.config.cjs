@@ -36,6 +36,8 @@ module.exports = {
 		'scripts/lib/desktop-nightly-tests-local-assistance.mjs',
 		'scripts/lib/pages-site-static-server.mjs',
 		'scripts/lib/product-web-routing.mjs',
+		'src/common/foundation/safe-integer-range.ts',
+		'src/common/foundation/scalar-admission.ts',
 		'src/common/product-identities.js',
 		'scripts/lib/motion-link-web-routing.mjs',
 		'scripts/lib/product-build-line.mjs',
