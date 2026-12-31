@@ -5,13 +5,26 @@ import { createPngFixture } from '../helpers/png-fixture.mjs';
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseNestedCommandAction } from './audio-editor-test-helpers.js';
 
-test('a still image header can move into a new picture track', async ({ page }) => {
+test('a still image header can move along its picture track and into a new one', async ({ page }) => {
 	const editor = await bootEditor(page, '/framescaper/embed/en/');
 	const chooser = page.waitForEvent('filechooser');
 	await chooseNestedCommandAction(page, editor, 'Generate', [EDITOR_ENGLISH_COPY['ui.framescaperMenus.addVideoStill']]);
 	await (await chooser).setFiles({ name: 'poster.png', mimeType: 'image/png', buffer: createPngFixture(16) });
 	const clip = editor.getByRole('group', { name: 'Image clip: poster', exact: true });
 	await expect(clip).toBeVisible();
+	await expect(editor).not.toHaveAttribute('data-edit-block-reason', /.+/u);
+	await clip.scrollIntoViewIfNeeded();
+	const before = await clip.boundingBox();
+	expect(before).not.toBeNull();
+	await page.mouse.move(before.x + 32, before.y + 10);
+	await page.mouse.down();
+	await page.mouse.move(before.x + 92, before.y + 10, { steps: 6 });
+	await expect.poll(async () => (await clip.boundingBox())?.x).toBeGreaterThan(before.x + 45);
+	await page.mouse.up();
+	await expect.poll(async () => (await clip.boundingBox())?.x).toBeGreaterThan(before.x + 45);
+	await chooseNestedCommandAction(page, editor, 'Edit', ['Undo']);
+	await expect.poll(async () => (await clip.boundingBox())?.x).toBe(before.x);
+
 	await expect(editor).not.toHaveAttribute('data-edit-block-reason', /.+/u);
 	await clip.scrollIntoViewIfNeeded();
 	const clipBox = await clip.boundingBox();
@@ -33,25 +46,4 @@ test('a still image header can move into a new picture track', async ({ page }) 
 	await expect(editor).toHaveAttribute('data-track-count', String(previousTrackCount));
 	await expect(clip).toBeVisible();
 	await expect(editor).not.toHaveAttribute('data-edit-block-reason', /.+/u);
-});
-
-test('a still image header can move along its picture track', async ({ page }) => {
-	const editor = await bootEditor(page, '/framescaper/embed/en/');
-	const chooser = page.waitForEvent('filechooser');
-	await chooseNestedCommandAction(page, editor, 'Generate', [EDITOR_ENGLISH_COPY['ui.framescaperMenus.addVideoStill']]);
-	await (await chooser).setFiles({ name: 'poster.png', mimeType: 'image/png', buffer: createPngFixture(16) });
-	const clip = editor.getByRole('group', { name: 'Image clip: poster', exact: true });
-	await expect(clip).toBeVisible();
-	await expect(editor).not.toHaveAttribute('data-edit-block-reason', /.+/u);
-	await clip.scrollIntoViewIfNeeded();
-	const before = await clip.boundingBox();
-	expect(before).not.toBeNull();
-	await page.mouse.move(before.x + 32, before.y + 10);
-	await page.mouse.down();
-	await page.mouse.move(before.x + 92, before.y + 10, { steps: 6 });
-	await expect.poll(async () => (await clip.boundingBox())?.x).toBeGreaterThan(before.x + 45);
-	await page.mouse.up();
-	await expect.poll(async () => (await clip.boundingBox())?.x).toBeGreaterThan(before.x + 45);
-	await chooseNestedCommandAction(page, editor, 'Edit', ['Undo']);
-	await expect.poll(async () => (await clip.boundingBox())?.x).toBe(before.x);
 });
