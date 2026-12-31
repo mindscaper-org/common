@@ -3,7 +3,7 @@
 import { expect, monoTone, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, importFiles } from './audio-editor-test-helpers.js';
 
-test('Undo of a label range retires its held movement draft and keeps Redo', async ({ page }) => {
+test('label drags preserve history through a context drag and Undo of a held move', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/');
 	await importFiles(editor, [monoTone]);
 	await editor.getByRole('slider', { name: 'Playhead' }).focus();
@@ -30,6 +30,20 @@ test('Undo of a label range retires its held movement draft and keeps Redo', asy
 	await expect.poll(position).toBe(original);
 	await chooseCommandAction(page, editor, 'Edit', 'Redo');
 	await expect.poll(position).toBe(completed);
+
+	await chooseCommandAction(page, editor, 'Edit', 'Undo');
+	await expect.poll(position).toBe(original);
+	const restored = await label.locator('.label-marker__label-box').boundingBox();
+	expect(restored).not.toBeNull();
+	await page.mouse.move(restored.x + restored.width / 2, restored.y + restored.height / 2);
+	await page.mouse.down({ button: 'right' });
+	await page.mouse.move(restored.x + restored.width / 2 + 40, restored.y + restored.height / 2, { steps: 4 });
+	await page.mouse.up({ button: 'right' });
+	await page.keyboard.press('Escape');
+	await expect.poll(position).toBe(original);
+	await chooseCommandAction(page, editor, 'Edit', 'Redo');
+	await expect.poll(position).toBe(completed);
+
 	await beginMove();
 	await page.keyboard.press('Control+z');
 	await expect(editor.getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
