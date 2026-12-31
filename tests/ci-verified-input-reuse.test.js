@@ -4,10 +4,29 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { extractJob, readWorkflow } from './helpers/workflow-jobs.js';
+import { readSoundscaperStableQualification } from './helpers/soundscaper-stable-qualification.js';
 
 test('desktop fixture producers and test jobs verify restored installed trees before their consumers', async () => {
-	for (const [workflow, jobs] of [['quality-suites.yml', ['build', 'tests']], ['desktop-preview.yml', ['tests']], ['soundscaper-stable-1.yml', ['tests', 'browser']]]) {
-		for (const name of jobs) assert.match(extractJob(await readWorkflow(workflow), name), /uses: \.\/\.github\/actions\/verified-node-dependencies/u);
+	const stable = await readSoundscaperStableQualification();
+	for (const [source, jobs] of [
+		[await readWorkflow('quality-suites.yml'), ['build', 'tests']],
+		[await readWorkflow('desktop-preview.yml'), ['tests']],
+		[stable.suites, stable.delegated ? ['build', 'tests'] : ['tests', 'browser']],
+	]) {
+		for (const name of jobs) assert.match(extractJob(source, name), /uses: \.\/\.github\/actions\/verified-node-dependencies/u);
+	}
+	if (stable.delegated) {
+		for (const name of ['browser', 'firefox']) {
+			const job = extractJob(stable.suites, name);
+			const restore = job.indexOf('id: dependency-tree');
+			const install = job.indexOf('run: npm ci');
+			assert.ok(restore >= 0 && install > restore && job.indexOf('id: test-prerequisites') > install);
+			const cachedInstall = job.slice(restore, install);
+			assert.match(cachedInstall, /path: node_modules/u);
+			assert.match(cachedInstall, /hashFiles\('\.nvmrc', 'package-lock\.json', 'patches\/npm\/\*\.patch'\)/u);
+			assert.doesNotMatch(cachedInstall, /restore-keys:/u);
+			assert.match(cachedInstall, /if: steps\.dependency-tree\.outputs\.cache-hit != 'true'/u);
+		}
 	}
 	const action = await readFile(new URL('../.github/actions/verified-node-dependencies/action.yml', import.meta.url), 'utf8');
 	assert.match(action, /verify dependencies >> "\$GITHUB_OUTPUT"/u);

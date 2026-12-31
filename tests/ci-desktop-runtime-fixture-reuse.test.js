@@ -5,15 +5,24 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import { extractJob, readWorkflow } from './helpers/workflow-jobs.js';
+import { readSoundscaperStableQualification } from './helpers/soundscaper-stable-qualification.js';
 
 const { load } = createRequire(import.meta.url)('js-yaml');
 
+async function desktopFixtureWorkflows() {
+	const stable = await readSoundscaperStableQualification();
+	return [
+		{ source: await readWorkflow('quality-suites.yml'), producer: 'build', scoped: true, coverage: 'true' },
+		{ source: await readWorkflow('desktop-preview.yml'), producer: 'build', scoped: false, coverage: 'false' },
+		{ source: stable.suites, producer: stable.delegated ? 'build' : 'source', scoped: stable.delegated, coverage: 'true' },
+	];
+}
+
 test('each workflow compiles the desktop test runtime once and shares authenticated private-copy input across consuming execution slots', async () => {
-	for (const [workflow, producer] of [['quality-suites.yml', 'build'], ['desktop-preview.yml', 'build'], ['soundscaper-stable-1.yml', 'source']]) {
-		const source = await readWorkflow(workflow);
+	for (const { source, producer, scoped } of await desktopFixtureWorkflows()) {
 		assert.match(extractJob(source, producer), /uses: \.\/\.github\/actions\/prepare-desktop-runtime-test-fixture/u);
 		const consumers = extractJob(source, 'tests');
-		const prefix = workflow === 'quality-suites.yml' ? '${{ inputs.scope }}-' : '';
+		const prefix = scoped ? '${{ inputs.scope }}-' : '';
 		assert.ok(consumers.includes(`name: node-desktop-runtime-fixture-${prefix}\${{ github.sha }}`));
 		if (prefix) assert.ok(extractJob(source, producer).includes(`artifact-name: node-desktop-runtime-fixture-${prefix}\${{ github.sha }}`));
 		assert.match(consumers, /if: steps\.test-prerequisites\.outputs\.desktop_runtime == 'true'/u);
@@ -29,14 +38,11 @@ test('each workflow compiles the desktop test runtime once and shares authentica
 test('only workflows with a coverage union collect and upload desktop fixture coverage', async () => {
 	const action = load(await readFile(new URL('../.github/actions/prepare-desktop-runtime-test-fixture/action.yml', import.meta.url), 'utf8'));
 	assert.equal(action.inputs['collect-coverage'].default, 'true');
-	for (const [workflow, producer, expected] of [
-		['quality-suites.yml', 'build', 'true'],
-		['desktop-preview.yml', 'build', 'false'],
-		['soundscaper-stable-1.yml', 'source', 'true'],
-	]) {
-		const source = load(await readWorkflow(workflow));
-		const prepare = source.jobs[producer].steps.find(step => step.uses === './.github/actions/prepare-desktop-runtime-test-fixture');
-		assert.equal(prepare.with?.['collect-coverage'] ?? action.inputs['collect-coverage'].default, expected, workflow);
+	for (const { source, producer, coverage } of await desktopFixtureWorkflows()) {
+		const workflow = load(source);
+		const prepare = workflow.jobs[producer].steps.find(step => step.uses === './.github/actions/prepare-desktop-runtime-test-fixture');
+		assert.ok(prepare, workflow.name);
+		assert.equal(prepare.with?.['collect-coverage'] ?? action.inputs['collect-coverage'].default, coverage, workflow.name);
 	}
 	const compile = action.runs.steps.find(step => step.run === 'node scripts/prepare-node-desktop-runtime-artifact.mjs');
 	assert.equal(compile.env.NODE_V8_COVERAGE,

@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { interchangeRequiredForTests, nativePrerequisitesForTests, selectedBrowserTestFiles } from '../scripts/ci-test-prerequisites.mjs';
-import { extractJob, readWorkflow } from './helpers/workflow-jobs.js';
+import { extractJob } from './helpers/workflow-jobs.js';
+import { readQualificationWorkflow } from './helpers/soundscaper-stable-qualification.js';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
@@ -99,7 +100,7 @@ test('only the selected AMR-WB+ integration test requires a release binary', () 
 
 for (const workflowName of ['quality-suites.yml', 'desktop-preview.yml', 'soundscaper-stable-1.yml']) {
 	test(`${workflowName} provides headless Chromium for the selected Node tests that launch it`, async () => {
-		const job = extractJob(await readWorkflow(workflowName), 'tests');
+		const job = extractJob(await readQualificationWorkflow(workflowName), 'tests');
 		const selection = job.indexOf('id: test-prerequisites');
 		const provision = job.indexOf('run: node node_modules/playwright-core/cli.js install --with-deps --only-shell chromium');
 		assert.ok(selection >= 0 && provision > selection && job.indexOf('run: xvfb-run') > provision);
@@ -107,7 +108,7 @@ for (const workflowName of ['quality-suites.yml', 'desktop-preview.yml', 'sounds
 		assert.match(step ?? '', /if: steps\.test-prerequisites\.outputs\.chromium == 'true'/u);
 	});
 	test(`${workflowName} runs the selected AMR-WB+ integration test using the pinned binary`, async () => {
-		const job = extractJob(await readWorkflow(workflowName), 'tests');
+		const job = extractJob(await readQualificationWorkflow(workflowName), 'tests');
 		const provision = job.indexOf("if: steps.test-prerequisites.outputs.wbplus == 'true'");
 		assert.ok(provision > job.indexOf('id: test-prerequisites') && provision < job.indexOf('run: xvfb-run'));
 		assert.match(job.slice(provision), /npm run --silent fetch:amr-wbplus/u);

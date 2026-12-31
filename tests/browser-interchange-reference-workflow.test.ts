@@ -4,6 +4,7 @@ import { fullQualityMatrices } from './helpers/full-quality-matrices.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { extractJob, readWorkflow } from './helpers/workflow-jobs.js';
+import { readQualificationWorkflow, readSoundscaperStableQualification } from './helpers/soundscaper-stable-qualification.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const REQUIRED = "if: steps.test-prerequisites.outputs.interchange == 'true'";
@@ -53,7 +54,7 @@ for (const jobName of ['browser', 'firefox']) {
 
 for (const workflowName of ['quality-suites.yml', 'desktop-preview.yml', 'soundscaper-stable-1.yml']) {
 	test(`${workflowName} Node prerequisites follow the actual selected shard closure`, async () => {
-		const job = extractJob(await readWorkflow(workflowName), 'tests');
+		const job = extractJob(await readQualificationWorkflow(workflowName), 'tests');
 		const shardKind = workflowName === 'desktop-preview.yml' ? '$TEST_SHARD_KIND' : 'module-shard';
 		assert.ok(job.includes(`node scripts/ci-test-prerequisites.mjs --node-${shardKind}=\${{ matrix.shard }}`));
 		const provisions = job.split(/\n {6}- /u).filter((step: string) => step.includes('run: npm run provision:interchange-conformance'));
@@ -62,9 +63,12 @@ for (const workflowName of ['quality-suites.yml', 'desktop-preview.yml', 'sounds
 	});
 }
 
-test('the unsharded stable browser gate still requires its independent readers', async () => {
-	const job = extractJob(await readWorkflow('soundscaper-stable-1.yml'), 'browser');
-	assert.match(job, /uses: actions\/setup-python@[a-f0-9]{40}/u);
-	const provision = job.indexOf('run: npm run provision:interchange-conformance');
-	assert.ok(provision >= 0 && job.indexOf('run: npm run test:browser:built') > provision);
+test('stable release browser qualification provisions its interchange readers', async () => {
+	const { suites, delegated } = await readSoundscaperStableQualification();
+	for (const name of delegated ? ['browser', 'firefox'] : ['browser']) {
+		const job = extractJob(suites, name);
+		assert.match(job, /uses: actions\/setup-python@[a-f0-9]{40}/u);
+		const provision = job.indexOf('run: npm run provision:interchange-conformance');
+		assert.ok(provision >= 0 && job.indexOf('run: npm run test:browser:built') > provision);
+	}
 });
