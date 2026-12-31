@@ -60,11 +60,19 @@ function fixture(playlists = false, panAutomation = false, channelCount = 2, rac
 
 for (const centered of [false, true]) test(`stereo ${centered ? 'centered' : 'L/R'} split preserves the surviving detector's external Auto Duck assignment`, async () => {
 	const f = fixture();
-	const before = f.getProject().tracks.find(track => track.id === 'programme')!.effects;
-	await f.service.splitStereoTrack('detector', !centered);
-	assert.deepEqual(f.getProject().tracks.find(track => track.id === 'programme')!.effects, before);
-	assert.equal(f.getProject().tracks.length, 3);
-	const clipIds = f.getProject().tracks.find(track => track.id === 'detector')!.clipIds;
+	const before = f.getProject();
+	assert.equal(before.mixer.edges.some(edge => edge.kind === 'sidechain'), false);
+	const split = await f.service.splitStereoTrack('detector', !centered);
+	assert.equal(split?.leftTrackId, 'detector');
+	const { mixer, tracks } = f.getProject();
+	assert.deepEqual(tracks.find(track => track.id === 'programme')!.effects, before.tracks.find(track => track.id === 'programme')!.effects);
+	const detector = mixer.edges.find(({ destination }) => destination.kind === 'effect-sidechain'
+		&& destination.strip.kind === 'track' && destination.strip.id === 'programme' && destination.effectId === 'duck');
+	assert.deepEqual(detector?.source, { kind: 'track', id: 'detector' });
+	assert.deepEqual(detector?.channelMap, [0, 0]);
+	assert.equal(detector?.enabled, true);
+	assert.equal(tracks.length, 3);
+	const clipIds = tracks.find(track => track.id === 'detector')!.clipIds;
 	assert.ok(Array.isArray(clipIds));
 	assert.equal(clipIds.length, 1);
 });

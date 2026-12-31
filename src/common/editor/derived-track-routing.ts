@@ -9,6 +9,7 @@ import {
 	normalizeMixerGraphV21,
 	mixerEndpointKeyV21,
 	type MixerEdgeV21,
+	type MixerEffectSidechainEndpointV21,
 	type MixerGraphV21,
 } from './mixer-graph-v21.ts';
 import { isSoundscaperProductionProject } from './project-schema-version.ts';
@@ -82,6 +83,10 @@ function restateRoutes(
 		...copies.map(({ targetTrackId }) => targetTrackId),
 		...directTrackIds,
 	]);
+	const retainedSources = new Set<string>();
+	for (const { sourceTrackId, targetTrackId } of copies) {
+		if (sourceTrackId === targetTrackId) retainedSources.add(sourceTrackId);
+	}
 	const widths = resolveTerminalChannelWidths(project, Number(project.masterChannels));
 	const originalWidths = resolveTerminalChannelWidths(
 		originalProject,
@@ -90,15 +95,23 @@ function restateRoutes(
 	const destinationWidth = edgeDestinationWidthReader(staged, widths.tracks);
 	const originalDestination = edgeDestinationWidthReader(original, originalWidths.tracks);
 	const outgoing = new Map<string, MixerEdgeV21[]>();
+	const originalSidechainTargets = new Set<string>();
 	for (const route of original.edges) {
-		if (route.source.kind !== 'track' || route.destination.kind === 'effect-sidechain') continue;
+		if (route.destination.kind === 'effect-sidechain') {
+			originalSidechainTargets.add(sidechainDestinationKey(route.destination));
+			continue;
+		}
+		if (route.source.kind !== 'track') continue;
 		const routes = outgoing.get(route.source.id);
 		if (routes) routes.push(route);
 		else outgoing.set(route.source.id, [route]);
 	}
-	const edges = staged.edges.filter((edge) => !(
-		edge.source.kind === 'track' && targetIds.has(edge.source.id)
-	));
+	const edges = staged.edges.filter(({ source, destination }) => {
+		if (source.kind !== 'track' || !targetIds.has(source.id)) return true;
+		// Preview can materialize a selector-only detector for a track that keeps its ID.
+		return retainedSources.has(source.id) && destination.kind === 'effect-sidechain'
+			&& !originalSidechainTargets.has(sidechainDestinationKey(destination));
+	});
 	const occupiedIds = new Set(edges.map(({ id }) => id));
 	for (const copy of copies) {
 		for (const route of outgoing.get(copy.sourceTrackId) ?? []) {
@@ -236,6 +249,10 @@ function edgeDestinationWidthReader(
 		}
 		return destination.kind === 'mixer-node' ? nodes.get(destination.id) ?? 2 : 2;
 	};
+}
+
+function sidechainDestinationKey(destination: MixerEffectSidechainEndpointV21) {
+	return JSON.stringify([mixerEndpointKeyV21(destination.strip), destination.effectId]);
 }
 
 function sidechainKey(edge: MixerEdgeV21) {
