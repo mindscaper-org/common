@@ -3,7 +3,7 @@
 import { expect, test, toneA } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, clipByName, importFiles, openSourceMonitor } from './audio-editor-test-helpers.js';
 
-test('modified source-ruler arrows preserve the audition position and run the configured command', async ({ page }) => {
+test('modified source ruler and trim arrows preserve the recording and run the configured command', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 	await importFiles(editor, [toneA]);
 	await chooseCommandAction(page, editor, 'Edit', 'Preferences');
@@ -23,6 +23,14 @@ test('modified source-ruler arrows preserve the audition position and run the co
 	await ruler.focus();
 	await ruler.press('Control+Alt+ArrowRight');
 	await expect(ruler).toHaveAttribute('aria-valuenow', position);
+	await expect(editor.locator('[data-label-track]')).toHaveCount(1);
+	await expect(clip).toHaveAttribute('aria-label', original);
+	await chooseCommandAction(page, editor, 'Edit', 'Undo');
+	await expect(editor.locator('[data-label-track]')).toHaveCount(0);
+
+	const trim = source.getByRole('button', { name: 'Trim source start', exact: true });
+	await trim.focus();
+	await trim.press('Control+Alt+ArrowRight');
 	await expect(editor.locator('[data-label-track]')).toHaveCount(1);
 	await expect(clip).toHaveAttribute('aria-label', original);
 });
