@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
 
 import { createLocalizedError } from '../src/common/i18n/presentation-message.ts';
 import {
@@ -18,8 +17,14 @@ import { prepareMediaAssetStaging } from '../src/common/editor/storage/media-ass
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { MEDIA_ASSET_STAGING_STATE_KEY, MEDIA_ASSET_STAGING_STORE_NAME } from '../src/common/editor/storage/media-asset-staging-schema.ts';
 import { closedMediaAssetPathLease } from '../src/common/editor/storage/media-asset-path-staging.ts';
-import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { MediaAssetStagingRepository } from '../src/common/editor/storage/media-asset-staging-repository.ts';
+import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
+import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
+import { OpfsRepository } from '../src/common/editor/storage/opfs-repository.ts';
 import { SourceWriteRepository } from '../src/common/editor/storage/source-write-repository.ts';
+import { fixtureSha256 } from './helpers/fixture-sha256.ts';
+import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { MemorySyncWorker, workerOnlyRoot } from './helpers/memory-opfs-sync-worker.ts';
 
 test('web file-limit failures include quota, bounded imports, and nested OPFS writes', () => {
 	assert.equal(isWebFileLimitFailure({ code: 'PROJECT_TOO_LARGE' }), true);
@@ -77,62 +82,74 @@ test('a large AUP4 whose OPFS import fails reports the browser memory limit', ()
 	assert.equal(aup4PoolImportFailure(aborted, { size: 300, memoryLimit: 200 }), aborted);
 });
 
-test('an OPFS audio source admission error keeps its cause for the load boundary', async () => {
+test('an admitted OPFS audio source open error keeps its cause and releases its lease', async (context) => {
 	const failure = new Error('OPFS file creation failed');
-	const repository = new SourceWriteRepository({
-		database: async () => null,
-		deleteStoredSource: async () => undefined,
-		opfs: { createPcmWriter: async () => { throw failure; } } as never,
-		pcm: {} as never,
-		records: {} as never,
-		staging: {} as never,
+	const { repository, worker, pathLeases } = await sourceAdmissionFixture(context);
+	context.mock.method(worker, 'openWriter', async (_operationId: string, path: string) => {
+		assert.deepEqual(pathLeases().map(lease => lease.path), [path]);
+		throw failure;
 	});
 	await assert.rejects(repository.begin('source'), (error: unknown) =>
 		error instanceof BrowserFileStorageError && error.cause === failure);
+	assert.deepEqual(pathLeases(), []);
 });
 
-test('a failed source staging admission retains both its primary failure and OPFS rollback failure', async (context) => {
-	for (const primary of [new Error('Source staging admission failed'), new DOMException('Cancelled', 'AbortError')]) {
-		await context.test(primary.name, async () => {
-			const cleanup = new AggregateError([new Error('OPFS close failed'), new Error('OPFS remove failed')], 'OPFS rollback failed');
-			const events: string[] = [];
-			const repository = new SourceWriteRepository({
-				database: async () => null,
-				deleteStoredSource: async () => undefined,
-				opfs: { createPcmWriter: async () => ({ path: 'pcm-stage', abort: async () => {
-					events.push('abort');
-					throw cleanup;
-				} }) } as never,
-				pcm: {} as never,
-				records: { put: async () => { events.push('publish'); } } as never,
-				staging: { acquire: async () => { events.push('admit'); throw primary; } } as never,
-			});
-			await assert.rejects(repository.begin('source'), (error: unknown) => {
-				assert.ok(error instanceof AggregateError);
-				assert.equal(error.cause, primary);
-				assert.deepEqual(error.errors, [primary, cleanup]);
-				assert.equal(error.name, primary.name === 'AbortError' ? 'AbortError' : 'AggregateError');
-				return true;
-			});
-			assert.deepEqual(events, ['admit', 'abort']);
+for (const primary of [new Error('OPFS file creation failed'), new DOMException('Cancelled', 'AbortError')]) {
+	test(`an OPFS open ${primary.name} keeps its cause when the admitted lease cannot be released`, async (context) => {
+		const cleanup = new Error('Source staging lease release failed');
+		const { indexedDB, repository, worker, pathLeases } = await sourceAdmissionFixture(context);
+		context.mock.method(worker, 'openWriter', async (_operationId: string, path: string) => {
+			assert.deepEqual(pathLeases().map(lease => lease.path), [path]);
+			indexedDB.failNextDeleteForStore(MEDIA_ASSET_STAGING_STORE_NAME, cleanup);
+			throw primary;
 		});
-	}
+		await assert.rejects(repository.begin('source'), (error: unknown) => {
+			assert.ok(error instanceof AggregateError);
+			assert.deepEqual(error.errors, [error.cause, cleanup]);
+			if (primary.name === 'AbortError') {
+				assert.equal(error.name, 'AbortError');
+				assert.equal(error.cause, primary);
+			} else {
+				assert.equal(error.name, 'AggregateError');
+				assert.ok(error.cause instanceof BrowserFileStorageError);
+				assert.equal(error.cause.cause, primary);
+			}
+			return true;
+		});
+		assert.equal(pathLeases().length, 1);
+	});
+}
+
+test('refused source staging preserves the failure identity before OPFS allocates a file', async (context) => {
+	const primary = new Error('Source staging admission failed');
+	const { indexedDB, repository, worker, pathLeases } = await sourceAdmissionFixture(context);
+	indexedDB.failNextPutForStore(MEDIA_ASSET_STAGING_STORE_NAME, primary);
+	await assert.rejects(repository.begin('source'), (error: unknown) => error === primary);
+	assert.equal(worker.calls.some(({ type }) => type === 'open-writer'), false);
+	assert.equal(worker.files.size, 0);
+	assert.deepEqual(pathLeases(), []);
 });
 
-test('successful OPFS rollback preserves the original source admission failure identity', async () => {
-	const primary = new Error('Source staging admission failed');
-	let aborted = 0;
+async function sourceAdmissionFixture(context: TestContext) {
+	const databaseName = `web-file-limit-source-${randomUUID()}`;
+	const indexedDB = createInstrumentedIndexedDB();
+	const database = await openDatabase(indexedDB as unknown as IDBFactory, databaseName);
+	const port = { database: async () => database, memory: getMemoryDatabase(databaseName) };
+	const worker = new MemorySyncWorker();
+	const opfs = new OpfsRepository({ preferOpfs: true, opfsRoot: workerOnlyRoot(), syncWorkerClient: worker });
+	context.after(() => { opfs.close(); database.close(); });
 	const repository = new SourceWriteRepository({
-		database: async () => null,
+		database: port.database,
 		deleteStoredSource: async () => undefined,
-		opfs: { createPcmWriter: async () => ({ path: 'pcm-stage', abort: async () => { aborted += 1; } }) } as never,
+		opfs,
 		pcm: {} as never,
 		records: {} as never,
-		staging: { acquire: async () => { throw primary; } } as never,
+		staging: new MediaAssetStagingRepository(port),
 	});
-	await assert.rejects(repository.begin('source'), (error: unknown) => error === primary);
-	assert.equal(aborted, 1);
-});
+	const pathLeases = () => indexedDB.records(databaseName, MEDIA_ASSET_STAGING_STORE_NAME).flatMap((value: unknown) =>
+		value && typeof value === 'object' && 'path' in value ? [closedMediaAssetPathLease(value)] : []);
+	return { indexedDB, repository, worker, pathLeases };
+}
 
 test('an OPFS media admission error releases its lease and keeps its cause', async () => {
 	const failure = new Error('OPFS media file creation failed');
