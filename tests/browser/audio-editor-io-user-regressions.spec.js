@@ -224,30 +224,26 @@ test('switching from a normalized mix to label chapters exports after normalizat
 	await expect(dialog.getByRole('alert')).toHaveCount(0);
 });
 
-test('applying a video preset replaces the previous platform target', async ({ page }) => {
+test('applying a video preset and choosing a video format each replace the previous platform target', async ({ page }) => {
 	test.setTimeout(60_000);
 	const editor = await bootEditor(page, '/embed/en/');
 	await importFiles(editor, [createDeterministicAvFixture('delivery.webm')]);
 	const dialog = await openExportDialog(page, editor);
-	await chooseDropdown(page, dialog.getByRole('group', { name: 'Format', exact: true }), 'MP4 video');
+	const format = dialog.getByRole('group', { name: 'Format', exact: true });
+	const target = dialog.getByRole('group', { name: 'Delivery target', exact: true });
+	await chooseDropdown(page, format, 'MP4 video');
 	await saveDeliveryPreset(page, dialog, 'My MP4');
-	await chooseDropdown(page, dialog.getByRole('group', { name: 'Delivery target', exact: true }), 'Web 1080p (WebM)');
-	await applyDeliveryPreset(page, dialog, 'My MP4');
-	await expect(dialog.getByRole('group', { name: 'Delivery target', exact: true }).getByRole('button'))
-		.toContainText('Custom');
-	await expect(dialog.getByRole('group', { name: 'Format', exact: true }).getByRole('button'))
-		.toContainText('MP4 video');
-});
 
-test('choosing a video format replaces the previous platform target', async ({ page }) => {
-	const editor = await bootEditor(page, '/embed/en/');
-	await importFiles(editor, [createDeterministicAvFixture('delivery.webm')]);
-	const dialog = await openExportDialog(page, editor);
-	await chooseDropdown(page, dialog.getByRole('group', { name: 'Format', exact: true }), 'MP4 video');
-	await chooseDropdown(page, dialog.getByRole('group', { name: 'Delivery target', exact: true }), 'Web 1080p (WebM)');
-	await chooseDropdown(page, dialog.getByRole('group', { name: 'Format', exact: true }), 'MP4 video');
-	await expect(dialog.getByRole('group', { name: 'Delivery target', exact: true }).getByRole('button'))
-		.toContainText('Custom');
+	await chooseDropdown(page, target, 'Web 1080p (WebM)');
+	await expect(target.getByRole('button')).toContainText('Web 1080p (WebM)');
+	await applyDeliveryPreset(page, dialog, 'My MP4');
+	await expect(target.getByRole('button')).toContainText('Custom');
+	await expect(format.getByRole('button')).toContainText('MP4 video');
+
+	await chooseDropdown(page, target, 'Web 1080p (WebM)');
+	await expect(target.getByRole('button')).toContainText('Web 1080p (WebM)');
+	await chooseDropdown(page, format, 'MP4 video');
+	await expect(target.getByRole('button')).toContainText('Custom');
 });
 
 test('switching from a headphone mix to stems exports after its binaural control hides', async ({ page }) => {
