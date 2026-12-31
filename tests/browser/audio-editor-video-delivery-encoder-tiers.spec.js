@@ -47,56 +47,6 @@ test('an eligible Chromium delivery chooses its browser-native encoder explicitl
 	expect(result.bitrate).toBe(64_000);
 });
 
-test('absent and ineligible browser encoders are explicit unavailable errors', async ({ page }) => {
-	await installRoutes(page);
-	await page.goto(`${ROOT}/index.html`);
-	const result = await page.evaluate(async ([root, rate, canvas]) => {
-		const tierModule = await import(
-			`${root}/src/common/editor/video-delivery-encoder-tier.js`
-		);
-		const request = {
-			format: 'mp4',
-			canvas: { ...canvas, frameRate: rate },
-			quality: 'balanced',
-			eligible: true,
-		};
-		return {
-			absent: await capture(() => tierModule.resolveVideoDeliveryEncoderTier(request, null)),
-			ineligible: await capture(() => tierModule.resolveVideoDeliveryEncoderTier({
-				...request,
-				eligible: false,
-			})),
-		};
-
-		async function capture(operation) {
-			try {
-				await operation();
-				return { resolved: true };
-			} catch (error) {
-				return {
-					resolved: false,
-					name: error?.name,
-					code: error?.code,
-					message: error?.message,
-					isUnavailable: error instanceof tierModule.BrowserVideoEncoderUnavailableError,
-				};
-			}
-		}
-	}, [ROOT, FRAME_RATE, CANVAS]);
-
-	for (const refusal of [result.absent, result.ineligible]) {
-		expect(refusal).toMatchObject({
-			resolved: false,
-			name: 'BrowserVideoEncoderUnavailableError',
-			code: 'BROWSER_VIDEO_ENCODER_UNAVAILABLE',
-			isUnavailable: true,
-		});
-		expect(refusal.message).toMatch(/^Browser-native video export is unavailable:/u);
-	}
-	expect(result.absent.message).toMatch(/encoder/u);
-	expect(result.ineligible.message).toMatch(/keyed frame delivery/u);
-});
-
 test('desktop delivery uses real WebCodecs without an external FFmpeg provider', async ({ browserName, page }) => {
 	test.skip(browserName !== 'chromium', 'Electron runs its native codec composition in Chromium.');
 	await installRoutes(page);

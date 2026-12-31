@@ -44,23 +44,21 @@ test('a composed-graph delivery refuses instead of falling back to browser FFmpe
 		withVideoFrame(() => resolveVideoDeliveryEncoderTier({
 			format: 'mp4', canvas: CANVAS, quality: 'balanced', eligible: false,
 		}, supportingEncoder())),
-		(error: unknown) => error instanceof BrowserVideoEncoderUnavailableError
-			&& /browser-native.*keyed/iu.test(error.message),
+		(error: unknown) => assertBrowserEncoderUnavailable(error, /only a keyed frame delivery/u),
 	)
 );
 
 test('an unqualified browser refuses instead of falling back to browser FFmpeg', async () => {
-	for (const [encoder, match] of [
-		[undefined, /no WebCodecs video encoder/u],
-		[{ isConfigSupported: async () => ({ supported: false }) }, /does not encode/u],
-		[{ isConfigSupported: () => Promise.reject(new Error('nope')) }, /refused/u],
+	for (const [format, encoder, reason] of [
+		['mp4', null, /no WebCodecs video encoder/u],
+		['webm', { isConfigSupported: async () => ({ supported: false }) }, /does not encode/u],
+		['webm', { isConfigSupported: () => Promise.reject(new Error('nope')) }, /refused/u],
 	] as const) {
 		await assert.rejects(
 			withVideoFrame(() => resolveVideoDeliveryEncoderTier({
-				format: 'webm', canvas: CANVAS, quality: 'draft', eligible: true,
+				format, canvas: CANVAS, quality: 'draft', eligible: true,
 			}, encoder)),
-			(error: unknown) => error instanceof BrowserVideoEncoderUnavailableError
-				&& match.test(error.message),
+			(error: unknown) => assertBrowserEncoderUnavailable(error, reason),
 		);
 	}
 });
@@ -151,6 +149,15 @@ test('a plan the probe cannot describe refuses without an FFmpeg fallback', asyn
 		);
 	}
 });
+
+function assertBrowserEncoderUnavailable(error: unknown, reason: RegExp) {
+	assert.ok(error instanceof BrowserVideoEncoderUnavailableError);
+	assert.equal(error.name, 'BrowserVideoEncoderUnavailableError');
+	assert.equal(error.code, 'BROWSER_VIDEO_ENCODER_UNAVAILABLE');
+	assert.match(error.message, /^Browser-native video export is unavailable:/u);
+	assert.match(error.message, reason);
+	return true;
+}
 
 function supportingEncoder() {
 	return Object.freeze({ isConfigSupported: async () => ({ supported: true }) });
