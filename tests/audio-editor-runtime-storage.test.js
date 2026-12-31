@@ -5,6 +5,7 @@ import {
 	MockAudioBuffer,
 } from './helpers/mock-audio-context.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { createSourcePcmOpfsDirectory } from './helpers/source-pcm-opfs-directory.ts';
 
 test('memory project store retains revisions and streams immutable source chunks', async () => {
 	const store = createProjectStore({ indexedDB: null, databaseName: `test-${Date.now()}-${Math.random()}` });
@@ -210,32 +211,11 @@ test('source pruning durably protects unpublished sources and reports when aband
 
 test('project store prefers OPFS for bounded source writes when it is available', async () => {
 	const files = new Map();
-	const sourceDirectory = {
-		async getFileHandle(path, options = {}) {
-			if (!files.has(path) && !options.create) throw new Error('missing');
-			if (!files.has(path)) files.set(path, { blob: new Blob() });
-			const entry = files.get(path);
-			return {
-				async createWritable() {
-					const parts = [];
-					return {
-						async write(part) { parts.push(part); },
-						async close() { entry.blob = new Blob(parts); },
-						async abort() { parts.length = 0; },
-					};
-				},
-				async getFile() { return entry.blob; },
-			};
-		},
-		async removeEntry(path) {
-			if (!files.delete(path)) throw new Error('missing');
-		},
-	};
-	const root = { async getDirectoryHandle() { return sourceDirectory; } };
+	const directory = createSourcePcmOpfsDirectory(files);
 	const store = createProjectStore({
 		indexedDB: null,
 		databaseName: `opfs-${Date.now()}-${Math.random()}`,
-		storageManager: { async getDirectory() { return root; } },
+		storageManager: { async getDirectory() { return directory; } },
 	});
 	const writer = await store.beginSourceWrite('opfs-source', { sampleRate: 48000 });
 	await writer.write([Float32Array.of(0.1, 0.2)]);
