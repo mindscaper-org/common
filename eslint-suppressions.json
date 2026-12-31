@@ -931,11 +931,6 @@
       "count": 1
     }
   },
-  "src/soundscaper/desktop-project-library-renderer-catalog.ts": {
-    "no-useless-catch": {
-      "count": 1
-    }
-  },
   "src/soundscaper/desktop-project-library-renderer.ts": {
     "preserve-caught-error": {
       "count": 1

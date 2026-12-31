@@ -126,7 +126,13 @@ export function bindProjectFileSaving(d: Readonly<{
 
 interface TemporaryProjectRow { id: string; updatedAt?: unknown; revision?: unknown; title?: unknown }
 
+export type TemporaryProjectPruneResult = 'deleted' | 'stale-catalog' | 'skipped';
+
 export interface TemporaryProjectStore {
+	prepareTemporaryProjectPrune?(): PromiseLike<Readonly<{
+		projects: readonly TemporaryProjectRow[];
+		deleteIfCurrent(id: string, canDelete: () => boolean): PromiseLike<TemporaryProjectPruneResult>;
+	}>>;
 	listProjects(): PromiseLike<readonly TemporaryProjectRow[]>;
 	loadProject(id: string): PromiseLike<unknown>;
 	deleteProjectSnapshot(project: unknown): PromiseLike<boolean>;
@@ -143,7 +149,8 @@ export async function pruneTemporaryProjects(d: Readonly<{
 }>): Promise<boolean> {
 	const preferences = normalizeTemporaryDataPreferences(d.preferences);
 	if (!preferences.limitProjects) return false;
-	const projects = [...await d.store.listProjects()].sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')));
+	const plan = d.store.prepareTemporaryProjectPrune ? await d.store.prepareTemporaryProjectPrune() : undefined;
+	const projects = [...(plan?.projects ?? await d.store.listProjects())].sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')));
 	const keepClosed = Math.max(0, preferences.maximumProjects - projects.filter(project => d.openIds.has(project.id)).length);
 	const closed = projects.filter(project => !d.openIds.has(project.id));
 	let changed = false;
@@ -151,7 +158,15 @@ export async function pruneTemporaryProjects(d: Readonly<{
 		if (d.isCurrent?.() === false) break;
 		const lock = await d.acquire(project.id);
 		try {
-			if (lock.readOnly || d.openIds.has(project.id) || d.isOpen?.(project.id)) continue;
+			const canDelete = () => !lock.readOnly && !d.openIds.has(project.id)
+				&& !d.isOpen?.(project.id) && d.isCurrent?.() !== false;
+			if (!canDelete()) continue;
+			if (plan) {
+				const result = await plan.deleteIfCurrent(project.id, canDelete);
+				if (result === 'stale-catalog') break;
+				if (result === 'deleted') changed = true;
+				continue;
+			}
 			const expected = await d.store.loadProject(project.id);
 			if (d.isCurrent?.() === false) break;
 			if (d.openIds.has(project.id) || d.isOpen?.(project.id)) continue;
