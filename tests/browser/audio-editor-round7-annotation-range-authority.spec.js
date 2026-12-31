@@ -3,7 +3,7 @@
 import { expect, test, toneA } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, importFiles } from './audio-editor-test-helpers.js';
 
-test('Undo of a named region range retires its held move and retains Redo', async ({ page }) => {
+test('a named region retires its held move on Undo or primary release', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/');
 	await importFiles(editor, [toneA]);
 	await chooseCommandAction(page, editor, 'Select', 'Select all');
@@ -19,6 +19,7 @@ test('Undo of a named region range retires its held move and retains Redo', asyn
 		const x = box.x + box.width / 2, y = box.y + box.height / 2;
 		await page.mouse.move(x, y); await page.mouse.down();
 		await page.mouse.move(x + 10, y, { steps: 3 });
+		return { x, y };
 	};
 	await begin(); await page.mouse.up();
 	await expect.poll(left).toBeCloseTo(initial + 10, 0);
@@ -39,4 +40,19 @@ test('Undo of a named region range retires its held move and retains Redo', asyn
 	await begin(); await page.mouse.up();
 	await expect.poll(left).toBeCloseTo(initial + 10, 0);
 	await expect(editor.getByRole('alert')).toHaveCount(0);
+
+	await chooseCommandAction(page, editor, 'Edit', 'Undo');
+	await expect.poll(left).toBeCloseTo(initial, 0);
+
+	const { x, y } = await begin();
+	await expect.poll(left).toBeCloseTo(initial + 10, 0);
+	await page.mouse.down({ button: 'middle' });
+	await page.mouse.up();
+	await page.mouse.move(x + 20, y, { steps: 3 });
+	await page.mouse.up({ button: 'middle' });
+	await expect.poll(left).toBeCloseTo(initial + 10, 0);
+	await chooseCommandAction(page, editor, 'Edit', 'Undo');
+	await expect.poll(left).toBeCloseTo(initial, 0);
+	await chooseCommandAction(page, editor, 'Edit', 'Redo');
+	await expect.poll(left).toBeCloseTo(initial + 10, 0);
 });
