@@ -3,7 +3,7 @@
 import { expect, test, toneA } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, importFiles } from './audio-editor-test-helpers.js';
 
-test('a stereo divider completes at primary release while middle remains held', async ({ page }) => {
+test('a stereo divider cancels on Escape and otherwise completes at primary release', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/');
 	await importFiles(editor, [toneA]);
 	await chooseCommandAction(page, editor, 'Edit', 'Preferences');
@@ -14,6 +14,17 @@ test('a stereo divider completes at primary release while middle remains held', 
 	await preferences.getByRole('button', { name: 'Close', exact: true }).last().click();
 	const divider = editor.locator('[data-stereo-channel-divider]').last();
 	await expect(divider).toHaveAttribute('aria-valuenow', '50');
+	const centered = await divider.boundingBox();
+	expect(centered).not.toBeNull();
+	await page.mouse.move(centered.x + 50, centered.y + centered.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(centered.x + 50, centered.y + centered.height / 2 + 24, { steps: 4 });
+	await expect(divider).not.toHaveAttribute('aria-valuenow', '50');
+	await page.keyboard.press('Escape');
+	await expect(divider).toHaveAttribute('aria-valuenow', '50');
+	await page.mouse.up();
+	await expect(divider).toHaveAttribute('aria-valuenow', '50');
+
 	await divider.press('Home');
 	const initial = await divider.getAttribute('aria-valuenow');
 	const box = await divider.boundingBox();
