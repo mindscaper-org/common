@@ -149,14 +149,16 @@ test('unavailable exact video timing retains an offline reference without publis
 void test('many imported edits from one VFR source share its validated timing view', async () => {
 	const value = await fixture();
 	const source = await stageTimelineInterchangeVideo(value.request, value.ports);
-	assert.ok(source && typeof source.timingAsset === 'object' && source.timingAsset !== null);
+	assert.ok(source);
+	const timingAsset = source.timingAsset;
+	assert.ok(typeof timingAsset === 'object' && timingAsset !== null);
 	try {
-		let validations = 0;
-		const media = new Map([['media', { ...source, timingAsset: new Proxy(source.timingAsset, {
-			get(target, key, receiver) { validations++; return Reflect.get(target, key, receiver) as unknown; },
-		}) }]]);
 		const verify = (count: number) => {
-			validations = 0;
+			let timingAssetReads = 0;
+			// Each import starts with an unverified reference to the same immutable timing asset.
+			const media = new Map([['media', { ...source, timingAsset: new Proxy(timingAsset, {
+				get(target, key, receiver) { timingAssetReads++; return Reflect.get(target, key, receiver) as unknown; },
+			}) }]]);
 			const clips = createFixtureArray(count, (index) => ({ id: `cut-${index}`, name: 'Cut', mediaId: 'media',
 				start: { num: index, den: 1 }, sourceStart: { num: 1, den: 10 }, duration: { num: 1, den: 10 } }));
 			const document: TimelineInterchangeDocument = { format: 'otio', title: 'Camera', sampleRate: 48_000,
@@ -167,12 +169,13 @@ void test('many imported edits from one VFR source share its validated timing vi
 			assert.ok(Array.isArray(plan.project.clips));
 			assert.deepEqual(plan.project.clips.map((clip: unknown) => {
 				assert.ok(clip && typeof clip === 'object');
-				return Reflect.get(clip, 'sourceInFrame') as unknown;
-			}), createFixtureArray(count, () => 2));
-			return validations;
+				return ['sequenceStartFrame', 'sequenceFrameCount', 'sourceInFrame', 'sourceFrameCount']
+					.map(field => Reflect.get(clip, field) as unknown);
+			}), createFixtureArray(count, index => [index * 25, 3, 2, 2]));
+			return timingAssetReads;
 		};
-		const validationsOnce = verify(1);
-		assert.ok(validationsOnce > 0);
-		assert.equal(verify(20), validationsOnce);
+		const readsForOneEdit = verify(1);
+		assert.ok(readsForOneEdit > 0);
+		assert.equal(verify(20), readsForOneEdit);
 	} finally { for (const finalize of value.finalizers) await finalize(false); }
 });
