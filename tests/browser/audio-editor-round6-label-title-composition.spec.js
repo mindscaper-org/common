@@ -3,7 +3,7 @@
 import { expect, test, toneA } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction, clipByName, importFiles } from './audio-editor-test-helpers.js';
 
-test('a timeline label retains native composition before finishing its title', async ({ page }) => {
+test('a timeline label title keeps native text editing during composition and right click', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/');
 	await importFiles(editor, [toneA]);
 	await clipByName(editor, toneA.name).locator('.clip-header').click();
@@ -12,6 +12,20 @@ test('a timeline label retains native composition before finishing its title', a
 	await input.fill('Intro');
 	await input.press('Enter');
 	const label = editor.locator('[data-label-id]').first();
+	await label.press('F2');
+	await input.fill('Draft intro');
+	await input.click({ button: 'right' });
+	await expect(editor.locator('.audio-editor-label-context-menu')).toHaveCount(0);
+	await expect(input).toHaveValue('Draft intro');
+	await input.press('Enter');
+	await expect(label).toHaveAttribute('aria-label', 'Edit labels: Draft intro');
+	await chooseCommandAction(page, editor, 'Edit', 'Undo');
+	await expect(label).toHaveAttribute('aria-label', 'Edit labels: Intro');
+	await label.click({ button: 'right' });
+	await expect(editor.locator('.audio-editor-label-context-menu')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(editor.locator('.audio-editor-label-context-menu')).toHaveCount(0);
+
 	await label.press('F2');
 	await expect(input).toBeFocused();
 	await input.fill('とう');
