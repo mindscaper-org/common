@@ -50,6 +50,7 @@ const CONTROL_ENTRY_FILES = Object.freeze([
 	'project-library-runtime/desktop/desktop-audio-decode-formats.js',
 	'project-library-runtime/src/common/editor/wma/wma-export-profile.js',
 	'project-library-runtime/src/common/editor/desktop-codec-provider-catalog.js',
+	'project-library-runtime/src/common/foundation/data-property-descriptor.js',
 	'project-library-runtime/desktop/desktop-audio-stream-service.js',
 	'project-library-runtime/desktop/desktop-audio-stream-job-runner.js',
 ]);

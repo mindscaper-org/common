@@ -67,6 +67,7 @@ test('staged manifest closes over control, helper, runner, ten modules, and ten 
 		'project-library-runtime/desktop/finite-float32-pcm.js',
 		'project-library-runtime/desktop/one-shot-message-child-supervision.js',
 		'project-library-runtime/desktop/private-scratch-directory.js',
+		'project-library-runtime/src/common/foundation/data-property-descriptor.js',
 		'project-library-runtime/src/common/foundation/non-array-object.js',
 		'project-library-runtime/src/common/foundation/number-clamp.js',
 		'project-library-runtime/src/common/foundation/safe-integer-range.js',
