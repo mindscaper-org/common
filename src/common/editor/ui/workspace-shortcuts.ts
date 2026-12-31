@@ -7,7 +7,7 @@ import {
 	resolveAudacityActionId,
 } from '../audacity-action-parity.js';
 import { audacityShortcutCommandUnassignable } from '../audacity-shortcut-command-inventory.ts';
-import { audioEditorShortcutParts, normalizeAudioEditorShortcut } from '../preferences.js';
+import { audioEditorShortcutParts, normalizeAudioEditorShortcut, type AudioEditorShortcutParts } from '../audio-editor-shortcut-normalization.ts';
 import { keyboardShortcutEventKey } from './keyboard-shortcut-key.ts';
 import { portalDialogOwnsShortcuts } from './portal-dialog-shortcut-owner.ts';
 import { controlOwnsNavigationKeys } from '@soundscaper/design-system/hooks/control-navigation-ownership';
@@ -72,6 +72,7 @@ const NATIVE_EDITABLE_KEYS = new Set([
 	'numpadenter', 'pagedown', 'pageup', 'right', 'tab', 'up',
 ]);
 const SHORTCUT_MODIFIER_EVENT_KEYS = new Set(['alt', 'control', 'ctrl', 'meta', 'shift']);
+const IMMUTABLE_BINDING_PARTS = new WeakMap<readonly string[], Map<string, AudioEditorShortcutParts>>();
 
 export function handleWorkspaceKeyboard(
 	event: KeyboardEventLike,
@@ -221,21 +222,41 @@ export function matchAudioEditorShortcut(
 	// character ownership before trying the compatibility key aliases.
 	if (event.shiftKey && event.key.length === 1 && keyboardShortcutEventKey(event) !== event.key) {
 		for (const [actionId, bindings] of Object.entries(shortcuts)) {
-			if (bindings.some(candidate => audioEditorShortcutParts(candidate).key === event.key
-				&& matchesAudioEditorShortcutBinding(event, candidate))) return actionId;
+			if (someShortcutBinding(bindings, parts => parts.key === event.key && matchesShortcutParts(event, parts))) return actionId;
 		}
 	}
 	for (const [actionId, bindings] of Object.entries(shortcuts)) {
-		if (bindings.some((candidate) => matchesAudioEditorShortcutBinding(event, candidate))) return actionId;
+		if (someShortcutBinding(bindings, parts => matchesShortcutParts(event, parts))) return actionId;
 	}
 	return null;
+}
+
+function someShortcutBinding(bindings: readonly string[], match: (parts: AudioEditorShortcutParts) => boolean) {
+	if (!Object.isFrozen(bindings)) return bindings.some(binding => match(audioEditorShortcutParts(binding)));
+	const cached = IMMUTABLE_BINDING_PARTS.get(bindings);
+	const prepared = cached ?? new Map<string, AudioEditorShortcutParts>();
+	if (!cached) IMMUTABLE_BINDING_PARTS.set(bindings, prepared);
+	return bindings.some(binding => {
+		let parts = prepared.get(binding);
+		if (!parts) {
+			parts = audioEditorShortcutParts(binding);
+			prepared.set(binding, parts);
+		}
+		return match(parts);
+	});
 }
 
 export function matchesAudioEditorShortcutBinding(
 	event: Pick<KeyboardEventLike, 'altKey' | 'code' | 'ctrlKey' | 'key' | 'metaKey' | 'shiftKey'>,
 	candidate: string,
 ): boolean {
-	const parts = audioEditorShortcutParts(candidate);
+	return matchesShortcutParts(event, audioEditorShortcutParts(candidate));
+}
+
+function matchesShortcutParts(
+	event: Pick<KeyboardEventLike, 'altKey' | 'code' | 'ctrlKey' | 'key' | 'metaKey' | 'shiftKey'>,
+	parts: AudioEditorShortcutParts,
+) {
 	const configuredKey = parts.key;
 	const eventKeyValue = configuredKey === event.key && event.key.length === 1
 		? event.key
@@ -243,13 +264,11 @@ export function matchesAudioEditorShortcutBinding(
 	const eventKey = eventKeyValue === ' '
 		? 'Space'
 		: eventKeyValue;
-	const modifiers = new Set(parts.modifiers);
 	if (!configuredKey || SHORTCUT_MODIFIER_EVENT_KEYS.has(eventKey.toLowerCase())) return false;
-	if (normalizeAudioEditorShortcut(configuredKey).toLowerCase()
-		!== normalizeAudioEditorShortcut(eventKey).toLowerCase()) return false;
-	if (event.altKey !== modifiers.has('Alt') || event.shiftKey !== modifiers.has('Shift')) return false;
-	const ctrl = modifiers.has('Ctrl');
-	const meta = modifiers.has('Meta');
+	if (configuredKey.toLowerCase() !== normalizeAudioEditorShortcut(eventKey).toLowerCase()) return false;
+	if (event.altKey !== parts.modifiers.includes('Alt') || event.shiftKey !== parts.modifiers.includes('Shift')) return false;
+	const ctrl = parts.modifiers.includes('Ctrl');
+	const meta = parts.modifiers.includes('Meta');
 	if (ctrl && meta) return event.ctrlKey && event.metaKey;
 	if (ctrl) return event.ctrlKey !== event.metaKey;
 	return meta ? event.metaKey && !event.ctrlKey : !event.ctrlKey && !event.metaKey;

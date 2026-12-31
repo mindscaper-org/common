@@ -139,6 +139,36 @@ test('workspace shortcut matching distinguishes Ctrl, Meta, and their exact comb
 	assert.equal(matchesAudioEditorShortcutBinding(event(true, true), 'Ctrl+K'), false);
 });
 
+test('repeated keyboard commands reuse parsed immutable bindings without caching editable inputs', () => {
+	const key = (key: string, code: string, control = false, shift = false) => ({
+		key, code, ctrlKey: control, metaKey: false, altKey: false, shiftKey: shift,
+	});
+	const unmatched = key('F24', 'F24');
+	const open = key('o', 'KeyO', true);
+	const shifted = key('<', 'Comma', false, true);
+	assert.equal(matchAudioEditorShortcut(unmatched, AUDIO_EDITOR_DEFAULT_SHORTCUTS), null);
+	const nativeTrim = String.prototype.trim;
+	let bindingParses = 0;
+	String.prototype.trim = function() {
+		if (this.valueOf().startsWith('Ctrl+')) bindingParses += 1;
+		return nativeTrim.call(this);
+	};
+	try {
+		for (let index = 0; index < 20; index++) {
+			assert.equal(matchAudioEditorShortcut(open, AUDIO_EDITOR_DEFAULT_SHORTCUTS), 'file-open');
+			assert.equal(matchAudioEditorShortcut(shifted, AUDIO_EDITOR_DEFAULT_SHORTCUTS), 'cursor-long-jump-left');
+			assert.equal(matchAudioEditorShortcut(unmatched, AUDIO_EDITOR_DEFAULT_SHORTCUTS), null);
+		}
+	} finally { String.prototype.trim = nativeTrim; }
+	assert.equal(bindingParses, 0, 'unchanged editor shortcut preferences do not reparse chords');
+	const editable = ['Ctrl+O'];
+	const draft = Object.freeze({ 'file-open': editable });
+	assert.equal(matchAudioEditorShortcut(open, draft), 'file-open');
+	editable[0] = 'Ctrl+P';
+	assert.equal(matchAudioEditorShortcut(open, draft), null);
+	assert.equal(matchAudioEditorShortcut(key('p', 'KeyP', true), draft), 'file-open');
+});
+
 test('every installed Audacity binding round-trips through the browser matcher', () => {
 	const browserKeys: Record<string, string> = {
 		Space: ' ', Del: 'Delete', Return: 'Enter', NumpadEnter: 'Enter',
