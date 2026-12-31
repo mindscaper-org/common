@@ -15,6 +15,7 @@ const PROFILE_MODULES = [
 	'src/common/products.js',
 ] as const;
 const IDENTITY_MODULE = 'src/common/product-identities.js';
+const SCALAR_ADMISSION = 'src/common/foundation/scalar-admission.ts';
 
 test('common product profiles have an exact owner apart from editor and initial-page roles', () => {
 	assert.equal(productProfileChunkGroups.length, 1);
@@ -40,7 +41,7 @@ test('common product profiles have an exact owner apart from editor and initial-
 	assert.ok((siteEntry.priority ?? 0) > (group.priority ?? 0));
 });
 
-test('product profile runtime closure contains only common metadata and the initial identity leaf', () => {
+test('product profile runtime closure contains only common metadata, identity and scalar admission', () => {
 	const result = buildSync({
 		absWorkingDir: fileURLToPath(new URL('../', import.meta.url)),
 		entryPoints: [...PROFILE_MODULES],
@@ -51,7 +52,7 @@ test('product profile runtime closure contains only common metadata and the init
 		write: false,
 		metafile: true,
 	});
-	const expected: readonly string[] = [...PROFILE_MODULES, IDENTITY_MODULE].sort();
+	const expected: readonly string[] = [...PROFILE_MODULES, IDENTITY_MODULE, SCALAR_ADMISSION].sort();
 	assert.deepEqual(Object.keys(result.metafile.inputs).sort(), expected);
 	for (const [path, input] of Object.entries(result.metafile.inputs)) {
 		for (const dependency of input.imports) {
@@ -61,4 +62,6 @@ test('product profile runtime closure contains only common metadata and the init
 		}
 	}
 	assert.deepEqual(result.metafile.inputs[IDENTITY_MODULE]?.imports, []);
+	assert.equal(chunkGroupForModulePath(SCALAR_ADMISSION), 'editor-neutral-foundations');
+	assert.deepEqual(result.metafile.inputs[SCALAR_ADMISSION]?.imports, []);
 });
