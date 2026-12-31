@@ -59,13 +59,14 @@ for (const [label, frames, channels] of [
 	['over-budget chunk', 3, [Float32Array.of(0.25, 0.5, 0.75)]],
 ] as const) {
 	test(`whole-buffer loading rejects an invalid chunk (${label}) before copying PCM`, async () => {
-		const fixture = sourceFixture([sourceRecord('audio', 'source', { frameCount: 2 })], [
+		const fixture = sourceFixture([sourceRecord('audio', 'source', { frameCount: 2, frameLength: 2, chunkFrames: 2 })], [
 			{ ...chunkRecord('source', 0, 0.25), frames, channels },
 		]);
 		let copied = 0;
 		await assert.rejects(fixture.reader.loadAudioBuffer('audio', {
 			createBuffer: () => ({ getChannelData: () => new Float32Array(2), copyToChannel: () => { copied++; } }),
 		}), /geometry|frame count|channel count/u);
+		assert.deepEqual(fixture.decoded, frames === 2 ? ['source:0'] : []);
 		assert.equal(copied, 0);
 	});
 }
