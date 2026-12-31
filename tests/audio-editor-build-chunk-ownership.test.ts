@@ -24,6 +24,7 @@ import {
 } from './helpers/editor-chunk-module-inventory.ts';
 import {
 	eagerImportsOfLazyOwners,
+	eagerlyReachableModules,
 	importsOnlyTypes,
 	resolveRelativeModule,
 	sourceModules,
@@ -199,18 +200,26 @@ test('Freesound and attribution UI stay behind the optional surface boundary', (
 	);
 });
 
-test('Freesound and imported metadata stay behind import admission', () => {
-	assert.equal(chunkGroupForModulePath('src/common/editor/imported-media-metadata.ts'), 'editor-embedded-metadata');
-	for (const path of [
-		'src/common/editor/source-provenance.ts',
-		'src/common/editor/source-provenance-derivation.ts',
-		'src/common/editor/controller/import/freesound-import-service.ts',
-		'src/common/editor/controller/import/internal/freesound-import-service.ts',
-		'src/common/editor/controller/import/internal/imported-source-provenance.ts',
-		'src/common/editor/controller/import/internal/project-import-options-for-use.ts',
-		'src/common/editor/controller/import/internal/project-import-service-runtime.ts',
-		'src/common/editor/ui/workspace/freesound-workspace-service.ts',
-	]) assert.equal(chunkGroupForModulePath(path), 'editor-import-admission', path);
+test('Freesound admission, embedded metadata and source provenance stay deferred', () => {
+	const startupModules = eagerlyReachableModules();
+	for (const [owner, modules] of [
+		['editor-embedded-metadata', ['imported-media-metadata.ts']],
+		['editor-copy-on-write-pcm', ['source-provenance.ts', 'source-provenance-derivation.ts']],
+		['editor-import-admission', [
+			'controller/import/freesound-import-service.ts',
+			'controller/import/internal/freesound-import-service.ts',
+			'controller/import/internal/imported-source-provenance.ts',
+			'controller/import/internal/project-import-options-for-use.ts',
+			'controller/import/internal/project-import-service-runtime.ts',
+			'ui/workspace/freesound-workspace-service.ts',
+		]],
+	] as const) {
+		for (const module of modules) {
+			const path = EDITOR_DIRECTORY + module;
+			assert.equal(chunkGroupForModulePath(path), owner, module);
+			assert.ok(!startupModules.has(path), `Startup statically imports ${module}`);
+		}
+	}
 });
 
 test('only a wholly type-only import clause is absent from the eager graph', () => {
