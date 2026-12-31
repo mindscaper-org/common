@@ -11,7 +11,7 @@ import { FuseV1Options } from '@electron/fuses';
 
 import hardenNightlyTestsElectron from '../scripts/desktop-nightly-tests-after-pack.mjs';
 import { selectDesktopNightlyTestTargets } from '../scripts/lib/desktop-nightly-tests-target-matrix.mjs';
-import { extractJob, readWorkflow } from './helpers/workflow-jobs.js';
+import { extractJob, readCommonWorkflow } from './helpers/workflow-jobs.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -323,11 +323,22 @@ test('desktop test artifacts validate packaged runtimes without rerunning the sh
 });
 
 test('AI asset updates publish verified target archives only from manual main dispatch', async () => {
-	const workflow = await readFile(resolve(ROOT, '.github/workflows/update-ai-assets.yml'), 'utf8');
-	assert.match(workflow, /^name: Update AI assets$/mu);
-	assert.match(workflow, /^ {2}workflow_dispatch:$/mu);
-	assert.doesNotMatch(workflow, /^ {2}(?:push|schedule|workflow_run):$/mu);
-	assert.match(workflow, /github\.ref == 'refs\/heads\/main'/u);
+	const [dispatch, workflow] = await Promise.all([
+		readFile(resolve(ROOT, '.github/workflows/update-ai-assets.yml'), 'utf8'),
+		readCommonWorkflow('update-ai-assets.yml'),
+	]);
+	assert.match(dispatch, /^name: Update AI assets$/mu);
+	assert.match(dispatch, /^ {2}workflow_dispatch:$/mu);
+	assert.doesNotMatch(dispatch, /^ {2}(?:push|schedule|workflow_run):$/mu);
+	if (dispatch !== workflow) {
+		const call = extractJob(dispatch, 'publish');
+		assert.match(call, /^ {4}uses: mindscaper-org\/common\/\.github\/workflows\/update-ai-assets\.yml@[a-f0-9]{40}$/mu);
+		assert.match(workflow, /^ {2}workflow_call:$/mu);
+		for (const input of ['targets', 'publish_basic_pitch', 'publish_voicefixer']) {
+			assert.ok(call.includes(`      ${input}: \${{ inputs.${input} }}\n`));
+		}
+	}
+	assert.match(extractJob(workflow, 'publish'), /^ {4}if: github\.ref == 'refs\/heads\/main' && /mu);
 	assert.match(workflow, /selectDesktopNightlyTestTargets\(process\.env\.AI_ASSET_TARGETS\)/u);
 	assert.match(workflow, /target: \$\{\{ fromJSON\(needs\.asset-targets\.outputs\.targets\) \}\}/u);
 	assert.match(workflow, /node scripts\/prepare-assistance-runtimes\.mjs/u);
@@ -340,7 +351,7 @@ test('AI asset updates publish verified target archives only from manual main di
 });
 
 test('AI asset updates publish both selected models together without building runtimes in models-only mode', async () => {
-	const workflow = await readWorkflow('update-ai-assets.yml');
+	const workflow = await readCommonWorkflow('update-ai-assets.yml');
 	assert.match(workflow, /^ {10}- models-only$/mu);
 	assert.match(workflow, /^ {6}publish_voicefixer:\n(?:^ {8}[^\n]+\n)*?^ {8}type: boolean$/mu);
 	assert.match(extractJob(workflow, 'asset-targets'), /if: github\.ref == 'refs\/heads\/main' && inputs\.targets != 'models-only'/u);

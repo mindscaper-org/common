@@ -8,6 +8,7 @@ import test from 'node:test';
 
 import { selectDesktopNightlyTestTargets } from '../scripts/lib/desktop-nightly-tests-target-matrix.mjs';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { readCommonWorkflow } from './helpers/workflow-jobs.js';
 
 const root = resolve(import.meta.dirname, '..');
 const require = createRequire(import.meta.url);
@@ -55,12 +56,12 @@ test('every ARM runner installs native Node before installing dependencies', () 
 	assert.ok(checked >= 15);
 });
 
-test('helper-backed nightly and AI asset jobs use native Node and tools', () => {
+test('helper-backed nightly and AI asset jobs use native Node and tools', async () => {
 	for (const row of selectDesktopNightlyTestTargets('all')) {
 		assert.equal(row.node_arch, row.arch);
 	}
 	for (const name of ['desktop-nightly-tests.yml', 'update-ai-assets.yml']) {
-		const workflow = record(load(readFileSync(resolve(root, '.github/workflows', name), 'utf8')));
+		const workflow = record(load(await readCommonWorkflow(name)));
 		const jobs = record(workflow.jobs);
 		const job = record(Object.values(jobs).find((value) =>
 			record(value)['runs-on'] === '${{ matrix.target.runner }}'));
