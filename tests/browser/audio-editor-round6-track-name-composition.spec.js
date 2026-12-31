@@ -3,13 +3,24 @@
 import { expect, test } from './audio-editor-test-fixtures.js';
 import { bootEditor, chooseCommandAction } from './audio-editor-test-helpers.js';
 
-test('inline track renaming keeps the native composing Enter in its text field', async ({ page }) => {
+test('track and output bus renaming keep the native composing Enter in their text fields', async ({ page }) => {
 	const editor = await bootEditor(page, '/embed/en/');
-	const row = editor.locator('[data-track-row]').first();
+	const track = editor.locator('[data-track-row]').first();
+	await test.step('Rename the audio track', async () => {
+		await exerciseComposingRename(page, editor, track, track.locator('[data-track-name] input'), '東京の録音');
+	});
+	await editor.getByRole('button', { name: 'Add track', exact: true }).click();
+	await page.locator('.add-track-flyout').getByRole('menuitem', { name: 'Send track', exact: true }).click();
+	const output = editor.locator('[data-output-track-row][data-output-scope="send"]').first();
+	await test.step('Rename the send track', async () => {
+		await exerciseComposingRename(page, editor, output, output.getByRole('textbox'), '東京の送信');
+	});
+});
+
+async function exerciseComposingRename(page, editor, row, input, updatedName) {
 	const name = row.locator('.track-control-panel__track-name-text');
 	const original = await name.innerText();
 	await name.dblclick();
-	const input = row.locator('[data-track-name] input');
 	await expect(input).toBeFocused();
 	await input.fill('とう');
 	const prevented = await input.evaluate(field => {
@@ -20,12 +31,12 @@ test('inline track renaming keeps the native composing Enter in its text field',
 	expect(prevented).toBe(false);
 	await expect(input).toBeFocused();
 	await expect(name).toHaveText(original);
-	await input.fill('東京の録音');
+	await input.fill(updatedName);
 	await input.press('Enter');
 	await expect(input).toHaveCount(0);
-	await expect(name).toHaveText('東京の録音');
+	await expect(name).toHaveText(updatedName);
 	await chooseCommandAction(page, editor, 'Edit', 'Undo');
 	await expect(name).toHaveText(original);
 	await chooseCommandAction(page, editor, 'Edit', 'Redo');
-	await expect(name).toHaveText('東京の録音');
-});
+	await expect(name).toHaveText(updatedName);
+}
