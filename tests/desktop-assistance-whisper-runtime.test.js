@@ -36,11 +36,11 @@ test('Windows Whisper builds use one exclusive stable source path outside the pr
 	assert.ok(!work.startsWith(`${checkout}${sep}`));
 	const source = join(work, 'source');
 	await mkdir(source);
-	const gitEnvironment = { ...process.env, GIT_CEILING_DIRECTORIES: '' };
+	const gitEnvironment = whisperBuildEnvironment(work);
 	delete gitEnvironment.GIT_DIR;
 	delete gitEnvironment.GIT_WORK_TREE;
 	assert.throws(() => execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: source,
-		env: gitEnvironment, stdio: 'pipe' }));
+		env: gitEnvironment, stdio: 'pipe' }), { status: 128 });
 	await assert.rejects(createWhisperBuildWorkDirectory(options), { code: 'EEXIST' });
 	await rm(work, { recursive: true, force: true });
 	assert.equal(await createWhisperBuildWorkDirectory(options), work);
