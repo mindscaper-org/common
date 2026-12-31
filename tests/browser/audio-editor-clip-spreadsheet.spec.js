@@ -315,37 +315,6 @@ test.describe('clip spreadsheet', () => {
 		await expect(loopClip.locator('[data-loop-boundary-frame]')).toHaveCount(2);
 	});
 
-	test('shows boolean cells as checkboxes and copies and pastes their text values', async ({ page }) => {
-		const errors = collectClientErrors(page);
-		const editor = await bootEditor(page, '/embed/en/');
-		await importFiles(editor, [toneA, toneB]);
-		const panel = await openSpreadsheet(page, editor);
-		const grid = panel.getByRole('grid');
-		const reversed = cell(grid, 0, 'reversed').getByRole('checkbox');
-		const inverted = cell(grid, 0, 'inverted').getByRole('checkbox');
-		await expect(reversed).not.toBeChecked();
-		await expect(inverted).not.toBeChecked();
-		await expect(cell(grid, 0, 'reversed')).toHaveText('');
-		await expect(cell(grid, 0, 'inverted')).toHaveText('');
-		await reversed.check();
-		await cell(grid, 0, 'reversed').click({ position: { x: 5, y: 5 } });
-		expect(await copiedText(page)).toBe('true');
-		await pasteText(page, 'false');
-		await expect(reversed).not.toBeChecked();
-		await waitForPasteCompletion(grid, cell(grid, 0, 'reversed'));
-		await page.keyboard.press('ControlOrMeta+z');
-		await expect(reversed).toBeChecked();
-		await cell(grid, 0, 'reversed').click({ position: { x: 5, y: 5 } });
-		await cell(grid, 1, 'inverted').click({ position: { x: 5, y: 5 }, modifiers: ['Shift'] });
-		await pasteText(page, 'true\tfalse\nfalse\ttrue');
-		await expect(reversed).toBeChecked();
-		await expect(inverted).not.toBeChecked();
-		await expect(cell(grid, 1, 'reversed').getByRole('checkbox')).not.toBeChecked();
-		await expect(cell(grid, 1, 'inverted').getByRole('checkbox')).toBeChecked();
-		expect(await copiedText(page)).toBe('true\tfalse\r\nfalse\ttrue');
-		expect(errors).toEqual([]);
-	});
-
 	test('docks, floats, resizes and restores its saved panel placement', async ({ page }) => {
 		const errors = collectClientErrors(page);
 		const editor = await bootEditor(page, '/embed/en/');
@@ -466,6 +435,16 @@ test.describe('clip spreadsheet', () => {
 		await waitForPasteCompletion(grid, cell(grid, 0, 'reversed'));
 		await page.keyboard.press('ControlOrMeta+z');
 		await expect(reversed).toBeChecked();
+		await cell(grid, 0, 'reversed').click({ position: { x: 5, y: 5 } });
+		await cell(grid, 1, 'inverted').click({ position: { x: 5, y: 5 }, modifiers: ['Shift'] });
+		await pasteText(page, 'true\tfalse\nfalse\ttrue');
+		await expect(reversed).toBeChecked();
+		await expect(inverted).not.toBeChecked();
+		await expect(cell(grid, 1, 'reversed').getByRole('checkbox')).not.toBeChecked();
+		await expect(cell(grid, 1, 'inverted').getByRole('checkbox')).toBeChecked();
+		await waitForPasteCompletion(grid, cell(grid, 1, 'inverted'));
+		expect(await copiedText(page)).toBe('true\tfalse\r\nfalse\ttrue');
+
 		await cell(grid, 0, 'name').click();
 		expect(await copiedText(page)).toBe(firstName);
 		await pasteText(page, 'Renamed in a spreadsheet');
