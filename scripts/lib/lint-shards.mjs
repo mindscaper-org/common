@@ -71,15 +71,17 @@ export function partitionLintFiles(files) {
 export function partitionLintExecutionBatches(files) {
 	const audioTests = [];
 	const testFixtures = [];
+	const applicationFunctions = [];
 	const otherFiles = [];
 	for (const file of files) {
 		if (AUDIO_TEST_LINT_GLOBS.some(glob => posix.matchesGlob(file, glob))) audioTests.push(file);
 		else if (TEST_FIXTURE_LINT_GLOBS.some(glob => posix.matchesGlob(file, glob))) testFixtures.push(file);
+		else if (file.startsWith('functions/')) applicationFunctions.push(file);
 		else otherFiles.push(file);
 	}
 	// An ESLint process retains every TypeScript program it loads for a batch.
 	const batches = [];
-	for (const group of [audioTests, testFixtures, otherFiles]) {
+	for (const group of [audioTests, testFixtures, applicationFunctions, otherFiles]) {
 		for (let offset = 0; offset < group.length; offset += 256) {
 			batches.push(group.slice(offset, offset + 256));
 		}

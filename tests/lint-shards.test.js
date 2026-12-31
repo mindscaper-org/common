@@ -99,6 +99,14 @@ test('lint processes keep audio tests and typed fixtures in their own batches', 
 	]), [audioTests, testFixtures, remaining]);
 });
 
+test('lint keeps application functions out of the tooling TypeScript batch', () => {
+	const functions = ['functions/api/freesound/search.ts', 'functions/download/index.ts'];
+	const tooling = ['config/playwright/playwright.check-all.config.ts', 'scripts/check-all.ts'];
+	assert.deepEqual(partitionLintExecutionBatches([
+		tooling[0], functions[0], functions[1], tooling[1],
+	]), [functions, tooling]);
+});
+
 test('lint file discovery follows the extensions and ignores in the ESLint config', () => {
 	for (const file of ['src/a.js', 'src/a.jsx', 'src/a.mjs', 'src/a.cjs', 'src/a.ts', 'src/a.tsx', 'src/a.mts', 'src/a.cts']) {
 		assert.equal(isLintableRepositoryPath(file), true, file);
