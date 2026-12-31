@@ -103,8 +103,10 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 	const missingSources = snapshot.missingSourceIds;
 	const missingSourceIds = useMemo(() => (missingSources?.length || missingSources?.size) ? new Set(missingSources) : null, [missingSources]);
 	const mutationBlocked = selectAudioEditorEditBlock(snapshot).blocked;
-	const hasVideoEditTarget = hasVideoItems && !mutationBlocked && Boolean(project?.primarySequenceId
-		&& controller.actions.video?.targets?.().videoTrackId);
+	const tracks = project?.tracks;
+	const videoEditTargetId = hasVideoItems && !mutationBlocked && project?.primarySequenceId
+		? controller.actions.video?.targets?.().videoTrackId : null;
+	const hasVideoEditTarget = Boolean(videoEditTargetId && tracks?.some(track => track.id === videoEditTargetId && track.locked !== true));
 	const overlayTarget = inputRef.current?.closest('#kw-audio-editor-design-system')
 		?.querySelector('[data-editor-overlay-layer]');
 	const sourceProperties = useProjectBinSourceProperties({ projectId, sourceById, controller, copy, disabled: mutationBlocked, overlayTarget });
@@ -112,7 +114,7 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		blocked: mutationBlocked,
 		onFiles: (files) => run(() => importFiles(files)), onFreesoundSound: (soundId) => run(() => import('./freesound-workspace-service.ts').then(({ importFreesoundSound }) => importFreesoundSound(controller, { soundId, destination: 'project-bin' }, { confirmFileSizeWarning }))),
 	});
-	const tracks = project?.tracks, selectedTrackId = snapshot.selectedTrackId;
+	const selectedTrackId = snapshot.selectedTrackId;
 	const selectedMediaTrack = useMemo(() => tracks?.find((track) => (
 		track.id === selectedTrackId && (track.type === 'audio' || track.type === 'video')
 	)) ?? null, [tracks, selectedTrackId]);

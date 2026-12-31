@@ -4,6 +4,7 @@ import { test } from './audio-editor-test-fixtures.js';
 import { videoTimingProbeMedia } from './fixtures/video-timing-probe-media.js';
 import { resolveBrowserProductTestUrl } from './helpers/browser-product-test-url.js';
 import { FRAMESCAPER_DATABASE_NAME } from './helpers/editor-databases.js';
+import { chooseTrackMenuAction } from './helpers/track-menu.js';
 import {
 	DURABLE_MEDIA_STORAGE_REQUIRED,
 	hasDurableMediaStorageCapability,
@@ -69,7 +70,7 @@ test.describe('3B-3a three-point editing qualification', () => {
 		// spec proves the workflow reaches the document at all.
 	});
 
-	test('Project Bin edit controls require a targeted video lane', async ({
+	test('Project Bin edits require a writable targeted video lane', async ({
 		page,
 	}) => {
 		test.setTimeout(120_000);
@@ -104,6 +105,17 @@ test.describe('3B-3a three-point editing qualification', () => {
 		await expect(add).toBeEnabled();
 
 		await (await openVideoTarget(page, editor)).click();
+		await expect(insert).toBeEnabled();
+		await expect(overwrite).toBeEnabled();
+
+		const track = editor.locator('[data-video-track]').first();
+		await chooseTrackMenuAction(page, editor, track, 'Lock track');
+		await expect(insert).toBeDisabled();
+		await expect(overwrite).toBeDisabled();
+		await expect((await openVideoTarget(page, editor)).locator('.context-menu-item-checkmark > *')).toHaveCount(1);
+		await page.keyboard.press('Escape');
+
+		await chooseTrackMenuAction(page, editor, track, 'Unlock track');
 		await expect(insert).toBeEnabled();
 		await expect(overwrite).toBeEnabled();
 	});
