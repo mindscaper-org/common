@@ -111,7 +111,6 @@
 		"tests/audio-editor-sound-activated-recording-capture.test.ts": 595,
 		"tests/audio-editor-soundscaper-command-history.test.ts": 590,
 		"tests/audio-editor-soundscaper-native-renderer-lifetime.test.ts": 599,
-		"tests/audio-editor-soundscaper-native-services-dialog.test.tsx": 558,
 		"tests/audio-editor-storage-capacity-service.test.ts": 568,
 		"tests/audio-editor-take-cycle-capture-orchestrator.test.ts": 598,
 		"tests/audio-editor-take-cycle-routed-capture-service.test.ts": 575,
