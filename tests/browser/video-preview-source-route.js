@@ -3,6 +3,18 @@ import { build } from 'esbuild';
 
 const COMPOSITOR_PATH = 'common/editor/ui/video-preview-compositor.js';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+/** @satisfies {import('esbuild').BuildOptions} */
+const COMPOSITOR_BUILD_OPTIONS = {
+	absWorkingDir: ROOT,
+	entryPoints: [`src/${COMPOSITOR_PATH}`],
+	bundle: true,
+	write: false,
+	format: 'esm',
+	target: 'es2022',
+	metafile: true,
+	logOverride: { 'unsupported-dynamic-import': 'error' },
+};
+/** @type {Promise<import('esbuild').BuildResult<typeof COMPOSITOR_BUILD_OPTIONS>> | undefined} */
 let compositorBundle;
 
 /** Serve the production compositor with its browser dependencies bundled. */
@@ -17,14 +29,5 @@ export async function videoPreviewSourceResponse(pathname, routeRoot) {
 }
 
 export function loadVideoPreviewCompositorBundle() {
-	return compositorBundle ??= build({
-		absWorkingDir: ROOT,
-		entryPoints: [`src/${COMPOSITOR_PATH}`],
-		bundle: true,
-		write: false,
-		format: 'esm',
-		target: 'es2022',
-		metafile: true,
-		logOverride: { 'unsupported-dynamic-import': 'error' },
-	});
+	return compositorBundle ??= build(COMPOSITOR_BUILD_OPTIONS);
 }
