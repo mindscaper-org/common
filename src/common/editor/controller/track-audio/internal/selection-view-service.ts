@@ -57,9 +57,10 @@ export function createSelectionViewService<
 	});
 	let zeroCrossingGeneration = 0;
 
-	function seekSelectionPlayhead(frame: number) {
-		if (state.recordingStarting || state.recordingAdmissionPending || state.timedRecordingPreparing || state.timedRecording || state.recorder) return;
-		engine.seek(frame);
+	function seekSelectionPlayhead(frame: number, maximumFrame?: number) {
+		const project = getProject();
+		if (!project || state.recordingStarting || state.recordingAdmissionPending || state.timedRecordingPreparing || state.timedRecording || state.recorder) return;
+		engine.seek(frame, { maximumFrame: maximumFrame ?? editorTimelineDurationFrames(project, projectSampleRate()) });
 	}
 
 	function selectTrack(trackId: string | null) {
@@ -201,10 +202,10 @@ export function createSelectionViewService<
 	 * a transport already running move — a selection drawn or a macro run during
 	 * playback would otherwise restart it somewhere else.
 	 */
-	function carryPlayheadToSelectionStart(startFrame: number, endFrame: number) {
+	function carryPlayheadToSelectionStart(startFrame: number, endFrame: number, maximumFrame?: number) {
 		if (endFrame <= startFrame) return;
 		if (engine.getState().state === 'playing') return;
-		seekSelectionPlayhead(startFrame);
+		seekSelectionPlayhead(startFrame, maximumFrame);
 	}
 
 	function applySelectionRange(
@@ -238,7 +239,7 @@ export function createSelectionViewService<
 			...clearedAnnotationSelectionDetails(project),
 		};
 		const next = updateSelection(command);
-		if (carryPlayhead) carryPlayheadToSelectionStart(start, end);
+		if (carryPlayhead) carryPlayheadToSelectionStart(start, end, nativeTime ? undefined : maximumFrame);
 		return next;
 	}
 

@@ -66,7 +66,7 @@ export interface SelectionViewCopy {
 export interface SelectionViewEngine {
 	getPositionFrames(): number;
 	getState(): Readonly<{ readonly state: string }>;
-	seek(frame: number): number | void;
+	seek(frame: number, options?: Readonly<{ maximumFrame?: number }>): number | void;
 }
 
 export interface SelectionViewRenderRange {
