@@ -10,7 +10,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { access, cp, readdir, readFile, writeFile } from 'node:fs/promises';
+import { access, cp, readdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -126,13 +126,14 @@ test('the staged desktop tree carries no TypeScript specifier and resolves every
 
 	const reintroducedRoot = join(temporaryRoot, 'desktop-reintroduced');
 	await cp(join(ROOT, 'desktop'), reintroducedRoot, { recursive: true });
+	await symlink(join(ROOT, 'src'), join(temporaryRoot, 'src'), 'junction');
 	await writeFile(join(reintroducedRoot, 'reintroduced-typescript-import.js'),
 		"import { createUnreportedVideoSourceCharacteristics } from '../src/common/editor/video-source-characteristics.ts';\n");
 	await assert.rejects(() => stageDesktopApplicationSources({
 		desktopSourceRoot: reintroducedRoot,
 		applicationDesktopRoot: join(temporaryRoot, 'application-reintroduced', 'desktop'),
 		runtimeRoot,
-	}), /retained a TypeScript import/u, 'the staging guard must fail on a reintroduced TypeScript import');
+	}), /Staged desktop source reintroduced-typescript-import\.js retained a TypeScript import/u);
 });
 
 async function assertSoundscaperLinkedAudioRuntime(applicationDesktopRoot, temporaryRoot) {
