@@ -3,10 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { extractJob, readWorkflow } from './helpers/workflow-jobs.js';
+import { extractJob, readCommonWorkflow } from './helpers/workflow-jobs.js';
 
-test('desktop audit transfers additional Framescaper archives without duplicating the professional sources', async () => {
-	const workflow = await readWorkflow('desktop-preview.yml');
+test('the shared desktop audit transfers additional Framescaper archives without duplicating the professional sources', async () => {
+	const workflow = await readCommonWorkflow('desktop-preview.yml');
 	const sources = extractJob(workflow, 'milestone-5-native-audit-source');
 	assert.match(sources, /needs: quality/u);
 	assert.match(sources, /contains\(fromJSON\(needs\.quality\.outputs\.release-products\), 'framescaper'\)/u);
