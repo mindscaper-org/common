@@ -2,6 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import { lstat, realpath, link, unlink } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
+import { fitExportFileName } from '../src/common/editor/export-name-byte-budget.ts';
 
 interface Targets {
 	registerPath(path: string, options: { owner: object; purpose: string; publish: (temporary: string) => Promise<void> }): { id: string; name: string };
@@ -112,9 +113,11 @@ function describe(grant: Grant) {
 async function uniqueNames(directory: string, names: readonly string[]): Promise<string[]> {
 	const used = new Set<string>(), files: string[] = [];
 	for (const name of names) {
-		const suffix = extname(name), stem = name.slice(0, name.length - suffix.length);
-		let candidate = name, number = 1;
-		while (used.has(candidate.toLowerCase()) || await exists(join(directory, candidate))) candidate = `${stem}-${++number}${suffix}`;
+		const extension = extname(name), stem = name.slice(0, name.length - extension.length);
+		let candidate = fitExportFileName(stem, '', extension), number = 1;
+		while (used.has(candidate.toLowerCase()) || await exists(join(directory, candidate))) {
+			candidate = fitExportFileName(stem, '', `-${++number}${extension}`);
+		}
 		used.add(candidate.toLowerCase()); files.push(candidate);
 	}
 	return files;

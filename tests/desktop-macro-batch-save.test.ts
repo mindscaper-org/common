@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { SaveTargetStore, AtomicSaveManager } from '../desktop/save-targets.js';
 import { createMacroBatchSaveRequestHandler, createMacroBatchSaveService } from '../desktop/macro-batch-save.ts';
+import { macroFileBatchOutputName } from '../src/common/editor/controller/effects/macro-file-batch-service.ts';
 import { deferred } from './helpers/async-test-control.ts';
 
 test('a batch folder grant mints targets as needed and never replaces an existing output', async t => {
@@ -42,6 +43,44 @@ test('batch output grants reject traversal, foreign owners and revoked destinati
 	assert.throws(() => service.prepare({}, batch.id, 0), /grant/i);
 	service.release(owner, batch.id);
 	assert.throws(() => service.prepare(owner, batch.id, 0), /grant/i);
+});
+
+void test('a batch publishes the default output for a long multibyte input name', async t => {
+	const directory = await createTestTempDirectory(t, 'macro-unicode-');
+	const owner = {}, targets = new SaveTargetStore(), saves = new AtomicSaveManager({ targets });
+	t.after(async () => { await saves.dispose(); targets.dispose(); });
+	const inputName = `${'界'.repeat(83)}.wav`;
+	const inputPath = join(directory, inputName);
+	await writeFile(inputPath, 'original');
+	const service = createMacroBatchSaveService({ targets, chooseDirectory: async () => directory });
+	const folder = await service.select(owner);
+	assert.ok(folder);
+	t.after(() => { service.release(owner, folder.id); });
+	const plan = await service.plan(owner, folder.id, [macroFileBatchOutputName(inputName, 'wav')]);
+	const outputName = `${'界'.repeat(80)}-processed.wav`;
+	assert.deepEqual(plan.files, [outputName]);
+	const target = service.prepare(owner, folder.id, 0);
+	const write = await saves.begin({ owner, targetId: target.id, size: 2 });
+	await saves.writeChunk({ owner, writeId: write.writeId, offset: 0, bytes: Uint8Array.of(7, 9) });
+	await saves.finish(write.writeId, { owner });
+	assert.deepEqual(await readFile(join(directory, outputName)), Buffer.from([7, 9]));
+	assert.equal(await readFile(inputPath, 'utf8'), 'original');
+});
+
+void test('batch collision numbering keeps an existing full-length Unicode name and plans both outputs', async t => {
+	const directory = await createTestTempDirectory(t, 'macro-unicode-collision-');
+	const owner = {}, targets = new SaveTargetStore();
+	t.after(() => targets.dispose());
+	const prefix = '界'.repeat(83);
+	const existing = `${prefix}ab.wav`;
+	await writeFile(join(directory, existing), 'keep');
+	const service = createMacroBatchSaveService({ targets, chooseDirectory: async () => directory });
+	const folder = await service.select(owner);
+	assert.ok(folder);
+	t.after(() => { service.release(owner, folder.id); });
+	const plan = await service.plan(owner, folder.id, [existing, existing]);
+	assert.deepEqual(plan.files, [`${prefix}-2.wav`, `${prefix}-3.wav`]);
+	assert.equal(await readFile(join(directory, existing), 'utf8'), 'keep');
 });
 
 test('a chosen output folder displays its path and plans repeat runs without another picker', async t => {

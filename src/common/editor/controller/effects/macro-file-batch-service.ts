@@ -2,6 +2,7 @@
 
 import type { MacroAudioInputResolver } from '../../macro-audio-input.ts';
 import { sanitizeSuggestedFileName } from '../../portable-save-file-name.ts';
+import { fitExportFileName } from '../../export-name-byte-budget.ts';
 import { audacity41ExportSettings, isAudacity41ExportStep } from '../../audacity-41-export-step.ts';
 import type { Audacity41NativeStep } from '../../audacity-41-macro-step.ts';
 import { isEffectMacroStepType } from '../../effect-macro-steps.ts';
@@ -35,8 +36,8 @@ export interface MacroFileBatchSession<Target> {
 }
 
 export function macroFileBatchOutputName(inputName: string, format: MacroFileBatchFormat) {
-	const stem = sanitizeSuggestedFileName(inputName).replace(/\.[^.]+$/u, '').slice(0, 120);
-	return `${stem}-processed.${format === 'ogg-vorbis' ? 'ogg' : format}`;
+	const stem = Array.from(sanitizeSuggestedFileName(inputName).replace(/\.[^.]+$/u, '')).slice(0, 120).join('');
+	return fitExportFileName(stem, '', `-processed.${format === 'ogg-vorbis' ? 'ogg' : format}`);
 }
 
 export function prepareMacroFileBatch(macro: MacroFileBatchDefinition, format: MacroFileBatchFormat,
