@@ -196,11 +196,12 @@ export class ReactTestElement extends ReactTestNode {
 		if (matchesSelectorList(this, selector)) return this;
 		return this.parentNode instanceof ReactTestElement ? this.parentNode.closest(selector) : null;
 	}
-	setAttribute(name: string, value: string) {
-		this.attributes.set(name, value);
-		if (name === 'value') this.value = value;
-		if (name === 'type') this.type = value;
-		if (name === 'name') this.name = value;
+	setAttribute(name: string, value: unknown) {
+		const attribute = String(value);
+		this.attributes.set(name, attribute);
+		if (name === 'value') this.value = attribute;
+		if (name === 'type') this.type = attribute;
+		if (name === 'name') this.name = attribute;
 	}
 	removeAttribute(name: string) { this.attributes.delete(name); }
 	getAttribute(name: string) { return this.attributes.get(name) ?? null; }
