@@ -111,7 +111,7 @@ test.describe('Soundscaper inline track automation', () => {
 		expect(clientErrors).toEqual([]);
 	});
 
-	test('focuses and dismisses the automation curve menu opened by keyboard', async ({ page }) => {
+	test('uses Tab, Enter, and Escape in the keyboard-opened automation curve menu', async ({ page }) => {
 		const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
 		await importFiles(editor, [toneA]);
 		const row = clipByName(editor, toneA.name).locator('xpath=ancestor::div[@data-track-row]');
@@ -122,6 +122,10 @@ test.describe('Soundscaper inline track automation', () => {
 		await curve.press('Shift+F10');
 		const menu = editor.getByRole('menu', { name: 'Automation curve', exact: true });
 		await expect(menu).toBeVisible();
+		await expect(menu.getByRole('menuitemradio').first()).toBeFocused();
+		await page.keyboard.press('Tab');
+		await expect(menu).toHaveCount(0);
+		await curve.press('Shift+F10');
 		await expect(menu.getByRole('menuitemradio').first()).toBeFocused();
 		await page.keyboard.press('ArrowDown');
 		await expect(menu.getByRole('menuitemradio').nth(1)).toBeFocused();
