@@ -79,13 +79,14 @@ test('the actual emitted export foundation graph contains only neutral leaves an
 			} else packages.add(specifier);
 		}
 	}
-	assert.deepEqual([...seen].sort(), [...FOUNDATIONS].sort());
+	assert.deepEqual([...seen].sort(), [...FOUNDATIONS, 'src/common/foundation/safe-integer-range.ts'].sort());
 	assert.deepEqual([...packages], ['@noble/hashes/sha2.js']);
 });
 
 test('existing desktop archive modules emit references to staged neutral leaf files', () => {
 	for (const [owner, leaf] of [['scape-archive-envelope.ts', 'scape/archive-envelope'],
-		['scape-archive-media.ts', 'media/bytes'], ['scape-export-estimate.ts', 'scape/archive-zip-profile']] as const) {
+		['scape-archive-media.ts', 'media/bytes'], ['scape-export-estimate.ts', 'scape/archive-zip-profile'],
+		['scape-export-estimate.ts', 'foundation/safe-integer-range']] as const) {
 		assert.ok(emittedDependencies(EDITOR + owner).includes(`../${leaf}.js`));
 		const output = `src/common/${leaf}.js`;
 		assert.ok(DESKTOP_EXPECTED_RUNTIME_FILES.includes(output), output);
