@@ -86,9 +86,9 @@ export default function GeneralPreferencesPage({
 			const destination = productHref(productId, value, {
 				embedded: globalThis.document?.documentElement?.dataset?.embedded === 'true',
 			});
-			rememberLocaleProjectHandoff({ storage: () => globalThis.sessionStorage,
+			const handoffDestination = rememberLocaleProjectHandoff({ storage: () => globalThis.sessionStorage,
 				location: () => globalThis.location, now: () => Date.now() }, productId, snapshot.project?.id, destination);
-			globalThis.location?.assign(destination);
+			globalThis.location?.assign(handoffDestination);
 		});
 	};
 	const startupModes = [

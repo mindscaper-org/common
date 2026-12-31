@@ -200,9 +200,9 @@ export function useAudioEditorWorkspaceLifecycle({
 				const projectId = controller.getSnapshot().project?.id;
 				await controller.actions.project.flush();
 				if (revision !== request) return;
-				rememberLocaleProjectHandoff({ storage: () => globalThis.sessionStorage,
+				const handoffDestination = rememberLocaleProjectHandoff({ storage: () => globalThis.sessionStorage,
 					location: () => globalThis.location, now: () => Date.now() }, productId, projectId, destination);
-				globalThis.location.assign(destination);
+				globalThis.location.assign(handoffDestination);
 			}).catch(onError);
 		};
 		globalThis.addEventListener?.('scape:locale-navigation-request', handleLocaleRequest);

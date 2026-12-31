@@ -32,6 +32,7 @@ export function createProjectBootstrapComposition<Project, Preferences, EffectPr
 		guard: (value, token) => lifetime.guard(value, token), isDisposedError: isEditorDisposedError,
 		startupProjectId: lastProjectId => consumeLocaleProjectHandoff({
 			storage: () => globalThis.sessionStorage, location: () => globalThis.location, now: () => Date.now(),
+			replaceAddress: address => globalThis.history.replaceState(globalThis.history.state, '', address),
 		}, dependencies.productSettingKey(LOCALE_PROJECT_HANDOFF_SETTING))
 			?? resolveStartupProjectId(dependencies.getStartupPreferences(), lastProjectId),
 		audioDevicePreferencesSettingKey: AUDIO_DEVICE_PREFERENCES_SETTING_KEY,

@@ -62,7 +62,7 @@ test('language navigation flushes and hands off the current project without chan
 
 function handoffFixture() {
 	const values = new Map<string, string>();
-	let pathname = '/embed/en/';
+	let address = new URL('http://127.0.0.1:4322/embed/en/');
 	let now = 1_000;
 	const storage = {
 		getItem: (key: string) => values.get(key) ?? null,
@@ -70,8 +70,9 @@ function handoffFixture() {
 		removeItem: (key: string) => { values.delete(key); },
 	};
 	return { values, resources: { storage: () => storage,
-		location: () => ({ href: `http://127.0.0.1:4322${pathname}`, pathname }), now: () => now },
-		move: (value: string) => { pathname = value; }, elapse: () => { now += 300_001; } };
+		location: () => address, now: () => now,
+		replaceAddress: (value: string) => { address = new URL(value, address); } },
+		move: (value: string) => { address = new URL(value, address); }, elapse: () => { now += 300_001; } };
 }
 
 test('the same-tab locale handoff is consumed once, then the saved next-session policy applies', () => {
@@ -96,6 +97,25 @@ test('locale handoffs keep product inventories separate and require the chosen d
 	rememberLocaleProjectHandoff(fixture.resources, 'framescaper', 'picture', '/embed/de/');
 	fixture.move('/embed/de/');
 	assert.equal(consumeLocaleProjectHandoff(fixture.resources, `framescaper:${LOCALE_PROJECT_HANDOFF_SETTING}`), 'picture');
+});
+
+test('a session-storage write refusal carries a one-use same-origin locale handoff without a query', () => {
+	const fixture = handoffFixture();
+	const storage = fixture.resources.storage();
+	const writing = { ...fixture.resources, storage: () => ({ ...storage, setItem() {
+		throw new DOMException('Session storage is full.', 'QuotaExceededError');
+	} }) };
+	rememberLocaleProjectHandoff(fixture.resources, 'soundscaper', 'older', '/embed/de/');
+	const destination = rememberLocaleProjectHandoff(writing, 'soundscaper', 'current', '/embed/de/');
+	const url = new URL(destination);
+	assert.equal(url.origin, fixture.resources.location().origin);
+	assert.equal(url.search, '');
+	assert.notEqual(url.hash, '');
+	fixture.move(destination);
+	assert.equal(consumeLocaleProjectHandoff(fixture.resources, LOCALE_PROJECT_HANDOFF_SETTING), 'current');
+	assert.equal(fixture.resources.location().hash, '');
+	assert.equal(fixture.values.size, 0);
+	assert.equal(consumeLocaleProjectHandoff(fixture.resources, LOCALE_PROJECT_HANDOFF_SETTING), null);
 });
 
 test('an expired locale navigation cannot override a later editor launch', () => {
