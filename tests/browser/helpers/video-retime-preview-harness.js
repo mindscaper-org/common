@@ -6,25 +6,16 @@
  * straight from source so a spec exercises the shipped code rather than a copy.
  */
 
-import { readFile } from 'node:fs/promises';
+import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { transform } from 'esbuild';
+import { build } from 'esbuild';
 
 import { videoRetimePreviewMedia } from '../fixtures/video-retime-preview-media.js';
 
 export const HARNESS_ROOT = '/__video-retime-preview__';
 export const FIXTURE_PATH = `${HARNESS_ROOT}/video-retime-vfr-ordinal.mp4`;
-const MODULE_SOURCES = Object.freeze([
-	Object.freeze({
-		name: 'video-retime-preview-executor',
-		file: new URL('../../../src/common/editor/video-retime-preview-executor.ts', import.meta.url),
-	}),
-	Object.freeze({
-		name: 'video-retime-html-video-seek-port',
-		file: new URL('../../../src/common/editor/video-retime-html-video-seek-port.ts', import.meta.url),
-	}),
-]);
+const MODULE_NAMES = ['video-retime-preview-executor', 'video-retime-html-video-seek-port'];
 
 export async function installHarnessRoutes(page, options = {}) {
 	const strictModules = options.strictModules === true ? await transpileStrictModules() : new Map();
@@ -68,19 +59,15 @@ export async function installHarnessRoutes(page, options = {}) {
 }
 
 async function transpileStrictModules() {
-	const routes = new Map();
-	for (const descriptor of MODULE_SOURCES) {
-		const filename = fileURLToPath(descriptor.file);
-		const source = await readFile(descriptor.file, 'utf8');
-		const transformed = await transform(source, {
-			sourcefile: filename,
-			loader: 'ts',
-			format: 'esm',
-			target: 'es2022',
-			sourcemap: 'inline',
-		});
-		routes.set(`${HARNESS_ROOT}/${descriptor.name}.js`, transformed.code);
-		routes.set(`${HARNESS_ROOT}/${descriptor.name}.ts`, transformed.code);
-	}
-	return routes;
+	const { outputFiles } = await build({
+		entryPoints: MODULE_NAMES.map(name => fileURLToPath(new URL(`../../../src/common/editor/${name}.ts`, import.meta.url))),
+		outdir: import.meta.dirname,
+		write: false,
+		bundle: true,
+		splitting: true,
+		format: 'esm',
+		target: 'es2022',
+		sourcemap: 'inline',
+	});
+	return new Map(outputFiles.map(file => [`${HARNESS_ROOT}/${basename(file.path)}`, file.text]));
 }
