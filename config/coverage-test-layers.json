@@ -12,7 +12,7 @@
 		{
 			"path": "src/common/foundation/abort-error.ts",
 			"layer": "node-deterministic",
-			"sourceSha256": "sha256:9db1d3d1cdf5303ae3a64ce0752db5476a847051c52ce113309146e31898fb90",
+			"sourceSha256": "sha256:2a2ddc1532da4126ddf29b50029f42bed6b400898963b362875494f256f0b888",
 			"nodeTests": [
 				"tests/audio-editor-abort-error.test.ts"
 			],
