@@ -73,7 +73,6 @@
 		"src/framescaper/editor-local-assistance-highlight-publication.ts": 575,
 		"src/framescaper/editor-project-retime-commands.ts": 576,
 		"src/framescaper/editor-project-sequence-claim-cleanup-repository.ts": 586,
-		"tests/audio-editor-app-helpers.test.ts": 571,
 		"tests/audio-editor-assistance-workflow-contract.test.ts": 556,
 		"tests/audio-editor-audio-warp-clip-editing.test.ts": 582,
 		"tests/audio-editor-audio-warp-engine-status.test.ts": 572,
