@@ -12,7 +12,7 @@ const fields: readonly (keyof MotionAeShapeProfile['mapping'])[] = ['groupNormal
 function record(value: unknown, keys: readonly string[]) {
 	if (!value || typeof value !== 'object' || Object.prototype.toString.call(value) === '[object Array]') throw new Error('Shape profile requires a record.');
 	const input = value as Record<string, unknown>; let count = 0;
-	for (const key in input) if (Object.hasOwn(input, key)) {
+	for (const key in input) if (Object.prototype.hasOwnProperty.call(input, key)) {
 		let admitted = false; for (let index = 0; index < keys.length; index++) if (keys[index] === key) admitted = true;
 		if (!admitted) throw new Error('Shape profile contains an unsupported field.'); count++;
 	}

@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { MotionAeImportNumeric } from './motion-ae-host-import-plan.ts';
-import { isObjectValue } from '../foundation/object-value.ts';
 export interface MotionAeImportScene { readonly kind: 'camera' | 'ambient'; readonly properties: readonly MotionAeImportNumeric[] }
 function object(value: unknown) {
-	if (!isObjectValue(value) || Object.prototype.toString.call(value) === '[object Array]') throw new Error('AE scene metadata requires an object.'); return value as Record<string, unknown>;
+	if (value === null || typeof value !== 'object' || Object.prototype.toString.call(value) === '[object Array]') throw new Error('AE scene metadata requires an object.'); return value as Record<string, unknown>;
 }
 function array(value: unknown): readonly unknown[] {
 	if (Object.prototype.toString.call(value) !== '[object Array]' || (value as unknown[]).length > 65_536) throw new Error('AE scene property budget exceeded.'); return value as unknown[];
@@ -32,7 +31,7 @@ export function readMotionAeImportScene(layer: Record<string, unknown>, transfor
 	readNumeric: (property: Record<string, unknown>, warnings: string[], budget: { properties: number; keys: number }) => MotionAeImportNumeric): MotionAeImportScene | undefined {
 	if (layer.kind !== 'camera' && layer.kind !== 'light') { if (layer.scene !== undefined) throw new Error('AE scene metadata has no camera/light owner.'); return undefined; }
 	const scene = object(layer.scene), camera = layer.kind === 'camera';
-	for (const name in scene) if (Object.hasOwn(scene, name) && name !== 'autoOrient' && (camera || name !== 'lightType')) throw new Error('AE scene metadata has an unsupported field.');
+	for (const name in scene) if (Object.prototype.hasOwnProperty.call(scene, name) && name !== 'autoOrient' && (camera || name !== 'lightType')) throw new Error('AE scene metadata has an unsupported field.');
 	if (scene.autoOrient !== 'none' || (!camera && scene.lightType !== 'ambient') || layer.parentId !== null || layer.matte !== null || layer.sourceId !== null || layer.adjustment !== false || layer.blendMode !== 'normal' || layer.threeD !== true) throw new Error('AE camera/ambient scene requires no automatic orientation, parent, source, matte, adjustment or blend override.');
 	const roots = array(layer.properties), groupName = camera ? 'ADBE Camera Options Group' : 'ADBE Light Options Group';
 	let found = false, foundTransform = false; const properties: MotionAeImportNumeric[] = [], names: Record<string, boolean> = {};

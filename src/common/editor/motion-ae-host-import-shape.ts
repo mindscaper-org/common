@@ -66,12 +66,12 @@ export function readMotionAeImportShapes(input: unknown, warnings: string[], bud
 			const taper = paintFields['ADBE Vector Stroke Taper'], wave = paintFields['ADBE Vector Stroke Wave'];
 			if (taper) {
 				const controls = fields(group(taper, 'ADBE Vector Stroke Taper', budget), ['ADBE Vector Taper Start Width', 'ADBE Vector Taper Length Units', 'ADBE Vector Taper End Width', 'ADBE Vector Taper End Ease', 'ADBE Vector Taper End Length', 'ADBE Vector Taper Start Length', 'ADBE Vector Taper Start Ease'], budget);
-				for (const key in controls) if (Object.hasOwn(controls, key)) numeric(controls[key], 1, false);
+				for (const key in controls) if (Object.prototype.hasOwnProperty.call(controls, key)) numeric(controls[key], 1, false);
 				if (numeric(controls['ADBE Vector Taper Start Length'], 1, false).value[0] !== 0 || numeric(controls['ADBE Vector Taper End Length'], 1, false).value[0] !== 0) throw new Error('AE shape taper must be neutral.');
 			}
 			if (wave) {
 				const controls = fields(group(wave, 'ADBE Vector Stroke Wave', budget), ['ADBE Vector Taper Wave Amount', 'ADBE Vector Taper Wave Units', 'ADBE Vector Taper Wave Phase', 'ADBE Vector Taper Wavelength'], budget);
-				for (const key in controls) if (Object.hasOwn(controls, key)) numeric(controls[key], 1, false);
+				for (const key in controls) if (Object.prototype.hasOwnProperty.call(controls, key)) numeric(controls[key], 1, false);
 				if (numeric(controls['ADBE Vector Taper Wave Amount'], 1, false).value[0] !== 0) throw new Error('AE shape wave must be neutral.');
 			}
 		} else { if (paintStyle.fillRule !== 'nonzero') throw new Error('AE shape needs nonzero fill rule.'); rawPopup(paintFields, 'ADBE Vector Fill Rule'); }

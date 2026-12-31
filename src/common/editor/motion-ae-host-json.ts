@@ -33,7 +33,7 @@ export function parseMotionAeHostJson(source: string): unknown {
 			while (position < source.length) {
 				whitespace(); const key = string();
 				if (key === '__proto__' || key === 'constructor' || key === 'prototype') throw new Error('AE JSON object key is forbidden.');
-				if (Object.hasOwn(result, key)) throw new Error('AE JSON contains a duplicate key.');
+				if (Object.prototype.hasOwnProperty.call(result, key)) throw new Error('AE JSON contains a duplicate key.');
 				whitespace(); if (source.charAt(position++) !== ':') throw new Error('AE JSON colon expected.'); result[key] = value(depth + 1);
 				whitespace(); const delimiter = source.charAt(position++); if (delimiter === '}') return result; if (delimiter !== ',') throw new Error('AE JSON object delimiter expected.');
 			}
@@ -87,7 +87,7 @@ export function stringifyMotionAeHostJson(input: unknown) {
 			for (let i = 0; i < array.length; i++) { if (i) append(','); value(array[i], depth + 1); } append(']');
 		} else {
 			const record = item as Record<string, unknown>; let count = 0; append('{');
-			for (const key in record) if (Object.hasOwn(record, key)) {
+			for (const key in record) if (Object.prototype.hasOwnProperty.call(record, key)) {
 				if (key === '__proto__' || key === 'constructor' || key === 'prototype') throw new Error('AE JSON object key is forbidden.');
 				if (count++) append(','); string(key); append(':'); value(record[key], depth + 1);
 			}
