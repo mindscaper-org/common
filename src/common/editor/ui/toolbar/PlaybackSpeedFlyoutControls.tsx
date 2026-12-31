@@ -17,6 +17,7 @@ export default function PlaybackSpeedFlyoutControls({ rate, minimum, maximum, co
 	const percent = Math.round(rate * 10000) / 100;
 	const [draft, setDraft] = useState<string | null>(null);
 	const commit = (text: string) => {
+		if (draft === null) return;
 		setDraft(null);
 		const next = Number(text) / 100;
 		if (!disabled && text.trim() && Number.isFinite(next) && next >= minimum && next <= maximum && next !== rate) update(next);

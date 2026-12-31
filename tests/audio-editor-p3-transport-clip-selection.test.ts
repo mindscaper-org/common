@@ -13,6 +13,7 @@ import { createMemoryEngine } from './helpers/audio-editor-controller-harness.js
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
+import { reactProps } from './helpers/react-test-dom.ts';
 import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
@@ -93,4 +94,38 @@ for (const action of ['action://playback/play-selection', 'play-cut-preview']) t
 	const empty = createSoundscaperProject({ ...project, selection: { startFrame: 0, endFrame: 0, trackIds: [], clipIds: [] } });
 	assert.equal(evaluateAudacityActionEnablement(action, { snapshot: { project: empty } }), false);
 	if (action === 'play-cut-preview') assert.equal(evaluateAudacityActionEnablement(action, { snapshot: { project, recording: true } }), false);
+});
+
+test('leaving the Play options percentage field preserves the exact speed when its draft was discarded', async context => {
+	const { controller } = await controllerSession(context);
+	const fixture = mountControllerDataDom();
+	try {
+		await fixture.render(React.createElement(Menu, { controller, fixture }));
+		const field = fixture.dom.one('.kw-audio-editor__play-at-speed-percent');
+		const type = (text: string) => act(async () => {
+			field.value = text;
+			reactProps(field).onChange({ currentTarget: field });
+		});
+		const press = (key: string) => act(async () => {
+			reactProps(field).onKeyDown({ key, currentTarget: field, nativeEvent: {}, preventDefault() {}, stopPropagation() {} });
+			await fixture.settle();
+		});
+		const blur = () => act(async () => {
+			reactProps(field).onBlur({ currentTarget: field });
+			await fixture.settle();
+		});
+		await type('123.456');
+		await press('Enter');
+		assert.equal(controller.getSnapshot().playbackOptions.rate, 1.23456);
+		assert.equal(Number(field.value), 123.46);
+		await blur();
+		assert.equal(controller.getSnapshot().playbackOptions.rate, 1.23456);
+		await type('160');
+		await press('Escape');
+		await blur();
+		assert.equal(controller.getSnapshot().playbackOptions.rate, 1.23456);
+		await type('137.125');
+		await blur();
+		assert.equal(controller.getSnapshot().playbackOptions.rate, 1.37125);
+	} finally { await fixture.dispose(); }
 });
