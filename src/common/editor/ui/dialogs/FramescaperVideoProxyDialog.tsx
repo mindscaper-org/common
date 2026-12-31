@@ -218,10 +218,8 @@ function ProjectVideoProxyDialog({
 					|| typeof fileService.openReadDescriptor === 'function')) return;
 			perform('attach', async (signal) => {
 				const descriptors = await fileService.chooseFiles!({ purpose: 'video', multiple: false });
-				throwIfAborted(signal);
-				assertProjectEditable();
 				const descriptor = descriptors[0];
-				if (descriptor === undefined) throw new DOMException('Proxy selection cancelled.', 'AbortError');
+				if (descriptor === undefined) throw signal?.reason ?? new DOMException('Proxy selection cancelled.', 'AbortError');
 				await withFramescaperVideoProxyFile(fileService, descriptor, signal, async (candidate) => {
 					throwIfAborted(signal);
 					assertProjectEditable();
@@ -229,7 +227,7 @@ function ProjectVideoProxyDialog({
 						...(!!signal && { signal }),
 						onProgress: (next) => { setProgress(next); },
 					});
-				});
+				}, assertProjectEditable);
 			});
 			return;
 		}

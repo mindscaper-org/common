@@ -14,13 +14,15 @@ import { createFramescaperProject } from '../src/framescaper/editor-project.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { bindFramescaperVideoProxyActionRuntime, registerFramescaperVideoProxyActionRuntime } from '../src/framescaper/editor-video-proxy-action-runtime.ts';
 import { createDeterministicAvFixture } from './browser/fixtures/deterministic-av-media.js';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferred, waitFor } from './helpers/async-test-control.ts';
 import { nativeSidecarFixture } from './helpers/framescaper-native-sidecar-fixture.ts';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
-for (const cancel of [false, true]) {
-	test(`Attach existing ${cancel ? 'cancels' : 'completes'} after the native picker closes and file admission is pending`, async () => {
+for (const [action, label] of [
+	['attach', 'completes'], ['cancel', 'cancels'], ['retire', 'retires after project activation'],
+] as const) {
+	test(`Attach existing ${label} while the native file admission is pending`, async () => {
 		const file = createDeterministicAvFixture('camera.webm');
 		const admission = deferred<void>();
 		let opening = false;
@@ -31,13 +33,18 @@ for (const cancel of [false, true]) {
 				return await open(path, flags, mode);
 			},
 		});
-		const service = createAudioEditorFileService({ bridge: fixture.bridge, fetch: fixture.fetch });
+		let reads = 0;
+		const service = createAudioEditorFileService({ bridge: fixture.bridge, fetch: async (url: string, init?: RequestInit) => {
+			reads += 1;
+			return fixture.fetch(url, init);
+		} });
 		const dom = installReactTestDom();
 		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		const running: Promise<unknown>[] = [];
 		let attached = false;
-		const owner = {};
+		let generation = 1;
+		const owner = { captureProjectGeneration: (projectId: string | null) => ({ projectId, generation }) };
 		bindFramescaperVideoProxyActionRuntime(owner, registerFramescaperVideoProxyActionRuntime({
 			mode: () => 'auto', previewTrust: () => 'unverified', pressure: () => null,
 			setMode: async () => undefined, reportPreviewPressure: async () => undefined,
@@ -68,15 +75,15 @@ for (const cancel of [false, true]) {
 			/>));
 			await act(async () => {
 				void reactProps(buttonWithText(dom.container, 'Attach existing')).onClick({});
-				await Promise.resolve();
-				await Promise.resolve();
+				await waitFor(() => opening, 'native file admission');
 			});
 			assert.equal(fixture.calls.length, 1, 'the native picker has already returned its normal selection');
 			assert.equal(opening, true, 'the main process is waiting for that ordinary file to open');
 			assert.equal(running.length, 1);
-			if (cancel) await act(async () => {
+			if (action === 'cancel') await act(async () => {
 				void reactProps(buttonWithText(dom.container, 'Cancel')).onClick({});
 			});
+			if (action === 'retire') generation += 1;
 			let failure: unknown;
 			await act(async () => {
 				admission.resolve();
@@ -84,10 +91,12 @@ for (const cancel of [false, true]) {
 				await Promise.resolve();
 				await Promise.resolve();
 			});
-			assert.equal(attached, !cancel);
-			assert.equal(fixture.releases.length, 1, 'the admitted native selection is released even after Cancel');
-			if (cancel) {
+			assert.equal(attached, action === 'attach');
+			assert.equal(reads > 0, action === 'attach');
+			assert.equal(fixture.releases.length, 1, 'the admitted native selection is released');
+			if (action !== 'attach') {
 				assert.ok(failure instanceof DOMException && failure.name === 'AbortError');
+				if (action === 'retire') assert.equal(failure.message, 'The active video proxy project changed.');
 				assert.match(dom.container.textContent, /Proxy work cancelled/u);
 			} else {
 				assert.equal(failure, undefined);
