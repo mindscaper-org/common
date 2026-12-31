@@ -2,13 +2,16 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createProjectStore } from '../src/common/editor/storage.js';
 import { SourceWriteRepository } from '../src/common/editor/storage/source-write-repository.ts';
 import { createIncrementalPcmImporter, type IncrementalPcmImportRuntime } from '../src/common/editor/controller/import/internal/incremental-wav-import-service.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createSourcePcmOpfsDirectory } from './helpers/source-pcm-opfs-directory.ts';
 
 test('large imports refuse the actual RAM writer before decoding, including unavailable OPFS writers', async () => {
 	for (const container of ['compressed-audio', 'wav', 'aiff']) {
-		const repository = sourceRepository(false, false);
+		const repository = memorySourceRepository();
 		const fixture = importerFixture(repository);
 		await assert.rejects(fixture.importAudio(64 * 1024 * 1024 + 4, undefined, container), /IndexedDB or OPFS/u);
 		assert.equal(fixture.decodedChunks(), 0);
@@ -17,20 +20,34 @@ test('large imports refuse the actual RAM writer before decoding, including unav
 });
 
 test('large import writer admission accepts IndexedDB and OPFS-only PCM storage', async () => {
-	for (const [database, opfs] of [[true, false], [false, true]]) {
-		const writer = await sourceRepository(database, opfs).begin('source', { requirePersistentPcm: true });
-		await writer.abort();
+	for (const backend of ['indexeddb', 'opfs']) {
+		const opfs = backend === 'opfs';
+		const files = new Map<string, Blob>();
+		const store = createProjectStore({
+			databaseName: `large-import-admission-${backend}`,
+			indexedDB: opfs ? null : createInstrumentedIndexedDB(),
+			preferOpfs: opfs, opfsRoot: opfs ? createSourcePcmOpfsDirectory(files) : null,
+		});
+		try {
+			const writer = await store.beginSourceWrite('source', { requirePersistentPcm: true });
+			try {
+				await writer.write([Float32Array.of(0.25)]);
+				assert.equal(files.size, opfs ? 1 : 0);
+			} finally { await writer.abort(); }
+			assert.equal(files.size, 0);
+			assert.equal(await store.getSourceMetadata('source'), null);
+		} finally { await store.close(); }
 	}
 });
 
 test('short memory imports preserve their existing bounded admission tier', async () => {
-	const fixture = importerFixture(sourceRepository(false, false));
+	const fixture = importerFixture(memorySourceRepository());
 	await fixture.importAudio(64 * 1024 * 1024);
 	assert.equal(fixture.decodedChunks(), 1);
 });
 
 test('import progress stays below completion until activation and project publication finish', async () => {
-	const fixture = importerFixture(sourceRepository(false, false));
+	const fixture = importerFixture(memorySourceRepository());
 	const started = deferred<void>();
 	const gate = deferred<void>();
 	const progress: number[] = [];
@@ -52,7 +69,7 @@ test('import progress stays below completion until activation and project public
 });
 
 test('cancellation during source activation retires the source before returning and never publishes', async () => {
-	const fixture = importerFixture(sourceRepository(false, false));
+	const fixture = importerFixture(memorySourceRepository());
 	const controller = new AbortController();
 	const events: string[] = [];
 	Object.assign(fixture.runtime, {
@@ -69,16 +86,16 @@ test('cancellation during source activation retires the source before returning 
 	assert.deepEqual(events, ['retired', 'deleted']);
 });
 
-function sourceRepository(database: boolean, opfs: boolean) {
+function memorySourceRepository() {
 	return new SourceWriteRepository({
-		database: async () => database ? {} as IDBDatabase : null,
+		database: async () => null,
 		staging: { acquire: async () => ({
 			checkpoint: async () => undefined,
 			release: async () => undefined,
 		}) } as never,
 		opfs: { createPcmWriter: async (_token: string, metadata: Record<string, unknown>) => {
 			assert.ok(!('requirePersistentPcm' in metadata));
-			return opfs ? { abort: async () => undefined } : null;
+			return null;
 		} } as never,
 		pcm: {} as never,
 		records: {
