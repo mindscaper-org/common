@@ -111,6 +111,9 @@ function TrackListViewSession({
 		}
 		return byTrackId;
 	}, [recordingPreviews]);
+	const clipTrackIndex = projectIndex?.trackByClipId;
+	const clipDragPreviewForTrack = useMemo(() => createClipDragPreviewReader(clipDragPreview, clipTrackIndex),
+		[clipDragPreview, clipTrackIndex]);
 	const trackFolderActions = controller.actions.trackFolders;
 	const contentFolderId = trackFolderActions.selectedFolderId();
 	const selectFolder = (folderId) => {
@@ -212,7 +215,7 @@ function TrackListViewSession({
 					selectedClipId={snapshot.selectedClipId}
 					selectedClipIdSet={selectedClipIdSet}
 					draggingClipIds={draggingClipIds}
-					clipDragPreview={clipDragPreview}
+					clipDragPreview={clipDragPreviewForTrack?.(track.id) ?? null}
 					projectBinDragPreview={projectBinDragPreview}
 					blocked={mutationsBlocked}
 					copy={copy}
@@ -268,7 +271,7 @@ function TrackListViewSession({
 					clipStyle={snapshot.preferences?.appearance?.clipStyle}
 					recordingPreview={recordingPreviewByTrackId.get(track.id) || null}
 					draggingClipIds={draggingClipIds}
-					clipDragPreview={clipDragPreview}
+					clipDragPreview={clipDragPreviewForTrack?.(track.id) ?? null}
 					projectBinDragPreview={projectBinDragPreview}
 					waveformCache={waveformCache}
 					automationToolEnabled={automationToolEnabled}
@@ -374,4 +377,28 @@ function TrackListViewSession({
 			)}
 		</div>
 	);
+}
+
+function createClipDragPreviewReader(preview, trackByClipId) {
+	if (!preview) return null;
+	if (!trackByClipId) return () => preview;
+	if (!preview.previews) {
+		const origin = trackByClipId.get(preview.clipId)?.id;
+		const destination = preview.trackId;
+		return trackId => trackId === origin || trackId === destination ? preview : null;
+	}
+	const byTrack = new Map();
+	function add(trackId, item) {
+		if (trackId === undefined) return;
+		const row = byTrack.get(trackId);
+		if (row) row.previews.push(item);
+		else byTrack.set(trackId, { ...preview, previews: [item] });
+	}
+	for (const item of preview.previews) {
+		const origin = trackByClipId.get(item.clipId)?.id;
+		const destination = item.trackId;
+		if (origin !== destination) add(origin, item);
+		add(destination, item);
+	}
+	return trackId => byTrack.get(trackId) ?? null;
 }
