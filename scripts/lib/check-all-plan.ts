@@ -14,8 +14,13 @@ export function createCheckAllPlan(root: string, npmCli: string, scripts: Record
 	// The complete selection includes OTIO/EDL/FCPXML readers and DAWproject
 	// schema validation. Verify their pinned packages before test shards start.
 	const interchangePreparation = 'prepare/interchange';
+	const rawPreparation = 'prepare/lightscaper-raw';
 	const electronPreparation = 'prepare/electron';
+	const suitePreparations = [interchangePreparation, rawPreparation];
 	const tasks = [npm(interchangePreparation, 'provision:interchange-conformance'), {
+		id: rawPreparation, dependsOn: [],
+		args: [resolve(root, 'scripts/provision-lightscaper-raw-fixtures.mjs')],
+	}, {
 		id: electronPreparation, dependsOn: [],
 		args: ['--import', resolve(root, 'scripts/ci-github-release-fetch.mjs'), resolve(root, 'node_modules/electron/install.js')],
 	}];
@@ -33,7 +38,7 @@ export function createCheckAllPlan(root: string, npmCli: string, scripts: Record
 	if (!tasks.some(task => task.id === 'build')) throw new Error('check:static must include the browser prerequisite build.');
 	for (const shard of NODE_TEST_SHARD_IDS) {
 		tasks.push({
-			id: `node/${shard}`, dependsOn: [interchangePreparation, electronPreparation],
+			id: `node/${shard}`, dependsOn: [...suitePreparations, electronPreparation],
 			args: [resolve(root, 'scripts/run-node-tests.mjs'), `--module-shard=${shard}`, `--coverage-directory=${CHECK_ALL_NODE_DIRECTORY}/raw/${shard}`],
 			env: { SCAPE_CHECK_ALL_PROGRESS: '1' },
 		}, {
@@ -47,7 +52,7 @@ export function createCheckAllPlan(root: string, npmCli: string, scripts: Record
 	});
 	for (let shard = 1; shard <= 4; shard++) {
 		tasks.push({
-			id: `browser/${shard}`, dependsOn: ['build', interchangePreparation], browser: true,
+			id: `browser/${shard}`, dependsOn: ['build', ...suitePreparations], browser: true,
 			args: [resolve(root, 'scripts/run-module-browser-tests.ts'),
 				'--config=config/playwright/playwright.check-all.config.ts', `--suite-shard=${shard}/4`, '--workers=1', '--retries=0',
 				`--output=test-results/check-all/browser-${shard}`],

@@ -9,6 +9,10 @@ import { runCheckTasks } from '../scripts/lib/check-all-scheduler.ts';
 
 const root = new URL('../', import.meta.url).pathname.replace(/\/$/u, '');
 const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { scripts: Record<string, string> };
+const suitePreparations = [
+	['prepare/interchange', ['/npm-cli.js', 'run', 'provision:interchange-conformance']],
+	['prepare/lightscaper-raw', [`${root}/scripts/provision-lightscaper-raw-fixtures.mjs`]],
+] as const;
 
 test('check-all includes every static gate, all Node shards, fresh coverage and all browser projects', () => {
 	const plan = createCheckAllPlan(root, '/npm-cli.js', scripts);
@@ -51,13 +55,12 @@ test('check-all browser shards retain native qualification with one worker and n
 	}
 });
 
-test('check-all provisions independent readers before any Node or browser test shard starts', () => {
+test('check-all provisions pinned readers and fixtures before any Node or browser test shard starts', () => {
 	const plan = createCheckAllPlan(root, '/npm-cli.js', scripts);
-	const preparation = plan.find(task => task.id === 'prepare/interchange');
-	assert.ok(preparation, 'the full selection needs its independent OTIO and DAWproject readers');
-	assert.deepEqual(preparation.args, ['/npm-cli.js', 'run', 'provision:interchange-conformance']);
-	for (const task of plan.filter(task => task.id.startsWith('node/') || task.browser)) {
-		assert.ok(task.dependsOn.includes(preparation.id), `${task.id} must wait for verified reference readers`);
+	const suites = plan.filter(task => task.id.startsWith('node/') || task.browser);
+	for (const [id, args] of suitePreparations) {
+		assert.deepEqual(plan.filter(task => task.id === id).map(task => task.args), [args]);
+		for (const task of suites) assert.ok(task.dependsOn.includes(id), `${task.id} must wait for ${id}`);
 	}
 });
 
@@ -76,18 +79,21 @@ test('check-all installs Electron once before any Node shard can launch it', asy
 	assert.equal(states.get('browser/1'), 'passed');
 });
 
-test('reader preparation failure blocks dependent suites without executing their test commands', async () => {
+test('test input preparation failure blocks dependent suites while static checks run', async () => {
 	const plan = createCheckAllPlan(root, '/npm-cli.js', scripts);
-	const started: string[] = [];
-	const states = await runCheckTasks(plan, task => {
-		started.push(task.id);
-		return Promise.resolve(task.id === 'prepare/interchange' ? 1 : 0);
-	});
-	assert.equal(states.get('prepare/interchange'), 'failed');
-	for (const task of plan.filter(task => task.id.startsWith('node/') || task.browser)) {
-		assert.equal(states.get(task.id), 'blocked');
-		assert.equal(started.includes(task.id), false);
+	const suites = plan.filter(task => task.id.startsWith('node/') || task.browser);
+	for (const [id] of suitePreparations) {
+		const started: string[] = [];
+		const states = await runCheckTasks(plan, task => {
+			started.push(task.id);
+			return Promise.resolve(task.id === id ? 1 : 0);
+		});
+		assert.equal(states.get(id), 'failed');
+		for (const task of suites) {
+			assert.equal(states.get(task.id), 'blocked');
+			assert.equal(started.includes(task.id), false);
+		}
+		assert.equal(states.get('coverage'), 'blocked');
+		assert.equal(states.get('check:architecture'), 'passed');
 	}
-	assert.equal(states.get('coverage'), 'blocked');
-	assert.equal(states.get('check:architecture'), 'passed', 'independent static diagnostics can still finish');
 });

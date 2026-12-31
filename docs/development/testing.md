@@ -332,6 +332,13 @@ test shards and coverage report while independent static checks can finish;
 its diagnostics appear in `test-results/check-all/logs/prepare-interchange.log`.
 Direct focused conformance runs still need the provisioning command first.
 
+`check-all` also runs `node scripts/provision-lightscaper-raw-fixtures.mjs`
+once before the Node and browser shards. It verifies the pinned Canon D60 RAW
+fixture under `vendor/lightscaper-raw-fixtures/` and downloads it when needed.
+A failure blocks the test shards and is recorded in
+`test-results/check-all/logs/prepare-lightscaper-raw.log`. Run the same command
+before focused RAW tests.
+
 Before any Node shard starts, `check-all` also runs the pinned Electron
 installer once. This supplies the binary on npm installations that defer the
 download until first use. A failed install blocks the Node shards and is
