@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { prepareAutomationLaneForSchedulingV21 } from '../src/common/editor/automation-lane-v21.ts';
 import { compileAutomationLaneEventsV21 } from '../src/common/editor/engine/automation-lane-scheduler-v21.ts';
 import { scheduleProjectAutomationLanesV21 } from '../src/common/editor/engine/project-automation-scheduler-v21.ts';
 import { ScheduledParameterRegistry, type ScheduledParameterMessage } from '../src/common/editor/engine/scheduled-parameter-registry.ts';
@@ -46,16 +47,25 @@ test('project preflight validates every lane before publishing', () => {
 
 test('project event reuse stays within its invocation budget and freshly compiles overflow lanes', (context) => {
 	const absolute = context.mock.method(Math, 'abs');
-	const expected = compileAutomationLaneEventsV21(lane('reference'), { ...options(), descriptor: descriptor('reference') });
-	const probes = absolute.mock.callCount();
+	const reference = lane('reference');
+	const referenceOptions = { ...options(), descriptor: descriptor('reference') };
+	const expected = compileAutomationLaneEventsV21(reference, referenceOptions);
+	const preflightProbes = absolute.mock.callCount();
+	// Overflow lanes replay after the project has admitted their interpolation curves.
+	const admitted = prepareAutomationLaneForSchedulingV21(reference);
+	absolute.mock.resetCalls();
+	const replay = compileAutomationLaneEventsV21(admitted, referenceOptions);
+	const replayProbes = absolute.mock.callCount();
+	assert.deepEqual(replay, expected);
 	const reusableLanes = Math.floor(16_384 / expected.length);
-	const ids = createFixtureArray(reusableLanes + 2, (index) => `budget-${index}`);
+	const overflowLanes = 2;
+	const ids = createFixtureArray(reusableLanes + overflowLanes, (index) => `budget-${index}`);
 	const registry = new ScheduledParameterRegistry();
 	for (const id of ids) registry.registerMessageTarget(descriptor(id), () => {});
 	absolute.mock.resetCalls();
 	const result = scheduleProjectAutomationLanesV21(project(...ids), registry, options());
 	assert.equal(result.length, ids.length);
 	for (const scheduled of result) assert.deepEqual(scheduled.events, expected);
-	assert.equal(absolute.mock.callCount(), (ids.length + 2) * probes,
+	assert.equal(absolute.mock.callCount(), ids.length * preflightProbes + overflowLanes * replayProbes,
 		'only the first 16384 preflight events can remain for reuse; overflow lanes validate then recompile');
 });
