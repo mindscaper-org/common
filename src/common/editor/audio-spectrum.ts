@@ -87,15 +87,21 @@ export function* audioSpectrumSteps(
 		for (const channel of channels) {
 			const nativeLength = ArrayBuffer.isView(channel) && nativeSampleLength.call(channel) === frameCount;
 			const sourceFrames = Number.isInteger(start) && nativeLength ? Math.min(observedFrames, frameCount - start) : observedFrames;
+			let hasSignal = false;
 			for (let index = 0; index < sourceFrames; index += 1) {
 				const value = channel[start + index] ?? 0;
-				real[index] = (finiteNumberOr(value, 0)) * (window?.samples[index] ?? hannWeight(index, observedFrames));
+				const sample = finiteNumberOr(value, 0) * (window?.samples[index] ?? hannWeight(index, observedFrames));
+				real[index] = sample;
+				hasSignal ||= sample !== 0;
 			}
-			real.fill(0, sourceFrames);
-			imaginary.fill(0);
-			fftRadixTwoFloat64V1(real, imaginary, false);
-			for (let index = 0; index < powers.length; index += 1) {
-				powers[index] = powers[index] + real[index] ** 2 + imaginary[index] ** 2;
+			// A silent window still counts in the average and reaches the cancellation yield.
+			if (hasSignal) {
+				real.fill(0, sourceFrames);
+				imaginary.fill(0);
+				fftRadixTwoFloat64V1(real, imaginary, false);
+				for (let index = 0; index < powers.length; index += 1) {
+					powers[index] = powers[index] + real[index] ** 2 + imaginary[index] ** 2;
+				}
 			}
 			yield;
 		}

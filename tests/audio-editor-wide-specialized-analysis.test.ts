@@ -54,7 +54,10 @@ for (const channelCount of [12, 32]) test(`stock specialized analyzers retain ch
 	for (const [channel, expected] of channels.entries()) assert.deepEqual(audio.getChannelData(channel), expected);
 
 	controller.actions.timeline.setExactSelection(0, spectrumFrames, { trackIds: [] });
-	const spectrum = await controller.actions.analysis.plotSpectrum('master');
+	const cosine = context.mock.method(Math, 'cos');
+	const spectrum = await controller.actions.analysis.plotSpectrum('master').finally(() => cosine.mock.restore());
+	// Each radix-two transform evaluates the first stage's root at -π.
+	const transforms = cosine.mock.calls.filter(({ arguments: [angle] }) => angle === -Math.PI).length;
 	const repeated = await controller.actions.analysis.repeatLast();
 	await controller.actions.timeline.selectTrack('track');
 	controller.actions.timeline.setExactSelection(0, spectrumFrames, { trackIds: ['track'] });
@@ -72,6 +75,8 @@ for (const channelCount of [12, 32]) test(`stock specialized analyzers retain ch
 	assert.partialDeepStrictEqual(trackSpectrum, { type: 'spectrum', scope: 'track', trackId: 'track', peak: spectrum.peak });
 	assert.partialDeepStrictEqual(clipping, { type: 'clipping', scope: 'master', startFrame: 2_900, endFrame: 3_100,
 		regionCount: 1, clippedSamples: 7, regions: [{ startFrame: 3_000, endFrame: 3_005, frameCount: 5, clippedSamples: 7, peakAmplitude: 1.5 }] });
+	context.diagnostic(`Observed ${transforms} out of ${channelCount} possible spectrum transforms`);
+	assert.equal(transforms, 1);
 });
 
 test('loudness meters retain their actual eight-channel analyser boundary', async context => {
