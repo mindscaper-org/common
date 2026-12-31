@@ -148,7 +148,7 @@ void test('opening a timeline with many selected recordings reads their names on
 		tracks: [{ id: 'dialogue-track', type: 'audio', name: 'Dialogue', clipIds: clips.map(clip => clip.id) }],
 	} });
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([text], 'dialogue.otio'), {
-		mediaFiles: files.toReversed(),
+		mediaFiles: files.slice().reverse(),
 	});
 	assert.ok(result);
 	assert.equal(result.project.clips.length, clips.length);
