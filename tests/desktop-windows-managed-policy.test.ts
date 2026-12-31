@@ -1,13 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { cp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, win32 } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import ts from 'typescript';
+import { build } from 'esbuild';
 import { executeWindowsRegistryQuery, loadWindowsManagedPolicy } from '../desktop/windows-managed-policy.ts';
 import { fixtureError } from './helpers/fixture-error.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
@@ -39,14 +40,14 @@ test('Packaged Electron completes concurrent Windows policy reads', { skip: proc
 	await rename(join(distribution, basename(electronPath)), executable);
 	const application = join(distribution, 'resources', 'app');
 	await mkdir(application);
-	for (const name of ['managed-policy', 'windows-managed-policy']) {
-		const fileName = `${name}.ts`;
-		const source = await readFile(new URL(`../desktop/${fileName}`, import.meta.url), 'utf8');
-		const { outputText } = ts.transpileModule(source, {
-			fileName, compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, rewriteRelativeImportExtensions: true },
-		});
-		await writeFile(join(application, `${name}.js`), outputText);
-	}
+	await build({
+		entryPoints: [fileURLToPath(new URL('../desktop/windows-managed-policy.ts', import.meta.url))],
+		outfile: join(application, 'windows-managed-policy.js'),
+		bundle: true,
+		format: 'esm',
+		platform: 'node',
+		target: 'node26',
+	});
 	await writeFile(join(application, 'package.json'), JSON.stringify({ name: 'desktop-windows-policy', type: 'module', main: 'main.js' }));
 	await writeFile(join(application, 'main.js'), `
 		import { app } from 'electron';
