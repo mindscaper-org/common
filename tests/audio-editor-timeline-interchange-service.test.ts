@@ -129,6 +129,36 @@ test('selected companion audio is committed before project activation', async ()
 	assert.doesNotThrow(() => validateCurrentAudioEditorProject(result.project));
 });
 
+void test('opening a timeline with many selected recordings reads their names once for matching', async context => {
+	const frames = 1_920;
+	const fixture = createFixture({ createStableId: uniqueIds() });
+	let nameReads = 0;
+	class SelectedFile extends File {
+		override get name() { nameReads += 1; return super.name; }
+	}
+	const bytes = encodeWav([new Float32Array(frames).fill(0.25)], { sampleRate: 48_000, float: true }) as Uint8Array<ArrayBuffer>;
+	const names = Array.from({ length: 128 }, (_, index) => `Take ${index + 1}.wav`);
+	const files = names.map(name => new SelectedFile([bytes], name));
+	const sources = names.map((name, index) => ({ id: `source-${index}`, kind: 'audio' as const, name, storageKey: name,
+		frameCount: frames, sampleRate: 48_000, channelCount: 1 }));
+	const clips = sources.map((source, index) => ({ id: `clip-${index}`, kind: 'audio' as const, sourceId: source.id,
+		title: source.name, timelineStartFrame: index * frames, durationFrames: frames, sourceStartFrame: 0 }));
+	const { text } = createOtioExport({ sequenceRate: { num: 25, den: 1 }, project: {
+		id: 'dialogue', title: 'Dialogue edit', sampleRate: 48_000, sources, clips,
+		tracks: [{ id: 'dialogue-track', type: 'audio', name: 'Dialogue', clipIds: clips.map(clip => clip.id) }],
+	} });
+	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([text], 'dialogue.otio'), {
+		mediaFiles: files.toReversed(),
+	});
+	assert.ok(result);
+	assert.equal(result.project.clips.length, clips.length);
+	assert.deepEqual(result.project.sources.map(source => source.name), names);
+	assert.equal(result.report.items.some(item => item.disposition === 'missing'), false);
+	assert.deepEqual(result.companionFiles, files);
+	context.diagnostic(`${nameReads} selected-file name reads for ${files.length} timeline sources`);
+	assert.ok(nameReads <= 3 * files.length, `companion matching did ${nameReads} file name reads`);
+});
+
 test('failed activation rolls back staged media and retains the active project', async () => {
 	const deleted: string[] = [];
 	const fixture = createFixture({ createStableId: uniqueIds(), switchProject: async () => { throw new Error('activation failed'); } });

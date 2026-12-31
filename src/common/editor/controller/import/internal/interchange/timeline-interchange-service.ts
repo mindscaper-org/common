@@ -104,6 +104,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 			}
 			let midiBytes = 0;
 			let mediaRootId: string | undefined;
+			let selectedCompanions: ReadonlyMap<string, File | null> | undefined;
 			let folderRequested = false;
 			for (const reference of document.media) {
 				assertCurrent();
@@ -156,7 +157,7 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 				const embedded = bundle ? await bundle.readMedia(reference.path) : null;
 				if (embedded && await consume(embedded)) continue;
 				let selectedHandled = false;
-				let selectedFiles = companionCandidates(reference, options.mediaFiles ?? []);
+				let selectedFiles = companionCandidates(reference, selectedCompanions ??= indexCompanionFiles(options.mediaFiles ?? []));
 				const [exact, alternate] = selectedFiles;
 				if (reference.kind === 'audio' && !reference.midi && exact && alternate && bounds
 					&& await hasCompleteMatchingPcmAlias(exact, alternate, { ...bounds, channelIndices: reference.channelIndices,
@@ -246,12 +247,33 @@ export function createTimelineInterchangeService(runtime: NativeProjectServiceRu
 	}
 }
 
-function companionCandidates(reference: TimelineInterchangeMedia, files: readonly File[]): readonly File[] {
+function indexCompanionFiles(files: readonly File[]) {
+	const byName = new Map<string, File | null>();
+	for (const file of files) {
+		const name = file.name;
+		byName.set(name, byName.has(name) ? null : file);
+	}
+	return byName;
+}
+
+function companionCandidates(reference: TimelineInterchangeMedia, files: ReadonlyMap<string, File | null>): readonly File[] {
+	if (files.size === 0) return [];
 	const basename = timelineInterchangeMediaName(reference.path);
-	const exact = files.filter(file => file.name === reference.path || file.name === basename);
-	if (exact.length > 1) return [];
-	const aliases = files.filter(file => file !== exact[0] && (file.name === reference.name || reference.aliases?.includes(file.name)));
-	return aliases.length === 1 ? [...exact, ...aliases] : exact;
+	const pathMatch = files.get(reference.path);
+	const basenameMatch = basename === reference.path ? undefined : files.get(basename);
+	if (pathMatch === null || basenameMatch === null || (pathMatch && basenameMatch)) return [];
+	const exact = pathMatch ?? basenameMatch;
+	const matches = exact ? [exact] : [];
+	let alias: File | undefined;
+	for (const name of new Set([reference.name, ...(reference.aliases ?? [])])) {
+		if (name === reference.path || name === basename) continue;
+		const candidate = files.get(name);
+		if (candidate === undefined) continue;
+		if (candidate === null || alias) return matches;
+		alias = candidate;
+	}
+	if (alias) matches.push(alias);
+	return matches;
 }
 
 function lookupPath(reference: TimelineInterchangeMedia, nativePath = false) {
