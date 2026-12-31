@@ -1,11 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import { expect } from '@playwright/test';
 import { test } from './audio-editor-test-fixtures.js';
-import { transform } from 'esbuild';
+import { build } from 'esbuild';
 
 import {
 	decodedRgbaMatchesOracle,
@@ -14,18 +13,17 @@ import {
 test.use({ browserCoverage: false });
 const ROUTE_ROOT = '/__video-keyframe-offline-html-source__';
 const FIXTURE_PATH = `${ROUTE_ROOT}/video-retime-vfr-ordinal.mp4`;
+const RESOLVER_PATH = `${ROUTE_ROOT}/source-resolver.js`;
 
 test('seeks exact ordinary and retimed VFR pictures through occurrence-owned real videos', async ({
 	browserName,
 	page,
 }) => {
-	test.skip(browserName !== 'chromium', 'The dormant source resolver owns a Chromium HTMLVideo seek path.');
+	test.skip(browserName !== 'chromium', 'This fixture qualifies the Chromium HTMLVideo seek path.');
 	await installRoutes(page);
 	await page.goto(`${ROUTE_ROOT}/index.html`);
-	const actual = await page.evaluate(async ({ decodedHeight, decodedWidth, fixturePath, root, sha256 }) => {
-		const { createVideoKeyframeOfflineHtmlVideoSourceResolver } = await import(
-			`${root}/src/common/editor/ui/video-keyframe-offline-html-video-source-resolver.ts`
-		);
+	const actual = await page.evaluate(async ({ decodedHeight, decodedWidth, fixturePath, resolverPath, sha256 }) => {
+		const { createVideoKeyframeOfflineHtmlVideoSourceResolver } = await import(resolverPath);
 		const response = await fetch(fixturePath);
 		if (!response.ok) throw new Error('The VFR source fixture did not load.');
 		const blob = await response.blob();
@@ -134,7 +132,7 @@ test('seeks exact ordinary and retimed VFR pictures through occurrence-owned rea
 		decodedHeight: videoRetimePreviewMedia.height,
 		decodedWidth: videoRetimePreviewMedia.width,
 		fixturePath: FIXTURE_PATH,
-		root: ROUTE_ROOT,
+		resolverPath: RESOLVER_PATH,
 		sha256: videoRetimePreviewMedia.outputSha256,
 	});
 
@@ -163,7 +161,14 @@ function expectDecodedRgba(actual, expected, label) {
 }
 
 async function installRoutes(page) {
-	const modules = await transpileModules();
+	const { outputFiles } = await build({
+		entryPoints: [fileURLToPath(new URL('../../src/common/editor/ui/video-keyframe-offline-html-video-source-resolver.ts', import.meta.url))],
+		bundle: true,
+		write: false,
+		format: 'esm',
+		target: 'es2022',
+		sourcemap: 'inline',
+	});
 	await page.route(`**${ROUTE_ROOT}/index.html`, async (route) => {
 		await route.fulfill({
 			status: 200,
@@ -178,47 +183,11 @@ async function installRoutes(page) {
 			body: videoRetimePreviewMedia.file.buffer,
 		});
 	});
-	await page.route(`**${ROUTE_ROOT}/src/common/editor/**`, async (route) => {
-		const pathname = new URL(route.request().url()).pathname;
-		const body = modules.get(pathname);
-		await route.fulfill(body === undefined
-			? { status: 404, body: `Unknown module ${pathname}` }
-			: { status: 200, contentType: 'text/javascript', body });
-	});
-}
-
-async function transpileModules() {
-	const sourceRoot = new URL('../../src/common/editor/', import.meta.url);
-	const pending = [new URL('ui/video-keyframe-offline-html-video-source-resolver.ts', sourceRoot)];
-	const discovered = new Map();
-	while (pending.length > 0) {
-		const url = pending.pop();
-		if (discovered.has(url.href)) continue;
-		const filename = fileURLToPath(url);
-		const source = await readFile(url, 'utf8');
-		const transformed = await transform(source, {
-			sourcefile: filename,
-			loader: filename.endsWith('.ts') ? 'ts' : 'js',
-			format: 'esm',
-			target: 'es2022',
-			sourcemap: 'inline',
+	await page.route(`**${RESOLVER_PATH}`, async (route) => {
+		await route.fulfill({
+			status: 200,
+			contentType: 'text/javascript',
+			body: outputFiles[0].text,
 		});
-		discovered.set(url.href, transformed.code);
-		for (const match of source.matchAll(/(?:from\s+|import\s*\()(['"])(\.\.?\/[^'"]+)\1/gu)) {
-			const dependency = new URL(match[2], url);
-			if (dependency.pathname.endsWith('.js')) {
-				const typed = new URL(dependency.href.replace(/\.js$/u, '.ts'));
-				try { await readFile(typed, 'utf8'); pending.push(typed); continue; } catch { /* JavaScript owns it. */ }
-			}
-			pending.push(dependency);
-		}
-	}
-	const routes = new Map();
-	for (const [href, code] of discovered) {
-		const relative = new URL(href).pathname.slice(sourceRoot.pathname.length);
-		const route = `${ROUTE_ROOT}/src/common/editor/${relative}`;
-		routes.set(route, code);
-		if (route.endsWith('.ts')) routes.set(route.replace(/\.ts$/u, '.js'), code);
-	}
-	return routes;
+	});
 }
