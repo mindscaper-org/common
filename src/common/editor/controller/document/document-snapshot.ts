@@ -28,6 +28,7 @@ const VIDEO_PREVIEW_PROJECTS = new WeakMap<object, Readonly<{ sequenceId: string
 const PUBLISHED_PROJECTS = new WeakMap<object, object>();
 const PUBLISHED_PREFERENCES = new WeakMap<object, object>();
 const PUBLISHED_PROJECT_LISTS = new WeakMap<object, object>();
+const PUBLISHED_PROJECTS_BY_ID = new WeakMap<readonly SnapshotProjectSummary[], ReadonlyMap<string, SnapshotProjectSummary>>();
 const PUBLISHED_LIBRARIES = new WeakMap<object, object>();
 const EMPTY_SCRIPTS = Object.freeze([]);
 
@@ -243,6 +244,7 @@ export function createEditorDocumentSnapshot<Project extends SnapshotProject>(
 		? publishedProject.selection
 		: null;
 	const projects = publishStableValue(state.projects, PUBLISHED_PROJECT_LISTS);
+	const projectsById = state.recentProjectIds.length ? indexPublishedProjects(projects) : null;
 	const projectTabs = runtime.getProjectTabs();
 	const tabTitles = new Map(projectTabs.map((tab) => [tab.projectId, tab.title]));
 	const history = state.history;
@@ -262,7 +264,7 @@ export function createEditorDocumentSnapshot<Project extends SnapshotProject>(
 		projects,
 		recentProjects: Object.freeze(state.recentProjectIds
 			.map((projectId) => {
-				const summary = projects.find((candidate) => candidate.id === projectId);
+				const summary = projectsById?.get(projectId);
 				const title = tabTitles.get(projectId);
 				return summary && title !== undefined && title !== summary.title ? Object.freeze({ ...summary, title }) : summary;
 			})
@@ -465,6 +467,17 @@ function publishStableValue<Value extends object>(value: Value, cache: WeakMap<o
 	const detached = materializeSnapshotValue(value, new WeakMap<object, object>(), true);
 	cache.set(value, detached);
 	return detached;
+}
+
+function indexPublishedProjects(projects: readonly SnapshotProjectSummary[]) {
+	const published = PUBLISHED_PROJECTS_BY_ID.get(projects);
+	if (published) return published;
+	const index = new Map<string, SnapshotProjectSummary>();
+	for (const project of projects) {
+		if (!index.has(project.id)) index.set(project.id, project);
+	}
+	PUBLISHED_PROJECTS_BY_ID.set(projects, index);
+	return index;
 }
 
 function lastSelectionEffectType(value: unknown): string | null {

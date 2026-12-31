@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
-import { createEditorDocumentSnapshot, type EditorDocumentSnapshotRuntime, type SnapshotProject } from '../src/common/editor/controller/document/document-snapshot.ts';
+import { createEditorDocumentSnapshot, type EditorDocumentSnapshotRuntime, type EditorDocumentSnapshotState, type SnapshotProject } from '../src/common/editor/controller/document/document-snapshot.ts';
 import { createDocumentMasteringSequenceSnapshot } from '../src/common/editor/controller/document/document-mastering-sequence-snapshot.ts';
 import { createDocumentTimelineAnnotationSnapshot } from '../src/common/editor/controller/document/internal/snapshots/document-timeline-annotation-snapshot.ts';
 import { validateMasteringSequenceV23 } from '../src/common/editor/mastering-sequence.ts';
@@ -65,6 +65,37 @@ test('preference publications reuse immutable derived views until the project ge
 	assert.notEqual(changed.timelineAnnotations, first.timelineAnnotations);
 	assert.notEqual(changed.masteringSequences, first.masteringSequences);
 	assert.deepEqual(changed.trackFolders, first.trackFolders);
+});
+
+test('preference publications reuse recent project lookups until the catalog changes', () => {
+	const projects = createFixtureArray(500, index => ({ id: `saved-${index}`, title: `Project ${index}` }));
+	const recentProjectIds = [...projects.slice(-19).map(project => project.id), 'removed-project'];
+	const ports = runtime(() => PROJECT);
+	const snapshot = (changes: Partial<EditorDocumentSnapshotState> = {}) => createEditorDocumentSnapshot({ ...ports,
+		state: stateFixture({ projects, recentProjectIds, ...changes }),
+	});
+	const first = snapshot();
+	assert.deepEqual(first.recentProjects, projects.slice(-19));
+	const originalFind = Array.prototype.find;
+	let projectVisits = 0;
+	Array.prototype.find = function<Value>(this: Value[], predicate: (value: Value, index: number, array: Value[]) => unknown, receiver?: unknown) {
+		return originalFind.call(this, (value: Value, index: number, array: Value[]) => {
+			if (Object.is(this, first.projects)) projectVisits += 1;
+			return predicate.call(receiver, value, index, array);
+		}) as Value | undefined;
+	};
+	try {
+		for (let index = 0; index < 5; index++) {
+			const next = snapshot({ showVerticalRulers: index % 2 === 0 });
+			assert.equal(next.projects, first.projects);
+			assert.deepEqual(next.recentProjects, first.recentProjects);
+		}
+	} finally { Array.prototype.find = originalFind; }
+	assert.equal(projectVisits, 0, 'unrelated preference changes do not scan the saved project list');
+	const replacement = projects.map(project => project.id === recentProjectIds[0] ? { ...project, title: 'Renamed' } : project);
+	const changed = snapshot({ projects: replacement });
+	assert.equal(changed.recentProjects[0]?.title, 'Renamed');
+	assert.equal(first.recentProjects[0]?.title, projects.at(-19)?.title);
 });
 
 test('one mastering document snapshot shares a region lookup across every order', () => {
