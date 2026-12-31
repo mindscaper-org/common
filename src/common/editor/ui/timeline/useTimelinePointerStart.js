@@ -46,6 +46,7 @@ export function useTimelinePointerStart({
 		pinchSession,
 		scrollRef,
 		setSelectionPreview,
+		setTrackResizePreview,
 		setBoundarySnapGuideFrames = () => undefined,
 	} = state;
 	const {
@@ -201,6 +202,7 @@ export function useTimelinePointerStart({
 					scrollLeft: readTimelineContentScrollX(scrollRef.current),
 				};
 				setSelectionPreview(null);
+				if (pointerSession.current?.kind === 'track-resize') setTrackResizePreview(null);
 				pointerSession.current = null;
 				return;
 			}
@@ -432,7 +434,7 @@ export function useTimelinePointerStart({
 			slipSlidePointerAuthority: slipSlideGesture?.authority ?? null,
 		};
 		if (kind !== 'move' || slipSlideMode !== null) event.currentTarget.setPointerCapture?.(event.pointerId);
-	}, [automationToolEnabled, automationVisibleTrackIds, controller, frameAtClientX, mutationsBlocked, pixelsPerSecond, project, run, sampleRate, setBoundarySnapGuideFrames, showArmControls, snapshot.sampleEdit?.available, snapshot.sampleEdit?.mode, snapshot.selectedTrackId, splitToolActive, timelineView, visualTrackHeight]);
+	}, [automationToolEnabled, automationVisibleTrackIds, controller, frameAtClientX, mutationsBlocked, pixelsPerSecond, project, run, sampleRate, setBoundarySnapGuideFrames, setTrackResizePreview, showArmControls, snapshot.sampleEdit?.available, snapshot.sampleEdit?.mode, snapshot.selectedTrackId, splitToolActive, timelineView, visualTrackHeight]);
 
 	return { onPointerDown };
 }
