@@ -122,6 +122,7 @@ test('rejects any unequal interior boundary even when frame count and terminal d
 	const originalTicks = uniformTicks(frameCount, 1_001n);
 	const changedTicks = [...originalTicks];
 	changedTicks[173] = changedTicks[173] + 1n;
+	changedTicks[204] = changedTicks[204] + 1n;
 	const original = vfrTiming({
 		id: 'complete-original',
 		digest: ORIGINAL_SHA256,
@@ -139,8 +140,8 @@ test('rejects any unequal interior boundary even when frame count and terminal d
 
 	assert.throws(
 		() => proveVideoProxyTimingConformance(original, proxy),
-		/exact|boundary|timing|conform/iu,
-		'conformance must inspect every presentation boundary rather than samples',
+		/\bboundary 173\b/iu,
+		'conformance must stop at the first changed presentation boundary',
 	);
 });
 
@@ -245,7 +246,7 @@ test('keeps CFR proof O(1) and non-CFR proof one short-circuiting N+1 boundary l
 	);
 	assert.match(
 		source,
-		/function assertSameExactBoundary\([\s\S]*?boundary:\s*number[\s\S]*?\): void \{\s*const position = Object\.freeze\(\{ numerator: BigInt\(boundary\), denominator: 1n \}\);\s*const originalTime = videoSourceFrameTime\(original, position\);\s*const proxyTime = videoSourceFrameTime\(proxy, position\);/u,
+		/function assertSameExactBoundary\([\s\S]*?boundary:\s*number,?\s*\)(?:: void)? \{\s*const position = Object\.freeze\(\{ numerator: BigInt\(boundary\), denominator: 1n \}\);\s*const originalTime = videoSourceFrameTime\(original, position\);\s*const proxyTime = videoSourceFrameTime\(proxy, position\);/u,
 		'the loop ordinal must flow directly into the existing exact boundary authority for both views',
 	);
 	assert.equal(
