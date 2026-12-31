@@ -227,11 +227,20 @@ export function createWorkspaceApplicationMenus({
 				openProjects,
 				openProjectRecovery: desktopProjectFiles ? () => run(() => openDesktopFiles('scape', false, { recoverScape: true })) : () => openSurface('project-recovery'),
 				openAudacityRecovery: () => openSurface('audacity-recovery'),
-				openFile: () => fileService.isDesktop
-					? run(() => openDesktopFiles('project'))
-					: fileService.browserProjectPickerAvailable && openProjectFile
-						? run(async () => { for (const file of await fileService.chooseBrowserProjectFiles()) await openProjectFile(file); })
-						: aup4InputRef.current?.click(),
+				openFile: () => {
+					if (fileService.isDesktop) return run(() => openDesktopFiles('project'));
+					if (!fileService.browserProjectPickerAvailable || !openProjectFile) return aup4InputRef.current?.click();
+					return run(async () => {
+						let files;
+						try { files = await fileService.chooseBrowserProjectFiles(); }
+						catch (error) {
+							if (!(error instanceof DOMException) || error.name !== 'SecurityError') throw error;
+							aup4InputRef.current?.click();
+							return;
+						}
+						for (const file of files) await openProjectFile(file);
+					});
+				},
 				openRecentProject: (id) => run(() => desktopProjectFiles
 						? openScapeReference?.(id)
 						: controller.actions.project.openRecent(id)),
