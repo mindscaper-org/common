@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
+import { extractJob, readCommonWorkflow } from './helpers/workflow-jobs.js';
+
 const root = new URL('../', import.meta.url);
 const DESKTOP_TARGETS = Object.freeze([
 	'windows-x64', 'windows-arm64', 'macos-arm64', 'linux-x64', 'linux-arm64',
@@ -78,10 +80,9 @@ test('capability inventory names only current family-v1 desktop owners', async (
 	}
 });
 
-test('lease workflow keeps every maintained target without a human gate', async () => {
-	const workflow = await text('.github/workflows/desktop-preview.yml');
-	const start = workflow.indexOf('\n  soundscaper-project-library-lease-matrix:');
-	const job = workflow.slice(start);
+test('the shared lease workflow keeps every maintained target without a human gate', async () => {
+	const workflow = await readCommonWorkflow('desktop-preview.yml');
+	const job = extractJob(workflow, 'soundscaper-project-library-lease-matrix');
 	for (const { runner, platform, arch } of [
 		{ runner: 'windows-2025', platform: 'win', arch: 'x64' },
 		{ runner: 'windows-11-arm', platform: 'win', arch: 'arm64' },
