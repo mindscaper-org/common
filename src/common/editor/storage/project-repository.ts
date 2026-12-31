@@ -248,7 +248,8 @@ export class ProjectRepository implements ProjectRepositoryPort {
 		if (!value) return null;
 		const record = value as ProjectDocument | ProjectRevisionRecord;
 		const project = 'project' in record ? record.project : record;
-		return clone(compactProjectSourceMetadata(project) as ProjectDocument);
+		// IndexedDB already deserialized a detached value for this read.
+		return compactProjectSourceMetadata(project) as ProjectDocument;
 	}
 
 	async list(): Promise<ProjectDocument[]> {
@@ -258,7 +259,10 @@ export class ProjectRepository implements ProjectRepositoryPort {
 			: await transact(database, 'projects', 'readonly', ({ projects }) => request(projects.getAll()));
 		return projects
 			.flatMap((project) => {
-				try { return [clone(compactProjectSourceMetadata(project) as ProjectDocument)]; }
+				try {
+					const compacted = compactProjectSourceMetadata(project) as ProjectDocument;
+					return [database ? compacted : clone(compacted)];
+				}
 				catch { return []; }
 			})
 			.sort(sortProjects);
@@ -271,10 +275,10 @@ export class ProjectRepository implements ProjectRepositoryPort {
 			: await transact(database, 'revisions', 'readonly', ({ revisions }) => (
 				request(revisions.index('projectId').getAll(projectId)) as Promise<ProjectRevisionRecord[]>
 			));
-		return records.sort((left, right) => right.revision - left.revision).map((record) => ({
-			revision: record.revision,
-			project: clone(compactProjectSourceMetadata(record.project)),
-		}));
+		return records.sort((left, right) => right.revision - left.revision).map((record) => {
+			const project = compactProjectSourceMetadata(record.project);
+			return { revision: record.revision, project: database ? project : clone(project) };
+		});
 	}
 
 	async deleteIfCurrent(project: ProjectDocument): Promise<boolean> {

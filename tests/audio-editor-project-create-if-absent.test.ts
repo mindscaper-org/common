@@ -19,6 +19,32 @@ const PROJECT_ID = 'create-if-absent-project';
 const STORAGE_KEY = 'create-if-absent-storage';
 
 for (const backend of ['memory', 'indexeddb'] as const) {
+	test(`${backend} project reads detach each snapshot once`, async (context) => {
+		const { repository } = await repositoryFixture(context, backend);
+		const original = { ...sourceProject(), metadata: { comment: 'Keep my source notes' } };
+		await repository.save(original);
+		const nativeClone = globalThis.structuredClone;
+		let projectClones = 0;
+		context.mock.method(globalThis, 'structuredClone', (value: unknown, options?: StructuredSerializeOptions) => {
+			const entry = record(value);
+			if (entry?.id === original.id || record(entry?.project)?.id === original.id) projectClones += 1;
+			return nativeClone(value, options);
+		});
+		const current = await repository.load(original.id);
+		const historical = await repository.load(original.id, { revision: original.revision });
+		const [listed] = await repository.list();
+		const [revised] = await repository.listRevisions(original.id);
+		assert.equal(projectClones, 4, 'each repository read detaches the stored project once');
+		for (const snapshot of [current, historical, listed, revised?.project]) {
+			assert.deepEqual(snapshot, original);
+			const metadata = record(snapshot?.metadata);
+			assert.ok(metadata);
+			metadata.comment = 'Caller-only change';
+		}
+		assert.deepEqual(await repository.load(original.id), original);
+		assert.deepEqual(await repository.load(original.id, { revision: original.revision }), original);
+	});
+
 	test(`${backend} create-if-absent leaves pre-existing staged source records pending`, async (context) => {
 		const fixture = await repositoryFixture(context, backend);
 		fixture.seedPendingRecords();
