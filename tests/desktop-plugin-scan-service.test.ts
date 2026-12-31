@@ -33,6 +33,7 @@ test('the discovery service cannot reach an execution surface at all', () => {
 	// discover one by passing a different argument.
 	const specifiers = [...SERVICE_SOURCE.matchAll(/from '([^']+)'/gu)].map(([, specifier]) => specifier);
 	assert.deepEqual([...new Set(specifiers)].sort(), [
+		'../src/common/foundation/non-array-object.ts',
 		'./helper-job-grant.ts',
 		'./helper-resource-policy.ts',
 		'./helper-supervisor.ts',
@@ -41,6 +42,9 @@ test('the discovery service cannot reach an execution surface at all', () => {
 		'./native-child-file-identity.ts',
 		'./plugin-scan-results.ts',
 	]);
+	const objectAdmission = readFileSync(new URL('../src/common/foundation/non-array-object.ts', import.meta.url), 'utf8');
+	assert.doesNotMatch(objectAdmission, /^\s*import\b|\bfrom\s+['"]|\b(?:import|require|eval|Function)\s*\(/mu,
+		'scan object validation must remain a dependency-free check');
 	assert.ok(!/plugin-host/u.test(SERVICE_SOURCE), 'the scan service must not name the hosting job kind');
 	assert.ok(!/binaryPath/u.test(SERVICE_SOURCE), 'the scan service must not name a plug-in binary path');
 });
