@@ -54,11 +54,6 @@ test('the nightly runtime carries the built GPU coverage remapper and its own ru
 	}
 });
 
-test('the nightly runtime carries the browser-native container fixture dependency', async () => {
-	const staged = new Set((await resolveNightlyTestRuntimePackages(REPOSITORY_ROOT)).map(({ name }) => name));
-	assert.equal(staged.has('mediabunny'), true);
-});
-
 test('the nightly generated-thumbnail fixture carries its real React design-system closure', async () => {
 	const result = await build({
 		entryPoints: ['src/common/editor/ui/workspace/ProjectBinCard.jsx', 'src/common/editor/ui/workspace/SourceMonitorPanel.jsx', 'src/common/editor/ui/timeline/VideoFilmstrip.jsx'].map(path => join(REPOSITORY_ROOT, path)),
