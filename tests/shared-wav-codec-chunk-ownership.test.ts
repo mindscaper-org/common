@@ -30,6 +30,7 @@ const SUPPORT_MODULES: ReadonlyMap<string, string> = new Map([
 	['../foundation/data-view.ts', 'editor-neutral-foundations'],
 	['../foundation/non-array-object.ts', 'editor-neutral-foundations'],
 	['../foundation/number-clamp.ts', 'editor-neutral-foundations'],
+	['../foundation/required-value.ts', 'editor-neutral-foundations'],
 	['../foundation/safe-integer-range.ts', 'editor-neutral-foundations'],
 	['../foundation/scalar-admission.ts', 'editor-neutral-foundations'],
 	['file-validation-failure.ts', 'editor-neutral-foundations'],
