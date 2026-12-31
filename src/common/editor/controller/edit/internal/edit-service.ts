@@ -60,14 +60,22 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 		const previousHistory = state.history;
 		state.history = step(previousHistory, { playheadFrame: playheadFrame() });
 		if (state.history === previousHistory) return;
-		restoreClipFocus(state.history.present);
+		restoreSelectionFocus(state.history.present);
 		projectChanged({ restorePlayheadFrame: state.history.playheadFrame, restoreHistory: true });
 	}
 
-	/** A restored exact selection owns the primary clip and its track. */
-	function restoreClipFocus(project: EditingAuthorityProject) {
-		const clipIds = project.selection?.clipIds;
-		if (!clipIds?.length) return;
+	/** A restored selection supplies focus when the current target disappeared. */
+	function restoreSelectionFocus(project: EditingAuthorityProject) {
+		const { clipIds, trackIds } = project.selection ?? {};
+		if (!clipIds?.length) {
+			const trackId = trackIds?.[0];
+			if (typeof trackId === 'string' && !project.tracks.some(track => track.id === state.selectedTrackId)) {
+				state.selectedTrackId = trackId;
+				state.selectedClipId = null;
+				state.selectedLabels = [];
+			}
+			return;
+		}
 		const current: unknown = state.selectedClipId;
 		const clipId = typeof current === 'string' && clipIds.includes(current)
 			? current : clipIds.find(id => typeof id === 'string' && findClip(project, id));

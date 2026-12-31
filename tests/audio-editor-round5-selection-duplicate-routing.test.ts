@@ -30,12 +30,19 @@ for (const selectionKind of ['headers', 'range'] as const) {
 		assert.ok(selected.selectedTrackId);
 		assert.ok(selected.selectedClipId);
 		const trackId = selected.selectedTrackId;
+		const unrelatedTrackId = controller.actions.track.add({ name: 'Unrelated' });
+		assert.ok(unrelatedTrackId);
+		controller.actions.track.moveTop(unrelatedTrackId);
 		const groupId = controller.actions.mixer.addBus('group');
 		const sendId = controller.actions.mixer.addBus('send');
 		controller.actions.mixer.setRoute(trackId, { groupId, sends: { [String(sendId)]: 0.5 } });
 		if (selectionKind === 'headers') controller.actions.timeline.selectClip(selected.selectedClipId);
-		else controller.actions.timeline.setSelection(480, 3840, { trackIds: [trackId] });
+		else {
+			controller.actions.timeline.selectTrack(trackId);
+			controller.actions.timeline.setSelection(480, 3840, { trackIds: [trackId] });
+		}
 		const original = controller.getSnapshot().project!;
+		assert.equal(original.tracks[0]?.id, unrelatedTrackId);
 		const before = original.mixer as MixerGraphV21;
 		controller.actions.edit.duplicate();
 		const duplicated = controller.getSnapshot();
@@ -51,9 +58,12 @@ for (const selectionKind of ['headers', 'range'] as const) {
 		assert.deepEqual(describeRoutes(after, trackId), describeRoutes(before, trackId));
 		assert.equal(new Set(after.edges.map(edge => edge.id)).size, after.edges.length);
 		controller.actions.edit.undo();
-		assert.deepEqual(controller.getSnapshot().project!.tracks, original.tracks);
-		assert.deepEqual(controller.getSnapshot().project!.clips, original.clips);
-		assert.deepEqual(controller.getSnapshot().project!.mixer, before);
+		const undone = controller.getSnapshot();
+		assert.deepEqual(undone.project!.selection, original.selection);
+		assert.equal(undone.selectedTrackId, trackId, 'Undo restores focus to the selected source track.');
+		assert.deepEqual(undone.project!.tracks, original.tracks);
+		assert.deepEqual(undone.project!.clips, original.clips);
+		assert.deepEqual(undone.project!.mixer, before);
 		controller.actions.edit.redo();
 		assert.deepEqual(controller.getSnapshot().project!.mixer, after);
 	});
