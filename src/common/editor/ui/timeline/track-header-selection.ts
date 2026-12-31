@@ -22,7 +22,7 @@ export function selectTrackFromHeader(controller: TrackHeaderSelectionController
 	const input = { trackIds: project.tracks.map(track => track.id), focusedTrackId: trackId,
 		selectedTrackIds: project.selection?.trackIds ?? [] };
 	const trackIds = mode === 'range' ? audacityTrackRangeSelection(input) : audacityToggledTrackSelection(input, mode);
-	controller.actions.timeline.selectTrack(trackIds.includes(trackId) ? trackId : null);
+	controller.actions.timeline.selectTrack(trackIds.includes(trackId) ? trackId : trackIds[0] ?? null);
 	return mode === 'replace' ? controller.actions.timeline.setExactSelection(0, 0, { trackIds })
 		: applyAudacityTrackScope(project, trackIds, controller.actions.timeline.adjustSelection);
 }

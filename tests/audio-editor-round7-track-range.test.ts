@@ -71,3 +71,28 @@ for (const mode of ['toggle', 'range'] as const) test(`a ${mode} track header ge
 		{ start: 9_600, end: 19_200, tracks: [first, second] });
 	assert.equal(engine.getPositionFrames(), 30_000);
 });
+
+test('deselecting the active track header leaves the remaining track available to Delete', async context => {
+	const { controller } = await controllerSession(context);
+	const first = controller.actions.track.add({ name: 'Retained' });
+	const second = controller.actions.track.add({ name: 'Deselected' });
+	assert.ok(first && second);
+	const tracks = () => controller.getSnapshot().project?.tracks?.map(track => track.id);
+	const originalTrackIds = tracks();
+	assert.ok(originalTrackIds);
+
+	selectTrackFromHeader(controller, first, 'replace');
+	selectTrackFromHeader(controller, second, 'toggle');
+	assert.equal(controller.getSnapshot().selectedTrackId, second);
+	selectTrackFromHeader(controller, second, 'toggle');
+	assert.deepEqual(controller.getSnapshot().project?.selection?.trackIds, [first]);
+	await controller.actions.edit.delete();
+	assert.deepEqual(tracks(), originalTrackIds.filter(trackId => trackId !== first));
+	await controller.actions.edit.undo();
+	assert.deepEqual(tracks(), originalTrackIds);
+
+	selectTrackFromHeader(controller, first, 'replace');
+	selectTrackFromHeader(controller, first, 'toggle');
+	assert.equal(controller.getSnapshot().selectedTrackId, null);
+	assert.deepEqual(controller.getSnapshot().project?.selection?.trackIds, []);
+});
