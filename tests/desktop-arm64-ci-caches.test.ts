@@ -5,25 +5,29 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 
+import { readRepositoryWorkflow } from './helpers/workflow-jobs.js';
+
 interface Step { name?: string; id?: string; if?: string; run?: string; uses?: string; with?: Record<string, unknown> }
 interface Workflow { jobs: Record<string, { steps?: Step[] }> }
 const { load } = createRequire(import.meta.url)('js-yaml') as { load: (text: string) => Workflow };
 
 test('Windows ARM64 build lanes reuse the same authenticated installed dependency policy', async () => {
-	for (const [workflow, jobs] of [
-		['desktop-preview', ['package', 'soundscaper-project-library-lease-matrix']],
-		['desktop-assistance-runtimes', ['arm64-engines', 'prepare']],
-		['soundscaper-professional-native-build', ['build']],
-		['update-ai-assets', ['publish']],
-		['soundscaper-stable-1', ['package']],
-		['desktop-nightly-tests', ['package-with-tests']],
+	for (const [repository, workflow, jobs] of [
+		['Soundscaper', 'desktop-preview', ['package']],
+		['common', 'desktop-preview', ['soundscaper-project-library-lease-matrix']],
+		['common', 'desktop-assistance-runtimes', ['arm64-engines', 'prepare']],
+		['Soundscaper', 'soundscaper-professional-native-build', ['build']],
+		['common', 'update-ai-assets', ['publish']],
+		['Soundscaper', 'soundscaper-stable-1', ['package']],
+		['common', 'desktop-nightly-tests', ['package-with-tests']],
 	] as const) {
-		const parsed = load(await readFile(new URL(`../.github/workflows/${workflow}.yml`, import.meta.url), 'utf8'));
+		const parsed = load(await readRepositoryWorkflow(repository, `${workflow}.yml`));
 		for (const id of jobs) {
 			const steps = parsed.jobs[id]?.steps;
-			assert.ok(steps, `${workflow}/${id} exists`);
+			const lane = `${repository}/${workflow}/${id}`;
+			assert.ok(steps, `${lane} exists`);
 			const cached = steps.filter(step => step.uses === './.github/actions/verified-node-dependencies');
-			assert.equal(cached.length, 1, `${workflow}/${id} restores verified installed dependencies`);
+			assert.equal(cached.length, 1, `${lane} restores verified installed dependencies`);
 			assert.equal(cached[0]?.with?.scope, 'desktop-native');
 			const setupNode = steps.find(step => step.uses?.startsWith('actions/setup-node@'));
 			assert.equal(setupNode?.with?.['package-manager-cache'], false);
