@@ -3,7 +3,7 @@
 export function createVideoStorageOpfsModel(files: Map<string, { blob: Blob }>, { onWrite = () => undefined }: Readonly<{ onWrite?: () => void }> = {}) {
 	return {
 		async getFileHandle(path: string, options: Readonly<{ create?: boolean }> = {}) {
-			if (!files.has(path) && !options.create) throw new Error('missing');
+			if (!files.has(path) && !options.create) throw new DOMException('missing', 'NotFoundError');
 			if (!files.has(path)) files.set(path, { blob: new Blob() });
 			const entry = files.get(path)!;
 			return {
@@ -18,7 +18,7 @@ export function createVideoStorageOpfsModel(files: Map<string, { blob: Blob }>, 
 				async getFile() { return entry.blob; },
 			};
 		},
-		async removeEntry(path: string) { if (!files.delete(path)) throw new Error('missing'); },
+		async removeEntry(path: string) { if (!files.delete(path)) throw new DOMException('missing', 'NotFoundError'); },
 	};
 }
 /** Both paths must preserve true Blob bytes despite malicious public readers. */
