@@ -3,14 +3,25 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { extractJob, readWorkflow } from './helpers/workflow-jobs.js';
+import { readSoundscaperStableQualification } from './helpers/soundscaper-stable-qualification.js';
 
 test('Stable 1 browser tests exercise the downloaded sites and complete Framescaper map evidence', async () => {
-	const workflow = await readWorkflow('soundscaper-stable-1.yml');
-	const browser = extractJob(workflow, 'browser');
+	const { suites, delegated } = await readSoundscaperStableQualification();
+	const browser = extractJob(suites, 'browser');
+	const producer = extractJob(suites, delegated ? 'build' : 'source');
 	assert.match(browser, /run: npm run test:browser:built/u);
 	assert.doesNotMatch(browser, /run: npm run test:browser\s*\n/u);
-	assert.match(browser, /name: soundscaper-stable-1-framescaper-browser-source-maps/u);
-	assert.match(extractJob(workflow, 'source'), /name: soundscaper-stable-1-framescaper-browser-site[\s\S]*?include-hidden-files: true/u);
+	const site = delegated ? 'verified-framescaper-site-build-${{ inputs.scope }}' : 'soundscaper-stable-1-framescaper-browser-site';
+	const maps = delegated ? 'verified-framescaper-site-source-maps-${{ inputs.scope }}' : 'soundscaper-stable-1-framescaper-browser-source-maps';
+	assert.ok(browser.includes(`name: ${site}\n`));
+	assert.ok(browser.includes(`name: ${maps}\n`));
+	assert.ok(producer.includes(`name: ${maps}\n`));
+	const upload = producer.split(/\n {6}- /u).find(step => step.includes(`name: ${site}\n`));
+	assert.match(upload ?? '', /include-hidden-files: true/u);
+	if (delegated) {
+		assert.match(browser, /SCAPE_BROWSER_PRODUCTS_PREPARED: '1'/u);
+		assert.ok(browser.includes('name: verified-soundscaper-browser-site-build-${{ inputs.scope }}\n'));
+	}
 });
 
 test('Stable 1 preflights the checked product site without rebuilding the independent handbook', async () => {
