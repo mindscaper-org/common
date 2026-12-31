@@ -6,6 +6,8 @@ import { dirname, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { extractJob, readWorkflow } from './helpers/workflow-jobs.js';
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 test('the timing-probe runner leaves teardown margin beyond the application deadline', async () => {
@@ -17,16 +19,27 @@ test('the timing-probe runner leaves teardown margin beyond the application dead
 	assert.equal(source.includes('}, 100_000);'), false);
 });
 
-test('desktop CI runs the packaged timing probe for both products on every maintained target', async () => {
-	const workflow = await readFile(resolve(ROOT, '.github/workflows/desktop-preview.yml'), 'utf8');
-	const packageJobStart = workflow.indexOf('\n  package:');
-	const nextJobStart = workflow.indexOf('\n  release-inventory:', packageJobStart);
-	const packageJob = workflow.slice(packageJobStart, nextJobStart);
+test('desktop CI runs the packaged timing probe for selected release products on every maintained target', async () => {
+	const workflow = await readWorkflow('desktop-preview.yml');
+	const packageJob = extractJob(workflow, 'package');
+	const linuxJob = extractJob(workflow, 'package-linux');
+	for (const job of [packageJob, linuxJob]) {
+		assert.match(job, /product: \$\{\{ fromJSON\(needs\.quality\.outputs\.release-products\) \}\}/u);
+		assert.match(job, /runs-on: \$\{\{ matrix\.target\.runner \}\}/u);
+	}
+	assert.match(packageJob, /^ {4}steps: &desktop-package-steps$/mu);
+	assert.match(linuxJob, /^ {4}steps: \*desktop-package-steps$/mu);
+	assert.match(packageJob, /runner: windows-[\w.-]+\n\s+platform: win\n\s+arch: x64\b/u);
+	assert.match(packageJob, /runner: windows-[\w.-]+\n\s+platform: win\n\s+arch: arm64\b/u);
+	assert.match(packageJob, /runner: macos-[\w.-]+\n\s+platform: mac\n\s+arch: arm64\b/u);
+	assert.match(linuxJob, /runner: ubuntu-[\w.-]+\n\s+platform: linux\n\s+arch: x64\b/u);
+	assert.match(linuxJob, /runner: ubuntu-[\w.-]+\n\s+platform: linux\n\s+arch: arm64\b/u);
 	const hardenedIndex = packageJob.indexOf('- name: Smoke the hardened packaged application');
 	const timingIndex = packageJob.indexOf('- name: Probe packaged CFR and VFR timing persistence');
 	const uploadTimingIndex = packageJob.indexOf('- name: Upload bounded timing-probe diagnostics');
 	const directWavIndex = packageJob.indexOf('- name: Smoke packaged direct WAV, AIFF, BWF, and BW64 exports');
 	const retainIndex = packageJob.indexOf('- name: Retain the verified runtime manifest');
+	assert.ok(hardenedIndex >= 0);
 	assert.ok(timingIndex > hardenedIndex);
 	assert.ok(uploadTimingIndex > timingIndex);
 	assert.ok(directWavIndex > uploadTimingIndex);
@@ -45,11 +58,4 @@ test('desktop CI runs the packaged timing probe for both products on every maint
 	assert.match(uploadStep, /if-no-files-found: error/u);
 	assert.match(uploadStep, /retention-days: 14/u);
 	assert.equal(workflow.match(/npm run desktop:smoke:timing-probe/gu)?.length, 1);
-	for (const { runner, platform, arch } of [
-		{ runner: 'windows-2025', platform: 'win', arch: 'x64' },
-		{ runner: 'windows-11-arm', platform: 'win', arch: 'arm64' },
-		{ runner: 'macos-15', platform: 'mac', arch: 'arm64' },
-		{ runner: 'ubuntu-22.04', platform: 'linux', arch: 'x64' },
-		{ runner: 'ubuntu-24.04-arm', platform: 'linux', arch: 'arm64' },
-	]) assert.match(packageJob, new RegExp(`runner: ${runner}\\n\\s+platform: ${platform}\\n\\s+arch: ${arch}`, 'u'));
 });
