@@ -37,10 +37,15 @@ void test('memory OPFS reachability stops at the matching record without copying
 	memory.sources.set('owner', { path: 'retained.blob' });
 	for (let index = 0; index < 199; index++) memory.sources.set(`other-${index}`, { path: 'different.blob' });
 	memory.mediaAssetStaging.set('stream', { path: 'staged.blob' });
-	const values = memory.sources.values.bind(memory.sources);
+	const entries = memory.sources.entries.bind(memory.sources);
 	let visits = 0;
+	function* countEntries() {
+		for (const entry of entries()) { visits++; yield entry; }
+	}
+	t.mock.method(memory.sources, Symbol.iterator, countEntries);
+	t.mock.method(memory.sources, 'entries', countEntries);
 	t.mock.method(memory.sources, 'values', function* () {
-		for (const row of values()) { visits++; yield row; }
+		for (const [, value] of countEntries()) yield value;
 	});
 	const port = { memory, database: async () => null };
 	assert.equal(await hasStoredBinaryPathReference(port, 'retained.blob'), true);
