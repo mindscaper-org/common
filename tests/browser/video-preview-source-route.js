@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
 const COMPOSITOR_PATH = 'common/editor/ui/video-preview-compositor.js';
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 let compositorBundle;
 
 /** Serve the production compositor with its browser dependencies bundled. */
@@ -11,17 +12,19 @@ export async function videoPreviewSourceResponse(pathname, routeRoot) {
 	if (pathname !== `${prefix}${COMPOSITOR_PATH}`) {
 		throw new Error(`Unregistered video preview source module ${pathname.slice(prefix.length)}.`);
 	}
-	compositorBundle ??= bundleCompositor();
-	return { body: await compositorBundle, contentType: 'text/javascript' };
+	const { outputFiles } = await loadVideoPreviewCompositorBundle();
+	return { body: outputFiles[0].text, contentType: 'text/javascript' };
 }
 
-async function bundleCompositor() {
-	const { outputFiles } = await build({
-		entryPoints: [fileURLToPath(new URL(`../../src/${COMPOSITOR_PATH}`, import.meta.url))],
+export function loadVideoPreviewCompositorBundle() {
+	return compositorBundle ??= build({
+		absWorkingDir: ROOT,
+		entryPoints: [`src/${COMPOSITOR_PATH}`],
 		bundle: true,
 		write: false,
 		format: 'esm',
 		target: 'es2022',
+		metafile: true,
+		logOverride: { 'unsupported-dynamic-import': 'error' },
 	});
-	return outputFiles[0].text;
 }
