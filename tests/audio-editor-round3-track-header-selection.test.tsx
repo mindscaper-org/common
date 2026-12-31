@@ -14,11 +14,13 @@ test('track-header modifiers preserve ranges and plain header selection drops th
 	const previous = { react: globals.React, act: globals.IS_REACT_ACT_ENVIRONMENT };
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	let selection = { startFrame: 101, endFrame: 901, trackIds: ['first'] as readonly string[] };
+	const setSelection = (startFrame: number, endFrame: number, details: { trackIds: readonly string[] }) => {
+		selection = { startFrame, endFrame, trackIds: details.trackIds };
+	};
 	const controller = { getSnapshot: () => ({ project: { id: 'project', tracks: ['first', 'middle', 'last'].map(id => ({ id })), clips: [], selection } }),
 		getTelemetrySnapshot: () => ({ meters: {} }), subscribeTelemetry: () => () => undefined,
-		actions: { track: { update() {} }, timeline: { selectTrack() {}, setExactSelection(startFrame: number, endFrame: number, details: { trackIds: readonly string[] }) {
-			selection = { startFrame, endFrame, trackIds: details.trackIds };
-		} }, mixer: { beginParameterGesture: () => 0, previewParameterGesture() {}, commitParameterGesture() {}, cancelParameterGesture() {} } },
+		actions: { track: { update() {} }, timeline: { selectTrack() {}, setExactSelection: setSelection, adjustSelection: setSelection },
+			mixer: { beginParameterGesture: () => 0, previewParameterGesture() {}, commitParameterGesture() {}, cancelParameterGesture() {} } },
 	};
 	try {
 		await act(async () => root.render(<TrackControls controller={controller} track={{ id: 'last', name: 'Last', gain: 1, pan: 0 }}

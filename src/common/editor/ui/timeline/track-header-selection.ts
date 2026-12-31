@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { audacityTrackRangeSelection, audacityToggledTrackSelection } from '../../audacity-track-selection.ts';
-import { resolveSelectionRange } from '../../selection-range.ts';
+import { applyAudacityTrackScope } from '../../audacity-track-scope-selection.ts';
 
 interface TrackHeaderSelectionController {
 	getSnapshot(): Readonly<{ project: Readonly<{
@@ -11,6 +11,7 @@ interface TrackHeaderSelectionController {
 	readonly actions: { readonly timeline: {
 		selectTrack(trackId: string | null): unknown;
 		setExactSelection(startFrame: number, endFrame: number, details: Readonly<{ trackIds: readonly string[] }>): unknown;
+		adjustSelection(startFrame: number, endFrame: number, details: Readonly<{ trackIds: readonly string[] }>, options: Readonly<{ snap: false }>): unknown;
 	} };
 }
 
@@ -21,7 +22,7 @@ export function selectTrackFromHeader(controller: TrackHeaderSelectionController
 	const input = { trackIds: project.tracks.map(track => track.id), focusedTrackId: trackId,
 		selectedTrackIds: project.selection?.trackIds ?? [] };
 	const trackIds = mode === 'range' ? audacityTrackRangeSelection(input) : audacityToggledTrackSelection(input, mode);
-	const range = mode === 'replace' ? null : resolveSelectionRange(project) ?? project.selection;
 	controller.actions.timeline.selectTrack(trackIds.includes(trackId) ? trackId : null);
-	return controller.actions.timeline.setExactSelection(range?.startFrame ?? 0, range?.endFrame ?? 0, { trackIds });
+	return mode === 'replace' ? controller.actions.timeline.setExactSelection(0, 0, { trackIds })
+		: applyAudacityTrackScope(project, trackIds, controller.actions.timeline.adjustSelection);
 }

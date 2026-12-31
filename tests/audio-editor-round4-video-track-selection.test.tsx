@@ -14,10 +14,11 @@ test('picture header modifiers preserve exact time while a plain click replaces 
 	const previous = { react: globals.React, act: globals.IS_REACT_ACT_ENVIRONMENT };
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	let selection = { startFrame: 101, endFrame: 901, trackIds: ['first'] as readonly string[] };
+	const setSelection = (startFrame: number, endFrame: number, details: { trackIds: readonly string[] }) => {
+		selection = { startFrame, endFrame, trackIds: details.trackIds };
+	};
 	const controller = { getSnapshot: () => ({ project: { tracks: ['first', 'middle', 'last'].map(id => ({ id })), clips: [], selection } }),
-		actions: { track: { update() {} }, timeline: { selectTrack() {}, setExactSelection(startFrame: number, endFrame: number, details: { trackIds: readonly string[] }) {
-			selection = { startFrame, endFrame, trackIds: details.trackIds };
-		} } } };
+		actions: { track: { update() {} }, timeline: { selectTrack() {}, setExactSelection: setSelection, adjustSelection: setSelection } } };
 	try {
 		await act(async () => root.render(<VideoTrackControls controller={controller} track={{ id: 'last', name: 'Last' }}
 			panelWidth={240} selected blocked={false} isFlatNavigation={false} copy={ENGLISH_COPY}

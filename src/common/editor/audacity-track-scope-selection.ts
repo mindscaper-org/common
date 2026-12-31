@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { resolveSelectionRange } from './selection-range.ts';
-import type { ControllerProject } from './controller/track-audio/track-domain-types.ts';
+import type { ControllerSelection } from './controller/track-audio/track-domain-types.ts';
 
 type AdjustSelection = (
 	startFrame: number,
@@ -12,7 +12,7 @@ type AdjustSelection = (
 
 /** Changing track scope preserves the effective time span and independent playhead. */
 export function applyAudacityTrackScope(
-	project: ControllerProject,
+	project: Readonly<{ selection?: Pick<ControllerSelection, 'startFrame' | 'endFrame'> | null }>,
 	trackIds: readonly string[],
 	adjustSelection: AdjustSelection,
 ): unknown {
