@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 
 interface Histogram { push(energy: number): void; integratedLufs(): number | null; loudnessRangeLu(): number | null; reset(): void }
 interface TruePeak { readonly history: Float64Array; writeIndex: number; peak: number }
@@ -14,13 +16,20 @@ interface InstrumentedLoudness {
 }
 
 async function instrument() {
-	const source = await readFile(new URL('../src/common/editor/ebu-r128.js', import.meta.url), 'utf8');
-	const weighting = new URL('../src/common/editor/ebu-r128/k-weighting.ts', import.meta.url);
-	const counted = source.replace('./ebu-r128/k-weighting.ts', weighting.href)
+	const url = new URL('../src/common/editor/ebu-r128.js', import.meta.url);
+	const counted = (await readFile(url, 'utf8'))
 		.replace(/phase(?:One|Two|Three|Four) \+= historySample \* coefficients\[\d+\];/gu, '$& work.taps++;')
 		.replace('function binLoudness(index) {', 'function binLoudness(index) { work.bins++;')
 		.replaceAll('visited += counts[index];', 'work.ranks++; visited += counts[index];');
-	return await import(`data:text/javascript,${encodeURIComponent(`const work = { taps: 0, bins: 0, ranks: 0 };\n${counted}\nexport { work, createLoudnessHistogram, createTruePeakState, pushTruePeak };`)}`) as InstrumentedLoudness;
+	const bundle = await build({
+		stdin: {
+			contents: `const work = { taps: 0, bins: 0, ranks: 0 };\n${counted}\nexport { work, createLoudnessHistogram, createTruePeakState, pushTruePeak };`,
+			resolveDir: fileURLToPath(new URL('.', url)),
+			sourcefile: 'ebu-r128.js',
+		},
+		bundle: true, platform: 'node', format: 'esm', write: false,
+	});
+	return await import(`data:text/javascript,${encodeURIComponent(bundle.outputFiles[0].text)}`) as InstrumentedLoudness;
 }
 
 test('zero true-peak history performs no FIR tap multiplications after exact history drains', async () => {
