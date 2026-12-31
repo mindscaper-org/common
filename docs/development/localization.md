@@ -36,7 +36,7 @@ missing, no mapping matches it, or no supported locale has a usable translation.
 
 See the [editor translation tooling](../../scripts/i18n-ai/README.md) for
 catalog schemas, locale routes, model selection, commands, and provenance, and
-[community contributions](../../CONTRIBUTING.md#community-translations) for
+[community contributions](https://github.com/mindscaper-org/common/blob/main/CONTRIBUTING.md#community-translations) for
 reviewing and importing human translations.
 
 ## Handbook languages
