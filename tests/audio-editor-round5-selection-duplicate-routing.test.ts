@@ -41,7 +41,8 @@ for (const selectionKind of ['headers', 'range'] as const) {
 			controller.actions.timeline.selectTrack(trackId);
 			controller.actions.timeline.setSelection(480, 3840, { trackIds: [trackId] });
 		}
-		const original = controller.getSnapshot().project!;
+		const original = controller.getSnapshot().project;
+		assert.ok(original?.tracks);
 		assert.equal(original.tracks[0]?.id, unrelatedTrackId);
 		const before = original.mixer as MixerGraphV21;
 		controller.actions.edit.duplicate();
