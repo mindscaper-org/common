@@ -362,7 +362,8 @@ test('a project deletion refused by another editor preserves the active tab and 
 		await chooseNestedCommandAction(page, editor, 'File', ['Project management', 'Delete project']);
 		const confirm = page.getByRole('dialog', { name: 'Delete this project?', exact: true });
 		await confirm.getByRole('button', { name: 'Delete permanently', exact: true }).click();
-		await expect(page.getByRole('alert').filter({ hasText: 'Another editor session still owns local project history.' }).last()).toBeVisible();
+		await expect(confirm.getByRole('alert')).toContainText('Another editor session still owns local project history.');
+		await expect(editor.locator('[data-editor-toast="workspace-error"]')).toHaveCount(0);
 		await confirm.getByRole('button', { name: 'Cancel', exact: true }).click();
 
 		expect((await persistedProject(page, projectId)).title).toBe('Edited recording');

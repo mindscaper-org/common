@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@soundscaper/design-system/Button';
 import { DialogFooter } from '@soundscaper/design-system/Footer';
 import { NumberStepper } from '@soundscaper/design-system/NumberStepper';
@@ -34,9 +34,13 @@ import { selectAudioEditorEditBlock } from '../../edit-blocking.ts';
 import { resetSoundscaperPluginPreferences } from '../soundscaper-plugin-preferences-reset.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 import { PROJECT_MEDIA_COPY_BY_LOCALE } from '../../../i18n/editor-project-media-copy.ts';
+import { isExpectedWorkspaceCancellation } from '../workspace/scape-open-decision-continuation.ts';
+import { workspaceErrorMessage } from '../workspace/workspace-error-presentation.ts';
 
 export default function EditorDialog({ type, value, onValueChange, trackId, controller, snapshot, copy, locale, run, fileService = null, showArmControls = false, onClose }) {
 	const cancelTimedRecordingOnClose = useRef(false);
+	const deletionConfirmation = useRef(null);
+	const [deletionFailure, setDeletionFailure] = useState(null);
 	const timedStartExpired = useTimedRecordingStartExpired(type === 'timed-recording' && !snapshot.scheduledRecording
 		? normalizeTimedRecordingDialogValue(value).startTimeMs : undefined);
 	const projectSession = editorProjectEditSessionKey(controller, snapshot.project?.id);
@@ -53,9 +57,15 @@ export default function EditorDialog({ type, value, onValueChange, trackId, cont
 	const editBlockedRef = useRef(editBlocked);
 	editBlockedRef.current = editBlocked;
 	// These actions intentionally replace the project before their promise settles.
-	const replacesProject = ['projects', 'delete', 'clear'].includes(type);
+	const confirmsDeletion = type === 'delete' || type === 'clear';
+	const replacesProject = type === 'projects' || confirmsDeletion;
 	const operationState = useOwnedDialogOperation({
-		owner: JSON.stringify([type, replacesProject ? null : projectSession]), blocked: editBlocked, run,
+		owner: JSON.stringify([type, replacesProject ? null : projectSession]), blocked: editBlocked,
+		run: confirmsDeletion ? (operation) => {
+			const confirmation = deletionConfirmation.current;
+			return run(operation, { shouldDisplayError: () => !confirmation || deletionConfirmation.current !== confirmation });
+		} : run,
+		onOwnerChange: () => setDeletionFailure(null),
 	});
 	cancelTimedRecordingOnClose.current = type === 'timed-recording' && snapshot.recordingScheduling;
 	const closeDialog = () => {
@@ -148,9 +158,15 @@ export default function EditorDialog({ type, value, onValueChange, trackId, cont
 			onClose();
 			return;
 		}
-		runThenClose(() => type === 'delete'
+		operationState.perform(type, () => type === 'delete'
 			? controller.actions.project.remove(projectIdAtOpen.current)
-			: controller.actions.project.clear());
+			: controller.actions.project.clear(), {
+			onStart: () => setDeletionFailure(null),
+			onSuccess: onClose,
+			onFailure: (failure) => {
+				if (!isExpectedWorkspaceCancellation(failure)) setDeletionFailure(() => failure);
+			},
+		});
 	};
 	const dismiss = (onDismiss = onClose) => (
 		<Button variant="secondary" onClick={onDismiss}>{copy.cancel}</Button>
@@ -286,9 +302,12 @@ export default function EditorDialog({ type, value, onValueChange, trackId, cont
 					{type === 'revert-factory' && <p>{copy.revertFactorySettingsDescription}</p>}
 					{type === 'save-project-destination' && <p>{copy['ui.projectMedia.missingSaveDestinationDescription']
 						?? PROJECT_MEDIA_COPY_BY_LOCALE.en.missingSaveDestinationDescription}</p>}
-					{(type === 'delete' || type === 'clear') && (
-						<p>{type === 'delete' ? copy.deleteDescription : copy.clearData}</p>
-					)}
+					{confirmsDeletion && <>
+						<p key={type} ref={deletionConfirmation}>{type === 'delete' ? copy.deleteDescription : copy.clearData}</p>
+						{deletionFailure !== null && <p className="audio-editor-field-error" role="alert">
+							{workspaceErrorMessage(deletionFailure, copy)}
+						</p>}
+					</>}
 		</AudioEditorDialogShell>
 	);
 }

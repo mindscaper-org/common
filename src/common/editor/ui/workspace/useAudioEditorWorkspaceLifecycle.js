@@ -74,13 +74,14 @@ export function useAudioEditorWorkspaceLifecycle({
 	}, [productId, recordingMeterSettings]);
 	const uiFlags = parityUi.flags;
 
-	const onError = useCallback((error) => {
+	const onError = useCallback((error, { display = true } = {}) => {
 		if (isExpectedWorkspaceCancellation(error)) return;
 		const failure = fileService.isDesktop && error instanceof WebFileLoadLimitError
 			? error.cause instanceof AggregateError && error.cause.errors.length === 1
 				? error.cause.errors[0] : error.cause
 			: error;
 		controller.recordLocalDiagnosticError?.(failure, 'workspace');
+		if (!display) return;
 		if (!fileService.isDesktop && error instanceof WebFileLoadLimitError) {
 			setLocalError(null);
 			setWebFileLimitPrompt(true);
@@ -115,14 +116,15 @@ export function useAudioEditorWorkspaceLifecycle({
 		});
 	}, [controller, onError, openLaunchedProjectPicker]);
 
-	const run = useCallback((action, { clearError = true } = {}) => {
+	const run = useCallback((action, { clearError = true, shouldDisplayError } = {}) => {
 		if (clearError) { setLocalError(null); setWebFileLimitPrompt(false); }
+		const reportError = shouldDisplayError ? (error) => onError(error, { display: shouldDisplayError() }) : onError;
 		try {
 			const value = action();
-			if (value && typeof value.catch === 'function') value.catch(onError);
+			if (value && typeof value.catch === 'function') value.catch(reportError);
 			return value;
 		} catch (error) {
-			onError(error);
+			reportError(error);
 			return undefined;
 		}
 	}, [onError]);
