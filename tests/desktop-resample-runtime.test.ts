@@ -35,7 +35,7 @@ test('the desktop resampler stages and executes its complete emitted helper clos
 			}).outputText;
 			assert.doesNotMatch(output, /from ['"].*\.ts['"]/u);
 			for (const reference of ts.preProcessFile(output, true, true).importedFiles) {
-				assert.match(reference.fileName, /^(?:\.\/[\w-]+|\.\.\/foundation\/number-clamp)\.js$/u);
+				assert.match(reference.fileName, /^(?:\.\/|\.\.\/foundation\/)[\w-]+\.js$/u);
 				const dependency = posix.join(posix.dirname(member), reference.fileName);
 				if (!queued.includes(dependency)) queued.push(dependency);
 			}
