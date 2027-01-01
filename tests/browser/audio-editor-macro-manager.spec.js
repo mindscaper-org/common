@@ -297,7 +297,7 @@ test.describe('macro manager libraries', () => {
 		await editor.getByRole('menubar', { name: 'Application menu' })
 			.getByRole('menuitem', { name: 'Tools', exact: true }).click();
 		const macrosItem = page.getByRole('menu', { name: 'Tools', exact: true })
-			.getByRole('menuitem', { name: /^Macros\s+▸$/u });
+			.getByRole('menuitem', { name: 'Macros', exact: true });
 		await macrosItem.press('ArrowRight');
 		const macros = macrosItem.getByRole('menu');
 		await expect(macros).toBeVisible();

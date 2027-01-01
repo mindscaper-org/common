@@ -20,14 +20,20 @@ test('keyboard entry enters a submenu already opened by a pointer click', async 
 test('submenu Escape returns to its parent and Home and End stay inside its level', async (context) => {
 	const mounted = await mount(context);
 	try {
+		assert.equal(mounted.parent.getAttribute('aria-haspopup'), 'menu');
+		assert.equal(mounted.parent.getAttribute('aria-expanded'), 'false');
 		mounted.parent.focus();
 		await mounted.enter();
+		assert.equal(mounted.parent.getAttribute('aria-expanded'), 'true');
+		assert.equal(mounted.child().getAttribute('aria-haspopup'), null);
+		assert.equal(mounted.child().getAttribute('aria-expanded'), null);
 		await mounted.key('End');
 		assert.equal(mounted.focused(), mounted.last());
 		await mounted.key('Home');
 		assert.equal(mounted.focused(), mounted.child());
 		await mounted.key('Escape');
 		assert.equal(mounted.focused(), mounted.parent);
+		assert.equal(mounted.parent.getAttribute('aria-expanded'), 'false');
 		assert.equal(mounted.closed(), 0);
 	} finally { await mounted.dispose(); }
 });

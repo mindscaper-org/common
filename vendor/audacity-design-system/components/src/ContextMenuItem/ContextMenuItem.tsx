@@ -489,6 +489,9 @@ export const ContextMenuItem: React.FC<ContextMenuItemProps> = ({
     return () => document.removeEventListener('keydown', handleSubmenuKeyboard, true);
   }, [submenuOpen]);
 
+  const hasChildMenu = hasSubmenu || Boolean(children);
+  const expanded = hasChildMenu && submenuOpen && !disabled;
+
   return (
     <div
       ref={itemRef}
@@ -498,6 +501,8 @@ export const ContextMenuItem: React.FC<ContextMenuItemProps> = ({
       tabIndex={disabled ? -1 : 0}
       aria-disabled={disabled}
       aria-checked={role !== 'menuitem' ? Boolean(checked) : undefined}
+      aria-haspopup={hasChildMenu ? 'menu' : undefined}
+      aria-expanded={hasChildMenu ? expanded : undefined}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       onMouseEnter={handleMouseEnter}
@@ -515,12 +520,12 @@ export const ContextMenuItem: React.FC<ContextMenuItemProps> = ({
         {shortcut && (
           <span className="context-menu-item-shortcut">{shortcut}</span>
         )}
-        {(hasSubmenu || children) && (
-          <span className="context-menu-item-arrow">▸</span>
+        {hasChildMenu && (
+          <span className="context-menu-item-arrow" aria-hidden="true">▸</span>
         )}
       </div>
 
-      {(hasSubmenu || children) && submenuOpen && !disabled && (
+      {expanded && (
         <div
           ref={submenuRef}
           className="context-menu-submenu"

@@ -63,7 +63,7 @@ test('button and menu tooltips follow shortcut reassignment and removal', async 
 	await editor.getByRole('button', { name: 'Zoom in', exact: true }).hover();
 	await expect(editor.locator('.kw-audio-editor__button-tooltip')).toHaveText('Zoom in (Ctrl+Alt+9)');
 	await editor.getByRole('menubar').getByRole('menuitem', { name: 'View', exact: true }).click();
-	await editor.getByRole('menuitem', { name: /^Zoom ▸$/u }).hover();
+	await editor.getByRole('menuitem', { name: 'Zoom', exact: true }).hover();
 	const zoom = editor.getByRole('menuitem', { name: /^Zoom in/u });
 	await zoom.hover();
 	await expect(page.locator('.menu-tooltip kbd')).toHaveText('Ctrl+Alt+9');
