@@ -20,6 +20,7 @@ import { createAudacityRealtimeEffectShortcutHandler } from './audacity-realtime
 import { nativeRackEffectCommit, supportsLiveRackEffectGesture } from './live-rack-effect-gesture.ts';
 import MasterGainControl from './MasterGainControl.tsx';
 import EffectStackMenu from './EffectStackMenu.tsx';
+import { useMenuTriggerDismissal } from '../use-menu-trigger-dismissal.ts';
 import {
 	effectHasEditableSettings,
 	defaultRackEffectReplacement,
@@ -80,6 +81,7 @@ export function AudioEditorEffectsOverlay({
 	const [stackMenu, setStackMenu] = useState(null);
 	const rackRef = useRef(null);
 	const stackMenuTriggerRef = useRef(null);
+	const consumeStackDismissal = useMenuTriggerDismissal(stackMenuTriggerRef, stackMenu !== null);
 	const operationSessionRef = useRef(null);
 	const activeOperationRef = useRef(null);
 	const mountedRef = useRef(false);
@@ -206,6 +208,7 @@ export function AudioEditorEffectsOverlay({
 		},
 		onAddEffect: (event) => openPicker(scope, null, event),
 		onContextMenu: scope === 'clip' || scope === 'track' || scope === 'master' ? (event) => {
+			if (consumeStackDismissal() || stackMenu?.scope === scope) { closeStackMenu(); return; }
 			const rect = event?.currentTarget?.getBoundingClientRect?.();
 			if (event?.currentTarget instanceof HTMLElement) {
 				stackMenuTriggerRef.current = event.currentTarget;

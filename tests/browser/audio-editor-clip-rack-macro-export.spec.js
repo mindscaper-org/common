@@ -11,8 +11,18 @@ test('Clip properties exports its clip effect stack as an executable macro', asy
 	const panel = await openClipProperties(page, editor, clipByName(editor, toneA.name));
 	await panel.getByText('Effects', { exact: true }).click();
 	await addRackEffect(page, panel, 'track', 'Invert');
-	await panel.getByRole('button', { name: 'Effect stack options', exact: true }).click();
+	const options = panel.getByRole('button', { name: 'Effect stack options', exact: true });
 	const exported = page.getByRole('menuitem', { name: 'Export as macro', exact: true });
+	await options.click();
+	await expect(exported).toBeVisible();
+	await options.click();
+	await expect(exported).toBeHidden();
+	await expect(options).toBeFocused();
+	await options.press('Enter');
+	await expect(exported).toBeVisible();
+	await options.press('Space');
+	await expect(exported).toBeHidden();
+	await options.click();
 	await expect(exported).toHaveAttribute('aria-disabled', 'false');
 	const [download] = await Promise.all([
 		page.waitForEvent('download', { timeout: 8_000 }), exported.click(),
