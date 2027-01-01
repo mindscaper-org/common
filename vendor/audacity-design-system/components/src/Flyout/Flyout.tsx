@@ -189,8 +189,15 @@ export const Flyout: React.FC<FlyoutProps> = ({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.isComposing) return;
       event.stopPropagation();
+      const focusedElement = document.activeElement;
       onClose();
-      window.setTimeout(() => triggerRef?.current?.focus(), 0);
+      window.setTimeout(() => {
+        const trigger = triggerRef?.current;
+        const activeElement = document.activeElement;
+        if (trigger?.isConnected && (activeElement === focusedElement || activeElement === document.body)) {
+          trigger.focus();
+        }
+      }, 0);
     };
 
     document.addEventListener('keydown', handleKeyDown);

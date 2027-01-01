@@ -13,6 +13,7 @@ interface Fixture {
 	readonly listeners: Set<EventListenerOrEventListenerObject>;
 	readonly closed: () => number;
 	readonly key: (name: string, isComposing: boolean) => Promise<number>;
+	readonly flushTimers: () => Promise<void>;
 }
 
 async function withFlyout(context: TestContext, closeOnEscape: boolean,
@@ -32,6 +33,7 @@ async function withFlyout(context: TestContext, closeOnEscape: boolean,
 		const [open, setOpen] = useState(true);
 		const triggerRef = useRef<HTMLButtonElement>(null);
 		return <><button ref={triggerRef} data-trigger>Open</button>
+			<button data-next>Panel menu</button>
 			<Flyout isOpen={open} x={100} y={100} closeOnOutsideClick={false}
 				closeOnEscape={closeOnEscape} triggerRef={triggerRef as React.RefObject<HTMLElement>}
 				onClose={() => { closes += 1; setOpen(false); }}>
@@ -41,7 +43,8 @@ async function withFlyout(context: TestContext, closeOnEscape: boolean,
 	try {
 		await act(async () => { root.render(<Control />); });
 		dom.one('[data-search]').focus();
-		await run({ dom, listeners, closed: () => closes, key: async (name, isComposing) => {
+		const flushTimers = () => act(async () => { context.mock.timers.runAll(); });
+		await run({ dom, listeners, closed: () => closes, flushTimers, key: async (name, isComposing) => {
 			let stopped = 0;
 			const event = { key: name, isComposing, stopPropagation: () => { stopped += 1; } } as KeyboardEvent;
 			await act(async () => {
@@ -49,7 +52,6 @@ async function withFlyout(context: TestContext, closeOnEscape: boolean,
 					if (typeof listener === 'function') listener(event);
 					else listener.handleEvent(event);
 				}
-				context.mock.timers.runAll();
 			});
 			return stopped;
 		} });
@@ -74,13 +76,26 @@ test('shared flyout leaves native composing Escape with the unfinished search', 
 );
 
 test('shared flyout retains completed Escape, trigger focus and listener cleanup', async context =>
-	withFlyout(context, true, async ({ dom, listeners, key, closed }) => {
+	withFlyout(context, true, async ({ dom, listeners, key, closed, flushTimers }) => {
 		const search = dom.one('[data-search]');
 		assert.equal(await key('Escape', false), 1);
 		assert.equal(closed(), 1);
 		assert.equal(search.isConnected, false);
 		assert.equal(listeners.size, 0);
+		dom.container.ownerDocument.body.focus();
+		await flushTimers();
 		assert.ok(dom.container.ownerDocument.activeElement === dom.one('[data-trigger]'));
+	})
+);
+
+test('a closing flyout preserves focus after it moves to another control', async context =>
+	withFlyout(context, true, async ({ dom, key, closed, flushTimers }) => {
+		await key('Escape', false);
+		assert.equal(closed(), 1);
+		const next = dom.one('[data-next]');
+		next.focus();
+		await flushTimers();
+		assert.equal(next.ownerDocument.activeElement, next);
 	})
 );
 
