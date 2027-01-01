@@ -90,10 +90,16 @@ function readPorts(owner: ScalarSession): PhotoLibraryQueryNavigationPort {
 
 /** Coordinate an existing foreground action; no additional Session or read queue. */
 export function createPhotoLibraryCullingWorkflowV1<Slot extends ScalarSlot>({ perform, publishPage, getCurrent, isCurrent }: Owners<Slot>) {
-	const refreshQuery = async (owner: ScalarSession, signal: AbortSignal, current: Slot) => {
-		if (!current.query && !current.stackCollapsed && current.savedCollectionId === null) return current.live ? current.page : null;
-		const next = await readVisiblePage(owner, current, null, signal); check(signal);
-		return publishPage(current, next);
+	const refreshQuery = async (owner: ScalarSession, signal: AbortSignal, current: Slot, keepPlainContinuation = false) => {
+		if (!current.query && !current.stackCollapsed && current.savedCollectionId === null) {
+			const photoId = keepPlainContinuation ? current.page?.rows[0]?.id : undefined;
+			if (!photoId || !owner.cullingNavigation) return current.live ? current.page : null;
+			const page = await owner.cullingNavigation.readDestinationPage({ kind: 'plain' }, { photoId, signal });
+			check(signal);
+			if (page) return publishPage(current, page);
+		}
+		const page = await readVisiblePage(owner, current, null, signal); check(signal);
+		return publishPage(current, page);
 	};
 	const updateRow = (updated: PhotoLibraryRowV1, current: Slot) => {
 		const previous = current.page;
