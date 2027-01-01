@@ -86,9 +86,23 @@ test.describe('macro manager libraries', () => {
 		await importNativeMacro(page, manager, 'Editorial pass', steps, 'from-audacity.txt');
 		await expect(manager).toContainText('Other macro');
 		await expect(manager.getByRole('status')).toContainText('unavailable-plug-in');
-		await manager.getByRole('button', { name: 'Export macro', exact: true }).click();
+		const exportTrigger = manager.getByRole('button', { name: 'Export macro', exact: true });
+		const firstFormat = page.getByRole('menuitem', { name: 'Audacity text macro (.txt)', exact: true });
+		const format = page.getByRole('menuitem', { name: 'Audacity 4.1 macro (.aumacro)', exact: true });
+		await exportTrigger.click();
+		await expect(page.getByRole('menu', { name: 'Export macro', exact: true })).toBeVisible();
+		await expect(firstFormat).toBeFocused();
+		await exportTrigger.click();
+		await expect(format).toBeHidden();
+		await expect(exportTrigger).toBeFocused();
+		await exportTrigger.press('Enter');
+		await expect(firstFormat).toBeFocused();
+		await exportTrigger.press('Space');
+		await expect(format).toBeHidden();
+		await expect(exportTrigger).toBeFocused();
+		await exportTrigger.click();
 		const downloading = page.waitForEvent('download');
-		await page.getByRole('menuitem', { name: 'Audacity 4.1 macro (.aumacro)', exact: true }).click();
+		await format.click();
 		const file = await downloading;
 		expect(file.suggestedFilename()).toBe('Editorial-pass.aumacro');
 		expect(JSON.parse(Buffer.from(await downloadBytes(file)).toString('utf8'))).toEqual({
