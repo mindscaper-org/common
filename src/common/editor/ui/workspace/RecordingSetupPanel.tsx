@@ -312,12 +312,11 @@ function CapturePanelActions({
 	recoveryBlocked: boolean;
 	invoke(operation: (() => unknown) | undefined): void;
 }>) {
+	const usesListedDisplay = selectedRoles.includes('display') && capture?.displaySelectionMode === 'source-list';
+	const hasPendingDisplayChoice = usesListedDisplay && Boolean(capture.selectedDisplaySourceToken);
 	const previewNeedsUpdate = phase === 'previewing'
-		&& !sameSourceRoles(selectedRoles, capture?.requestedRoles ?? []);
-	const displaySelectionRequired = selectedRoles.includes('display')
-		&& capture?.displaySelectionMode === 'source-list'
-		&& !capture.selectedDisplaySourceToken
-		&& (phase === 'inactive' || previewNeedsUpdate);
+		&& (hasPendingDisplayChoice || !sameSourceRoles(selectedRoles, capture?.requestedRoles ?? []));
+	const displaySelectionRequired = usesListedDisplay && !hasPendingDisplayChoice;
 	return <div className="kw-framescaper-capture__actions">
 		{phase === 'inactive' && <Button variant="primary" disabled={!selectedRoles.length || displaySelectionRequired || !actions?.requestPreview}
 			onClick={() => invoke(() => actions?.requestPreview?.(selectedRoles))}>{copy.capturePreviewSources}</Button>}
