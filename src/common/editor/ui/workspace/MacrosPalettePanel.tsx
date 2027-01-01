@@ -7,6 +7,7 @@ import { Icon } from '@soundscaper/design-system/Icon';
 import { ContextMenu } from '@soundscaper/design-system/ContextMenu';
 import { ContextMenuItem } from '@soundscaper/design-system/ContextMenuItem';
 import { resolveMacroManagerCopy } from '../inspector/macro-manager-copy.ts';
+import { useMenuTriggerDismissal } from '../use-menu-trigger-dismissal.ts';
 import './MacrosPalettePanel.css';
 
 export interface MacrosPaletteEntry {
@@ -30,18 +31,27 @@ interface MacrosPalettePanelProps {
 export default function MacrosPalettePanel({ entries, copy, libraryReadOnly, onCreate, onManage, onRun, onDelete }: MacrosPalettePanelProps) {
 	const root = useRef<HTMLDivElement>(null);
 	const [menu, setMenu] = useState<{ x: number; y: number; key: string | null } | null>(null);
+	const menuTrigger = useRef<HTMLButtonElement>(null);
+	const consumeTriggerDismissal = useMenuTriggerDismissal(menuTrigger, Boolean(menu));
 	const managerCopy = resolveMacroManagerCopy(undefined, copy);
 	const entryKey = (entry: MacrosPaletteEntry) => `${entry.kind}:${entry.id}`;
 	const menuEntry = entries.find((entry) => entryKey(entry) === menu?.key);
 	const menuHost = root.current?.closest('[data-audio-editor]');
+	const closeMenu = () => setMenu(null);
 	const options = (key: string | null, label: string) => <button type="button"
 		className="audio-editor-macro-launcher__options" aria-label={label} aria-haspopup="menu"
 		aria-expanded={menu?.key === key && Boolean(menu)}
 		onClick={(event) => {
-			const bounds = event.currentTarget.getBoundingClientRect();
+			const trigger = event.currentTarget;
+			const dismissed = consumeTriggerDismissal();
+			if (menu?.key === key || (dismissed && menuTrigger.current === trigger)) {
+				closeMenu();
+				return;
+			}
+			menuTrigger.current = trigger;
+			const bounds = trigger.getBoundingClientRect();
 			setMenu({ x: bounds.left, y: bounds.bottom, key });
 		}}><Icon name="menu" size={16} /></button>;
-	const closeMenu = () => setMenu(null);
 	return <div ref={root} className="audio-editor-macro-launcher" role="region" aria-label={copy.macrosPalette}>
 		<header className="audio-editor-macro-launcher__header">
 			<strong>{copy.macros}</strong>

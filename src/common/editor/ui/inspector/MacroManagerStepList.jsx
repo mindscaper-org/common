@@ -9,6 +9,7 @@ import EffectPicker from './EffectPicker.jsx';
 import { audacity41StepForCommand, isMacroCommandStep, macroCommandStepLabel } from '../../macro-command-steps.ts';
 import { safeEffectLabel } from './effect-helpers.ts';
 import { useMacroStepRemovalFocus } from './useMacroStepRemovalFocus.ts';
+import { useMenuTriggerDismissal } from '../use-menu-trigger-dismissal.ts';
 import './macro-step-grid.css';
 import { clamp } from '../../../foundation/number-clamp.ts';
 
@@ -23,6 +24,8 @@ export default function MacroManagerStepList({
 	const { copy: controls } = useComponentCopy();
 	const [anchor, setAnchor] = useState(null);
 	const [menu, setMenu] = useState(null);
+	const menuTrigger = useRef(null);
+	const consumeTriggerDismissal = useMenuTriggerDismissal(menuTrigger, Boolean(menu));
 	const [drag, setDrag] = useState(null);
 	const [active, setActive] = useState(null);
 	const [moving, setMoving] = useState(null);
@@ -110,8 +113,15 @@ export default function MacroManagerStepList({
 						<div role="gridcell"><button {...cell(1)} type="button" className="effect-slot__settings-button"
 							aria-label={controls.effectSettings} aria-haspopup="menu" aria-expanded={menu?.id === effect.id}
 							onClick={event => {
-								const rect = event.currentTarget.getBoundingClientRect();
-								setMenu({ id: effect.id, x: rect.right + 4, y: rect.top, trigger: event.currentTarget });
+								const trigger = event.currentTarget;
+								const dismissed = consumeTriggerDismissal();
+								if (menu?.id === effect.id || (dismissed && menuTrigger.current === trigger)) {
+									setMenu(null);
+									return;
+								}
+								menuTrigger.current = trigger;
+								const rect = trigger.getBoundingClientRect();
+								setMenu({ id: effect.id, x: rect.right + 4, y: rect.top });
 							}}><Icon name="caret-down" size={16} /></button></div>
 						<div role="gridcell"><button {...cell(2)} type="button" aria-pressed={moving === effect.id}
 							aria-label={moving === effect.id ? controls.movingEffect : controls.reorderEffect}
@@ -133,7 +143,7 @@ export default function MacroManagerStepList({
 			{!isMacroCommandStep(menuStep) && replaceEffectOptions.length > 0 && <>
 				<ContextMenuItem isDivider />
 				{replaceEffectOptions.map(option => <ContextMenuItem key={option.id} label={option.name} onClick={() => {
-					menu.trigger.focus(); setMenu(null); onReplaceEffect(menuStep.id, option.name);
+					menuTrigger.current?.focus(); setMenu(null); onReplaceEffect(menuStep.id, option.name);
 				}} />)}
 			</>}
 		</ContextMenu>}
