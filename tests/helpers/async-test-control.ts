@@ -19,6 +19,8 @@
 import assert from 'node:assert/strict';
 import { setImmediate as waitForImmediate, setTimeout as delay } from 'node:timers/promises';
 
+export { deferred, deferredResolution, deferredSignal } from './deferred.ts';
+
 /**
  * How many times a turn drains the microtask queue before it yields to the
  * macrotask queues. A promise chain settles one link per drain, so this is the
@@ -90,22 +92,6 @@ export async function waitFor(
 /** Wait until `expected` has been recorded in `events`. */
 export async function waitForEvent(events: readonly string[], expected: string): Promise<void> {
 	await waitFor(() => events.includes(expected), `event ${expected}`);
-}
-
-export function deferred<Value>() {
-	let resolve!: (value: Value | PromiseLike<Value>) => void;
-	let reject!: (reason?: unknown) => void;
-	const promise = new Promise<Value>((accept, decline) => { resolve = accept; reject = decline; });
-	return { promise, resolve, reject };
-}
-
-export function deferredResolution<Value>() {
-	const { promise, resolve } = deferred<Value>();
-	return { promise, resolve };
-}
-
-export function deferredSignal() {
-	return deferredResolution<void>();
 }
 
 export async function remainsPending(operation: Promise<unknown>): Promise<boolean> {
