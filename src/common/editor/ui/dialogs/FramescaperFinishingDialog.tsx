@@ -85,6 +85,7 @@ export default function FramescaperFinishingDialog({
 	const { captionTrackId, setCaptionTrackId, captionSequenceId, setCaptionSequenceId,
 		captionTrackName, setCaptionTrackName, captionLanguage, setCaptionLanguage } = useCaptionTrackFields(project);
 	const [captionSidecar, setCaptionSidecar] = useState('');
+	const captionSidecarBaseline = useRef('');
 	const [replaceCaptionTrack, setReplaceCaptionTrack] = useState(false);
 	const [captionLosses, setCaptionLosses] = useState<readonly VideoCaptionInterchangeLossV1[]>([]);
 	const [profiledNoiseReduction, setProfiledNoiseReduction] = useState(false);
@@ -125,6 +126,7 @@ export default function FramescaperFinishingDialog({
 		setError('');
 		setCaptionFormat('srt');
 		setCaptionSidecar('');
+		captionSidecarBaseline.current = '';
 		setDocumentDraft(null);
 		setReplaceCaptionTrack(false);
 		setCaptionLosses([]);
@@ -201,6 +203,7 @@ export default function FramescaperFinishingDialog({
 		}
 		if (imported.command !== null) await controller.actions.edit.commit(imported.command);
 		if (!current()) return;
+		captionSidecarBaseline.current = sidecar;
 		setCaptionTrackId(id);
 		setReplaceCaptionTrack(false);
 		setCaptionLosses(imported.result.losses);
@@ -237,12 +240,17 @@ export default function FramescaperFinishingDialog({
 		const exported = exportFramescaperCaptionSidecar({
 			project, trackId: captionTrackId, format: captionFormat,
 		});
-		setCaptionSidecar(exported.text);
 		const saved = await saveFramescaperCaptionSidecarFile({
 			fileService, format: captionFormat, trackId: captionTrackId, text: exported.text,
 		});
 		const cancelled = record(saved).cancelled === true;
-		if (current() && !cancelled) setCaptionLosses(exported.losses);
+		if (current() && !cancelled) {
+			if (captionSidecar === captionSidecarBaseline.current) {
+				captionSidecarBaseline.current = exported.text;
+				setCaptionSidecar(exported.text);
+			}
+			setCaptionLosses(exported.losses);
+		}
 		captionImportSummary = cancelled ? { key: 'captionFileSaveCancelled' } : lossSummary(exported.losses.length);
 	}, () => captionImportSummary, true);
 	let cubeLutSummary: PresentationFeedback = '';
