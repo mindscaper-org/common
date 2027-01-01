@@ -58,6 +58,7 @@ export interface MidiPreviewTarget { readonly clipId: string; readonly noteId?: 
 
 type Carrier = Readonly<Record<string, unknown>>;
 const ABSENT_MIDI_DATA = Symbol('absent-midi-data');
+const validatedCompactMidiScores = new WeakMap<Carrier, string>();
 
 /** Read editable MIDI data without changing the audio fallback or unrelated extensions. */
 export function readMidiClip(value: unknown): MidiClipData | null {
@@ -81,7 +82,17 @@ export function readMidiTrack(value: unknown): MidiTrackData | null {
 }
 
 export function isMidiClip(value: unknown) {
-	try { return readMidiClip(value) !== null; } catch { return false; }
+	try {
+		const extensions = carrierExtensions(value);
+		if (!extensions) return false;
+		const score: unknown = Object.getOwnPropertyDescriptor(extensions, MIDI_COMPACT_SCORE_KEY)?.value;
+		if (typeof score !== 'string') return readMidiClip(value) !== null;
+		if ((value as Carrier).kind !== 'audio' || Object.hasOwn(extensions, MIDI_EXTENSION_KEY)) return false;
+		if (validatedCompactMidiScores.get(extensions) === score) return true;
+		if (readMidiClip(value) === null) return false;
+		validatedCompactMidiScores.set(extensions, score);
+		return true;
+	} catch { return false; }
 }
 
 export function isMidiTrack(value: unknown) {

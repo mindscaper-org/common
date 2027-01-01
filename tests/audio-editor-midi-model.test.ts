@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createMidiClip, createMidiTrack } from '../src/common/editor/midi-factory.ts';
+import { MIDI_COMPACT_SCORE_KEY, packMidiScore } from '../src/common/editor/midi-compact-score.ts';
 import {
 	MIDI_EXTENSION_KEY,
 	addMidiNoteData,
@@ -121,6 +122,35 @@ test('untagged audio remains audio and malformed or future MIDI metadata is reje
 		[MIDI_EXTENSION_KEY]: { version: 1, instrument: 'unknown' },
 	} }), /instrument/iu);
 	assert.throws(() => createMidiTrack({ program: 128 }), /program/iu);
+});
+
+test('repeated MIDI presence checks parse an unchanged compact score once', () => {
+	const notes = createFixtureArray(512, index => ({ ...note, id: `compact-${index}` }));
+	const score = packMidiScore({ version: 1, notes }, true);
+	assert.equal(typeof score, 'string');
+	const extensions: Record<string, unknown> = { [MIDI_COMPACT_SCORE_KEY]: score };
+	const audio = { kind: 'audio', opaqueExtensions: extensions };
+	const parse = JSON.parse;
+	let scoreParses = 0;
+	JSON.parse = (text, reviver) => {
+		if (text === score) scoreParses++;
+		return parse(text, reviver);
+	};
+	try {
+		assert.equal(isMidiClip(audio), true);
+		assert.equal(isMidiClip({ ...audio }), true);
+		assert.equal(isMidiClip({ ...audio, kind: 'video' }), false);
+		extensions[MIDI_EXTENSION_KEY] = { version: 1, notes: [] };
+		assert.equal(isMidiClip(audio), false);
+		delete extensions[MIDI_EXTENSION_KEY];
+		extensions[MIDI_COMPACT_SCORE_KEY] = '{"version":1,"notes":[[0]]}';
+		assert.equal(isMidiClip(audio), false);
+		extensions[MIDI_COMPACT_SCORE_KEY] = score;
+		assert.equal(isMidiClip(audio), true);
+		assert.equal(scoreParses, 1);
+	} finally {
+		JSON.parse = parse;
+	}
 });
 
 test('MIDI track factories use the owning project rate for the shared audio controls', () => {
