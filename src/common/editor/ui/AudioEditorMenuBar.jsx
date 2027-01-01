@@ -23,6 +23,7 @@ import {
 	renderApplicationMenuItem,
 } from './application-menu-items.jsx';
 import { useApplicationMenuKeyboard } from './useApplicationMenuKeyboard.js';
+import { useMenuTriggerDismissal } from './use-menu-trigger-dismissal.ts';
 import WorkspaceChromeDrawer from './workspace/WorkspaceChromeDrawer.jsx';
 
 export default function AudioEditorMenuBar({
@@ -52,6 +53,7 @@ export default function AudioEditorMenuBar({
 	const { theme } = useTheme();
 	const { activeProfile } = useAccessibilityProfile();
 	const menuButtonsRef = useRef([]);
+	const activatedMenuTriggerRef = useRef(null);
 	const openMenuRef = useRef(null);
 	const focusedMenuRequestRef = useRef(null);
 	const menuAvailabilityRevisionRef = useRef(menuAvailabilityRevision);
@@ -65,6 +67,7 @@ export default function AudioEditorMenuBar({
 	const [activeIndex, setActiveIndex] = useState(0);
 	const [openMenu, setOpenMenu] = useState(null);
 	openMenuRef.current = openMenu;
+	const consumeMenuDismissal = useMenuTriggerDismissal(activatedMenuTriggerRef, openMenu !== null);
 	const [searchOpen, setSearchOpen] = useState(false);
 	const assistanceSearchRevisionRef = useRef(0);
 	const orderedMenus = useMemo(() => AUDACITY_MENU_ORDER
@@ -112,9 +115,11 @@ export default function AudioEditorMenuBar({
 		setOpenMenu({ ...current, index, menu: materializeApplicationMenu(orderedMenus[index]) });
 	}, [closeMenu, menuAvailabilityRevision, orderedMenus]);
 
-	const openMenuAt = useCallback((index, { keyboard = false } = {}) => {
+	const openMenuAt = useCallback((index, { keyboard = false, pointerHover = false } = {}) => {
 		const trigger = menuButtonsRef.current[index];
 		if (!trigger) return;
+		// Hover switches the open menu. Clicking that heading still activates it.
+		activatedMenuTriggerRef.current = pointerHover ? null : trigger;
 		// The compact layout shows the menu as a sheet under the compact bar
 		// rather than beside its trigger inside the drawer.
 		const anchor = compact && compactBarRef.current ? compactBarRef.current : trigger;
@@ -322,8 +327,14 @@ export default function AudioEditorMenuBar({
 							: undefined}
 						tabIndex={flatNavigation ? 0 : index === activeIndex ? menuTabIndex : -1}
 						onFocus={() => setActiveIndex(index)}
-						onMouseEnter={() => { if (openMenu) openMenuAt(index); }}
-						onClick={() => openMenu?.index === index ? closeMenu(false) : openMenuAt(index)}
+						onMouseEnter={() => {
+							if (openMenu && openMenu.index !== index) openMenuAt(index, { pointerHover: true });
+						}}
+						onClick={(event) => {
+							if (consumeMenuDismissal()) return;
+							if (openMenu?.index === index && activatedMenuTriggerRef.current === event.currentTarget) closeMenu();
+							else openMenuAt(index);
+						}}
 						onKeyDown={(event) => onTopLevelKeyDown(event, index)}
 					>
 						{menu.label}

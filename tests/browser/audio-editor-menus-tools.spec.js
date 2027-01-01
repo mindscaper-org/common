@@ -30,13 +30,31 @@ test.describe('audio editor React/design-system workflows', () => {
 	registerAudioEditorHooks();
 
 
-	test('closes an application menu when the track area is clicked', async ({ page }) => {
+	test('closes application menus from their trigger and the track area', async ({ page }) => {
 		const editor = await bootEditor(page, '/embed/en/');
 		await importFiles(editor, [monoTone]);
-		const file = editor.getByRole('menubar', { name: 'Application menu' })
-			.getByRole('menuitem', { name: 'File', exact: true });
+		const menubar = editor.getByRole('menubar', { name: 'Application menu' });
+		const file = menubar.getByRole('menuitem', { name: 'File', exact: true });
 		await file.click();
 		const menu = page.getByRole('menu', { name: 'File', exact: true });
+		await expect(menu).toBeVisible();
+		await file.click();
+		await expect(menu).toBeHidden();
+		await expect(file).toBeFocused();
+		await file.click();
+		await expect(menu).toBeVisible();
+		const edit = menubar.getByRole('menuitem', { name: 'Edit', exact: true });
+		const editMenu = page.getByRole('menu', { name: 'Edit', exact: true });
+		await edit.click();
+		await expect(menu).toBeHidden();
+		await expect(editMenu).toBeVisible();
+		await edit.click();
+		await expect(editMenu).toBeHidden();
+		await file.click();
+		await expect(menu).toBeVisible();
+		await edit.hover();
+		await expect(editMenu).toBeVisible();
+		await file.hover();
 		await expect(menu).toBeVisible();
 
 		await clickClipInterior(page, clipByName(editor, monoTone.name));
