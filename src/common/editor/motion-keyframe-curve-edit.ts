@@ -13,7 +13,10 @@ export function retimeMotionCurve(curve: CompiledInterpolationCurve, position: (
 export function setMotionCurveKey(curve: CompiledInterpolationCurve | null, key: InterpolationAnchor): CompiledInterpolationCurve {
 	if (!curve) return { anchors: [key], segments: [] };
 	const found = curve.anchors.findIndex(({ position }) => compareRationals(position, key.position) === 0);
-	if (found >= 0) return moveMotionCurveKeys(curve, (anchor, index) => index === found ? key : anchor);
+	if (found >= 0) {
+		if (curve.anchors[found].value === key.value) return curve;
+		return moveMotionCurveKeys(curve, (anchor, index) => index === found ? key : anchor);
+	}
 	const after = curve.anchors.findIndex(({ position }) => compareRationals(position, key.position) > 0);
 	if (after === 0) return { anchors: [key, ...curve.anchors], segments: [{ kind: 'linear' }, ...curve.segments] };
 	if (after === -1) return { anchors: [...curve.anchors, key], segments: [...curve.segments, { kind: 'linear' }] };

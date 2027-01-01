@@ -22,16 +22,29 @@ export function editMotionKeyframes(value: MotionProperty, edit: MotionKeyframeE
 	if (edit.type === 'set-base') return normalizeMotionProperty({ ...property, value: edit.value });
 	const channels = selectedChannels(property, edit.channels);
 	if (edit.type === 'move-keys' || edit.type === 'delete-keys') assertKeySelection(property, edit.positions, channels);
+	if (edit.type === 'move-keys') {
+		const delta = motionRational(edit.deltaFrames, 'keyframe movement');
+		if (delta.num === 0) return property;
+		const selected = positions(edit.positions);
+		const move = (at: Rational) => selected.has(keyId(at)) ? addRationals(at, delta) : at;
+		if (property.kind === 'path') return normalizeMotionProperty(moveMotionPathKeys(property, move));
+		return withCurves(property, numericCurves(property).map((curve, channel) => {
+			if (!curve || !channels.has(channel)) return curve;
+			return moveMotionCurveKeys(curve, (anchor) => {
+				const next = move(anchor.position);
+				return next === anchor.position ? anchor : { ...anchor, position: next };
+			});
+		}));
+	}
 	if (property.kind === 'path') return editPath(property, edit);
 	const curves = numericCurves(property); const values = property.kind === 'scalar' ? [property.value] : property.value;
 	const keyValue = edit.type === 'set-key' ? normalizeMotionProperty({ ...property, value: edit.value }) : null;
 	const newValues = keyValue?.kind === 'scalar' ? [keyValue.value] : keyValue && keyValue.kind !== 'path' ? keyValue.value : values;
-	const selected = edit.type === 'move-keys' || edit.type === 'delete-keys' ? positions(edit.positions) : new Set<string>();
+	const selected = edit.type === 'delete-keys' ? positions(edit.positions) : new Set<string>();
 	return withCurves(property, curves.map((curve, channel) => {
 		if (!channels.has(channel)) return curve;
 		if (edit.type === 'set-key') return setMotionCurveKey(curve, { position: position(edit.position), value: newValues[channel] });
 		if (edit.type === 'delete-keys') return selectMotionCurveKeys(curve, (at) => !selected.has(keyId(at)));
-		if (edit.type === 'move-keys') return curve === null ? null : moveMotionCurveKeys(curve, (anchor) => selected.has(keyId(anchor.position)) ? { ...anchor, position: addRationals(anchor.position, motionRational(edit.deltaFrames, 'keyframe movement')) } : anchor);
 		if (!curve) throw new ReferenceError('Add two motion keyframes before editing interpolation.');
 		const from = position(edit.fromPosition); const index = curve.anchors.findIndex((anchor) => compareRationals(anchor.position, from) === 0);
 		if (index < 0 || index >= curve.segments.length) throw new ReferenceError('The selected motion key has no outgoing interpolation segment.');
@@ -87,14 +100,12 @@ function selectPath(property: MotionPathProperty, selected: (position: Rational)
 	const indexes = property.keyframes.flatMap((key, index) => selected(key.position) ? [index] : []);
 	return { ...property, keyframes: indexes.map((index) => property.keyframes[index]), segments: indexes.slice(1).map((index, offset) => index === indexes[offset] + 1 ? property.segments[index - 1] : 'linear') };
 }
-function editPath(property: MotionPathProperty, edit: Exclude<MotionKeyframeEdit, { type: 'set-base' }>): MotionProperty {
+function editPath(property: MotionPathProperty, edit: Exclude<MotionKeyframeEdit, { type: 'set-base' | 'move-keys' }>): MotionProperty {
 	if (edit.type === 'set-key') {
 		const typed = normalizeMotionProperty({ ...property, value: edit.value }); if (typed.kind !== 'path') throw new TypeError('Expected a motion path.');
 		return normalizeMotionProperty(setMotionPathKey(property, { position: position(edit.position), value: typed.value }));
 	}
 	if (edit.type === 'delete-keys') { const selected = positions(edit.positions); return normalizeMotionProperty(selectPath(property, (at) => !selected.has(keyId(at)))); }
-	if (edit.type === 'move-keys') { const selected = positions(edit.positions); const delta = motionRational(edit.deltaFrames, 'keyframe movement');
-		return normalizeMotionProperty(moveMotionPathKeys(property, (at) => selected.has(keyId(at)) ? addRationals(at, delta) : at)); }
 	const from = position(edit.fromPosition); const index = property.keyframes.findIndex((key) => compareRationals(key.position, from) === 0);
 	if (index < 0 || index >= property.segments.length) throw new ReferenceError('The selected path key has no outgoing segment.');
 	return normalizeMotionProperty({ ...property, segments: property.segments.map((shape, offset) => offset === index ? edit.shape.kind === 'bezier' ? edit.shape : edit.shape.kind : shape) });
