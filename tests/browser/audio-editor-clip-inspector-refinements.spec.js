@@ -109,6 +109,15 @@ test('clip colors use the track swatch palette and can follow the track again', 
 	await color.click();
 	const red = page.getByRole('menuitem', { name: 'Clip color: Red', exact: true });
 	await expect(red).toBeVisible();
+	await color.click();
+	await expect(red).toBeHidden();
+	await expect(color).toBeFocused();
+	await color.press('Enter');
+	await expect(red).toBeVisible();
+	await color.press('Space');
+	await expect(red).toBeHidden();
+	await color.click();
+	await expect(red).toBeVisible();
 	await expect(red).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 	await red.click();
 	await expect(color).toContainText('Red');

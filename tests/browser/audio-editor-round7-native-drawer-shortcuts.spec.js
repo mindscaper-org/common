@@ -14,9 +14,17 @@ test('Clip properties settings retain keyboard activation, selected audio and tr
 	const trigger = panel.getByRole('button', { name: 'Media settings', exact: true });
 	const menu = page.getByRole('menu', { name: 'Media settings', exact: true });
 	const linkedPitch = menu.getByRole('menuitemcheckbox', { name: 'Link pitch and tempo', exact: true });
+	await trigger.click();
+	await expect(menu).toBeVisible();
+	await trigger.click();
+	await expect(menu).toBeHidden();
+	await expect(trigger).toBeFocused();
 	await trigger.focus();
 	await trigger.press('Enter');
 	await expect(menu).toBeVisible();
+	await trigger.press('Space');
+	await expect(menu).toBeHidden();
+	await trigger.press('Enter');
 	await expect(linkedPitch).toHaveAttribute('aria-checked', 'false');
 	await linkedPitch.press('Space');
 	await expect(menu).toBeHidden();

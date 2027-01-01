@@ -8,6 +8,7 @@ import { NumberStepper } from '@soundscaper/design-system/NumberStepper';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import { linearToDb } from './inspector-helpers.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
+import { useMenuTriggerDismissal } from '../use-menu-trigger-dismissal.ts';
 
 interface Clip {
 	readonly id: string;
@@ -34,6 +35,7 @@ export default function ClipAudioSettingsMenu({ controller, clip, copy, disabled
 	const actions = (controller as Controller).actions.clip;
 	const trigger = useRef<HTMLButtonElement>(null);
 	const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
+	const consumeDismissal = useMenuTriggerDismissal(trigger, position !== null);
 	const [dialog, setDialog] = useState<'gain' | null>(null);
 	const [gain, setGain] = useState(() => String(Number(linearToDb(clip.gain ?? 1).toFixed(2))));
 	const [valueEdited, setValueEdited] = useState(false);
@@ -52,7 +54,12 @@ export default function ClipAudioSettingsMenu({ controller, clip, copy, disabled
 	};
 	return <div className="audio-editor-panel-actions">
 		<Button ref={trigger} variant="secondary" data-clip-audio-settings aria-haspopup="menu" aria-expanded={Boolean(position)}
-			onClick={event => { if (!event) return; const bounds = event.currentTarget.getBoundingClientRect(); setPosition({ x: bounds.left, y: bounds.bottom }); }}>
+			onClick={event => {
+				if (consumeDismissal() || position) { close(); return; }
+				if (!event) return;
+				const bounds = event.currentTarget.getBoundingClientRect();
+				setPosition({ x: bounds.left, y: bounds.bottom });
+			}}>
 			{copy.clipMediaSettings}
 		</Button>
 		<ContextMenu isOpen={Boolean(position)} x={position?.x ?? 0} y={position?.y ?? 0} autoFocus onClose={close} ariaLabel={copy.clipMediaSettings}>

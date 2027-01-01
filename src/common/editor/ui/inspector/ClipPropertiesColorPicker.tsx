@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react';
 import { TrackColorPicker } from '../timeline/TimelineFlyouts.jsx';
 import { colorName } from '../timeline/TimelineOverlayComponents.jsx';
+import { useMenuTriggerDismissal } from '../use-menu-trigger-dismissal.ts';
 
 interface Props {
 	readonly color?: string;
@@ -14,12 +15,17 @@ interface Props {
 export default function ClipPropertiesColorPicker({ color, copy, disabled, onChange }: Props) {
 	const trigger = useRef<HTMLButtonElement>(null);
 	const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
+	const consumeDismissal = useMenuTriggerDismissal(trigger, position !== null);
 	const close = () => { setPosition(null); trigger.current?.focus({ preventScroll: true }); };
 	const label = color === 'mixed' ? copy.clipMixed : !color || color === 'track' || color === 'auto' ? copy.followTrackColor : colorName(copy, color);
 	return <>
 		<button ref={trigger} type="button" className="clip-properties__palette-trigger" aria-label={`${copy.clipColor}: ${label}`}
 			aria-haspopup="menu" aria-expanded={Boolean(position)} disabled={disabled} data-open-clip-color
-			onClick={event => { const bounds = event.currentTarget.getBoundingClientRect(); setPosition({ x: bounds.left, y: bounds.bottom }); }}>
+			onClick={event => {
+				if (consumeDismissal() || position) { close(); return; }
+				const bounds = event.currentTarget.getBoundingClientRect();
+				setPosition({ x: bounds.left, y: bounds.bottom });
+			}}>
 			{label}
 		</button>
 		<TrackColorPicker isOpen={Boolean(position)} x={position?.x ?? 0} y={position?.y ?? 0} color={color === 'track' ? 'auto' : color}
