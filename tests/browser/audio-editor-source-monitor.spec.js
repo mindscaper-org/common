@@ -7,6 +7,7 @@ import { videoSourceGeometryMedia } from './fixtures/video-source-geometry-media
 import { resolveBrowserProductTestUrl } from './helpers/browser-product-test-url.js';
 import { FRAMESCAPER_DATABASE_NAME } from './helpers/editor-databases.js';
 import { seekFramescaperTimecode } from './helpers/framescaper-standard-timecode.js';
+import { chooseTrackMenuAction } from './helpers/track-menu.js';
 import {
 	DURABLE_MEDIA_STORAGE_REQUIRED,
 	hasDurableMediaStorageCapability,
@@ -227,7 +228,15 @@ test.describe('3B-3b source monitor qualification', () => {
 
 		// Replace keeps the placement and the extent and changes only the media.
 		await scrubTo(page, MARK_IN + 2);
-		await page.locator('[data-source-monitor-action="replace"]').click();
+		const replace = page.locator('[data-source-monitor-action="replace"]');
+		const track = editor.locator('[data-video-track]').first();
+		await expect(replace).toBeEnabled();
+		await chooseTrackMenuAction(page, editor, track, 'Lock track');
+		await expect(page.locator('[data-source-monitor-action="match-frame"]')).toBeEnabled();
+		await expect(replace).toBeDisabled();
+		await chooseTrackMenuAction(page, editor, track, 'Unlock track');
+		await expect(replace).toBeEnabled();
+		await replace.click();
 		await expect.poll(async () => (await timelineVideoClips(page))[0]?.sourceInFrame, { timeout: 30_000 })
 			.toBe(MARK_IN + 2);
 		const replaced = await timelineVideoClips(page);

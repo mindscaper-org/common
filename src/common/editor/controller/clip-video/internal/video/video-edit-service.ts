@@ -307,7 +307,8 @@ export function createVideoEditService(
 			&& replaceTargets.videoTrackId === matchTargets.videoTrackId;
 		const value = Object.freeze({
 			matchFrame: sharesFrame || availableProgramFrame(matchTargets, sample, true) !== null,
-			replace: replaceFrame !== null && replaceFrame.trackId === replaceTargets.videoTrackId,
+			replace: replaceFrame !== null && replaceFrame.trackId === replaceTargets.videoTrackId
+				&& arrayOf(project.tracks).some(track => track.id === replaceFrame.trackId && track.locked !== true),
 		});
 		if (dependencies.immutableProjectGenerations) {
 			programAvailability = { project, sample, selectedTrackId, targeting: activeTargeting, timingToken, value };
