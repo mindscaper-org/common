@@ -21,11 +21,11 @@ export default function ProjectBinNameEditor({ clip, name, copy, disabled, onCom
 	const commit = () => {
 		if (!draftBlurShouldCommit(blurCommitGuard) || draft === name) return;
 		const nextName = draft.trim();
-		if (!nextName) {
+		if (!nextName || nextName === name) {
 			setDraft(name);
 			return;
 		}
-		if (nextName !== name) onCommit(nextName);
+		onCommit(nextName);
 	};
 	return (
 		<label className="kw-audio-editor__project-bin-name">

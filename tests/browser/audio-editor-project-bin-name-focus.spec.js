@@ -16,5 +16,10 @@ test('tabbing through the Project Bin name preserves the imported title', async 
 	await expect(name).toHaveValue(title);
 	await name.fill('Edited take');
 	await name.press('Enter');
+	await expect(name).toHaveAttribute('aria-label', 'Rename Project bin item: Edited take');
+	await name.fill('  Edited take  ');
+	await name.press('Enter');
 	await expect(name).toHaveValue('Edited take');
+	await editor.getByRole('button', { name: 'Undo', exact: true }).click();
+	await expect(name).toHaveValue(title);
 });
