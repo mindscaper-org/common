@@ -30,7 +30,7 @@ export interface DeliveryQueueServiceRuntime {
 	readonly publishDocumentSnapshot?: () => void;
 	readonly createId?: (prefix: string) => string;
 	readonly state?: { deliveryQueue?: DeliveryQueue; deliveryReport?: unknown };
-	readonly getProject?: () => Readonly<{ id?: unknown }> | null | undefined;
+	readonly getProject?: () => Readonly<{ id?: unknown; revision?: unknown }> | null | undefined;
 }
 
 /** Raised when an export resolved without publishing anything. */
@@ -75,7 +75,7 @@ export function createDeliveryQueueService(runtime: DeliveryQueueServiceRuntime)
 		throw new TypeError('A delivery queue service requires the export action.');
 	}
 	const settingsByJob = new Map<string, unknown>();
-	const projectIdByJob = new Map<string, unknown>();
+	const projectByJob = new Map<string, Readonly<{ id: unknown; revision: unknown }>>();
 	const batches = new Map<string, DeliveryBatch>();
 	const batchIdByJob = new Map<string, string>();
 	const results = new Map<string, { fileName: string | null; report: DeliveryReport | null }>();
@@ -83,9 +83,17 @@ export function createDeliveryQueueService(runtime: DeliveryQueueServiceRuntime)
 	const runner = createDeliveryQueueRunner({
 		awaitCancellationOutcome: true,
 		runJob: async (entry) => {
-			if (runtime.getProject && projectIdByJob.get(entry.jobId) !== runtime.getProject()?.id) {
-				throw Object.assign(new Error('Reopen the original project before retrying this delivery.'),
-					{ name: 'DeliveryProjectChanged' });
+			if (runtime.getProject) {
+				const active = runtime.getProject();
+				const origin = projectByJob.get(entry.jobId);
+				if (origin?.id !== active?.id) {
+					throw Object.assign(new Error('Reopen the original project before retrying this delivery.'),
+						{ name: 'DeliveryProjectChanged' });
+				}
+				if (origin?.revision !== active?.revision) {
+					throw Object.assign(new Error('The project revision changed after this delivery was queued.'),
+						{ name: 'DeliveryProjectRevisionChanged' });
+				}
 			}
 			const settings = settingsByJob.get(entry.jobId);
 			const output = await runtime.handleExportAction('start', {
@@ -113,7 +121,8 @@ export function createDeliveryQueueService(runtime: DeliveryQueueServiceRuntime)
 
 	function enqueueJob(jobId: string, label: string, settings: unknown) {
 		settingsByJob.set(jobId, settings ?? {});
-		projectIdByJob.set(jobId, runtime.getProject?.()?.id);
+		const project = runtime.getProject?.();
+		projectByJob.set(jobId, { id: project?.id, revision: project?.revision });
 		results.delete(jobId);
 		runner.enqueue({
 			jobId,

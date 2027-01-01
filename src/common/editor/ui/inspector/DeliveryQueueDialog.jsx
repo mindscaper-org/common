@@ -218,6 +218,9 @@ export function DeliveryQueueDialog({ isOpen, controller, snapshot, copy, onClos
 							{entry.lastFailureCode === 'DeliveryProjectChanged' && entry.state === 'failed' && (
 								<p className="audio-editor-panel-hint">{copy.deliveryQueueProjectChanged}</p>
 							)}
+								{entry.lastFailureCode === 'DeliveryProjectRevisionChanged' && entry.state === 'failed' && (
+									<p className="audio-editor-panel-hint">{copy.deliveryQueueStateStale}</p>
+								)}
 							{entry.progress !== null && entry.progress !== undefined && (
 								<span>{copy.deliveryQueueProgress.replace('{percent}', String(Math.round(entry.progress * 100)))}</span>
 							)}

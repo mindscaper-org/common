@@ -93,3 +93,32 @@ test('a paused delivery cannot export a different project after switching tabs',
 	await expect(queue.getByRole('listitem').filter({ hasText: 'project — WAV master' })).toContainText('Delivered');
 	await expect.poll(() => downloads.length).toBe(1);
 });
+
+test('a paused delivery refuses a changed revision of the same project', async ({ page }) => {
+	await disableNativeSavePicker(page);
+	const editor = await bootEditor(page, '/embed/en/', { showProjectBin: false });
+	await importFiles(editor, [toneA]);
+	const projectId = await editor.getAttribute('data-project-id');
+	await savePreset(page, await openExportDialog(page, editor), 'Queued recording');
+	let queue = await openQueue(page, editor);
+	await queue.getByRole('button', { name: 'Pause between jobs', exact: true }).click();
+	await queue.getByRole('checkbox', { name: 'Queued recording', exact: true }).check();
+	await queue.getByRole('button', { name: 'Queue batch', exact: true }).click();
+	const queuedRecording = queue.getByRole('listitem').filter({ hasText: 'project — Queued recording' });
+	await expect(queuedRecording).toContainText('Queued');
+	await queue.getByRole('button', { name: 'Close', exact: true }).last().click();
+	await importFiles(editor, [toneB]);
+	await expect(editor).toHaveAttribute('data-project-id', projectId);
+	await expect(editor).toHaveAttribute('data-clip-count', '2');
+	queue = await openQueue(page, editor);
+	const downloads = [];
+	page.on('download', download => downloads.push(download));
+	await queue.getByRole('button', { name: 'Resume', exact: true }).click();
+	await expect(queuedRecording).toContainText('Failed');
+	await expect(queuedRecording).toContainText('Stale project or plan');
+	expect(downloads).toHaveLength(0);
+	await queue.getByRole('checkbox', { name: 'Queued recording', exact: true }).check();
+	await queue.getByRole('button', { name: 'Queue batch', exact: true }).click();
+	await expect(queuedRecording.filter({ hasText: 'Delivered' })).toHaveCount(1);
+	await expect.poll(() => downloads.length).toBe(1);
+});

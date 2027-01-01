@@ -43,6 +43,28 @@ test('a queued delivery runs through the ordinary export action', async () => {
 	assert.equal(service.list().entries[0].state, 'completed');
 });
 
+test('retry waits for the exact revision originally queued for the same project', async () => {
+	const originalProject = { id: 'recording', revision: 1 };
+	let project = originalProject;
+	let rendered = 0;
+	const service = createDeliveryQueueService({
+		getProject: () => project,
+		handleExportAction: () => { rendered += 1; return delivered(); },
+	});
+	service.pause();
+	const jobId = service.enqueue({ label: 'Recording' });
+	project = { ...originalProject, revision: 2 };
+	service.resume();
+	await service.settled();
+	assert.equal(service.list().entries[0]?.lastFailureCode, 'DeliveryProjectRevisionChanged');
+	assert.equal(rendered, 0);
+	project = originalProject;
+	service.retry(jobId);
+	await service.settled();
+	assert.equal(service.list().entries[0]?.state, 'completed');
+	assert.equal(rendered, 1);
+});
+
 test('members run one at a time in order, each with its own settings', async () => {
 	const { service, calls } = harness();
 	service.enqueue({ label: 'A', settings: { format: 'wav' } });
