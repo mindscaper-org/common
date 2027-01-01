@@ -13,6 +13,7 @@ import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { useOperationFocusRecovery } from '../useOperationFocusRecovery.ts';
 
 interface Props {
 	readonly controller: { readonly actions: { readonly sessionSnapshots: ReturnType<typeof createSessionSnapshotActionFacade> } };
@@ -29,8 +30,10 @@ export default function SessionSnapshotsDialog({ controller, snapshot, copy, onC
 	const [selectedId, setSelectedId] = useState(''), [name, setName] = useState(''), [busy, setBusy] = useState(false);
 	const [error, setError] = usePresentationFeedback(copy);
 	const pending = useRef(false), mounted = useRef(true);
+	const nameInput = useRef<HTMLInputElement>(null);
 	const sessionKey = editorProjectEditSessionKey(controller, snapshot.project?.id);
 	const [openedSession] = useState(sessionKey);
+	const captureFocus = useOperationFocusRecovery(busy, sessionKey);
 	useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 	useEffect(() => { if (sessionKey !== openedSession) onClose(); }, [sessionKey, openedSession, onClose]);
 	const blocked = !snapshot.ready || !snapshot.project || selectAudioEditorEditBlock(snapshot).blocked
@@ -39,6 +42,7 @@ export default function SessionSnapshotsDialog({ controller, snapshot, copy, onC
 	const validName = Boolean(name.trim()) && name.trim().length <= SESSION_SNAPSHOT_NAME_LIMIT;
 	function perform(operation: () => unknown | PromiseLike<unknown>) {
 		if (blocked || pending.current) return;
+		captureFocus(() => nameInput.current);
 		pending.current = true; setBusy(true); setError('');
 		void Promise.resolve().then(operation).catch((cause: unknown) => {
 			if (mounted.current) setError(feedbackFailure(cause));
@@ -58,7 +62,7 @@ export default function SessionSnapshotsDialog({ controller, snapshot, copy, onC
 		}}>
 			<p className="audio-editor-panel-hint">{text.instructions}</p>
 			<label className="kw-audio-editor-dialog__field"><EditorControlLabel>{text.name}</EditorControlLabel>
-				<input type="text" value={name} required maxLength={SESSION_SNAPSHOT_NAME_LIMIT} disabled={blocked}
+				<input ref={nameInput} type="text" value={name} required maxLength={SESSION_SNAPSHOT_NAME_LIMIT} disabled={blocked}
 					onChange={event => setName(event.currentTarget.value)} />
 			</label>
 			<Button variant="primary" type="submit" disabled={blocked || !validName || snapshots.length >= SESSION_SNAPSHOT_LIMIT}>{text.create}</Button>
