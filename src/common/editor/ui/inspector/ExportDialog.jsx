@@ -39,7 +39,8 @@ import { exportDialogOutputSettings } from '../export-dialog-output-options.ts';
 import { exportDialogMetadataFields } from '../export-dialog-metadata-fields.ts';
 import { useExportDialogOutput } from '../use-export-dialog-output.ts';
 import { createExportPresetActions } from '../export-preset-actions.js';
-import { projectHasTimelineVideo } from '../timeline-media-presence.ts';
+import { projectHasTimelineAudio, projectHasTimelineVideo } from '../timeline-media-presence.ts';
+import { framescaperProgrammeMedia } from '../framescaper-programme-media.ts';
 import { exportSurfaceDialogTitle } from '../export-surface-copy.ts';
 import { framescaperVideoCaptionBurnInAvailable, videoCaptionDeliveryUnavailable } from '../video-caption-delivery-surface.ts';
 import { LabeledDropdown } from './inspector-controls.jsx';
@@ -138,10 +139,13 @@ export function ExportDialog({
 	const settingsDisabled = exporting || submission.pending;
 	const progress = Math.round(clampNumber(exportProgress ?? snapshot.export?.progress ?? 0, 0, 1) * 100);
 	const output = snapshot.export?.output;
+	const framescaperDelivery = (typeof __SCAPE_PRODUCT__ === 'undefined' || __SCAPE_PRODUCT__ === 'framescaper') && productId === 'framescaper';
+	const deliveryProject = framescaperDelivery ? framescaperProgrammeMedia(snapshot.project) : snapshot.project;
+	const hasTimelineVideo = projectHasTimelineVideo(deliveryProject);
 	// The export action admits sources for its chosen delivery, including verified
 	// render fallbacks; an unavailable unused Bin source does not block that output.
-	const blocked = !clipExportCurrent || !snapshot.ready || snapshot.importing || snapshot.recording || snapshot.processingEffect || !snapshot.project?.clips?.length;
-	const hasTimelineVideo = projectHasTimelineVideo(snapshot.project);
+	const blocked = !clipExportCurrent || !snapshot.ready || snapshot.importing || snapshot.recording || snapshot.processingEffect || !snapshot.project?.clips?.length
+		|| (framescaperDelivery && !hasTimelineVideo && !projectHasTimelineAudio(deliveryProject));
 	const videoFormat = isVideoExportDialogFormat(settings.format);
 	const captionDeliveryUnavailable = videoCaptionDeliveryUnavailable(
 		productId, snapshot.project,

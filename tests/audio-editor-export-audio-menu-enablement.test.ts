@@ -51,6 +51,26 @@ test('a picture-only timeline keeps its one route into the export dialog', () =>
 	assert.equal(typeof item.onClick, 'function');
 });
 
+test('Framescaper delivery follows the programme and its placed sequences', () => {
+	const picture = { id: 'track-v', type: 'video', clipIds: ['clip-v'] };
+	const audio = { id: 'track-a', type: 'audio', clipIds: ['clip-a'] };
+	const project = {
+		...projectWith([VIDEO_CLIP, AUDIO_CLIP], [picture, audio]),
+		primarySequenceId: 'programme',
+		sequences: [
+			{ id: 'programme', trackIds: [] },
+			{ id: 'cut', trackIds: [picture.id] },
+			{ id: 'sound', trackIds: [audio.id] },
+		],
+		subsequences: [],
+	};
+	assert.equal(exportAudioItem(project, 'framescaper').disabled, true);
+	const placed = { ...project, subsequences: [{ sequenceId: 'programme', sourceSequenceId: 'cut' }] };
+	assert.equal(exportAudioItem(placed, 'framescaper').disabled, false);
+	const audible = { ...project, primarySequenceId: 'sound' };
+	assert.equal(exportAudioItem(audible, 'framescaper').disabled, false);
+});
+
 test('the delivery command carries each product its own name', () => {
 	const audio = [AUDIO_CLIP];
 	const audioTrack = [{ id: 'track-a', type: 'audio', clipIds: ['clip-a'], effects: [] }];

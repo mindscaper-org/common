@@ -31,6 +31,7 @@ import { createLocalModelManagerMenuItems } from './local-model-manager-menu.ts'
 import { createLocalAssistanceMenuItems } from './local-assistance-menu.ts';
 import { createProjectFileSaveMenuItems } from './project-file-save-menu.ts';
 import { projectHasTimelineAudio, projectHasTimelineVideo } from './timeline-media-presence.ts';
+import { framescaperProgrammeMedia } from './framescaper-programme-media.ts';
 import { exportSurfaceMenuLabel } from './export-surface-copy.ts';
 import { createNyquistPluginMenuItems } from './nyquist-plugin-menu-items.js';
 import { resolveNyquistArchiveCopy } from '../../i18n/editor-nyquist-archive-copy.ts';
@@ -135,11 +136,9 @@ export default function createApplicationMenus({
 		]).length > 0,
 	}, { executeEdit: actions.executeEdit });
 	const edlTracks = edlExportableVideoTracks(project);
-	// Export audio opens the delivery dialog, and that dialog offers the video
-	// containers too, so the entry withholds itself only when the timeline holds
-	// nothing to render — greying it on missing audio alone would strip a
-	// picture-only project of its one route into the export.
-	const exportableTimelineMedia = projectHasTimelineAudio(project) || projectHasTimelineVideo(project);
+	const deliveryProject = (typeof __SCAPE_PRODUCT__ === 'undefined' || __SCAPE_PRODUCT__ === 'framescaper')
+		&& productId === 'framescaper' ? framescaperProgrammeMedia(project) : project;
+	const exportableTimelineMedia = projectHasTimelineAudio(deliveryProject) || projectHasTimelineVideo(deliveryProject);
 	const blenderItems = createBlenderApplicationMenuItems(blender, { copy,
 		blocked: blocked || Boolean(snapshot.importing || snapshot.recording || snapshot.recordingStarting), materialAvailable: projectHasTimelineAudio(project) });
 	const preferences = snapshot.preferences;
