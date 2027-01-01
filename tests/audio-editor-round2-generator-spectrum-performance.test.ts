@@ -18,12 +18,15 @@ test('spectrum Hann coefficients are retained privately for repeated FFT geometr
 	const original = Math.cos;
 	let calls = 0;
 	context.mock.method(Math, 'cos', (value: number) => { calls++; return original(value); });
-	const channels = [new Float32Array(64)];
+	const impulse = new Float32Array(64);
+	impulse[32] = 1;
+	const channels = [impulse];
 	const first = calculateAudioSpectrum(channels, 48000, { size: 64 });
-	const initialCalls = calls;
+	assert.ok(first.bins[1].amplitude > 0);
+	assert.equal(calls, 70, 'The cold calculation designs 64 Hann samples and six FFT roots.');
+	calls = 0;
 	const second = calculateAudioSpectrum(channels, 48000, { size: 64 });
 	assert.deepEqual(second, first);
 	assert.notEqual(second, first);
-	// The transform still designs its six roots; only Hann cosines disappear.
-	assert.equal(calls - initialCalls, 6);
+	assert.equal(calls, 6, 'The repeated calculation designs only its six FFT roots.');
 });
