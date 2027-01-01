@@ -28,6 +28,7 @@ import { queueFreesoundClipUploadCommand } from './freesound-clip-upload-command
 import { withWebFileLoadLimitContext } from '../../web-file-limit-failure.ts';
 import { useProjectBinSourceProperties } from './use-project-bin-source-properties.jsx';
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
+import { useMenuTriggerDismissal } from '../use-menu-trigger-dismissal.ts';
 import { importLinkedProjectBinChoice } from './linked-project-bin-import.ts';
 import { openDesktopWorkspaceFiles } from './desktop-workspace-file-choice.ts';
 
@@ -48,6 +49,7 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 	const relinkChangedChoiceRef = useRef(null);
 	const proxyProjectSessionRef = useRef(null);
 	const openItemMenuRef = useRef(null);
+	const itemMenuTriggerRef = useRef(null);
 	const openCardMenu = useCallback((event, item) => openItemMenuRef.current?.(event, item), []);
 	const [itemMenu, setItemMenu] = useState(null);
 	const [replacementClipId, setReplacementClipId] = useState(null);
@@ -124,6 +126,8 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 	const menuItemId = itemMenu?.itemId;
 	const menuItem = useMemo(() => menuProjectCurrent
 		? items.find((item) => item.id === menuItemId) ?? null : null, [items, menuItemId, menuProjectCurrent]);
+	const itemMenuOpen = Boolean(itemMenu && menuItem);
+	const consumeItemMenuDismissal = useMenuTriggerDismissal(itemMenuTriggerRef, itemMenuOpen);
 	const menuAudioClip = menuItem?.clips.find((clip) => clip.kind === 'audio' || clip.kind == null) || null;
 	const menuUploadClip = menuItem?.clips.find((clip) => clip.kind === 'audio') || null;
 	const menuAudioRelinkEligible = Boolean(menuAudioClip
@@ -244,7 +248,14 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 	};
 	const closeItemMenu = () => { linkedAudioRelinkRequestRef.current += 1; setItemMenu(null); };
 	const openItemMenu = (event, item) => {
-		const rect = event.currentTarget.getBoundingClientRect();
+		const trigger = event.currentTarget;
+		const dismissed = consumeItemMenuDismissal();
+		if (trigger === itemMenuTriggerRef.current) {
+			if (dismissed && event.detail > 0) return;
+			if (itemMenuOpen) { closeItemMenu(); return; }
+		}
+		itemMenuTriggerRef.current = trigger;
+		const rect = trigger.getBoundingClientRect();
 		const audioClip = item.clips.find((clip) => clip.kind === 'audio' || clip.kind == null) || null;
 		const videoClip = item.clips.find((clip) => clip.kind === 'video') || null;
 		const requestId = ++linkedAudioRelinkRequestRef.current;
@@ -392,7 +403,7 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		</div>
 		<WorkspacePanelOverlayPortal target={overlayTarget}>
 		<ContextMenu
-			isOpen={Boolean(itemMenu && menuItem)}
+			isOpen={itemMenuOpen}
 			x={itemMenu?.x || 0}
 			y={itemMenu?.y || 0}
 			autoFocus
