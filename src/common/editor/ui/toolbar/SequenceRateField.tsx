@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import React, { useId, useMemo, useState } from 'react';
+import React, { useId, useMemo, useRef, useState } from 'react';
 import { admitsNestedSequenceRate } from '../../nested-sequence-rate.ts';
 import { normalizeSourceFrameRate, type SequenceRationalRate } from '../../sequence-timecode.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
@@ -34,6 +34,7 @@ export default function SequenceRateField({
 }: SequenceRateFieldProps): React.ReactElement {
 	const rateId = `${rate.num}/${rate.den}`;
 	const [draft, setDraft] = useState<string | null>(null);
+	const rateSelect = useRef<HTMLSelectElement>(null);
 	const messageId = useId();
 	const incompatible = useMemo(() => new Set(RATE_PRESETS.filter(({ rate: next }) => (
 		placements && !admitsNestedSequenceRate(placements, sequenceId, rate, next)
@@ -43,14 +44,19 @@ export default function SequenceRateField({
 		: placements && !admitsNestedSequenceRate(placements, sequenceId, rate, custom)
 			? copy.sequenceRateNestedIncompatible : null;
 
-	const commit = (next: Rate) => {
+	const closeDraft = () => {
 		setDraft(null);
+		rateSelect.current?.focus();
+	};
+	const commit = (next: Rate) => {
+		closeDraft();
 		if (rate.num !== next.num || rate.den !== next.den) onCommit(next);
 	};
 	return <>
 		<label>
 			<EditorControlLabel>{copy.sequenceRate}</EditorControlLabel>
 			<select
+				ref={rateSelect}
 				value={draft === null ? rateId : 'custom'}
 				data-sequence-rate={rateId}
 				disabled={disabled}
@@ -83,7 +89,7 @@ export default function SequenceRateField({
 						if (event.nativeEvent.isComposing || (event.key !== 'Enter' && event.key !== 'Escape')) return;
 						event.preventDefault();
 						event.stopPropagation();
-						if (event.key === 'Escape') setDraft(null);
+						if (event.key === 'Escape') closeDraft();
 						else if (!disabled && custom && !error) commit(custom);
 					}}
 				/>
@@ -91,7 +97,7 @@ export default function SequenceRateField({
 			{error && <p id={messageId}>{error}</p>}
 			<button type="button" disabled={disabled || !custom || Boolean(error)}
 				onClick={() => { if (custom && !error) commit(custom); }}>{copy.apply}</button>
-			<button type="button" onClick={() => setDraft(null)}>{copy.cancel}</button>
+			<button type="button" onClick={closeDraft}>{copy.cancel}</button>
 		</div>}
 	</>;
 }
