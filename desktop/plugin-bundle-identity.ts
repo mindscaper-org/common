@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createHash } from 'node:crypto';
-import { compareCodeUnits } from '../src/common/editor/code-unit-order.js';
+import { compareCodeUnits } from '../src/common/editor/code-unit-order.ts';
 import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const MAXIMUM_BUNDLE_DESCRIPTORS = 256;

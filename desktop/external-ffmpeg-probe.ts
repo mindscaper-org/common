@@ -4,7 +4,7 @@
 
 import { isAbsolute } from 'node:path';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
-import { compareCodeUnits as asciiOrder } from '../src/common/editor/code-unit-order.js';
+import { compareCodeUnits as asciiOrder } from '../src/common/editor/code-unit-order.ts';
 
 export const EXTERNAL_FFMPEG_PROBE_TIMEOUT_MS = 5_000;
 export const EXTERNAL_FFMPEG_PROBE_OUTPUT_LIMIT_BYTES = 1024 * 1024;

@@ -18,7 +18,7 @@ import {
 	validateVideoTimingAssetBytes,
 } from '../src/common/editor/video-timing-asset.ts';
 import type { NativePlanVideoTimingAssetBytes } from './native-services-video-timing-staging.ts';
-import { compareCodeUnits as compareText } from '../src/common/editor/code-unit-order.js';
+import { compareCodeUnits as compareText } from '../src/common/editor/code-unit-order.ts';
 
 export function createOpenFxMainRetimerSourceTimeV1(options: Readonly<{
 	readonly plan: UnifiedExactRenderPlanV14;

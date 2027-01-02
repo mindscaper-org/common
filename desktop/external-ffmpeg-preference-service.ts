@@ -11,7 +11,7 @@ import type {
 } from './external-ffmpeg-installer.ts';
 import type { ExternalFfmpegCapabilities } from './external-ffmpeg-probe.ts';
 import type { ExternalFfmpegProbeEvidence } from './external-ffmpeg-node-runtime.ts';
-import { compareCodeUnits as asciiOrder } from '../src/common/editor/code-unit-order.js';
+import { compareCodeUnits as asciiOrder } from '../src/common/editor/code-unit-order.ts';
 import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export type ExternalFfmpegPreferenceState =

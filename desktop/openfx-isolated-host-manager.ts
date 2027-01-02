@@ -36,7 +36,7 @@ import {
 import { canonicalizeNativeMediaSummaryValue } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
-import { compareCodeUnits } from '../src/common/editor/code-unit-order.js';
+import { compareCodeUnits } from '../src/common/editor/code-unit-order.ts';
 
 const MAXIMUM_RUNTIME_PROCESSES = 128;
 

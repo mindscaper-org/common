@@ -17,7 +17,7 @@ import type {
 } from './external-ffmpeg-probe.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
-import { compareCodeUnits as asciiOrder } from '../src/common/editor/code-unit-order.js';
+import { compareCodeUnits as asciiOrder } from '../src/common/editor/code-unit-order.ts';
 
 export type ExternalFfmpegTarget =
 	| 'linux-x64'
