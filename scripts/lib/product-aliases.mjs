@@ -189,9 +189,10 @@ export const PRODUCT_STAND_IN_ALIASES = Object.freeze([
 		desktopCodecRuntime: true,
 	},
 	{
-		find: /(?:^|\/)(?:framescaper-nested-sequence-menu\.ts|FramescaperNestedSequenceLane\.tsx)$/u,
+		find: /(?:^|\/)(?:framescaper-(?:nested-sequence-menu|programme-media)\.ts|FramescaperNestedSequenceLane\.tsx)$/u,
 		sourcePaths: [
 			'src/common/editor/ui/framescaper-nested-sequence-menu.ts',
+			'src/common/editor/ui/framescaper-programme-media.ts',
 			'src/common/editor/ui/timeline/FramescaperNestedSequenceLane.tsx',
 		],
 		standIn: 'src/soundscaper/editor-nested-sequence-stand-in.ts',

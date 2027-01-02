@@ -104,13 +104,18 @@ test('only desktop Soundscaper substitutes web-only desktop command offers', () 
 	}
 });
 
-test('only desktop Soundscaper substitutes Framescaper nested-sequence presentation', () => {
+test('only desktop Soundscaper substitutes Framescaper nested-sequence presentation and programme delivery', () => {
 	for (const composition of COMPOSITIONS) {
 		const standIn = composition.productId === 'soundscaper' && composition.desktopCodecComposition
 			? resolve(repositoryRoot, 'src/soundscaper/editor-nested-sequence-stand-in.ts') : null;
-		const importer = resolve(repositoryRoot, 'src/common/editor/ui/timeline/useTimelineViewportModel.js');
-		for (const path of ['../framescaper-nested-sequence-menu.ts', './FramescaperNestedSequenceLane.tsx']) {
-			assert.equal(productSubstitutionForImport(path, importer, { ...composition, repositoryRoot }), standIn);
+		for (const [file, specifier] of [
+			['timeline/useTimelineViewportModel.js', '../framescaper-nested-sequence-menu.ts'],
+			['timeline/useTimelineViewportModel.js', './FramescaperNestedSequenceLane.tsx'],
+			['application-menus.js', './framescaper-programme-media.ts'],
+			['inspector/ExportDialog.jsx', '../framescaper-programme-media.ts'],
+		] as const) {
+			const importer = resolve(repositoryRoot, 'src/common/editor/ui', file);
+			assert.equal(productSubstitutionForImport(specifier, importer, { ...composition, repositoryRoot }), standIn);
 		}
 	}
 });
