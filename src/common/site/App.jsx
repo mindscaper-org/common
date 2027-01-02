@@ -101,14 +101,17 @@ export function applyDocumentRoute(route) {
 	if (route.desktop) root.dataset.desktop = 'true';
 	else delete root.dataset.desktop;
 	applyDocumentTheme(root, route.productId);
-	updateProductHead(route.productId, route.privacyPolicy);
-}
-
-function updateProductHead(productId, privacyPolicy) {
-	const productName = productIdentity(productId).name;
-	document.title = privacyPolicy
+	const productName = productIdentity(route.productId).name;
+	document.title = route.privacyPolicy
 		? `${bundledSiteCopyForLocale(document.documentElement.lang).legalLink} · ${productName}`
 		: productName;
+	// The packaged renderer uses the icon staged by the desktop host.
+	if (typeof __SCAPE_DESKTOP_RENDERER__ === 'undefined' || !__SCAPE_DESKTOP_RENDERER__) {
+		updateBrowserProductHead(route.productId, productName);
+	}
+}
+
+function updateBrowserProductHead(productId, productName) {
 	updateSingleProductTag('link', 'link[data-product-manifest]', {
 		rel: 'manifest',
 		href: `/manifest-${productId}.webmanifest`,

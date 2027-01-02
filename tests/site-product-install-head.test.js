@@ -18,7 +18,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
 
 // The bundler replaces this identifier with a literal, so a bare `import` of
 // the module would throw on a reference no build step has substituted here.
@@ -173,6 +173,8 @@ test('the privacy route names the launch after the product while the document ti
 test('an embedded desktop route marks the root and labels initial progress before the locale catalog loads', (context) => {
 	// The desktop shell and the embed both boot through this rewrite, and the
 	// first progress label uses bundled English while the locale catalog loads.
+	context.after(captureTestProperty(globalThis, '__SCAPE_DESKTOP_RENDERER__'));
+	Reflect.set(globalThis, '__SCAPE_DESKTOP_RENDERER__', true);
 	const document = installDocument(context);
 	const progress = document.createElement('div');
 	progress.setAttribute('data-initial-load-progress', '');
@@ -184,6 +186,9 @@ test('an embedded desktop route marks the root and labels initial progress befor
 	assert.equal(document.documentElement.lang, 'de');
 	assert.equal(document.documentElement.dataset.embedded, 'true');
 	assert.equal(document.documentElement.dataset.desktop, 'true');
+	assert.equal(document.title, 'Soundscaper');
+	assert.equal(document.head.querySelector('link[data-product-manifest]'), null);
+	assert.deepEqual(installTitles(document), []);
 });
 
 test('a standalone browser route clears the marks a cached embedded document arrived with', (context) => {
