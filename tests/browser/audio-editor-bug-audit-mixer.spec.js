@@ -26,7 +26,7 @@ test('selecting a replacement in a mixer effect menu replaces the effect', async
 	await expect(slot).toHaveCount(1);
 	await slot.hover();
 	await slot.getByRole('button', { name: 'Select effect', exact: true }).click();
-	await page.getByRole('menuitem', { name: /^Audacity\s/u }).press('ArrowRight');
-	await page.getByRole('menuitem', { name: 'Compressor', exact: true }).click();
+	await slot.getByRole('menuitem', { name: 'Audacity', exact: true }).press('ArrowRight');
+	await slot.getByRole('menuitem', { name: 'Compressor', exact: true }).click();
 	await expect(slot).toContainText('Compressor');
 });
